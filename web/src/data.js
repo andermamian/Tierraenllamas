@@ -559,6 +559,22 @@ export const OPERATIONS = [
       intro: [[NAR_, 'Bojayá, 2002. Dos grupos armados combaten en medio de las casas. La gente no tiene a dónde huir.'], [NAR_, 'Misión humanitaria inspirada en los hechos: guía a los habitantes lejos del fuego cruzado, hasta las lanchas.']] } },
 
   // ----------------------------------------------------------- fichas de memoria
+  { id: 'granada', dept: 'ANT', name: 'Toma de Granada', date: '6 y 7 de diciembre de 2000', place: 'Casco urbano de Granada, oriente de Antioquia', kind: 'Ataque guerrillero a un pueblo', playable: true,
+    summary: 'Un mes después de una masacre paramilitar que dejó una veintena de muertos en el pueblo, cientos de guerrilleros de las FARC entraron a Granada. Hicieron estallar un carro bomba con unos 400 kilos de explosivos frente al comando de Policía, donde un puñado de agentes resistió durante horas.',
+    toll: 'Un tribunal reconoció 19 personas muertas, 21 heridas y unos 200 inmuebles destruidos; otros conteos hablan de 20 a 25 víctimas mortales, entre ellas cinco policías. Más de la mitad del pueblo terminó desplazado.',
+    memory: 'Granada se reconstruyó sobre sus ruinas. El Salón del Nunca Más guarda la memoria de sus víctimas, y en ese pueblo exguerrilleros pidieron perdón a la población y a la Policía.',
+    sources: ['https://www.elcolombiano.com/colombia/paz-y-derechos-humanos/por-toma-de-las-farc-a-granada-antioquia-condenan-a-la-nacion-MH7458608', 'https://centrodememoriahistorica.gov.co/wp-content/uploads/2020/01/granada-guerra-resistencia-reconstruccion.pdf'],
+    game: { side: 'Policia', biome: 'cafetero', time: 'atardecer', weather: 'claro', landmark: 'pueblo', obj: { type: 'defender', t: 160, text: 'Resiste en el comando de Policía y protege a los civiles (zona azul)' }, allies: 5,
+      enemies: ['Guerrilla', 30, ['fusilero', 'fusilero', 'ametrallador', 'escopetero', 'francotirador']], civ: 10, loadout: ['machete', 'beretta92', 'galil'], skull: 4,
+      intro: [['Narrador', 'Granada, Antioquia, 6 de diciembre de 2000. El pueblo todavía llora a los muertos de noviembre cuando se oyen los primeros disparos.'], ['Narrador', 'Recreación: resiste con los policías del comando y ayuda a que los civiles se resguarden. No hay que ganar: hay que sobrevivir.']] } },
+  { id: 'toribio', dept: 'CAU', name: 'Ataque a Toribío', date: '9 de julio de 2011', place: 'Casco urbano de Toribío, norte del Cauca', kind: 'Ataque guerrillero a un pueblo', playable: true,
+    summary: 'Era sábado de mercado. Hacia las diez y media de la mañana una chiva cargada de explosivos estalló frente a la estación de Policía de Toribío, municipio nasa del norte del Cauca. Ese mismo día hubo ataques en Corinto, Caldono, Jambaló y otros municipios cercanos.',
+    toll: 'El balance de la alcaldía fue de 3 muertos y más de 100 heridos; unas 460 casas quedaron dañadas. Toribío había sufrido más de una decena de ataques en años anteriores.',
+    memory: 'La Guardia Indígena y la comunidad nasa se han opuesto a todos los actores armados en su territorio, y reclaman que la guerra salga de sus pueblos.',
+    sources: ['https://www.elpais.com.co/judicial/atentado-de-las-farc-en-toribio-cauca-deja-460-casas-destruidas.html', 'https://www.wola.org/?p=2637'],
+    game: { side: 'Rescate', biome: 'andes', time: 'dia', weather: 'claro', landmark: 'pueblo', obj: { type: 'rescatar', n: 6, who: 'Herido', evac: true, text: 'Saca a 6 heridos (USAR) de entre los escombros y llévalos al puesto de salud' }, allies: 3, allyFaction: 'Policia',
+      enemies: ['Guerrilla', 14, ['fusilero', 'fusilero', 'francotirador']], civ: 10, loadout: ['beretta92'], skull: 3,
+      intro: [['Narrador', 'Toribío, Cauca, 9 de julio de 2011, día de mercado. Una explosión sacude el centro del pueblo.'], ['Narrador', 'Misión humanitaria inspirada en los hechos: busca a los heridos entre los escombros y llévalos al puesto de salud mientras siguen los hostigamientos.']] } },
   { id: 'marquetalia', dept: 'TOL', name: 'Operación Marquetalia', date: 'Mayo de 1964', place: 'Marquetalia, Planadas (Tolima)', kind: 'Operación de la Fuerza Pública', playable: false,
     summary: 'El Gobierno lanzó una gran ofensiva militar para recuperar la región de Marquetalia, donde se había asentado un núcleo de autodefensa campesina armada. El Ejército la presentó como una acción cívico-militar; los campesinos la denunciaron como una agresión. Sus combatientes escaparon.',
     toll: 'Las fuentes coinciden en que había 48 hombres armados entre una población de cerca de mil habitantes. El número de soldados es objeto de debate.',
@@ -610,7 +626,7 @@ const O = 'Sargento Ortega', PE = 'Pecas Rojas';
 // Campaña del soldado: misma geografía, misiones, enemigos y diálogos propios.
 export const SOLDIER = {
   PUT: { title: 'Bautismo de Fuego', obj: { type: 'eliminar' }, e: ['FrenteAmazonico', 5, ['fusilero', 'fusilero', 'escopetero']], allies: 1, tutorial: true,
-    brief: [[O, 'Bienvenido al Batallón de Selva, muchacho. Aquí no hay héroes: hay soldados vivos y soldados muertos.'], [PE, '¡Mi sargento! Disparos en el caserío del río. Dicen que es el Frente Amazónico.'], [O, 'Pues vamos. Usted va detrás de mí y no dispara a nada que no le dispare primero.']],
+    brief: [[O, 'Bienvenido al Batallón de Selva, soldado {nombre}. Aquí no hay héroes: hay soldados vivos y soldados muertos.'], [PE, '¡Mi sargento! Disparos en el caserío del río. Dicen que es el Frente Amazónico.'], [O, 'Pues vamos. Usted va detrás de mí y no dispara a nada que no le dispare primero.']],
     choice: { who: O, text: 'Antes de salir: ¿por qué se metió al Ejército?', opts: [
       { t: 'Para proteger a la gente, mi sargento.', hum: 4, fac: { Civiles: 4 }, mod: 'botiquin', note: 'Le dije al sargento que me enlisté para proteger a la gente.' },
       { t: 'Por el sueldo. En mi pueblo no hay más.', honor: 2, mod: 'municion', note: 'Fui honesto: me enlisté por necesidad.' },
@@ -621,7 +637,7 @@ export const SOLDIER = {
     choice: { who: PE, text: 'Un niño del caserío dice que vio quién quemó la finca.', opts: [
       { t: 'Que hable tranquilo. Nadie lo va a tocar.', hum: 6, fac: { Civiles: 6 }, mod: 'menos', note: 'Protegí al niño testigo.' },
       { t: 'Que no hable. Es peligroso para él.', honor: 3, mod: 'municion', note: 'Le pedí al niño guardar silencio por su seguridad.' }] },
-    outro: [[N, 'Entre las cenizas: una foto de una muchacha subida a un camión gris y una orden firmada “Cnel. Vargas”.'], [O, 'Esto no lo vio nadie. Guárdelo. Si Vargas sabe que lo tenemos, estamos muertos.']] },
+    outro: [[N, 'Entre las cenizas: una foto de una muchacha subida a un camión gris y una orden firmada “Cnel. Vargas”.'], [O, 'Esto no lo vio nadie, {nombre}. Guárdelo. Si Vargas sabe que lo tenemos, estamos muertos.']] },
   GUV: { title: 'El Convoy', obj: { type: 'defender', t: 120 }, e: ['FrenteAmazonico', 12, ['fusilero', 'fusilero', 'ametrallador']], allies: 3,
     brief: [[O, 'Escoltamos un convoy de víveres por la trocha. El Frente del Comandante Araña ronda la zona.'], [PE, '¿Y por qué el convoy lleva cajas selladas que dicen “medicinas” y pesan como plomo?'], [O, 'Porque no es asunto suyo, soldado. Todavía.']],
     choice: { who: O, text: 'Capturamos a un guerrillero joven, herido. Dice llamarse Marcos.', opts: [
@@ -648,7 +664,7 @@ export const SOLDIER = {
       { t: 'Les avisamos y que corran. No hay tiempo.', hum: -2, honor: 3, mod: 'menos', note: 'Prioricé la misión sobre los mineros.' }] },
     outro: [[N, 'En una draga: el registro de “carga especial — L. Ríos”, trasladada al sur. Y un sobre con dólares a nombre de Vargas.'], [O, 'Me trasladaron a Bogotá, muchacho. Usted queda con una capitana nueva: Restrepo. Confíe en ella.']] },
   NAR: { title: 'Escolta en el Volcán', obj: { type: 'extraccion' }, e: ['CartelDelNorte', 10, ['fusilero', 'sicario', 'francotirador']], e2: ['Halcones', 5, ['fusilero']], allies: 1,
-    brief: [[R, 'Capitana Sofía Restrepo. Usted es el que encontró la orden de Vargas. Bien: ahora es mi problema también.'], [R, 'Hay una médica de una ONG atrapada al otro lado del volcán. Tiene historias clínicas de víctimas de los Halcones.'], [R, 'La sacamos viva. Esas historias son pruebas.']],
+    brief: [[R, 'Capitana Sofía Restrepo. Usted es {nombre}, el que encontró la orden de Vargas. Bien: ahora es mi problema también.'], [R, 'Hay una médica de una ONG atrapada al otro lado del volcán. Tiene historias clínicas de víctimas de los Halcones.'], [R, 'La sacamos viva. Esas historias son pruebas.']],
     choice: { who: R, text: '¿Por qué le importa esto a un soldado raso?', opts: [
       { t: 'Porque el uniforme no es para tapar crímenes.', hum: 4, honor: 6, fac: { FuerzaNacional: 6 }, mod: 'botiquin', note: 'Le dije a Restrepo que el uniforme no tapa crímenes.' },
       { t: 'Porque si Vargas cae, yo quedo libre de sospecha.', honor: -2, mod: 'municion', note: 'Fui pragmático con Restrepo.' }] },
@@ -684,7 +700,7 @@ export const SOLDIER = {
       { t: 'No si nadie se entera. Cero fotos, cero radio.', honor: -2, mod: 'menos', note: 'Le pedí a Pecas sigilo absoluto.' }] },
     outro: [[N, 'Última transmisión interceptada: “Paquete Ríos a Medellín. Lo recibe El Patrón”.']] },
   QUI: { title: 'La Trampa del Coronel', obj: { type: 'extraccion' }, e: ['Halcones', 12, ['fusilero', 'fusilero', 'francotirador']], allies: 1,
-    brief: [[V, '(radio) Cabo, felicitaciones por su servicio. Lo espero en el valle de Cocora para condecorarlo.'], [R, '(radio privada) Es una trampa. Ese valle está lleno de Halcones con uniformes prestados.'], [N, 'Palmas de cera entre la niebla. Hermosas. Y llenas de miras.']],
+    brief: [[V, '(radio) Cabo {nombre}, felicitaciones por su servicio. Lo espero en el valle de Cocora para condecorarlo.'], [R, '(radio privada) Es una trampa. Ese valle está lleno de Halcones con uniformes prestados.'], [N, 'Palmas de cera entre la niebla. Hermosas. Y llenas de miras.']],
     choice: { who: R, text: 'Vargas espera que usted llegue al puente. ¿Qué hace?', opts: [
       { t: 'Voy por el camino largo, sin pelear si puedo.', hum: 4, mod: 'menos', note: 'Evité la emboscada de Vargas por el camino largo.' },
       { t: 'Que vengan. Grabo todo con la cámara del casco.', honor: 4, mod: 'alerta', note: 'Me dejé emboscar para grabar a los Halcones.' }] },
@@ -694,7 +710,7 @@ export const SOLDIER = {
     choice: { who: PE, text: 'Los comerciantes ofrecen plata por limpiar el barrio.', opts: [
       { t: 'No cobramos por hacer nuestro trabajo.', hum: 4, honor: 5, fac: { Civiles: 8 }, note: 'Rechacé el pago de los comerciantes.' },
       { t: 'Acepto. Estamos sin sueldo y sin apoyo.', honor: -6, fac: { Civiles: -4 }, mod: 'municion', note: 'Acepté el dinero de los comerciantes.' }] },
-    outro: [[P, '(celular) Soldadito... soy Aurelio. Usted me cae bien. Venga a Medellín, hablemos como gente decente.']] },
+    outro: [[P, '(celular) Soldadito {nombre}... soy Aurelio. Usted me cae bien. Venga a Medellín, hablemos como gente decente.']] },
   CAL: { title: 'Entre Nevados', obj: { type: 'recuperar', n: 4 }, e: ['FrenteAmazonico', 12, ['fusilero', 'ametrallador', 'francotirador']], allies: 2,
     brief: [[R, 'Un avión con medicinas robadas a la ONG de Inés cayó en el páramo. El Frente Amazónico ya va por las cajas.'], [A, '(radio interceptada) Muchachos: cajas primero, soldados después.'], [PE, 'Mi capitana, aquí hace un frío que ni las culebras.']],
     choice: { who: R, text: 'Podemos negociar con el Frente: las medicinas son para todos.', opts: [
@@ -780,31 +796,31 @@ export const SOLDIER = {
       { t: 'Acepto la plata... y el libro también.', honor: -10, fac: { CartelDelNorte: 12 }, mod: 'municion', note: 'Acepté el soborno del contador.' }] },
     outro: [[N, 'El libro tiene todo. Y una nota: “Testigo L. Ríos — base Guatavita. Eliminar tras la firma”.']] },
   NSA: { title: 'El Puente de la Frontera', obj: { type: 'eliminar' }, e: ['Halcones', 18, ['fusilero', 'escopetero', 'ametrallador', 'francotirador', 'sicario']], allies: 3, civ: 4,
-    brief: [[O, '¡Muchacho! Volví. Me sacaron de Bogotá por hacer preguntas. Los Halcones se reagrupan en Cúcuta.'], [R, 'Sargento Ortega, bienvenido a la unidad de los “desertores”.'], [O, 'Es un honor desertar con gente decente.']],
+    brief: [[O, '¡{nombre}! Volví. Me sacaron de Bogotá por hacer preguntas. Los Halcones se reagrupan en Cúcuta.'], [R, 'Sargento Ortega, bienvenido a la unidad de los “desertores”.'], [O, 'Es un honor desertar con gente decente.']],
     choice: { who: O, text: 'Algunos soldados del batallón de Vargas quieren pasarse a nuestro lado.', opts: [
       { t: 'Que vengan. Necesitamos a cada soldado honesto.', honor: 4, fac: { FuerzaNacional: 8 }, mod: 'aliado', note: 'Acepté a los soldados que dejaron a Vargas.' },
       { t: 'No confío. Pueden ser espías.', honor: 2, mod: 'municion', note: 'Rechacé a los soldados de Vargas por desconfianza.' }] },
     outro: [[O, 'Mañana, Santander. El cañón es el único camino que Vargas no vigila.']] },
   SAN: { title: 'El Cañón del Chicamocha', obj: { type: 'extraccion' }, e: ['Halcones', 17, ['fusilero', 'francotirador', 'ametrallador']], e2: ['FrenteAmazonico', 6, ['fusilero']], allies: 2,
-    brief: [[N, 'Kilómetros de roca dorada cayendo hacia el río. Un error y no hay regreso.'], [V, '(radio) Cabo, entrégueme el libro y le devuelvo su carrera.'], [R, '(radio) No le crea. Vargas ya no tiene nada que perder.']],
+    brief: [[N, 'Kilómetros de roca dorada cayendo hacia el río. Un error y no hay regreso.'], [V, '(radio) Cabo {nombre}, entrégueme el libro y le devuelvo su carrera.'], [R, '(radio) No le crea. Vargas ya no tiene nada que perder.']],
     choice: { who: V, text: '¿Qué me responde, soldado?', opts: [
       { t: 'Le respondo en el juicio, mi coronel.', honor: 6, fac: { FuerzaNacional: 4 }, mod: 'alerta', note: 'Desafié a Vargas por radio.' },
       { t: '(silencio de radio y avanzar)', honor: 1, mod: 'menos', note: 'Ignoré a Vargas y avancé en silencio.' }] },
     outro: [[R, 'Vargas se atrincheró en el Puente de Boyacá. Quiere cerrarnos el paso a Bogotá.']] },
   BOY: { title: 'El Puente de Boyacá', obj: { type: 'jefe', boss: 'el Coronel Vargas' }, e: ['Halcones', 16, ['fusilero', 'ametrallador', 'francotirador', 'escopetero']], allies: 3, boss: { name: 'Coronel Vargas', type: 'fusilero', hp: 650, char: 'coronel_vargas' },
-    brief: [[N, 'Niebla sobre el páramo y un puente de piedra donde se ganó la independencia.'], [V, 'Aquí nació la patria, cabo. Y aquí se muere su carrera.'], [O, 'No, mi coronel. Aquí se acaba la suya.']],
+    brief: [[N, 'Niebla sobre el páramo y un puente de piedra donde se ganó la independencia.'], [V, 'Aquí nació la patria, cabo {nombre}. Y aquí se muere su carrera.'], [O, 'No, mi coronel. Aquí se acaba la suya.']],
     choice: { who: R, text: 'Si capturamos a Vargas vivo, declara contra Vélez.', opts: [
       { t: 'Vivo. Que lo juzgue un tribunal.', hum: 6, honor: 6, fac: { FuerzaNacional: 10 }, note: 'Decidí entregar a Vargas a la justicia.' },
       { t: 'Vargas mandó a matar soldados. Se acaba hoy.', hum: -6, fac: { FuerzaNacional: -4 }, mod: 'municion', note: 'Fui a matar a Vargas.' }] },
     outro: [[V, '(herido) Vélez... me va a matar igual... La muchacha está en Guatavita... con Salcedo. Corran.']] },
   CUN: { title: 'La Laguna Sagrada', obj: { type: 'rescatar', n: 1 }, e: ['Halcones', 18, ['fusilero', 'escopetero', 'ametrallador', 'francotirador']], allies: 2, rescueLucia: true, boss: { name: 'Buitre Salcedo', type: 'escopetero', hp: 700, char: 'buitre_salcedo' },
-    brief: [[N, 'La laguna de Guatavita, redonda como un espejo negro bajo la lluvia.'], [B, '(megáfono) ¡Soldadito! La testigo está aquí. Venga por ella.'], [PE, 'Mi cabo... vamos juntos. Como siempre.']],
+    brief: [[N, 'La laguna de Guatavita, redonda como un espejo negro bajo la lluvia.'], [B, '(megáfono) ¡Soldadito {nombre}! La testigo está aquí. Venga por ella.'], [PE, 'Mi cabo... vamos juntos. Como siempre.']],
     choice: { who: PE, text: 'Si algo sale mal, ¿a quién salvo primero, a la muchacha o a usted?', opts: [
       { t: 'A Lucía. Ella es la verdad de todo esto.', hum: 6, honor: 4, mod: 'aliado', note: 'Le pedí a Pecas salvar primero a Lucía.' },
       { t: 'Nadie se queda atrás.', honor: 6, mod: 'botiquin', note: 'Prometí que nadie se quedaba atrás.' }] },
-    outro: [[L, '¿Usted es el soldado que me buscaba? Yo vi al Senador en la finca, dando la orden de quemar todo.'], [C, 'Ya pasó, Lucía. Ahora lo va a saber todo el país.']] },
+    outro: [[L, '¿Usted es {nombre}, el soldado que me buscaba? Yo vi al Senador en la finca, dando la orden de quemar todo.'], [C, 'Ya pasó, Lucía. Ahora lo va a saber todo el país.']] },
   DC: { title: 'La Capital Gris', obj: { type: 'jefe', boss: 'la guardia del Senador Vélez' }, e: ['Halcones', 20, ['fusilero', 'escopetero', 'ametrallador', 'francotirador', 'sicario']], allies: 3, civ: 5, heli: true, final: true, boss: { name: 'Senador Vélez (guardia blindada)', type: 'ametrallador', hp: 900, char: 'senador_velez' },
-    brief: [[N, 'Bogotá. Lluvia fría y la mesa de paz instalada en el centro.'], [R, 'Tenemos el libro, los documentos, a Lucía y a Vargas detenido.'], [S, '(televisión) “Colombia merece paz. Y yo la voy a firmar.”'], [O, 'Su guardia privada y un helicóptero de los Halcones cubren el edificio.']],
+    brief: [[N, 'Bogotá. Lluvia fría y la mesa de paz instalada en el centro.'], [R, 'Tenemos el libro, los documentos, a Lucía y a Vargas detenido. Usted decide cómo termina esto, {nombre}.'], [S, '(televisión) “Colombia merece paz. Y yo la voy a firmar.”'], [O, 'Su guardia privada y un helicóptero de los Halcones cubren el edificio.']],
     choice: { who: N, text: 'Antes de entrar, todos te miran: Ortega, Restrepo, Pecas, Lucía. Tu celular suena: es El Patrón.', opts: [
       { t: 'Llevar a Lucía y las pruebas a la mesa de paz, ante el país.', hum: 15, honor: 10, fac: { Civiles: 15 }, final: 'sold_verdad', note: 'Elegí llevar la verdad a la mesa de paz.' },
       { t: 'Entregar todo al alto mando y a la Fiscalía, sin cámaras.', honor: 12, fac: { FuerzaNacional: 25 }, final: 'sold_uniforme', note: 'Elegí la justicia institucional.' },
@@ -845,3 +861,29 @@ export function levelsFor(role = 'guerrillero') {
 }
 export function endingsFor(role) { return role === 'soldado' ? ENDINGS_SOLDADO : ENDINGS; }
 export const ENDING_ORDER_SOLDADO = ['sold_verdad', 'sold_uniforme', 'sold_venganza', 'sold_precio', 'sold_ceniza'];
+
+// Municipios marcados por el conflicto armado: el caserío principal de cada nivel lleva su nombre
+// y, cuando aplica, una placa en memoria de las víctimas.
+export const MUNICIPIOS = {
+  PUT: ['Puerto Leguízamo', 'A los soldados y a las familias de la toma de la base de Las Delicias (1996).'],
+  CAQ: ['Cartagena del Chairá', 'A las víctimas de El Billar (1998) y de la guerra en el Caguán.'],
+  GUV: ['Miraflores', 'A las víctimas de la toma de Miraflores (1998).'],
+  VAU: ['Mitú', 'A los policías, militares y civiles de la toma de Mitú (1998).'],
+  AMA: ['Puerto Nariño', null], GUA: ['Barrancominas', null], VID: ['Cumaribo', null],
+  MET: ['Mapiripán', 'A las víctimas de la masacre de Mapiripán (1997).'],
+  CAU: ['Toribío', 'A las víctimas de los ataques a Toribío y a la resistencia del pueblo nasa.'],
+  NAR: ['Barbacoas', null],
+  CHO: ['Bojayá', 'A las víctimas de la masacre de Bojayá, 2 de mayo de 2002.'],
+  ANT: ['Granada', 'A las víctimas de la masacre de noviembre y de la toma de diciembre de 2000.'],
+  BOL: ['El Carmen de Bolívar', 'A las víctimas de la masacre de El Salado (2000).'],
+  SUC: ['Ovejas', 'A las víctimas de la masacre de Chengue (2001).'],
+  COR: ['Tierralta', null],
+  NSA: ['Tibú', 'A las víctimas de la masacre de La Gabarra (1999).'],
+  ARA: ['Saravena', null], CAS: ['Hato Corozal', null],
+  TOL: ['Planadas', 'Marquetalia, donde en 1964 empezó la guerra con las FARC.'],
+  HUI: ['Algeciras', null], CUN: ['La Palma', null], BOY: ['Otanche', null],
+  SAN: ['Barrancabermeja', 'A las víctimas de la masacre del 16 de mayo de 1998.'],
+  VAC: ['Trujillo', 'A las víctimas de la masacre de Trujillo (1986–1994).'],
+  RIS: ['Mistrató', null], CAL: ['Samaná', null], QUI: ['Génova', null],
+  CES: ['Pueblo Bello', null], MAG: ['Ciénaga', null], LAG: ['Uribia', null], ATL: ['Sabanalarga', null],
+};

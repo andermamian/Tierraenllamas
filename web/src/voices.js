@@ -61,6 +61,13 @@ export const BARKS = {
     miedo: ['¡Ayuda! ¡Ayuda!', '¡No dispare, por favor!', '¡Corran, corran!', '¡Dios mío!', '¡Mis hijos, mis hijos!', '¡No, por favor!'],
     rescate: ['¡Gracias, gracias!', '¡Dios le pague, mijo!', 'Sáqueme de aquí, por favor.'],
   },
+  // modo libre: lo que dice la gente según tu bando
+  civil_g: { saludo: ['Buenas, compa. Aquí no queremos problemas.', 'Por aquí pasó el Ejército esta mañana. Tenga cuidado.', 'Mi muchacho se fue para el monte hace dos años... ¿usted no lo ha visto?', 'Aquí uno no ve, no oye y no habla, ¿me entiende?', 'Lleve agua, que la trocha está larga.'] },
+  civil_s: { saludo: ['Buenos días, mi soldado.', 'Anoche vimos gente armada por la vereda de arriba.', 'Aquí la gente tiene miedo de hablar, ¿sabe?', 'Que Dios los acompañe, muchachos.', 'Ojalá esta vez sí se queden, que cuando se van vuelven los otros.'] },
+  patrulla_g: { alto: ['¡Alto! ¡Suelte el arma y ponga las manos donde las vea!', '¡Quieto ahí! ¿Usted de dónde es? ¡Muestre la cédula!'] },
+  patrulla_s: { saludo: ['¿Todo en orden, mi cabo?', 'Sin novedad en el sector.', 'Nos reportaron movimientos por el río.', 'Cuídese, que por aquí ponen minas.'] },
+  radio_g: { radio: ['(radio) Camaradas, el Ejército entró por la quebrada. Muévanse al punto dos.', '(radio) Atención: avión fantasma sobrevolando. Apaguen todo.', '(radio) El comandante pide que nadie baje al pueblo hoy.', '(radio) Hay retén en la carretera. No pasen por ahí.'] },
+  radio_s: { radio: ['(radio) Atención unidades: posible presencia de grupo armado en el sector norte.', '(radio) Base a patrulla: reporten novedad cada treinta minutos.', '(radio) Cuidado con campo minado cerca de la escuela.', '(radio) Se escucharon disparos hacia el río. Verifiquen.'] },
   jugador_g: { recarga: ['¡Recargando!'], granada: ['¡Granada!'], herido: ['¡Ah!'] },
   jugador_s: { recarga: ['¡Recargando!'], granada: ['¡Granada va!'], herido: ['¡Ah!'] },
 };

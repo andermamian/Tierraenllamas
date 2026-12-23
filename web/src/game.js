@@ -499,6 +499,8 @@ export class Game {
       const base = i % 2 ? this.W.spawn.clone().add(V(rand(-25, 25), 0, -20)) : V(out.x + rand(-15, 15), 0, out.z + 18);
       this.agents.push(new Agent(this, { kind: 'civil', faction: 'Civiles', team: 'C', type: 'fusilero', pos: this.W.freeSpot(base.x, base.z, 6), hp: 40 }));
     }
+    // habitantes de los caseríos
+    for (const v of this.W.villages || []) for (let i = 0; i < (op ? 3 : 6); i++) this.agents.push(new Agent(this, { kind: 'civil', faction: 'Civiles', team: 'C', type: 'fusilero', pos: this.W.freeSpot(v.x, v.z, 20), hp: 40 }));
     // patrullas neutrales de la Policía en las ciudades (no atacan si no las atacas)
     if (!op && lv.biome === 'ciudad') for (let i = 0; i < 4; i++) {
       const pos = this.W.freeSpot(rand(-60, 60), rand(-60, 40), 10);
@@ -524,6 +526,7 @@ export class Game {
       const patrol = lv.biome === 'ciudad' ? 'Policia' : (this.role === 'soldado' ? 'Policia' : 'Ejercito');
       for (let i = 0; i < (lv.biome === 'ciudad' ? 3 : 4); i++) { const p = this.W.freeSpot(rand(-100, 100), rand(-100, 100), 12); this.agents.push(new Agent(this, { kind: 'neutral', faction: patrol, team: 'N', type: 'fusilero', pos: p, hp: 100, name: patrol === 'Policia' ? 'Policía' : 'Soldado', state: 'patrol' })); }
     }
+    if (this.free && this.role === 'soldado' && lv.biome !== 'ciudad') { spawnGroup(['FrenteAmazonico', 4, ['fusilero', 'fusilero', 'ametrallador']], 'E1'); setTimeout(() => this.running && this.msg('📻 Base: hay reportes de presencia guerrillera en el sector. Patrulle con cuidado.', 4), 6000); }
     this.vehicles = spawnVehicles(this, this.free); this.vehicle = null;
     // efectos compartidos
     this.tracerPool = [];
@@ -571,7 +574,7 @@ export class Game {
     SFX.setListener(this.camera.position, P.yaw);
     if (P.hp < 30 && P.alive) SFX.sfxHeart(P.hp);
     for (const a of this.agents) a.update(dt);
-    this.updateWanted(dt);
+    this.updateWanted(dt); this.updateFreeLife(dt);
     if (this.heli) { this.updateHeli(dt); SFX.heliLoop(this.heli.pos, this.heli.alive && this.heli.active); }
     this.updateProjectiles(dt);
     this.updateEffects(dt); GORE.updateGore(dt);
@@ -922,6 +925,28 @@ export class Game {
     if (!this.free) return; const before = this.wanted; this.wanted = Math.min(5, this.wanted + n); this.wantedT = 0;
     if (this.wanted > before) { this.msg(`${'★'.repeat(this.wanted)} ${why}: la ${this.wanted >= 3 ? 'fuerza pública' : 'Policía'} te busca`, 2.5); SFX.sfxBeep(); }
     for (const a of this.agents) if (a.alive && a.team === 'N') { a.team = 'E3'; a.kind = 'enemy'; a.responder = true; a.alertTo(this.player.pos, this.player); }
+  }
+  // Vida del modo libre: la gente y las patrullas te hablan distinto según seas guerrillero o soldado
+  updateFreeLife(dt) {
+    if (!this.free) return; const P = this.player, sol = this.role === 'soldado';
+    this.talkT = (this.talkT || 0) - dt; this.radioT = (this.radioT ?? rand(18, 30)) - dt;
+    if (this.radioT <= 0) { this.radioT = rand(45, 75); const t = SFX.playBark(sol ? 'radio_s' : 'radio_g', 'radio', null, 0, true); if (t) this.msg('📻 ' + t.replace(/^\(radio\)\s*/, ''), 4); }
+    if (!sol) for (const a of this.agents) if (a.checking && a.alive && this.time > a.checkT) {
+      a.checking = false; const armed = P.weapons[P.cur] !== 'machete';
+      if (armed && a.team === 'N' && a.pos.distanceTo(P.pos) < 20) this.crime(2, 'Te reconocieron como guerrillero');
+      else if (a.team === 'N') this.msg(`${a.name}: «Siga. Pero que no lo vuelva a ver por aquí.»`, 3);
+    }
+    if (this.talkT > 0 || this.vehicle) return; this.talkT = 0.5;
+    for (const a of this.agents) {
+      if (!a.alive) continue; const d = a.pos.distanceTo(P.pos); if (d > 6) continue;
+      if (a.kind === 'civil' && a.state !== 'flee' && !(a.saidT > this.time - 45)) { a.saidT = this.time; const t = SFX.playBark(sol ? 'civil_s' : 'civil_g', 'saludo', a.pos, a.uid || (a.uid = (Math.random() * 1e6) | 0), true); if (t) this.msg(`Campesino: «${t}»`, 3.5); break; }
+      if (a.team === 'N' && !(a.saidT > this.time - 30)) {
+        a.saidT = this.time;
+        if (sol) { const t = SFX.playBark('patrulla_s', 'saludo', a.pos, 1, true); if (t) this.msg(`${a.name}: «${t}»`, 3); }
+        else if (P.weapons[P.cur] !== 'machete' && !this.wanted) { const t = SFX.playBark('patrulla_g', 'alto', a.pos, 1, true); if (t) this.msg(`${a.name}: «${t}» (guarda el fusil: cambia al machete, o aléjate)`, 4.5); a.checking = true; a.checkT = this.time + 4.5; }
+        break;
+      }
+    }
   }
   updateWanted(dt) {
     if (!this.free) return;

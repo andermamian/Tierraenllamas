@@ -80,7 +80,7 @@ export async function loadHumans(base = 'assets/humans/') {
 const texCache = new Map();
 function imgOf(map) { return map && map.image; }
 // Repinta una textura de ropa conservando arrugas y costuras (luminancia) con un patrón de tela
-function recolor(map, key, painter, keepSkin = false, skinTint = null) {
+function recolor(map, key, painter, keepSkin = false, skinTint = null, kMin = 0.35) {
   const id = map.uuid + key; if (texCache.has(id)) return texCache.get(id);
   const img = imgOf(map); if (!img || !img.width) return map;
   const W = Math.min(1024, img.width), H = Math.min(1024, img.height);
@@ -98,7 +98,7 @@ function recolor(map, key, painter, keepSkin = false, skinTint = null) {
       if (isSkin) { if (st) { const k = L / 170; s[i] = Math.min(255, st.r * 255 * k * 1.1); s[i + 1] = Math.min(255, st.g * 255 * k * 1.1); s[i + 2] = Math.min(255, st.b * 255 * k * 1.1); } continue; }
       if (L < 28) continue; // pelo, ojos
     }
-    const k = Math.min(1.6, Math.max(0.35, L / avg));
+    const k = Math.min(1.6, Math.max(kMin, L / avg));
     s[i] = Math.min(255, d[i] * k); s[i + 1] = Math.min(255, d[i + 1] * k); s[i + 2] = Math.min(255, d[i + 2] * k);
   }
   x.putImageData(src, 0, 0);
@@ -126,13 +126,14 @@ function dressMaterials(clone, L, kind) {
   clone.traverse(o => {
     if (!o.isMesh) return;
     const m0 = o.material; const nm = m0.name || '';
-    const key = kind + '|' + nm + '|' + JSON.stringify([P.topKey, P.pantsKey, L.skin, L.hair, bootsCol]);
+    const key = kind + '|' + nm + '|' + JSON.stringify([P.topKey, P.pantsKey, L.skin, L.hair, bootsCol, L.face ? L.face.length + L.face.slice(-40) : 0]);
     if (matCache.has(key)) { o.material = matCache.get(key); return; }
     const m = m0.clone();
     if (kind === 'hombre') {
-      if (/Outfit_Top/.test(nm)) { m.map = recolor(m0.map, 't' + P.topKey, P.top); m.color.set(0xffffff); }
+      if (/Outfit_Top/.test(nm)) { m.map = recolor(m0.map, 't2' + P.topKey, P.top, false, null, 0.66); m.color.set(0xffffff); } // kMin alto: tapa el corbatín y las solapas del traje original
       else if (/Outfit_Bottom/.test(nm)) { m.map = recolor(m0.map, 'p' + P.pantsKey, P.pants); m.color.set(0xffffff); }
       else if (/Footwear/.test(nm)) { m.map = recolor(m0.map, 'b' + bootsCol, pat(L.boots === 'caucho' ? 'caucho' : 'cuero', bootsCol)); }
+      else if (/Skin/.test(nm) && L.face) { m.color.copy(skinMul); m.map = faceTexture(m0.map, L.face, skinMul); }
       else if (/Skin|Body/.test(nm)) { m.color.copy(skinMul); }
       else if (/Beard|Headwear|Hair/.test(nm) || nm === '') { m.color.copy(hair).multiplyScalar(3.2); }
     } else if (kind === 'mujer') {
@@ -141,6 +142,7 @@ function dressMaterials(clone, L, kind) {
       if (/Body/.test(nm)) m.map = recolor(m0.map, 's' + P.topKey, P.top);
     }
     m.roughness = Math.max(0.6, m.roughness ?? 0.8);
+    if (/Outfit|Body|Skin/.test(nm)) { m.metalness = 0; m.metalnessMap = null; m.roughnessMap = null; m.roughness = /Skin/.test(nm) ? 0.62 : 0.88; } // tela mate: sin el brillo metálico del corbatín
     matCache.set(key, m); o.material = m;
   });
 }
@@ -476,4 +478,30 @@ function realWounded(h, dt, speed, pose) {
   const belly = B.Spine ? B.Spine.getWorldPosition(V()).add(V().set(0, 0, -0.16).applyQuaternion(tq1)) : null;
   if (belly && B.RightArm) solveIK(B.RightArm, B.RightForeArm, B.RightHand, belly, h.localToWorld(V().set(0.6, 0.4, -0.2)));
   if (B.LeftArm) solveIK(B.LeftArm, B.LeftForeArm, B.LeftHand, h.localToWorld(V().set(-0.32, 0.05, 0.38)), h.localToWorld(V().set(-0.6, 0.6, 0.6)));
+}
+
+// ------------------------------------------------------------------ cara desde la foto del jugador
+// La foto recortada (256×320, ojos y boca alineados con la guía) se pinta sobre la zona de la cara
+// de la textura de la cabeza, con bordes difuminados. Se divide por el tinte de piel del material
+// para que, al multiplicarse, la foto conserve sus colores reales.
+const faceCache = new Map();
+function faceTexture(map, faceURL, mul) {
+  const id = map.uuid + faceURL.length + faceURL.slice(-60); if (faceCache.has(id)) return faceCache.get(id);
+  const img0 = map.image; const S = 1024; const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+  if (img0 && img0.width) x.drawImage(img0, 0, 0, S, S); else { x.fillStyle = '#c89a80'; x.fillRect(0, 0, S, S); }
+  const t = new THREE.CanvasTexture(c); t.flipY = map.flipY; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const im = new Image();
+  im.onload = () => {
+    const sx = 200 / 87, sy = 180 / 82; const dx = 410 - 84.5 * sx, dy = 314 - 121 * sy, dw = 256 * sx, dh = 320 * sy;
+    const f = document.createElement('canvas'); f.width = f.height = S; const fx = f.getContext('2d', { willReadFrequently: true });
+    fx.drawImage(im, dx, dy, dw, dh);
+    // máscara elíptica con borde suave
+    fx.globalCompositeOperation = 'destination-in'; fx.save(); fx.translate(510, 425); fx.scale(1, 1.38);
+    const g = fx.createRadialGradient(0, 0, 120, 0, 0, 220); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    fx.fillStyle = g; fx.fillRect(-300, -300, 600, 600); fx.restore(); fx.globalCompositeOperation = 'source-over';
+    const d = fx.getImageData(0, 0, S, S), p = d.data; const mr = Math.max(0.2, mul.r), mg = Math.max(0.2, mul.g), mb = Math.max(0.2, mul.b);
+    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; p[i] = Math.min(255, p[i] / mr); p[i + 1] = Math.min(255, p[i + 1] / mg); p[i + 2] = Math.min(255, p[i + 2] / mb); }
+    fx.putImageData(d, 0, 0); x.drawImage(f, 0, 0); t.needsUpdate = true; if (pr) pr.cache.clear();
+  };
+  im.src = faceURL; faceCache.set(id, t); return t;
 }

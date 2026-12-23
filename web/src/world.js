@@ -1,7 +1,9 @@
+import { buildFoliage } from './foliage.js';
 // Generador de niveles 3D por departamento: terreno, agua, vegetación, ciudades,
 // monumentos (landmarks), objetivos, puestos enemigos, iluminación y clima.
 import * as THREE from 'three';
-import { BIOMES } from './data.js';
+import { BIOMES, MUNICIPIOS } from './data.js';
+import { buildSettlements } from './settlements.js';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { terrainDetail, noiseNormal, repeatTex } from './textures.js';
 import {
@@ -9,8 +11,8 @@ import {
   makeHouse, makeHut, makeTent, makeStilt, makeCrates, makeSandbags, makeBarrel, makeJeep, makeTruck, makeBoat, makeCow,
 } from './models.js';
 
-export const HALF = 100;            // el mapa jugable va de -HALF a +HALF
-const GRID = 101, CELL = (HALF * 2) / (GRID - 1);
+export const HALF = 150;            // el mapa jugable va de -HALF a +HALF
+const GRID = 151, CELL = (HALF * 2) / (GRID - 1);
 
 export function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -280,9 +282,14 @@ export function buildLevel(scene, level, quality = 1, renderer = null) {
     if (!urban && r() < 0.6) { const x = o.x + 8, z = o.z - 4; if (!blocked(x, z, 3)) { addStatic(makeJeep(tentCol), x, z, r() * 3); addBox(x, z, 1.8, 1.8, 2.2); } }
   }
 
+  // ------------------------------------------------------------------ caseríos, fincas y campamentos
+  { const code = (level.id || '').split('_')[0]; const M = MUNICIPIOS[code]; buildSettlements({ W, level, group, r, addStatic, addBox, addCyl, blocked, HALF, municipio: M ? M[0] : null, memoria: M ? M[1] : null, dept: level.dept || '' }); }
   // ------------------------------------------------------------------ vegetación instanciada
-  const kinds = B.treeKinds;
-  const treeCount = Math.round(B.trees * (quality >= 1 ? 1 : 0.6));
+  // vegetación realista (selva, Andes, costa): reemplaza a los árboles de bloques
+  const FOL = !urban && ['selva', 'pacifico', 'andes', 'cafetero', 'caribe', 'llanos', 'isla'].includes(level.biome);
+  const KEEP = new Set(['palma_cera', 'guadua', 'cactus', 'trupillo', 'frailejon', 'arbol_urbano']);
+  const kinds = FOL ? B.treeKinds.filter(k => KEEP.has(k)) : B.treeKinds;
+  const treeCount = kinds.length ? Math.round(B.trees * (quality >= 1 ? 1 : 0.6) * (FOL ? 0.6 : 1) * (HALF / 100) ** 2) : 0;
   const perKind = {};
   for (let i = 0; i < treeCount; i++) {
     let kind = kinds[Math.floor(r() * kinds.length)];
@@ -300,12 +307,13 @@ export function buildLevel(scene, level, quality = 1, renderer = null) {
   }
   // rocas
   const rocks = [];
-  for (let i = 0; i < (level.biome === 'desierto' || level.biome === 'paramo' || level.biome === 'andes' ? 60 : 25); i++) {
+  for (let i = 0; i < Math.round((level.biome === 'desierto' || level.biome === 'paramo' || level.biome === 'andes' ? 60 : 25) * (HALF / 100) ** 2); i++) {
     const x = (r() * 2 - 1) * (HALF - 5), z = (r() * 2 - 1) * (HALF - 5);
     if (nearFlat(x, z, 3) || blocked(x, z, 2) || W.isDeep(x, z)) continue;
     const s = 0.8 + r() * 1.8; rocks.push({ x, z, y: W.heightAt(x, z) - 0.2, s, ry: r() * 6 }); addCyl(x, z, s * 1.0, s * 1.4, s > 1.4);
   }
   perKind.__rock = rocks;
+  if (FOL) { const fol = buildFoliage(group, W, level, quality, { half: HALF, place: (x, z, rad) => !nearFlat(x, z, 1.5) && !blocked(x, z, rad + 0.6) && !W.isDeep(x, z), addCyl }); if (fol) W.updaters.push((dt, t) => { fol.wind.value = t; }); }
   const dummy = new THREE.Object3D();
   for (const [kind, arr] of Object.entries(perKind)) {
     if (!arr.length) continue;
@@ -318,7 +326,7 @@ export function buildLevel(scene, level, quality = 1, renderer = null) {
   // pasto con viento (instanciado)
   {
     const dens = { selva: 0.8, pacifico: 0.8, andes: 0.9, cafetero: 1, paramo: 0.8, llanos: 1.2, caribe: 0.45, desierto: 0.2, ciudad: 0.12, isla: 0.35 }[level.biome] ?? 0.6;
-    const N = Math.round((quality >= 1 ? 15000 : 4500) * dens);
+    const N = Math.round((quality >= 1 ? 15000 : 4500) * dens * (HALF / 100) ** 1.5);
     const gp = [];
     for (let b = 0; b < 3; b++) { const g = new THREE.PlaneGeometry(0.07, 0.55, 1, 3); g.translate(0, 0.275, 0); const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const y = pa.getY(i); pa.setX(i, pa.getX(i) * (1 - y / 0.6)); pa.setZ(i, (y / 0.55) ** 2 * 0.08); } g.rotateY(b * Math.PI / 3 + 0.3); g.translate((b - 1) * 0.04, 0, (b % 2) * 0.04); gp.push(g); }
     const gg = merge(gp.map(g => { const c = new Float32Array(g.attributes.position.count * 3); const base = new THREE.Color(B.grass).multiplyScalar(0.45), tip = new THREE.Color(B.grass).multiplyScalar(level.biome === 'desierto' || level.biome === 'caribe' ? 1.2 : 1.0); for (let i = 0; i < g.attributes.position.count; i++) { const t = g.attributes.position.getY(i) / 0.55; const cc = base.clone().lerp(tip, t); c.set([cc.r, cc.g, cc.b], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); const uv = new Float32Array(g.attributes.position.count * 2).fill(0.85); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.deleteAttribute('normal'); g.computeVertexNormals(); return g.index ? g.toNonIndexed() : g; }));

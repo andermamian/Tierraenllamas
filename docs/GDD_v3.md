@@ -272,3 +272,22 @@ Todos los personajes usan una malla humana con esqueleto (`web/src/humans.js`):
   - Cámara de persecución y sonido del motor con marchas.
 - **Modo libre** (🚙 en cada departamento): sin misión, con más civiles, patrullas y vehículos.
 - **Estrellas de búsqueda (1 a 5)** por delitos. Primero llega la Policía y, con 3 estrellas o más, el Ejército. Escondido unos 16 segundos bajas una estrella.
+
+## Realismo y mundo vivo (v8)
+- **Selva nueva** (`foliage.js`):
+  - Plantas: ceibas emergentes con raíces de tabla, ramas y lianas; árboles medianos; palmas (moriche y coco); plátano y heliconia; helechos y arbustos.
+  - Hojas pintadas por código con nervaduras y transparencia; sombras con la forma de las hojas, algo de luz que atraviesa las hojas y viento.
+  - Reemplaza a los árboles de bloques en la selva, el Pacífico, los Andes, la zona cafetera, el Caribe y los Llanos.
+- **Asentamientos** (`settlements.js`):
+  - Cada departamento rural tiene un caserío con el nombre de un municipio marcado por el conflicto: plaza con pila, iglesia (maloca en la Amazonía), escuela, puesto de salud, tienda, cancha, chiva, casas según la región (bahareque y teja, zinc, palafitos, palma), ropa colgada, letrero de bienvenida y, cuando aplica, una placa en memoria de las víctimas.
+  - Hay fincas dispersas con platanera y corral, y campamentos guerrilleros en el monte: cambuches con plástico, rancha, hamacas, trinchera y antena.
+  - Los caseríos tienen habitantes.
+- **Mapa más grande:** 300 × 300 m, antes 200 × 200 m.
+- **Operaciones en pueblos:** Toma de Granada (Antioquia, 2000), defendiendo el comando de Policía, y Ataque a Toribío (Cauca, 2011), una misión humanitaria de sacar heridos.
+- **Tu nombre en los diálogos:** el nombre que eliges aparece en las dos campañas. La voz omite el nombre, porque lo escribe el usuario, y el texto en pantalla sí lo muestra.
+- **Tu cara en el personaje:** en el creador eliges una foto y alineas ojos y boca con la guía. La cara se pinta sobre la cabeza 3D y el tono de piel se toma de la foto. La foto se queda solo en el dispositivo.
+- **Modo libre según el bando:**
+  - Los campesinos te hablan distinto si eres guerrillero o soldado.
+  - Al guerrillero, las patrullas le piden "¡Alto!": si sigue con el fusil en la mano, lo reconocen y lo persiguen.
+  - El soldado se cruza con patrullas amigas y hay presencia guerrillera hostil.
+  - La radio da avisos distintos para cada bando.

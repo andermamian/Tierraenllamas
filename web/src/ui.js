@@ -1,10 +1,10 @@
 // Interfaz: menús, creación de personaje, mapa, diálogos, HUD, resultados, códice y finales.
 import * as THREE from 'three';
-import { LEVELS, CHAPTERS, CHARACTERS, WEAPONS, FACTIONS, DIFFICULTIES, ENDINGS, ENDINGS_SOLDADO, BIOMES, OBJECTIVE_TEXT, OPERATIONS, OP_FACTIONS, ROLES, endingsFor } from './data.js';
+import { LEVELS, CHAPTERS, CHARACTERS, WEAPONS, FACTIONS, DIFFICULTIES, ENDINGS, ENDINGS_SOLDADO, BIOMES, OBJECTIVE_TEXT, OPERATIONS, OP_FACTIONS, ROLES, endingsFor, MUNICIPIOS } from './data.js';
 import { UNIFORMS } from './models.js';
 import { makeHuman, setHumanWeapon, animateHuman, makeWeapon, portraitDataURL } from './models.js';
 const ALL_ENDINGS = { ...ENDINGS, ...ENDINGS_SOLDADO };
-export function playerLook(save, role) { const U = UNIFORMS[ROLES[role || save.role || 'guerrillero'].uniform]; const l = save.look || {}; return { ...U, skin: l.skin ?? 0x8d5a3b, hair: l.hair ?? 0x1a1410, hat: (role || save.role) === 'soldado' && !['casco', 'gorra', 'boina'].includes(l.hat) ? U.hat : (l.hat ?? U.hat), hatColor: (role || save.role) === 'soldado' && !['casco', 'gorra', 'boina'].includes(l.hat) ? U.hatColor : (l.hatColor ?? U.hatColor), beard: !!l.beard, female: !!l.female, longHair: !!l.female }; }
+export function playerLook(save, role) { const U = UNIFORMS[ROLES[role || save.role || 'guerrillero'].uniform]; const l = save.look || {}; return { ...U, face: l.face || null, skin: l.skin ?? 0x8d5a3b, hair: l.hair ?? 0x1a1410, hat: (role || save.role) === 'soldado' && !['casco', 'gorra', 'boina'].includes(l.hat) ? U.hat : (l.hat ?? U.hat), hatColor: (role || save.role) === 'soldado' && !['casco', 'gorra', 'boina'].includes(l.hat) ? U.hatColor : (l.hatColor ?? U.hatColor), beard: !!l.beard, female: !!l.female, longHair: !!l.female }; }
 import * as SFX from './audio.js';
 import * as GORE from './gore.js';
 
@@ -73,10 +73,49 @@ export class UI {
     [['m', 'Hombre'], ['f', 'Mujer'], ['b', 'Barba']].forEach(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.dataset.k = k; b.onclick = () => { if (k === 'b') C.beard = !C.beard; else C.female = k === 'f'; if (C.female) C.beard = false; this.syncCreator(); }; body.appendChild(b); });
     this.diffButtons($('cDiff'), () => this.creatorDiff, (i) => this.creatorDiff = i);
     $('cBack').onclick = () => { this.creatorOpen = false; this.show('title'); };
+    // cara del jugador a partir de su foto
+    $('cFaceBtn').onclick = () => $('cFaceFile').click();
+    $('cFaceDel').onclick = () => { C.face = null; this.syncFace(); this.updateCreator(); };
+    $('cFaceFile').onchange = (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const img = new Image(); img.onload = () => this.openFaceCrop(img); img.src = URL.createObjectURL(f); e.target.value = ''; };
     $('cGo').onclick = () => {
       const name = $('cName').value.trim() || (C.role === 'soldado' ? 'Ríos' : 'Ceniza');
-      this.save.reset(true, C.role); this.save.started = true; this.save.name = name; this.save.look = { skin: C.skin, hair: C.hair, hat: C.hat, hatColor: C.hatColor, beard: C.beard, female: C.female }; this.save.difficulty = this.creatorDiff; this.save.persist();
+      this.save.reset(true, C.role); this.save.started = true; this.save.name = name; this.save.look = { skin: C.skin, hair: C.hair, hat: C.hat, hatColor: C.hatColor, beard: C.beard, female: C.female, face: C.face || null }; this.save.difficulty = this.creatorDiff; this.save.persist();
       this.creatorOpen = false; this.app.openMap(true);
+    };
+  }
+  syncFace() { const C = this.cr; $('cFaceImg').style.display = C.face ? '' : 'none'; if (C.face) $('cFaceImg').src = C.face; $('cFaceDel').style.display = C.face ? '' : 'none'; $('cFaceBtn').textContent = C.face ? '📷 Cambiar foto' : '📷 Usar mi foto'; }
+  // Recorte de la foto: el usuario alinea ojos y boca con la guía; se guarda una imagen de 256×320
+  openFaceCrop(img) {
+    const el = $('faceCrop'); el.style.display = 'flex'; const cv = $('fcCanvas'), x = cv.getContext('2d'); const W = cv.width, H = cv.height;
+    const st = { s: Math.min(W / img.width, H / img.height) * 1.3, rot: 0, ox: 0, oy: 0 }; $('fcZoom').value = 1; $('fcRot').value = 0; const base = st.s;
+    const EY = 0.38 * H, EX1 = 0.33 * W, EX2 = 0.67 * W, MY = EY + 0.94 * (EX2 - EX1);
+    const draw = (guides = true) => {
+      x.fillStyle = '#111'; x.fillRect(0, 0, W, H); x.save(); x.translate(W / 2 + st.ox, H / 2 + st.oy); x.rotate(st.rot); x.scale(st.s, st.s); x.drawImage(img, -img.width / 2, -img.height / 2); x.restore();
+      if (!guides) return;
+      x.save(); x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.rect(0, 0, W, H); x.ellipse(W / 2, H * 0.47, W * 0.36, H * 0.4, 0, 0, Math.PI * 2, true); x.fill('evenodd'); x.restore();
+      x.strokeStyle = '#ffb020'; x.lineWidth = 2; x.beginPath(); x.ellipse(W / 2, H * 0.47, W * 0.36, H * 0.4, 0, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = '#ffb020'; for (const ex of [EX1, EX2]) { x.beginPath(); x.arc(ex, EY, 5, 0, Math.PI * 2); x.fill(); }
+      x.beginPath(); x.moveTo(W * 0.4, MY); x.lineTo(W * 0.6, MY); x.stroke();
+    };
+    draw();
+    let drag = null; const pos = (e) => { const r = cv.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return [(t.clientX - r.left) * W / r.width, (t.clientY - r.top) * H / r.height]; };
+    cv.onpointerdown = (e) => { drag = pos(e); cv.setPointerCapture(e.pointerId); };
+    cv.onpointermove = (e) => { if (!drag) return; const p = pos(e); st.ox += p[0] - drag[0]; st.oy += p[1] - drag[1]; drag = p; draw(); };
+    cv.onpointerup = () => { drag = null; };
+    cv.onwheel = (e) => { e.preventDefault(); const z = Math.max(0.2, Math.min(4, +$('fcZoom').value * (e.deltaY < 0 ? 1.06 : 0.94))); $('fcZoom').value = z; st.s = base * z; draw(); };
+    $('fcZoom').oninput = (e) => { st.s = base * +e.target.value; draw(); };
+    $('fcRot').oninput = (e) => { st.rot = +e.target.value; draw(); };
+    const close = () => { el.style.display = 'none'; };
+    $('fcCancel').onclick = close;
+    $('fcOk').onclick = () => {
+      draw(false); const out = document.createElement('canvas'); out.width = 256; out.height = 320; out.getContext('2d').drawImage(cv, 0, 0, W, H, 0, 0, 256, 320);
+      // tono de piel: promedio de las mejillas
+      const d = out.getContext('2d').getImageData(60, 170, 136, 40).data; let r = 0, g = 0, b = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4) { const L = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; if (L > 40 && L < 235 && d[i] > d[i + 2]) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; } }
+      const C = this.cr; C.face = out.toDataURL('image/jpeg', 0.86);
+      if (n > 50) C.skin = (Math.round(r / n * 0.92) << 16) | (Math.round(g / n * 0.92) << 8) | Math.round(b / n * 0.92);
+      $('cSkin').querySelectorAll('button').forEach(x => x.classList.remove('sel'));
+      close(); this.syncFace(); this.updateCreator(); this.toast('Listo: tu cara quedó en tu personaje.', 3);
     };
   }
   syncCreator() {
@@ -128,6 +167,7 @@ export class UI {
     $('dcObj').innerHTML = `<b>Objetivo:</b> ${esc(OBJECTIVE_TEXT[L.obj.type]({ n: L.obj.n, t: L.obj.t, boss: L.obj.boss }))}`;
     const fx = [L.e, L.e2].filter(Boolean).map(e => `<span style="color:${FACTIONS[e[0]].css}">${FACTIONS[e[0]].name}</span>`).join(' y ');
     $('dcInfo').innerHTML = `Enemigos: ${fx}${L.unlock ? ` · Desbloquea: <b>${WEAPONS[L.unlock].name}</b>` : ''}${avail ? '' : '<br><b style="color:#e04a3a">Bloqueado:</b> completa la misión anterior.'}`;
+    { const M = MUNICIPIOS[code]; if (M) $('dcInfo').innerHTML += `<br>🏘️ Caserío: <b>${esc(M[0])}</b>${M[1] ? ` <span class="dim">· ${esc(M[1])}</span>` : ''}`; }
     $('dcStars').textContent = done ? '★'.repeat(done.stars) + '☆'.repeat(3 - done.stars) : '';
     $('dcPlay').disabled = !avail; $('dcPlay').textContent = done ? 'Repetir' : 'Jugar historia';
     const ops = OPERATIONS.filter(o => o.dept === code);
@@ -171,7 +211,7 @@ export class UI {
     return new Promise((res) => {
       const name = who === 'Ceniza' ? this.save.name : who;
       $('dlgWho').textContent = name; $('dlgImg').src = this.portrait(who); $('dlgOpts').innerHTML = ''; $('dlgTimer').style.width = '0';
-      const t = text.replace(/Ceniza/g, this.save.name);
+      const t = text.replace(/Ceniza|\{nombre\}/g, this.save.name);
       const el = $('dlgTxt'); el.textContent = ''; let i = 0; let done = false;
       SFX.playLine(who, text);
       const next = $('dlgNext'); next.style.display = '';
@@ -187,7 +227,7 @@ export class UI {
   ask(choice, L) {
     return new Promise((res) => {
       $('dlgWho').textContent = choice.who; $('dlgImg').src = this.portrait(choice.who);
-      $('dlgTxt').textContent = choice.text.replace(/Ceniza/g, this.save.name); $('dlgNext').style.display = 'none'; $('dialog').onclick = null;
+      $('dlgTxt').textContent = choice.text.replace(/Ceniza|\{nombre\}/g, this.save.name); $('dlgNext').style.display = 'none'; $('dialog').onclick = null;
       const box = $('dlgOpts'); box.innerHTML = '';
       const total = 30 * DIFFICULTIES[this.save.difficulty].decisionTime; let left = total; let finished = false;
       SFX.playLine(choice.who, choice.text);
@@ -385,7 +425,7 @@ export class UI {
   // ------------------------------------------------------------------ final
   async showEnding(id) {
     const EE = endingsFor(this.save.role); const E = EE[id]; const el = $('ending'); this.show('ending');
-    el.innerHTML = `<div class="dim" style="letter-spacing:.3em;text-transform:uppercase;font-size:12px">Final ${Object.keys(EE).indexOf(id) + 1} de ${Object.keys(EE).length} · ${esc(E.tone)}</div><h1 style="color:${E.color}">${esc(E.name)}</h1>` + E.text.map(p => `<p>${esc(p.replace(/Ceniza/g, this.save.name))}</p>`).join('') + `<div id="endBtns" style="margin-top:20px;opacity:0;transition:opacity 1s" class="row"><button id="eCodex">Ver diario</button><button class="primary" id="eMenu">Volver al menú</button></div><p class="dim" style="font-size:12px;margin-top:18px">Tierra en Llamas · Gracias por jugar. Hay 5 finales: tus decisiones cambian la historia.</p>`;
+    el.innerHTML = `<div class="dim" style="letter-spacing:.3em;text-transform:uppercase;font-size:12px">Final ${Object.keys(EE).indexOf(id) + 1} de ${Object.keys(EE).length} · ${esc(E.tone)}</div><h1 style="color:${E.color}">${esc(E.name)}</h1>` + E.text.map(p => `<p>${esc(p.replace(/Ceniza|\{nombre\}/g, this.save.name))}</p>`).join('') + `<div id="endBtns" style="margin-top:20px;opacity:0;transition:opacity 1s" class="row"><button id="eCodex">Ver diario</button><button class="primary" id="eMenu">Volver al menú</button></div><p class="dim" style="font-size:12px;margin-top:18px">Tierra en Llamas · Gracias por jugar. Hay 5 finales: tus decisiones cambian la historia.</p>`;
     const ps = el.querySelectorAll('p'); for (let i = 0; i < ps.length - 1; i++) { await new Promise(r => setTimeout(r, i ? 600 : 600)); ps[i].classList.add('on'); if (i < E.text.length) { const ok = await Promise.race([SFX.playLine('Narrador', E.text[i]), new Promise(r => setTimeout(() => r('t'), 20000))]); if (!ok) await new Promise(r => setTimeout(r, 2000)); } }
     ps[ps.length - 1].classList.add('on'); $('endBtns').style.opacity = 1;
     $('eMenu').onclick = () => { SFX.stopVoice(); this.app.openTitle(); }; $('eCodex').onclick = () => this.openCodex('diario');

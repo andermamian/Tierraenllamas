@@ -10,10 +10,19 @@ CAST={'Narrador':(dave,0,0.92,-1),'Ceniza':(ald,0,1.0,0),'JUGADOR_G':(ald,0,1.0,
 BARKV={'ejercito':[(ald,0,1.15,0),(dave,0,1.15,-2),(shar,0,1.15,2)],'guerrilla':[(ald,0,1.15,1),(dave,0,1.15,-3),(shar,0,1.15,0)],
  'paramilitar':[(shar,0,1.15,-2),(ald,0,1.15,-1),(dave,0,1.15,1)],'sicario':[(ald,0,1.2,2),(dave,0,1.2,0),(shar,0,1.2,3)],
  'policia':[(shar,0,1.1,0),(ald,0,1.1,-2)],'civil':[(claude,0,1.15,1),(dani,0,1.15,2),(ald,0,1.15,0),(shar,1,1.15,0)],
- 'jugador_g':[(ald,0,1.1,0)],'jugador_s':[(shar,0,1.1,1)]}
+ 'jugador_g':[(ald,0,1.1,0)],'jugador_s':[(shar,0,1.1,1)],
+ 'civil_g':[(ald,0,1.0,-2),(claude,0,1.0,0),(dani,0,1.0,-1),(dave,0,0.95,-3)],'civil_s':[(ald,0,1.0,-2),(claude,0,1.0,0),(dani,0,1.0,-1),(dave,0,0.95,-3)],
+ 'patrulla_g':[(shar,0,1.1,-1),(ald,0,1.1,-2)],'patrulla_s':[(shar,0,1.0,-1),(ald,0,1.0,-2)],'radio_g':[(dave,0,1.0,-3)],'radio_s':[(shar,0,1.0,-2)]}
 def norm(t):
     t=t.replace('“','').replace('”','').replace('"','').replace('Cnel.','Coronel').replace('Dra.','Doctora').replace('L. Ríos','Lucía Ríos').replace('L.R.','ele erre').replace('E. Vélez','Eduardo Vélez').replace('—',', ').replace('…','...')
-    t=re.sub(r'\(([^)]*)\)','',t); return t.strip()
+    t=re.sub(r'\(([^)]*)\)','',t)
+    # el nombre del jugador lo pone el usuario: la voz lo omite (el texto en pantalla sí lo muestra)
+    t=re.sub(r'¡\s*(?:Ceniza|\{nombre\})\s*!\s*','',t)
+    t=re.sub(r'(soldado|Soldadito|cabo|Cabo)\s+\{nombre\}',r'\1',t)
+    t=re.sub(r'\s*,?\s*“?(?:Ceniza|\{nombre\})”?\s*,?\s*',' ',t)
+    t=re.sub(r'\s+([,.!?…])',r'\1',t); t=re.sub(r'\s{2,}',' ',t).strip(' ,')
+    if t and t[0].islower(): t=t[0].upper()+t[1:]
+    return t.strip()
 def render(v, text, dst):
     name,sid,speed,semi=v; tmp='/tmp/vozgen/_t.wav'
     d=tts.gen(name, norm(text), sid, speed, tmp)

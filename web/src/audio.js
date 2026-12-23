@@ -277,20 +277,26 @@ export async function playLine(spk, text) {
 export function preloadLines(lines) { if (!ctx) return; loadVoiceIndex().then(() => { for (const [s, t] of lines) { const k = voiceKey(s, t); if (VIDX && VIDX[k]) getBuf(k, VIDX[k].b).catch(() => {}); } }); }
 // Grito de combate posicional: grupo de voces (ejercito, guerrilla, paramilitar, sicario, policia, civil, jugador_g/s), categoría
 const barkT = {};
-export async function playBark(group, cat, pos = null, who = 0) {
-  if (!ctx || audioSettings.voice <= 0 || !BARKS[group] || !BARKS[group][cat]) return;
-  const now = performance.now(), gk = group + cat; if (now - (barkT[gk] || 0) < 2500) return; barkT[gk] = now;
-  if (now - (barkT._any || 0) < 700) return; barkT._any = now;
-  if (!VIDX) await loadVoiceIndex();
+// Devuelve el texto elegido (para subtítulos) o null si no habló
+export function playBark(group, cat, pos = null, who = 0, force = false) {
+  if (!BARKS[group] || !BARKS[group][cat]) return null;
+  const now = performance.now(), gk = group + cat; if (!force && now - (barkT[gk] || 0) < 2500) return null; barkT[gk] = now;
+  if (!force && now - (barkT._any || 0) < 700) return null; barkT._any = now;
   const list = BARKS[group][cat]; const t = list[Math.floor(Math.random() * list.length)];
-  const k = voiceKey('BARK_' + group, t), e = VIDX && VIDX[k]; if (!e) return;
-  const v = (who >>> 0) % e.n;
-  try {
-    const buf = await getBuf(`${k}_${v}`, e.b);
-    const sp = spatial(pos, voiceBus, 70); if (sp.att < 0.02) return;
-    const g = ctx.createGain(); g.gain.value = 1.3 * sp.att; g.connect(sp.node);
-    const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = rnd(0.97, 1.05); s.connect(g); s.start();
-  } catch (err) {}
+  if (!ctx || audioSettings.voice <= 0) return t;
+  (async () => {
+    if (!VIDX) await loadVoiceIndex();
+    const k = voiceKey('BARK_' + group, t), e = VIDX && VIDX[k]; if (!e) return;
+    const v = (who >>> 0) % e.n;
+    try {
+      const buf = await getBuf(`${k}_${v}`, e.b);
+      const sp = spatial(pos, voiceBus, 70); if (sp.att < 0.02) return;
+      const g = ctx.createGain(); g.gain.value = 1.3 * sp.att; g.connect(sp.node);
+      if (e.fx === 'radio') sfxRadio();
+      const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = e.fx ? 1 : rnd(0.97, 1.05); s.connect(e.fx ? voiceChain(e.fx, g) : g); s.start(ctx.currentTime + (e.fx ? 0.12 : 0));
+    } catch (err) {}
+  })();
+  return t;
 }
 
 // ------------------------------------------------------------------ motor de vehículos (bucle)

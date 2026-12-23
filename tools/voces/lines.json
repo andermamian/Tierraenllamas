@@ -1771,9 +1771,9 @@
   "ctx": "g"
  },
  {
-  "key": "q2irnr",
+  "key": "yrjwt0",
   "spk": "Sargento Ortega",
-  "text": "Bienvenido al Batallón de Selva, muchacho. Aquí no hay héroes: hay soldados vivos y soldados muertos.",
+  "text": "Bienvenido al Batallón de Selva, soldado {nombre}. Aquí no hay héroes: hay soldados vivos y soldados muertos.",
   "fx": null,
   "ctx": "s"
  },
@@ -1855,9 +1855,9 @@
   "ctx": "s"
  },
  {
-  "key": "oovn4m",
+  "key": "mwrz1f",
   "spk": "Sargento Ortega",
-  "text": "Esto no lo vio nadie. Guárdelo. Si Vargas sabe que lo tenemos, estamos muertos.",
+  "text": "Esto no lo vio nadie, {nombre}. Guárdelo. Si Vargas sabe que lo tenemos, estamos muertos.",
   "fx": null,
   "ctx": "s"
  },
@@ -2100,9 +2100,9 @@
   "ctx": "s"
  },
  {
-  "key": "14ggvoj",
+  "key": "tkvw8e",
   "spk": "Capitana Restrepo",
-  "text": "Capitana Sofía Restrepo. Usted es el que encontró la orden de Vargas. Bien: ahora es mi problema también.",
+  "text": "Capitana Sofía Restrepo. Usted es {nombre}, el que encontró la orden de Vargas. Bien: ahora es mi problema también.",
   "fx": null,
   "ctx": "s"
  },
@@ -2408,9 +2408,9 @@
   "ctx": "s"
  },
  {
-  "key": "afqe63",
+  "key": "16uov3w",
   "spk": "Coronel Vargas",
-  "text": "Cabo, felicitaciones por su servicio. Lo espero en el valle de Cocora para condecorarlo.",
+  "text": "Cabo {nombre}, felicitaciones por su servicio. Lo espero en el valle de Cocora para condecorarlo.",
   "fx": "radio",
   "ctx": "s"
  },
@@ -2478,9 +2478,9 @@
   "ctx": "s"
  },
  {
-  "key": "prhzkl",
+  "key": "1kor7so",
   "spk": "Don Aurelio",
-  "text": "Soldadito... soy Aurelio. Usted me cae bien. Venga a Medellín, hablemos como gente decente.",
+  "text": "Soldadito {nombre}... soy Aurelio. Usted me cae bien. Venga a Medellín, hablemos como gente decente.",
   "fx": "radio",
   "ctx": "s"
  },
@@ -3185,9 +3185,9 @@
   "ctx": "s"
  },
  {
-  "key": "hsa4ho",
+  "key": "adk6a5",
   "spk": "Sargento Ortega",
-  "text": "¡Muchacho! Volví. Me sacaron de Bogotá por hacer preguntas. Los Halcones se reagrupan en Cúcuta.",
+  "text": "¡{nombre}! Volví. Me sacaron de Bogotá por hacer preguntas. Los Halcones se reagrupan en Cúcuta.",
   "fx": null,
   "ctx": "s"
  },
@@ -3241,9 +3241,9 @@
   "ctx": "s"
  },
  {
-  "key": "1jwy92s",
+  "key": "1pgiqnx",
   "spk": "Coronel Vargas",
-  "text": "Cabo, entrégueme el libro y le devuelvo su carrera.",
+  "text": "Cabo {nombre}, entrégueme el libro y le devuelvo su carrera.",
   "fx": "radio",
   "ctx": "s"
  },
@@ -3283,9 +3283,9 @@
   "ctx": "s"
  },
  {
-  "key": "omish7",
+  "key": "tcc3he",
   "spk": "Coronel Vargas",
-  "text": "Aquí nació la patria, cabo. Y aquí se muere su carrera.",
+  "text": "Aquí nació la patria, cabo {nombre}. Y aquí se muere su carrera.",
   "fx": null,
   "ctx": "s"
  },
@@ -3332,9 +3332,9 @@
   "ctx": "s"
  },
  {
-  "key": "1j66va4",
+  "key": "16ioxmd",
   "spk": "Buitre Salcedo",
-  "text": "¡Soldadito! La testigo está aquí. Venga por ella.",
+  "text": "¡Soldadito {nombre}! La testigo está aquí. Venga por ella.",
   "fx": "megafono",
   "ctx": "s"
  },
@@ -3346,9 +3346,9 @@
   "ctx": "s"
  },
  {
-  "key": "ihqhan",
+  "key": "1gvz4t6",
   "spk": "Lucía",
-  "text": "¿Usted es el soldado que me buscaba? Yo vi al Senador en la finca, dando la orden de quemar todo.",
+  "text": "¿Usted es {nombre}, el soldado que me buscaba? Yo vi al Senador en la finca, dando la orden de quemar todo.",
   "fx": null,
   "ctx": "s"
  },
@@ -3388,9 +3388,9 @@
   "ctx": "s"
  },
  {
-  "key": "14z2g7g",
+  "key": "10dcfir",
   "spk": "Capitana Restrepo",
-  "text": "Tenemos el libro, los documentos, a Lucía y a Vargas detenido.",
+  "text": "Tenemos el libro, los documentos, a Lucía y a Vargas detenido. Usted decide cómo termina esto, {nombre}.",
   "fx": null,
   "ctx": "s"
  },
@@ -3731,9 +3731,37 @@
   "ctx": "op"
  },
  {
+  "key": "w5ph22",
+  "spk": "Narrador",
+  "text": "Putumayo, 30 de agosto de 1996. Cae la noche y la base está siendo rodeada.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "7h7wg4",
+  "spk": "Narrador",
+  "text": "Recreación: eres parte de la patrulla de refuerzo. Rescata a los soldados heridos y llévalos a la lancha de evacuación.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
   "key": "n4z354",
   "spk": "Narrador",
   "text": "El Batallón de Contraguerrillas n.° 52 de la Brigada Móvil n.° 3 fue atacado por varias estructuras de las FARC cerca de la quebrada El Billar. Es recordada como una de las mayores derrotas militares del Ejército. Los análisis posteriores señalaron falta de apoyo aéreo, de inteligencia y de material de guerra.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "18jsggh",
+  "spk": "Narrador",
+  "text": "Caquetá, marzo de 1998. El batallón está rodeado en la selva, sin apoyo aéreo.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "12hxvew",
+  "spk": "Narrador",
+  "text": "Recreación: abre paso con tu escuadra hasta el punto de extracción.",
   "fx": null,
   "ctx": "op"
  },
@@ -3745,9 +3773,37 @@
   "ctx": "op"
  },
  {
+  "key": "oj6sav",
+  "spk": "Narrador",
+  "text": "Guaviare, 2 de julio de 2008. Llegas en un helicóptero pintado de blanco, con chaleco de “misión humanitaria”.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "tmtt44",
+  "spk": "Narrador",
+  "text": "Recreación de sigilo: nadie debe descubrir el engaño. Si disparas, la operación fracasa. Guía a los secuestrados hasta el helicóptero.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
   "key": "2ufwsf",
   "spk": "Narrador",
   "text": "Antes del amanecer, cerca de 1.500 guerrilleros de las FARC atacaron Mitú con fusiles y cilindros bomba. Unos 120 policías resistieron en su estación hasta quedarse sin munición. El Ejército retomó la ciudad días después en la llamada Operación Vuelo de Ángel.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "1mt6q1",
+  "spk": "Narrador",
+  "text": "Mitú, 1 de noviembre de 1998, 4:30 a. m. Las primeras explosiones despiertan al pueblo.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "eu03ju",
+  "spk": "Narrador",
+  "text": "Recreación: resiste con los policías en la estación hasta que llegue el Ejército. Protege a los civiles.",
   "fx": null,
   "ctx": "op"
  },
@@ -3759,9 +3815,37 @@
   "ctx": "op"
  },
  {
+  "key": "j4oiyy",
+  "spk": "Narrador",
+  "text": "Cerro Patascoy, 21 de diciembre de 1997, 2 de la madrugada. Frío, niebla y un estallido.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "q2g39z",
+  "spk": "Narrador",
+  "text": "Recreación: defiende la estación de comunicaciones hasta el amanecer.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
   "key": "1vixotl",
   "spk": "Narrador",
   "text": "Ofensiva de más de 8.000 militares para recuperar municipios de Cundinamarca disputados entre las FARC y las AUC, y frenar el cerco que la guerrilla montaba alrededor de Bogotá. Los soldados avanzaron entre campos minados.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "1oo8kgf",
+  "spk": "Narrador",
+  "text": "Cundinamarca, 2003. El campo está sembrado de minas y dos grupos armados se disputan las veredas.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "1mjsycu",
+  "spk": "Narrador",
+  "text": "Recreación: desactiva las minas para abrir el paso a los campesinos y a tu batallón.",
   "fx": null,
   "ctx": "op"
  },
@@ -3773,6 +3857,20 @@
   "ctx": "op"
  },
  {
+  "key": "1vaxk9g",
+  "spk": "Narrador",
+  "text": "La Macarena, septiembre de 2010. Primero vienen los aviones. Después, tú.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "2fw71d",
+  "spk": "Narrador",
+  "text": "Recreación: tras el bombardeo, asegura el campamento con tu escuadra de fuerzas especiales.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
   "key": "1luw96t",
   "spk": "Narrador",
   "text": "Tras meses de persecución por Tolima, Huila, Valle y Cauca, Ejército, Fuerza Aérea y Policía cercaron al máximo jefe de las FARC en las montañas de Suárez. Las tropas descendieron de helicópteros en menos de un minuto y combatieron durante horas.",
@@ -3780,9 +3878,79 @@
   "ctx": "op"
  },
  {
+  "key": "b9nkd0",
+  "spk": "Narrador",
+  "text": "Suárez, Cauca, noviembre de 2011. Los helicópteros te dejan en una ladera cubierta de niebla.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "1js60xe",
+  "spk": "Narrador",
+  "text": "Recreación: persigue a la columna guerrillera y captura o neutraliza a su comandante.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
   "key": "1t5gfmq",
   "spk": "Narrador",
   "text": "Durante combates entre las FARC y paramilitares de las AUC dentro del pueblo, cientos de habitantes se refugiaron en la iglesia de San Pablo Apóstol. Un cilindro bomba lanzado por las FARC cayó dentro de la iglesia.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "14ypeou",
+  "spk": "Narrador",
+  "text": "Bojayá, 2002. Dos grupos armados combaten en medio de las casas. La gente no tiene a dónde huir.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "1bpzesf",
+  "spk": "Narrador",
+  "text": "Misión humanitaria inspirada en los hechos: guía a los habitantes lejos del fuego cruzado, hasta las lanchas.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "7v99mn",
+  "spk": "Narrador",
+  "text": "Un mes después de una masacre paramilitar que dejó una veintena de muertos en el pueblo, cientos de guerrilleros de las FARC entraron a Granada. Hicieron estallar un carro bomba con unos 400 kilos de explosivos frente al comando de Policía, donde un puñado de agentes resistió durante horas.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "1qziha2",
+  "spk": "Narrador",
+  "text": "Granada, Antioquia, 6 de diciembre de 2000. El pueblo todavía llora a los muertos de noviembre cuando se oyen los primeros disparos.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "14dt8k7",
+  "spk": "Narrador",
+  "text": "Recreación: resiste con los policías del comando y ayuda a que los civiles se resguarden. No hay que ganar: hay que sobrevivir.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "1f7l7aq",
+  "spk": "Narrador",
+  "text": "Era sábado de mercado. Hacia las diez y media de la mañana una chiva cargada de explosivos estalló frente a la estación de Policía de Toribío, municipio nasa del norte del Cauca. Ese mismo día hubo ataques en Corinto, Caldono, Jambaló y otros municipios cercanos.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "fvm3h1",
+  "spk": "Narrador",
+  "text": "Toribío, Cauca, 9 de julio de 2011, día de mercado. Una explosión sacude el centro del pueblo.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "1ey561w",
+  "spk": "Narrador",
+  "text": "Misión humanitaria inspirada en los hechos: busca a los heridos entre los escombros y llévalos al puesto de salud mientras siguen los hostigamientos.",
   "fx": null,
   "ctx": "op"
  },
@@ -4519,6 +4687,174 @@
   "spk": "BARK_civil",
   "text": "Sáqueme de aquí, por favor.",
   "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "aqntsa",
+  "spk": "BARK_civil_g",
+  "text": "Buenas, compa. Aquí no queremos problemas.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "x97d99",
+  "spk": "BARK_civil_g",
+  "text": "Por aquí pasó el Ejército esta mañana. Tenga cuidado.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1ep7w8t",
+  "spk": "BARK_civil_g",
+  "text": "Mi muchacho se fue para el monte hace dos años... ¿usted no lo ha visto?",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1innt83",
+  "spk": "BARK_civil_g",
+  "text": "Aquí uno no ve, no oye y no habla, ¿me entiende?",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "cm02no",
+  "spk": "BARK_civil_g",
+  "text": "Lleve agua, que la trocha está larga.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "bea4si",
+  "spk": "BARK_civil_s",
+  "text": "Buenos días, mi soldado.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "9ppebd",
+  "spk": "BARK_civil_s",
+  "text": "Anoche vimos gente armada por la vereda de arriba.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1c4kk4y",
+  "spk": "BARK_civil_s",
+  "text": "Aquí la gente tiene miedo de hablar, ¿sabe?",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "hd4k2l",
+  "spk": "BARK_civil_s",
+  "text": "Que Dios los acompañe, muchachos.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "p75jsq",
+  "spk": "BARK_civil_s",
+  "text": "Ojalá esta vez sí se queden, que cuando se van vuelven los otros.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "13bjhdj",
+  "spk": "BARK_patrulla_g",
+  "text": "¡Alto! ¡Suelte el arma y ponga las manos donde las vea!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "re3zkm",
+  "spk": "BARK_patrulla_g",
+  "text": "¡Quieto ahí! ¿Usted de dónde es? ¡Muestre la cédula!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "4b5d1l",
+  "spk": "BARK_patrulla_s",
+  "text": "¿Todo en orden, mi cabo?",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "81qjso",
+  "spk": "BARK_patrulla_s",
+  "text": "Sin novedad en el sector.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "111w3j7",
+  "spk": "BARK_patrulla_s",
+  "text": "Nos reportaron movimientos por el río.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "dv7onn",
+  "spk": "BARK_patrulla_s",
+  "text": "Cuídese, que por aquí ponen minas.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1qqbj6s",
+  "spk": "BARK_radio_g",
+  "text": "Camaradas, el Ejército entró por la quebrada. Muévanse al punto dos.",
+  "fx": "radio",
+  "ctx": "bark"
+ },
+ {
+  "key": "yavlif",
+  "spk": "BARK_radio_g",
+  "text": "Atención: avión fantasma sobrevolando. Apaguen todo.",
+  "fx": "radio",
+  "ctx": "bark"
+ },
+ {
+  "key": "1bnhijm",
+  "spk": "BARK_radio_g",
+  "text": "El comandante pide que nadie baje al pueblo hoy.",
+  "fx": "radio",
+  "ctx": "bark"
+ },
+ {
+  "key": "yovsvd",
+  "spk": "BARK_radio_g",
+  "text": "Hay retén en la carretera. No pasen por ahí.",
+  "fx": "radio",
+  "ctx": "bark"
+ },
+ {
+  "key": "143llyp",
+  "spk": "BARK_radio_s",
+  "text": "Atención unidades: posible presencia de grupo armado en el sector norte.",
+  "fx": "radio",
+  "ctx": "bark"
+ },
+ {
+  "key": "179nn1f",
+  "spk": "BARK_radio_s",
+  "text": "Base a patrulla: reporten novedad cada treinta minutos.",
+  "fx": "radio",
+  "ctx": "bark"
+ },
+ {
+  "key": "by4twc",
+  "spk": "BARK_radio_s",
+  "text": "Cuidado con campo minado cerca de la escuela.",
+  "fx": "radio",
+  "ctx": "bark"
+ },
+ {
+  "key": "1m653kg",
+  "spk": "BARK_radio_s",
+  "text": "Se escucharon disparos hacia el río. Verifiquen.",
+  "fx": "radio",
   "ctx": "bark"
  },
  {

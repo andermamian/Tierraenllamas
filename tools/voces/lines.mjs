@@ -15,7 +15,7 @@ for (const [camp, levels] of [['g', D.levelsFor('guerrillero')], ['s', D.levelsF
   }
 }
 for (const E of [D.ENDINGS, D.ENDINGS_SOLDADO]) for (const e of Object.values(E)) e.text.forEach(t => add('Narrador', t, 'fin'));
-for (const o of D.OPERATIONS) { add('Narrador', o.summary, 'op'); const G = o.game || {}; (G.brief || []).forEach(x => Array.isArray(x) ? add(x[0], x[1], 'op') : null); }
+for (const o of D.OPERATIONS) { add('Narrador', o.summary, 'op'); const G = o.game || {}; [...(G.brief || []), ...(G.intro || [])].forEach(x => Array.isArray(x) ? add(x[0], x[1], 'op') : null); }
 for (const [grp, cats] of Object.entries(BARKS)) for (const [cat, list] of Object.entries(cats)) list.forEach((t, i) => add('BARK_' + grp, t, 'bark'));
 const arr = [...out.values()];
 const fs = await import('fs'); fs.writeFileSync('/tmp/vozgen/lines.json', JSON.stringify(arr, null, 1));
