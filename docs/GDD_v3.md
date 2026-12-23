@@ -243,3 +243,32 @@ Todos los personajes usan una malla humana con esqueleto (`web/src/humans.js`):
   - Páramo y desierto: viento en ráfagas.
   - Ríos, lluvia y tormenta.
 - **Ajustes:** volumen de efectos, música y voces por separado.
+
+## Estilo Call of Duty y GTA (v7)
+**Muertes y heridas realistas**
+- **Muertes:** el cuerpo cae según de dónde vino el disparo: hacia atrás, de frente, de rodillas, de lado o se desploma con un tiro en la cabeza. Las piernas se doblan y los brazos quedan flojos. El arma cae junto al cuerpo y debajo se forma un charco de sangre que crece.
+- **Impactos:** cada impacto hace que el cuerpo se sacuda y deja salpicaduras de sangre en el suelo.
+- **Heridos:** un enemigo herido de gravedad cae sentado, se tapa la herida, se arrastra y pide ayuda.
+  - Si lo auxilias con un torniquete, gana Humanidad.
+  - Si lo rematas, pierde Humanidad.
+  - Si nadie lo ayuda, se desangra.
+- **Tus heridas:** puedes sangrar (pierdes vida hasta vendarte con el botiquín) y un tiro en la pierna te hace cojear. La pantalla se mancha de sangre y con poca vida se oye el latido.
+
+**Primera persona (estilo CoD)**
+- Brazos con la manga del uniforme: guantes tácticos para el soldado, manos desnudas para el guerrillero.
+- Apuntar con la mira (ADS); el arma se balancea, tiene inercia, retroceso, animación de recarga y baja al correr.
+- Tecla V o botón 👁 para cambiar entre primera y tercera persona.
+
+**Controles de celular (estilo CoD Mobile)**
+- Disparo a ambos lados, mira, agacharse, saltar, recargar, granada, machete, usar, cambiar arma y cambiar vista.
+- Disparo automático opcional. Pantalla completa y horizontal.
+
+**App instalable (PWA):** manifest, íconos y service worker; funciona sin internet una vez instalada.
+  - Para instalarla en Android se necesita HTTPS, por ejemplo con GitHub Pages.
+
+**Estilo GTA**
+- **Vehículos:** camioneta 4x4, moto y lancha. Física arcade sobre el relieve, freno de mano, choques y daño; explotan al destruirse.
+  - Puedes atropellar gente.
+  - Cámara de persecución y sonido del motor con marchas.
+- **Modo libre** (🚙 en cada departamento): sin misión, con más civiles, patrullas y vehículos.
+- **Estrellas de búsqueda (1 a 5)** por delitos. Primero llega la Policía y, con 3 estrellas o más, el Ejército. Escondido unos 16 segundos bajas una estrella.

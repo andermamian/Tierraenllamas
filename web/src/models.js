@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { REG, WREG, humanMaterial, weaponMaterial } from './textures.js';
-import { REAL, makeRealHuman, realAnimate, realSetWeapon, realPortrait } from './humans.js';
-export { REAL };
+import { REAL, makeRealHuman, realAnimate, realSetWeapon, realPortrait, realHit } from './humans.js';
+export { REAL, realHit };
 
 export let QUALITY = 1;
 export let VC_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });

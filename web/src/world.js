@@ -265,7 +265,7 @@ export function buildLevel(scene, level, quality = 1, renderer = null) {
   }
 
   // ------------------------------------------------------------------ puestos (cobertura)
-  const tentCol = { FuerzaNacional: 0x3a4a3a, Halcones: 0x4a4a4a, CartelDelNorte: 0x6a5a40, FrenteAmazonico: 0x3a4a2a }[level.e[0]] || 0x4a4a3a;
+  const tentCol = { FuerzaNacional: 0x3a4a3a, Halcones: 0x4a4a4a, CartelDelNorte: 0x6a5a40, FrenteAmazonico: 0x3a4a2a }[(level.e || [])[0]] || 0x4a4a3a;
   for (const o of W.outposts) {
     const k = 3 + Math.floor(r() * 3);
     for (let i = 0; i < k; i++) {

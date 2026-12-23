@@ -238,7 +238,7 @@ export function makeRealHuman(look = {}) {
   const kind = 'hombre';
   const T = TPL[kind];
   const model = SkeletonUtils.clone(T.root);
-  const root = new THREE.Group(); root.add(model);
+  const root = new THREE.Group(); const fall = new THREE.Group(); root.add(fall); fall.add(model);
   const sc = (L.heavy ? 1.03 : L.slim ? 0.98 : 1) * (L.female ? 1.66 / T.height : 1.78 / T.height);
   model.scale.setScalar(sc); if (L.heavy) model.scale.x *= 1.12, model.scale.z *= 1.12; if (L.female) model.scale.x *= 0.9, model.scale.z *= 0.92;
   model.rotation.y = Math.PI; // los modelos miran a +Z; el juego usa -Z como frente
@@ -249,7 +249,7 @@ export function makeRealHuman(look = {}) {
   const mixer = new THREE.AnimationMixer(model);
   const actions = {}; for (const k in T.clips) { actions[k] = mixer.clipAction(T.clips[k]); actions[k].play(); actions[k].setEffectiveWeight(k === 'Idle' ? 1 : 0); }
   const u = root.userData;
-  Object.assign(u, { real: true, mixer, actions, bones, model, anim: 0, weights: { Idle: 1, Walk: 0, Run: 0 }, phase: Math.random() });
+  Object.assign(u, { real: true, mixer, actions, bones, model, fall, anim: 0, weights: { Idle: 1, Walk: 0, Run: 0 }, phase: Math.random() });
   // accesorios
   if (bones.Head) {
     const g = attach(bones.Head, root); u.hat = g;
@@ -318,6 +318,10 @@ export function realSetWeapon(h, id, makeWeapon) {
 const AX = V(), UP = new THREE.Vector3(0, 1, 0);
 export function realAnimate(h, dt, speed, pose, aimPitch = 0) {
   const u = h.userData, B = u.bones;
+  if (pose === 'dead') return realDeath(h, dt);
+  if (u.death) { u.death = null; u.fall.rotation.set(0, 0, 0); u.fall.position.set(0, 0, 0); }
+  if (pose === 'wounded' || pose === 'crawl') return realWounded(h, dt, speed, pose);
+  if (u.woundBase) { u.woundBase = null; u.model.position.y = 0; if (u.weapon) u.weapon.visible = true; }
   const run = pose === 'run', crouch = pose === 'crouch' || pose === 'kneel' || pose === 'cower';
   // mezcla de clips
   const want = { Idle: 0, Walk: 0, Run: 0 };
@@ -336,11 +340,12 @@ export function realAnimate(h, dt, speed, pose, aimPitch = 0) {
   if (crouch) {
     mdl.position.y = pose === 'kneel' ? -0.45 : -0.38;
     if (B.LeftUpLeg) {
-      rotWorld(B.LeftUpLeg, right, pose === 'kneel' ? -1.5 : -1.25); rotWorld(B.LeftLeg, right, pose === 'kneel' ? 1.5 : 1.95);
-      rotWorld(B.RightUpLeg, right, pose === 'kneel' ? 0.1 : -1.0); rotWorld(B.RightLeg, right, pose === 'kneel' ? 1.5 : 1.75);
+      rotWorld(B.LeftUpLeg, right, pose === 'kneel' ? 1.5 : 1.25); rotWorld(B.LeftLeg, right, pose === 'kneel' ? -1.5 : -1.95);
+      rotWorld(B.RightUpLeg, right, pose === 'kneel' ? -0.1 : 1.0); rotWorld(B.RightLeg, right, pose === 'kneel' ? -1.5 : -1.75);
       if (B.Spine) rotWorld(B.Spine, right, -0.2);
     }
   } else mdl.position.y = 0;
+  if (u.flinch > 0) { u.flinch = Math.max(0, u.flinch - dt * 4); if (B.Spine1) rotWorld(B.Spine1, right, -u.flinch * 0.45); if (B.Head) rotWorld(B.Head, right, -u.flinch * 0.5); }
   const w = u.weaponId;
   if (u.weapon) u.weapon.visible = pose !== 'surrender';
   if (far) { if (u.weapon && w !== 'machete') { u.mount.position.y = u.chestY - 0.1; u.mount.rotation.set(-0.5, 0.5, 0); } return; }
@@ -386,4 +391,89 @@ export function realPortrait(look, name) {
     pr.r.render(pr.scene, pr.cam); const url = pr.r.domElement.toDataURL('image/jpeg', 0.85); pr.scene.remove(h);
     pr.cache.set(key, url); return url;
   } catch (e) { return null; }
+}
+
+// ------------------------------------------------------------------ heridas y muertes
+// Pose base congelada (reposo) para construir encima las poses procedurales
+function freezeBase(h) {
+  const u = h.userData;
+  for (const k in u.actions) u.actions[k].setEffectiveWeight(k === 'Idle' ? 1 : 0);
+  u.weights = { Idle: 1, Walk: 0, Run: 0 };
+  u.mixer.update(0.0001); u.model.position.y = 0;
+  const base = new Map(); u.model.traverse(o => { if (o.isBone) base.set(o, o.quaternion.clone()); }); return base;
+}
+function restore(base) { for (const [b, q] of base) b.quaternion.copy(q); }
+const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x; // caída con aceleración (gravedad)
+const smooth = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+const AXR = V(), AXF = V(), AXU = new THREE.Vector3(0, 1, 0);
+export function realHit(h, dir) { const u = h.userData; if (!u || !u.real) return; u.flinch = Math.min(1, (u.flinch || 0) + 0.7); }
+// Muerte: el cuerpo se desploma según de dónde vino el disparo (atrás, adelante, de rodillas, de lado)
+function realDeath(h, dt) {
+  const u = h.userData, B = u.bones, F = u.fall;
+  if (!u.death) {
+    const kinds = ['back', 'front', 'knees', 'side'];
+    u.death = { t: 0, kind: u.deathKind || kinds[Math.floor(Math.random() * kinds.length)], side: Math.random() < 0.5 ? -1 : 1, base: freezeBase(h), arm: Math.random(), head: (Math.random() - 0.5) * 1.2, legL: Math.random(), legR: Math.random() };
+    if (u.weapon && u.weaponId !== 'machete') u.weapon.visible = false;
+    u.flinch = 0;
+  }
+  const D = u.death; D.t += dt; const t = D.t;
+  if (t > 4 && D.settled) return; // ya está en el suelo
+  restore(D.base);
+  const kneel = D.kind === 'knees' ? smooth(t / 0.45) : 0;
+  const tf = D.kind === 'knees' ? t - 0.4 : D.kind === 'drop' ? t - 0.05 : t;
+  const dur = D.kind === 'front' || D.kind === 'knees' ? 0.85 : 0.8;
+  let th = (Math.PI / 2) * ease(tf / dur);
+  if (tf > dur) th = Math.PI / 2 - 0.06 * Math.exp(-(tf - dur) * 6) * Math.abs(Math.sin((tf - dur) * 18)); // rebote al tocar el suelo
+  const lay = Math.min(1, th / (Math.PI / 2));
+  // rodillas que ceden al inicio de la caída
+  const buckle = Math.sin(Math.min(1, tf / dur) * Math.PI) * 0.9 + kneel * 1.2;
+  F.rotation.set(0, 0, 0); F.position.set(0, 0, 0);
+  if (D.kind === 'back') { F.rotation.x = th; F.position.z = 0.25 * lay; }
+  else if (D.kind === 'front' || D.kind === 'knees' || D.kind === 'drop') { F.rotation.x = -th * (D.kind === 'drop' ? 0.95 : 1); F.position.z = -0.2 * lay - kneel * 0.15; }
+  else { F.rotation.z = th * D.side; F.position.x = 0.2 * lay * D.side; }
+  F.position.y = 0.11 * lay - kneel * 0.48 * (1 - lay);
+  h.updateMatrixWorld(true);
+  const q = h.getWorldQuaternion(tq1).clone().multiply(F.quaternion);
+  AXR.set(1, 0, 0).applyQuaternion(q); AXF.set(0, 0, 1).applyQuaternion(q); const up = V().set(0, 1, 0).applyQuaternion(q);
+  // piernas: se doblan mientras cae y quedan algo flexionadas
+  if (B.LeftUpLeg) {
+    const settleL = 0.25 + D.legL * 0.45, settleR = 0.15 + D.legR * 0.5;
+    const bl = Math.max(buckle, lay * settleL), br = Math.max(buckle * 0.8, lay * settleR);
+    rotWorld(B.LeftUpLeg, AXR, bl * 0.9); rotWorld(B.LeftLeg, AXR, -bl * 1.4);
+    rotWorld(B.RightUpLeg, AXR, br * 0.9); rotWorld(B.RightLeg, AXR, -br * 1.4);
+  }
+  // torso y cabeza flojos
+  if (B.Spine1) rotWorld(B.Spine1, AXR, (D.kind === 'back' ? 0.25 : -0.3) * lay);
+  if (B.Neck) rotWorld(B.Neck, up, D.head * lay);
+  if (B.Head) rotWorld(B.Head, AXR, (D.kind === 'back' ? 0.35 : -0.2) * lay);
+  // brazos abiertos al caer
+  for (const [s, sg] of [['Left', -1], ['Right', 1]]) {
+    const a = B[s + 'Arm'], fa = B[s + 'ForeArm']; if (!a) continue;
+    const spread = (0.6 + (s === 'Left' ? D.arm : 1 - D.arm) * 0.9) * lay;
+    rotWorld(a, AXF, sg * spread * (D.kind === 'front' ? 0.6 : 1));
+    if (D.kind === 'front' || D.kind === 'knees') rotWorld(a, AXR, -0.9 * lay);
+    rotWorld(fa, up, sg * 0.5 * lay);
+  }
+  if (t > 1.6) D.settled = true;
+}
+// Herido en el suelo: sentado, una mano en la herida y la otra apoyada; se arrastra hacia atrás
+function realWounded(h, dt, speed, pose) {
+  const u = h.userData, B = u.bones;
+  if (!u.woundBase) { u.woundBase = freezeBase(h); if (u.weapon) u.weapon.visible = false; }
+  u.wt = (u.wt || 0) + dt * (speed > 0.05 ? 6 : 1.2);
+  restore(u.woundBase);
+  const mdl = u.model; mdl.position.y = -0.8 + Math.sin(u.wt) * (speed > 0.05 ? 0.03 : 0.005);
+  h.updateMatrixWorld(true);
+  const right = AXR.set(1, 0, 0).applyQuaternion(h.getWorldQuaternion(tq1));
+  if (B.LeftUpLeg) {
+    const k = speed > 0.05 ? Math.sin(u.wt) * 0.35 : 0;
+    rotWorld(B.LeftUpLeg, right, 1.45 + k); rotWorld(B.LeftLeg, right, -0.35 - k * 0.8);
+    rotWorld(B.RightUpLeg, right, 1.3 - k); rotWorld(B.RightLeg, right, -0.9 + k * 0.8);
+  }
+  if (B.Spine) rotWorld(B.Spine, right, 0.4 + Math.sin(u.wt * 0.7) * 0.03);
+  if (B.Head) rotWorld(B.Head, right, -0.35);
+  h.updateMatrixWorld(true);
+  const belly = B.Spine ? B.Spine.getWorldPosition(V()).add(V().set(0, 0, -0.16).applyQuaternion(tq1)) : null;
+  if (belly && B.RightArm) solveIK(B.RightArm, B.RightForeArm, B.RightHand, belly, h.localToWorld(V().set(0.6, 0.4, -0.2)));
+  if (B.LeftArm) solveIK(B.LeftArm, B.LeftForeArm, B.LeftHand, h.localToWorld(V().set(-0.32, 0.05, 0.38)), h.localToWorld(V().set(-0.6, 0.6, 0.6)));
 }

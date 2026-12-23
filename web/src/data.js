@@ -112,6 +112,7 @@ export const BIOMES = {
 };
 
 export const OBJECTIVE_TEXT = {
+  libre:      (o) => `Modo libre: recorre el departamento, maneja y explora. Si cometes delitos, la ley te buscará`,
   eliminar:   (o) => `Neutraliza a todos los hostiles`,
   rescatar:   (o) => o.n === 1 ? 'Libera a Lucía (USAR) y llévala a la extracción' : `Libera a ${o.n} rehenes (USAR) y llévalos a la extracción`,
   sabotaje:   (o) => `Sabotea ${o.n} objetivos (mantén USAR)`,

@@ -292,3 +292,29 @@ export async function playBark(group, cat, pos = null, who = 0) {
     const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = rnd(0.97, 1.05); s.connect(g); s.start();
   } catch (err) {}
 }
+
+// ------------------------------------------------------------------ motor de vehículos (bucle)
+let eng = null;
+export function engineLoop(kind, speed = 0, throttle = 0, on = true) {
+  if (!ctx) return;
+  if (!on) { if (eng) { const e = eng; eng = null; e.g.gain.setTargetAtTime(0, ctx.currentTime, 0.15); setTimeout(() => { try { e.o1.stop(); e.o2.stop(); e.n.stop(); } catch (er) {} }, 800); } return; }
+  if (!eng || eng.kind !== kind) {
+    if (eng) engineLoop(null, 0, 0, false);
+    const o1 = ctx.createOscillator(); o1.type = 'sawtooth'; const o2 = ctx.createOscillator(); o2.type = 'square';
+    const n = ctx.createBufferSource(); n.buffer = noiseBuf; n.loop = true; const nf = ctx.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 900; nf.Q.value = 0.8; const ng = ctx.createGain(); ng.gain.value = 0.05;
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 600; f.Q.value = 3;
+    const g = ctx.createGain(); g.gain.value = 0; const g2 = ctx.createGain(); g2.gain.value = 0.35;
+    o1.connect(f); o2.connect(g2); g2.connect(f); n.connect(nf); nf.connect(ng); ng.connect(f); f.connect(g); g.connect(sfxBus);
+    o1.start(); o2.start(); n.start(); eng = { kind, o1, o2, n, f, g, ng };
+  }
+  const base = kind === 'moto' ? 70 : kind === 'lancha' ? 45 : 38, mul = kind === 'moto' ? 5.5 : kind === 'lancha' ? 3 : 3.6;
+  const gear = kind === 'camioneta' ? (speed % 7) / 7 : (speed % 9) / 9; // cambios simulados
+  const f0 = base + gear * mul * 10 + speed * mul * 0.4 + Math.max(0, throttle) * 12;
+  const t = ctx.currentTime;
+  eng.o1.frequency.setTargetAtTime(f0, t, 0.05); eng.o2.frequency.setTargetAtTime(f0 * 0.5, t, 0.05);
+  eng.f.frequency.setTargetAtTime(400 + f0 * 6 + Math.max(0, throttle) * 600, t, 0.08);
+  eng.ng.gain.setTargetAtTime(kind === 'lancha' ? 0.12 : 0.03 + speed * 0.002, t, 0.1);
+  eng.g.gain.setTargetAtTime(0.09 + Math.max(0, throttle) * 0.06, t, 0.1);
+}
+export function sfxCrash(power = 1) { if (!ctx) return; noise(0.35, 'lowpass', 900, 0.8, Math.min(1, 0.3 + power * 0.04), 0.002); noise(0.25, 'bandpass', 2600, 1.5, 0.15, 0.002, sfxBus, 0.03); for (let i = 0; i < 4; i++) tone(rnd(1800, 3500), 0.12, 'triangle', 0.03, null, sfxBus, rnd(0.05, 0.3)); }
+export function sfxDoor() { noise(0.08, 'lowpass', 600, 1, 0.3, 0.002); noise(0.04, 'bandpass', 1800, 2, 0.15, 0.001, sfxBus, 0.05); }

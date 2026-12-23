@@ -2,6 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0e0c">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0e1418">
 <meta name="mobile-web-app-capable" content="yes">
@@ -200,6 +205,7 @@ body.touch #marker span { font-size:10px; }
     <button class="primary" id="btnContinue">Continuar campaña</button>
     <button id="btnNew">Nueva partida</button>
     <button id="btnCodex">Códice: personajes, armas, facciones</button>
+    <button id="btnInstall" style="display:none">📲 Instalar en el celular (Android)</button>
     <button id="btnControls">Controles</button>
     <button id="btnSettings">Ajustes</button>
   </div>
@@ -249,7 +255,7 @@ body.touch #marker span { font-size:10px; }
     <div id="dcOps"></div>
     <div class="row" style="margin-top:12px; justify-content:space-between">
       <span class="stars" id="dcStars"></span>
-      <div class="row"><button id="dcClose">Cerrar</button><button class="primary" id="dcPlay">Jugar</button></div>
+      <div class="row"><button id="dcClose">Cerrar</button><button id="dcFree" title="Recorre el departamento libremente, maneja vehículos; si cometes delitos te busca la ley">🚙 Modo libre</button><button class="primary" id="dcPlay">Jugar</button></div>
     </div>
   </div>
 </div>
@@ -271,7 +277,7 @@ body.touch #marker span { font-size:10px; }
 
 <!-- HUD -->
 <div id="hud">
-  <div id="dmg"></div><div id="dmgdir"></div><div id="scope"></div>
+  <div id="bloodScr" style="position:fixed;inset:0;pointer-events:none;opacity:0;background-size:100% 100%;transition:opacity .12s;z-index:2"></div><div id="wanted" style="position:fixed;top:56px;left:50%;transform:translateX(-50%);font-size:26px;letter-spacing:4px;color:#ffd23a;text-shadow:0 0 6px #000,0 2px 3px #000;pointer-events:none;z-index:3;display:none"></div><div id="dmg"></div><div id="dmgdir"></div><div id="scope"></div>
   <div id="cross"><i></i></div><div id="hit"></div>
   <div id="objbox" class="panel"><div class="lbl">Objetivo</div><div><span id="objtxt"></span> <span id="objprog"></span></div></div>
   <canvas id="mini" width="140" height="140"></canvas>
@@ -289,18 +295,22 @@ body.touch #marker span { font-size:10px; }
 <div id="touch">
   <div id="lookZone"></div>
   <div id="joy"><div id="joyKnob"></div></div>
-  <div class="tb big" data-btn="fire" style="right:calc(16px + env(safe-area-inset-right));bottom:64px">🔥</div>
-  <div class="tb" data-btn="next" style="right:calc(26px + env(safe-area-inset-right));bottom:162px">⇄<small>ARMA</small></div>
-  <div class="tb" data-btn="aim" style="right:calc(112px + env(safe-area-inset-right));bottom:162px">🎯<small>MIRA</small></div>
-  <div class="tb" data-btn="melee" style="right:calc(184px + env(safe-area-inset-right));bottom:162px">🔪<small>MACHETE</small></div>
-  <div class="tb" data-btn="reload" style="right:calc(112px + env(safe-area-inset-right));bottom:88px">⟳<small>RECARGAR</small></div>
-  <div class="tb" data-btn="interact" style="right:calc(184px + env(safe-area-inset-right));bottom:88px">✋<small>USAR</small></div>
-  <div class="tb" data-btn="jump" style="right:calc(26px + env(safe-area-inset-right));bottom:12px">⤒<small>SALTAR</small></div>
-  <div class="tb" data-btn="crouch" style="right:calc(112px + env(safe-area-inset-right));bottom:16px">⤓<small>AGACHAR</small></div>
-  <div class="tb" data-btn="grenade" style="right:calc(184px + env(safe-area-inset-right));bottom:16px">💣<small>GRANADA</small></div>
+  <!-- estilo CoD Mobile: disparo a ambos lados, mira, agacharse, saltar, recargar -->
+  <div class="tb big" data-btn="fire" id="fireL" style="left:calc(150px + env(safe-area-inset-left));bottom:150px;width:66px;height:66px;font-size:24px">🔥</div>
+  <div class="tb big" data-btn="fire" style="right:calc(22px + env(safe-area-inset-right));bottom:72px">🔥</div>
+  <div class="tb" data-btn="aim" style="right:calc(118px + env(safe-area-inset-right));bottom:150px;width:60px;height:60px">🎯<small>MIRA</small></div>
+  <div class="tb" data-btn="reload" style="right:calc(30px + env(safe-area-inset-right));bottom:172px">⟳<small>RECARGAR</small></div>
+  <div class="tb" data-btn="crouch" style="right:calc(118px + env(safe-area-inset-right));bottom:62px">⤓<small>AGACHAR</small></div>
+  <div class="tb" data-btn="jump" style="right:calc(34px + env(safe-area-inset-right));bottom:12px;width:44px;height:44px;font-size:16px">⤒<small>SALTAR</small></div>
+  <div class="tb" data-btn="grenade" style="right:calc(196px + env(safe-area-inset-right));bottom:20px">💣<small>GRANADA</small></div>
+  <div class="tb" data-btn="melee" style="right:calc(196px + env(safe-area-inset-right));bottom:96px">🔪<small>MACHETE</small></div>
+  <div class="tb" data-btn="interact" id="tbUse" style="right:calc(196px + env(safe-area-inset-right));bottom:172px">✋<small>USAR</small></div>
   <div class="tb" data-btn="medkit" style="left:calc(150px + env(safe-area-inset-left));bottom:16px">🩹<small>BOTIQUÍN</small></div>
+  <div class="tb" data-btn="next" style="right:calc(118px + env(safe-area-inset-right));top:62px;width:46px;height:46px;font-size:17px">⇄<small>ARMA</small></div>
+  <div class="tb" data-btn="view" style="right:calc(172px + env(safe-area-inset-right));top:62px;width:46px;height:46px;font-size:17px">👁<small>VISTA</small></div>
   <div class="tb" data-btn="pause" style="left:50%;top:8px;margin-left:-50px;width:42px;height:42px;font-size:15px">❚❚</div>
   <div class="tb" data-btn="map" style="left:50%;top:8px;margin-left:8px;width:42px;height:42px;font-size:15px">📋</div>
+</div>
 </div>
 
 <!-- PAUSA -->
@@ -329,6 +339,8 @@ body.touch #marker span { font-size:10px; }
   <label class="f">Volumen voces (diálogos y gritos)</label><input type="range" id="sVoice" min="0" max="1" step="0.05">
   <label class="f">Calidad gráfica</label><div class="row chips" id="sQual"><button data-q="0">Baja (celular)</button><button data-q="1">Alta (sombras)</button></div>
   <label class="f">Eje vertical</label><div class="row chips" id="sInv"><button data-i="0">Normal</button><button data-i="1">Invertido</button></div>
+  <label class="f">Cámara</label><div class="row chips" id="sView"><button data-v="fps">Primera persona (estilo CoD)</button><button data-v="tps">Tercera persona</button></div>
+  <label class="f">Disparo automático en el celular</label><div class="row chips" id="sAuto"><button data-a="1">Activado (dispara al apuntar a un enemigo)</button><button data-a="0">Desactivado</button></div>
   <label class="f">Personajes</label><div class="row chips" id="sReal"><button data-r="1">Realistas</button><button data-r="0">Simples (más rápido)</button></div>
   <label class="f">Munición de reserva</label><div class="row chips" id="sAmmo"><button data-a="1">Ilimitada (recarga siempre)</button><button data-a="0">Realista (se acaba)</button></div>
   <label class="f">Dificultad</label><div class="diffs" id="sDiff"></div>

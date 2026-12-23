@@ -6,6 +6,7 @@ import { makeHuman, setHumanWeapon, animateHuman, makeWeapon, portraitDataURL } 
 const ALL_ENDINGS = { ...ENDINGS, ...ENDINGS_SOLDADO };
 export function playerLook(save, role) { const U = UNIFORMS[ROLES[role || save.role || 'guerrillero'].uniform]; const l = save.look || {}; return { ...U, skin: l.skin ?? 0x8d5a3b, hair: l.hair ?? 0x1a1410, hat: (role || save.role) === 'soldado' && !['casco', 'gorra', 'boina'].includes(l.hat) ? U.hat : (l.hat ?? U.hat), hatColor: (role || save.role) === 'soldado' && !['casco', 'gorra', 'boina'].includes(l.hat) ? U.hatColor : (l.hatColor ?? U.hatColor), beard: !!l.beard, female: !!l.female, longHair: !!l.female }; }
 import * as SFX from './audio.js';
+import * as GORE from './gore.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -107,6 +108,7 @@ export class UI {
   buildMapUI() {
     $('mBack').onclick = () => this.app.openTitle();
     $('dcClose').onclick = () => { $('deptCard').classList.remove('on'); this.app.map.selected = null; };
+    $('dcFree').onclick = () => { const L = this.save.levels.find(l => l.id === this.app.map.selected); if (L) this.app.playFree(L); };
     $('dcPlay').onclick = () => { const L = this.save.levels.find(l => l.id === this.app.map.selected); if (L) this.app.playLevel(L); };
     $('mFactions').onclick = () => { this.openCodex('facciones'); };
     $('chapList').innerHTML = CHAPTERS.map(c => `<div><span style="background:${CH_CSS[c.id]}"></span><b>Cap. ${c.id}</b> ${c.name}</div>`).join('') + '<div class="dim" style="margin-top:6px">Toca un departamento. Arrastra para girar.</div>';
@@ -218,7 +220,7 @@ export class UI {
   toast(t, dur = 3) { const el = $('toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(this._tt); this._tt = setTimeout(() => el.style.opacity = 0, dur * 1000); }
   karmaToast(t, reason, good) { if (!t) return; const el = $('ktoast'); el.innerHTML = `<b style="color:${good ? '#5fbf4a' : '#e04a3a'}">${esc(t)}</b><br><span class="dim">${esc(reason)}</span>`; el.style.opacity = 1; clearTimeout(this._kt); this._kt = setTimeout(() => el.style.opacity = 0, 3000); }
   hitmarker(head, kill) { const h = $('hit'); h.className = head || kill ? 'head' : ''; h.style.opacity = 1; clearTimeout(this._ht); this._ht = setTimeout(() => h.style.opacity = 0, kill ? 300 : 120); }
-  damage(k, ang) { const d = $('dmg'); d.style.boxShadow = `inset 0 0 140px ${40 + k * 60}px rgba(200,0,0,${0.35 + k * 0.35})`; clearTimeout(this._dt); this._dt = setTimeout(() => d.style.boxShadow = 'inset 0 0 120px 40px rgba(200,0,0,0)', 220); const dd = $('dmgdir'); dd.style.transform = `rotate(${-ang}rad)`; dd.style.opacity = 1; clearTimeout(this._dd); this._dd = setTimeout(() => dd.style.opacity = 0, 600); }
+  damage(k, ang) { const bs = $('bloodScr'); if (bs) { if (!bs.style.backgroundImage) bs.style.backgroundImage = `url(${GORE.screenBlood()})`; this._blood = Math.min(1, (this._blood || 0) + 0.25 + k * 0.6); bs.style.opacity = this._blood; } const d = $('dmg'); d.style.boxShadow = `inset 0 0 140px ${40 + k * 60}px rgba(200,0,0,${0.35 + k * 0.35})`; clearTimeout(this._dt); this._dt = setTimeout(() => d.style.boxShadow = 'inset 0 0 120px 40px rgba(200,0,0,0)', 220); const dd = $('dmgdir'); dd.style.transform = `rotate(${-ang}rad)`; dd.style.opacity = 1; clearTimeout(this._dd); this._dd = setTimeout(() => dd.style.opacity = 0, 600); }
   scope(on) { if (this._scope === on) return; this._scope = on; $('scope').style.display = on ? 'block' : 'none'; $('cross').style.display = on ? 'none' : 'block'; }
   prompt(t, k) { const p = $('prompt'); if (!t) { if (this._pr) { p.style.display = 'none'; this._pr = null; } return; } if (this._pr !== t) { this._pr = t; p.style.display = 'block'; $('promptTxt').textContent = (this.app.input.usingTouch ? '✋ ' : '[E] ') + t; } $('promptBar').style.width = (k * 100) + '%'; $('promptBar').parentElement.style.display = k > 0 ? 'block' : 'none'; }
   objective(main, prog) { if (this.hudCache.obj !== main) { this.hudCache.obj = main; $('objtxt').textContent = main; } if (this.hudCache.prog !== prog) { this.hudCache.prog = prog; $('objprog').textContent = prog; } }
@@ -234,11 +236,15 @@ export class UI {
     const st = Math.round(P.stamina); if (C.st !== st) { C.st = st; $('stbar').firstElementChild.style.width = st + '%'; }
     if (C.med !== P.medkits) { C.med = P.medkits; $('nmed').textContent = P.medkits; }
     if (C.gren !== P.grenades) { C.gren = P.grenades; $('ngren').textContent = P.grenades; }
-    const stance = P.crouch ? 'Agachado' : P.sprinting ? 'Corriendo' : ''; if (C.stance !== stance) { C.stance = stance; $('stance').textContent = stance; }
+    if (this._blood > 0) { this._blood = Math.max(0, this._blood - 0.012); const bs = $('bloodScr'); if (bs) bs.style.opacity = Math.max(this._blood, P.hp < 30 ? (30 - P.hp) / 45 : 0); }
+    const stance = [P.bleed ? '🩸 Sangrando' : '', P.limpT > 0 ? 'Cojeando' : '', P.crouch ? 'Agachado' : P.sprinting ? 'Corriendo' : ''].filter(Boolean).join(' · '); if (C.stance !== stance) { C.stance = stance; $('stance').textContent = stance; }
+    if (g.vehicle) { const v = g.vehicle; const vn = `${v.type[0].toUpperCase() + v.type.slice(1)} · ${Math.max(0, Math.round(v.hp / v.T.hp * 100))}%`; if (C.w !== vn) { C.w = vn; $('wname').textContent = vn; } const am = `${v.speedKmh()}<small> km/h</small>`; if (C.am !== am) { C.am = am; $('wammo').innerHTML = am; } }
+    else {
     if (C.w !== id) { C.w = id; $('wname').textContent = `${P.cur + 1}. ${w.name}`; }
-    const a = P.ammo[id]; const am = w.mag ? `${a.mag}<small> / ${g.infAmmo ? '∞' : a.res}</small>` : '—';
+    const a0 = P.ammo[id]; const am = w.mag ? `${a0.mag}<small> / ${g.infAmmo ? '∞' : a0.res}</small>` : '—';
     if (C.am !== am) { C.am = am; $('wammo').innerHTML = am; }
-    const rl = P.reloadT > 0 ? 'Recargando…' : (w.mag && a.mag === 0 ? (a.res ? 'Recarga (R)' : 'Sin munición') : ''); if (C.rl !== rl) { C.rl = rl; $('reloadTxt').textContent = rl; }
+    }
+    const a = P.ammo[id]; const rl = g.vehicle ? '' : P.reloadT > 0 ? 'Recargando…' : (w.mag && a.mag === 0 ? (a.res ? 'Recarga (R)' : 'Sin munición') : ''); if (C.rl !== rl) { C.rl = rl; $('reloadTxt').textContent = rl; }
     // jefe
     const bb = $('bossbar');
     const bossTarget = g.boss && g.boss.alive && (g.boss.state === 'combat' || g.boss.pos.distanceTo(P.pos) < 45) ? g.boss : (g.heli && g.heli.alive && g.heli.active ? g.heli : null);
@@ -289,6 +295,7 @@ export class UI {
     $('pQuit').onclick = () => { this.hide('pause'); this.app.openMap(); };
   }
   pause() { this.app.pause(); }
+  wanted(n) { const el = $('wanted'); el.style.display = n > 0 ? 'block' : 'none'; el.innerHTML = '★'.repeat(n) + '<span style="opacity:.25">' + '★'.repeat(5 - n) + '</span>'; }
   showPause(g) { $('pauseInfo').textContent = `${g.level.dept}: ${g.level.title}`; this.show('pause', true); }
   buildSettings() {
     const s = this.save.settings;
@@ -299,6 +306,8 @@ export class UI {
     $('sQual').querySelectorAll('button').forEach(b => b.onclick = () => { s.quality = +b.dataset.q; this.syncSettings(); this.app.applySettings(); });
     $('sInv').querySelectorAll('button').forEach(b => b.onclick = () => { s.invertY = b.dataset.i === '1'; this.syncSettings(); this.app.applySettings(); });
     $('sAmmo').querySelectorAll('button').forEach(b => b.onclick = () => { s.infAmmo = b.dataset.a === '1'; this.syncSettings(); });
+    $('sView').querySelectorAll('button').forEach(b => b.onclick = () => { s.view = b.dataset.v; if (this.app.game.running) this.app.game.view = s.view; this.syncSettings(); });
+    $('sAuto').querySelectorAll('button').forEach(b => b.onclick = () => { s.autoFire = b.dataset.a === '1'; this.syncSettings(); });
     $('sReal').querySelectorAll('button').forEach(b => b.onclick = () => { s.realHumans = b.dataset.r === '1'; this.syncSettings(); this.app.applySettings(); this.toast('Se aplica al empezar la próxima misión.', 3); });
     $('sClose').onclick = () => { this.save.persist(); this.hide('settings'); };
     $('sReset').onclick = async () => { if (await this.askConfirm('¿Borrar todo el progreso? No se puede deshacer.')) { this.save.reset(); this.save.persist(); this.hide('settings'); this.app.openTitle(); } };
@@ -309,6 +318,8 @@ export class UI {
     $('sQual').querySelectorAll('button').forEach(b => b.classList.toggle('sel', +b.dataset.q === s.quality));
     $('sInv').querySelectorAll('button').forEach(b => b.classList.toggle('sel', (b.dataset.i === '1') === !!s.invertY));
     $('sAmmo').querySelectorAll('button').forEach(b => b.classList.toggle('sel', (b.dataset.a === '1') === (s.infAmmo !== false)));
+    $('sView').querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.v === (s.view || 'fps')));
+    $('sAuto').querySelectorAll('button').forEach(b => b.classList.toggle('sel', (b.dataset.a === '1') === (s.autoFire !== false)));
     $('sReal').querySelectorAll('button').forEach(b => b.classList.toggle('sel', (b.dataset.r === '1') === (s.realHumans !== false)));
     this.diffButtons($('sDiff'), () => this.save.difficulty, (i) => { this.save.difficulty = i; });
   }

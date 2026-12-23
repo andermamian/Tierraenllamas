@@ -2,7 +2,10 @@
 // aliados, objetivos, efectos, HUD dinámico.
 import * as THREE from 'three';
 import { WEAPONS, ENEMY_TYPES, FACTIONS, DIFFICULTIES, CHARACTERS, FACTION_RIFLE, OBJECTIVE_TEXT, GRENADES, OP_FACTIONS } from './data.js';
-import { makeHuman, setHumanWeapon, animateHuman, makeHelicopter, MUZZLE_Z, VC_MAT, part, merge, box, REAL } from './models.js';
+import { makeHuman, setHumanWeapon, animateHuman, makeHelicopter, MUZZLE_Z, VC_MAT, part, merge, box, REAL, realHit, makeWeapon } from './models.js';
+import * as GORE from './gore.js';
+import { ViewModel } from './fps.js';
+import { spawnVehicles, VTYPES } from './vehicles.js';
 import { buildLevel, raycastWorld, lineOfSight, collideCircle, HALF } from './world.js';
 import * as SFX from './audio.js';
 import { playerLook } from './ui.js';
@@ -80,7 +83,7 @@ class Agent {
     return 'ejercito';
   }
   bark(cat) { if (this.alive || cat === 'baja') SFX.playBark(this.vgroup, cat, this.pos, this.uid || (this.uid = (Math.random() * 1e6) | 0)); }
-  get eye() { return tmpV3.set(this.pos.x, this.pos.y + (this.crouch || this.state === 'captive' ? 1.0 : 1.55), this.pos.z); }
+  get eye() { return tmpV3.set(this.pos.x, this.pos.y + (this.state === 'wounded' || this.state === 'down' ? 0.65 : this.crouch || this.state === 'captive' ? 1.0 : 1.55), this.pos.z); }
   setIcon(t) {
     if (this.iconT === t) return; this.iconT = t;
     if (this.icon) { this.model.remove(this.icon); this.icon = null; }
@@ -91,6 +94,8 @@ class Agent {
   hurt(dmg, src, head = false) {
     if (!this.alive) return;
     const g = this.g;
+    g.bloodHit(this, src, head, dmg); realHit(this.model);
+    if (g.free && src && src.isPlayer) { if (this.kind === 'civil') g.crime(this.hp - dmg <= 0 ? 2 : 1, 'Atacaste a un civil'); else if (this.team === 'N' || this.responder) g.crime(this.hp - dmg <= 0 ? 2 : 1, 'Atacaste a la autoridad'); }
     if (this.kind === 'ally') { this.hp -= dmg; if (this.hp <= 0) { this.hp = 0; this.downT = 10; this.state = 'down'; g.msg(`${this.name} está herido. Se recupera en unos segundos.`); } return; }
     this.hp -= dmg;
     if (this.hp > 0 && Math.random() < 0.5) this.bark('herido');
@@ -108,12 +113,21 @@ class Agent {
       else { this.state = 'flee'; this.fleeFrom = src ? src.pos.clone() : this.pos.clone(); this.fleeT = 6; this.bark('miedo'); }
       return;
     }
-    if (this.surrendered) { if (src && src.isPlayer) { g.karma({ hum: -7, honor: -3 }, 'Ejecutar a alguien que se rindió'); g.stats.execs++; } this.die(src, head); return; }
+    if (this.surrendered) { if (src && src.isPlayer && !this.stabilizedOK) { g.karma({ hum: -7, honor: -3 }, this.wounded ? 'Rematar a un herido' : 'Ejecutar a alguien que se rindió'); g.stats.execs++; } this.die(src, head); return; }
     if (this.hp <= 0) { this.die(src, head); return; }
     if (!this.boss && !this.triedSurrender && this.hp < this.maxHp * 0.3 && this.kind === 'enemy') {
       this.triedSurrender = true;
-      if (Math.random() < 0.22) { this.surrender(); }
+      const r = Math.random();
+      if (r < 0.2) { this.surrender(); } else if (r < 0.55) this.goWounded();
     }
+  }
+  // Herido grave: cae al suelo, suelta el arma, pide ayuda y se desangra si nadie lo auxilia
+  goWounded() {
+    const g = this.g; this.wounded = true; this.surrendered = true; this.state = 'wounded'; this.target = null; this.setIcon(null);
+    this.bleedT = rand(40, 70); this.dripT = 0; this.helpT = rand(1, 3);
+    if (this.model.userData.weapon) this.model.userData.weapon.visible = false;
+    g.dropWeapon(this); g.onNeutralized(this); this.bark('herido');
+    if (!g.woundTip) { g.woundTip = true; g.msg('Un enemigo herido quedó en el suelo. Acércate y pulsa USAR para auxiliarlo, o déjalo.', 3.5); }
   }
   surrender() {
     this.surrendered = true; this.state = 'surrender'; this.target = null; this.setIcon('flag'); this.bark('rendirse');
@@ -125,6 +139,14 @@ class Agent {
   die(src, head) {
     if (!this.alive) return; this.alive = false; this.state = 'dead'; this.deadT = 0; this.setIcon(null);
     const g = this.g;
+    { // cómo cae: según de dónde vino el golpe
+      const u = this.model.userData; let kind = 'back';
+      if (this.wounded) kind = 'back';
+      else if (head && Math.random() < 0.6) kind = Math.random() < 0.5 ? 'knees' : 'drop';
+      else if (src && src.pos) { const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw); const dx = src.pos.x - this.pos.x, dz = src.pos.z - this.pos.z; const dl = Math.hypot(dx, dz) || 1; const dot = (fx * dx + fz * dz) / dl; kind = dot > 0.4 ? (Math.random() < 0.75 ? 'back' : 'knees') : dot < -0.4 ? 'front' : 'side'; }
+      u.deathKind = kind; this.poolT = this.wounded ? 0.2 : 1.4;
+      if (!this.wounded && this.weapon) g.dropWeapon(this);
+    }
     if (this.kind === 'enemy' || this.kind === 'ally') { const buddy = g.agents.find(a => a !== this && a.alive && a.team === this.team && (a.kind === 'enemy' || a.kind === 'ally') && a.pos.distanceTo(this.pos) < 25); if (buddy && Math.random() < 0.6) setTimeout(() => buddy.bark('baja'), 500); }
     if (this.kind === 'enemy') {
       if (src && src.isPlayer) { g.stats.kills++; if (head) g.stats.heads++; }
@@ -145,15 +167,17 @@ class Agent {
     const g = this.g, W = g.W;
     if (!this.alive) {
       if (this.laser) this.laser.visible = false;
-      this.deadT += dt; const k = Math.min(1, this.deadT * 3);
-      this.model.rotation.x = -k * Math.PI / 2 * 0.98; this.model.position.y = this.pos.y + k * 0.15;
-      if (this.deadT > 25) { this.model.visible = false; }
+      this.deadT += dt;
+      if (this.model.userData.real) { if (this.deadT < 2.5) animateHuman(this.model, dt, 0, 'dead', 0); }
+      else { const k = Math.min(1, this.deadT * 3); this.model.rotation.x = -k * Math.PI / 2 * 0.98; this.model.position.y = this.pos.y + k * 0.15; }
+      if (this.poolT !== undefined && this.deadT > this.poolT) { this.poolT = undefined; const hb = this.model.userData.bones?.Spine; const at = hb ? hb.getWorldPosition(V()) : this.pos.clone(); GORE.bloodPool(g.scene, at, g.W.heightAt(at.x, at.z), this.kind === 'civil' ? 1.2 : 1.5); }
+      if (this.deadT > 90) { this.model.visible = false; }
       return;
     }
     let moveTarget = null, speed = 0, pose = 'idle', faceYaw = null;
     // ---------------------------------------------------------------- percepción
     this.perceiveT -= dt;
-    if (this.perceiveT <= 0 && (this.kind === 'enemy' || this.kind === 'ally' || this.kind === 'neutral') && this.state !== 'surrender' && this.state !== 'fleeing' && this.state !== 'down') {
+    if (this.perceiveT <= 0 && (this.kind === 'enemy' || this.kind === 'ally' || this.kind === 'neutral') && this.state !== 'surrender' && this.state !== 'fleeing' && this.state !== 'down' && this.state !== 'wounded') {
       this.perceiveT = 0.25;
       this.perceive();
     }
@@ -229,7 +253,18 @@ class Agent {
         if (d > 45) { this.pos.copy(W.freeSpot(P.pos.x, P.pos.z, 4)); }
         break;
       }
-      case 'down': { this.downT -= dt; pose = 'kneel'; if (this.downT <= 0) { this.hp = this.maxHp * 0.6; this.state = this.mode0 || 'follow'; } break; }
+      case 'wounded': {
+        pose = 'wounded'; const P = g.player; const dp = this.pos.distanceTo(P.pos);
+        if (!this.stabilized) {
+          this.bleedT -= dt; this.dripT -= dt; this.helpT -= dt;
+          if (this.dripT <= 0) { this.dripT = rand(2.5, 4); GORE.bloodSplat(g.scene, this.pos, W.heightAt(this.pos.x, this.pos.z), 0.6); }
+          if (this.helpT <= 0) { this.helpT = rand(6, 11); this.bark('ayuda'); }
+          if (dp < 9 && dp > 1.6) { const d = tmpV.copy(this.pos).sub(P.pos).setY(0).normalize(); const nx = this.pos.x + d.x * 0.35 * dt, nz = this.pos.z + d.z * 0.35 * dt; if (!W.isDeep(nx, nz)) { this.pos.x = nx; this.pos.z = nz; } faceYaw = Math.atan2(d.x, d.z); this.speedNow = 0.35; }
+          if (this.bleedT <= 0) { this.die(null, false); g.msg('Un herido murió desangrado.', 2); return; }
+        }
+        break;
+      }
+      case 'down': { this.downT -= dt; pose = 'wounded'; if (this.downT <= 0) { this.hp = this.maxHp * 0.6; this.state = this.mode0 || 'follow'; } break; }
       case 'surrender': { pose = 'surrender'; break; }
       case 'fleeing': case 'flee': {
         this.fleeT -= dt; const from = this.fleeFrom || g.player.pos;
@@ -406,6 +441,8 @@ export class Game {
     const base = playerLook(this.save);
     P.model = makeHuman(sideLook ? { ...sideLook, skin: base.skin, hair: base.hair, beard: base.beard, female: base.female, longHair: base.female } : base); P.model.traverse(m => { if (m.isMesh) m.castShadow = this.quality >= 1; });
     scene.add(P.model); setHumanWeapon(P.model, P.weapons[P.cur]);
+    this.view = this.save.settings.view || 'fps';
+    this.vm = new ViewModel(sideLook || base, this.role); this.vm.setWeapon(P.weapons[P.cur]);
     // enemigos
     const lv = level; const countMul = this.diff.count * (mods.includes('menos') ? 0.75 : 1);
     const spawnGroup = (spec, team) => {
@@ -480,6 +517,14 @@ export class Game {
     // botiquines y munición en el mapa
     for (const o of this.W.outposts) { if (Math.random() < 0.8) this.spawnPickup(this.W.freeSpot(o.x, o.z, 8), 'ammo'); if (Math.random() < 0.4) this.spawnPickup(this.W.freeSpot(o.x, o.z, 8), 'med'); }
     this.spawnPickup(this.W.freeSpot(P.pos.x + 4, P.pos.z - 4, 2), 'ammo');
+    // modo libre (estilo GTA): más civiles y patrullas, sin enemigos; la ley responde a los delitos
+    this.free = lv.obj.type === 'libre'; this.wanted = 0; this.wantedT = 0; this.respT = 0; this.wantedShown = -1;
+    if (this.free) {
+      for (let i = 0; i < 12; i++) { const p = this.W.freeSpot(rand(-120, 120), rand(-120, 120), 10); this.agents.push(new Agent(this, { kind: 'civil', faction: 'Civiles', team: 'C', type: 'fusilero', pos: p, hp: 40 })); }
+      const patrol = lv.biome === 'ciudad' ? 'Policia' : (this.role === 'soldado' ? 'Policia' : 'Ejercito');
+      for (let i = 0; i < (lv.biome === 'ciudad' ? 3 : 4); i++) { const p = this.W.freeSpot(rand(-100, 100), rand(-100, 100), 12); this.agents.push(new Agent(this, { kind: 'neutral', faction: patrol, team: 'N', type: 'fusilero', pos: p, hp: 100, name: patrol === 'Policia' ? 'Policía' : 'Soldado', state: 'patrol' })); }
+    }
+    this.vehicles = spawnVehicles(this, this.free); this.vehicle = null;
     // efectos compartidos
     this.tracerPool = [];
     this.flashMesh = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffd080, transparent: true, opacity: 0.9 })); this.flashMesh.visible = false; scene.add(this.flashMesh);
@@ -504,7 +549,7 @@ export class Game {
   dispose() {
     if (!this.scene) return;
     this.scene.traverse(o => { if (o.geometry && !o.geometry.userData?.shared) o.geometry.dispose?.(); });
-    this.scene = null; this.running = false; SFX.stopAmbient();
+    this.scene = null; this.running = false; SFX.stopAmbient(); SFX.engineLoop(null, 0, 0, false); GORE.clearGore(); this.vehicle = null; const wd = document.getElementById('wanted'); if (wd) wd.style.display = 'none';
   }
 
   // ------------------------------------------------------------------ mensajes / karma
@@ -526,9 +571,10 @@ export class Game {
     SFX.setListener(this.camera.position, P.yaw);
     if (P.hp < 30 && P.alive) SFX.sfxHeart(P.hp);
     for (const a of this.agents) a.update(dt);
+    this.updateWanted(dt);
     if (this.heli) { this.updateHeli(dt); SFX.heliLoop(this.heli.pos, this.heli.alive && this.heli.active); }
     this.updateProjectiles(dt);
-    this.updateEffects(dt);
+    this.updateEffects(dt); GORE.updateGore(dt);
     this.updatePickups(dt);
     this.updateObjectives(dt);
     for (const u of W.updaters) u(dt, this.time);
@@ -548,8 +594,9 @@ export class Game {
 
   updatePlayer(dt) {
     const I = this.input, P = this.player, W = this.W;
+    if (this.vehicle) return this.updateDriving(dt);
     // mirar
-    const [dx, dy] = I.takeLook();
+    const [dx, dy] = I.takeLook(); P.lookDX = dx; P.lookDY = dy;
     const scope = P.aiming && WEAPONS[P.weapons[P.cur]].scope;
     const lookMul = scope ? 0.3 : P.aiming ? 0.6 : 1;
     P.yaw -= dx * lookMul; P.pitch = clamp(P.pitch - dy * lookMul, -1.2, 1.0);
@@ -562,6 +609,7 @@ export class Game {
     // acciones
     if (I.consume('crouch')) P.crouch = !P.crouch;
     if (I.consume('shoulder')) P.shoulder *= -1;
+    if (I.consume('view')) { this.view = this.view === 'fps' ? 'tps' : 'fps'; this.save.settings.view = this.view; this.save.persist(); this.msg(this.view === 'fps' ? 'Primera persona' : 'Tercera persona', 1); }
     P.aiming = (I.aim || I.aimToggle) && P.swingT <= 0;
     const wid = P.weapons[P.cur]; const w = WEAPONS[wid];
     for (let s = 1; s <= 10; s++) if (I.consume('slot' + s) && s <= P.weapons.length) this.switchWeapon(s - 1);
@@ -575,12 +623,15 @@ export class Game {
     // movimiento
     const mx = I.move.x, mz = I.move.y; const ml = Math.hypot(mx, mz);
     P.moving = ml > 0.1;
-    P.sprinting = I.sprint && P.moving && mz > 0.2 && !P.aiming && P.stamina > 5 && !P.crouch;
+    P.sprinting = I.sprint && P.moving && mz > 0.2 && !P.aiming && P.stamina > 5 && !P.crouch && !(P.limpT > 0);
     if (P.sprinting) P.stamina = Math.max(0, P.stamina - dt * 18); else P.stamina = Math.min(100, P.stamina + dt * 14);
     P.inWater = W.water > -100 && P.pos.y < W.water - 0.25;
-    if (I.fire && P.sprinting) P.sprinting = false; // disparar mientras corres: pasa a caminar apuntando
+    // disparo automático (táctil, como CoD Mobile): dispara solo cuando la mira está sobre un enemigo visible
+    P.autoFire = I.usingTouch && this.save.settings.autoFire !== false && !!this.assistTarget(0.035) && lineOfSight(this.W, this.camera.position, this.assistTarget(0.035).eye);
+    if ((I.fire || P.autoFire) && P.sprinting) P.sprinting = false; // disparar mientras corres: pasa a caminar apuntando
     let speed = P.sprinting ? 7.2 : P.crouch ? 2.6 : P.aiming ? 3.9 : 4.6;
     if (P.inWater) speed *= 0.6;
+    if (P.limpT > 0) speed *= 0.68;
     const f = fwd(P.yaw, tmpV), r = tmpV2.set(-f.z, 0, f.x);
     const ox = P.pos.x, oz = P.pos.z, oy = W.heightAt(ox, oz);
     if (P.moving) {
@@ -600,14 +651,22 @@ export class Game {
     // pasos
     if (P.moving && P.onGround) { P.stepT = (P.stepT || 0) - dt * speed; if (P.stepT <= 0) { P.stepT = 1.7; SFX.sfxStep(P.inWater, this.surface(), P.sprinting); } }
     // regeneración
-    if (!this.diff.noHud && this.time - P.lastHurt > 5 && P.hp < 70) P.hp = Math.min(70, P.hp + dt * 6);
+    if (!P.bleed && !this.diff.noHud && this.time - P.lastHurt > 5 && P.hp < 70) P.hp = Math.min(70, P.hp + dt * 6);
+    if (P.bleed) { // la herida sangra hasta vendarla (o hasta que coagula sola, más lento)
+      P.bleedT += dt; P.hp -= dt * 1.1; P.dripT = (P.dripT || 0) - dt;
+      if (P.dripT <= 0) { P.dripT = rand(1.2, 2.2); GORE.bloodSplat(this.scene, P.pos, W.heightAt(P.pos.x, P.pos.z), 0.35); }
+      if (P.bleedT > 28) { P.bleed = 0; this.msg('La herida dejó de sangrar.', 2); }
+      if (P.hp <= 0) { P.hp = 0; P.alive = false; this.fail('Te desangraste.'); return; }
+    }
+    if (P.limpT > 0) P.limpT -= dt;
     // arma
     P.fireCd -= dt; P.swingT -= dt; P.recoil = Math.max(0, P.recoil - dt * 2.5);
     if (P.reloadT > 0) { P.reloadT -= dt; if (P.reloadT <= 0) this.finishReload(); }
     else if (w.mag && P.ammo[wid].mag === 0 && (P.ammo[wid].res > 0 || this.infAmmo) && P.fireCd <= 0.05) this.reload(); // recarga automática
     P.firing = false;
-    if (I.fire) {
-      if (w.auto || !P.fireLatch) this.fireWeapon();
+    if ((I.fire || P.autoFire) && this.free && this.wanted === 0 && !this.vehicle && this.agents.some(a => a.alive && a.team === 'N' && a.pos.distanceTo(P.pos) < 35)) this.crime(1, 'Disparos cerca de la autoridad');
+    if (I.fire || P.autoFire) {
+      if (w.auto || !P.fireLatch || P.autoFire) this.fireWeapon();
       P.fireLatch = true;
     } else P.fireLatch = false;
     if (P.backTo !== undefined && P.swingT <= 0) { this.switchWeapon(P.backTo); P.backTo = undefined; }
@@ -624,6 +683,8 @@ export class Game {
   updateCamera(dt) {
     const P = this.player, W = this.W, cam = this.camera;
     const scope = P.aiming && WEAPONS[P.weapons[P.cur]].scope;
+    if (this.vehicle) return this.updateChaseCamera(dt);
+    if (this.view === 'fps') return this.updateFPSCamera(dt, scope);
     const tDist = scope ? 0.01 : P.aiming ? 1.9 : 3.6;
     this.camDist += (tDist - this.camDist) * Math.min(1, dt * 12);
     const eyeH = P.crouch ? 1.15 : 1.6;
@@ -644,7 +705,7 @@ export class Game {
     const fov = scope ? 18 : P.aiming ? 50 : 65;
     if (Math.abs(cam.fov - fov) > 0.1) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 14); cam.updateProjectionMatrix(); }
     P.model.visible = !scope && this.camDist > 0.6;
-    this.ui.scope(scope);
+    this.ui.scope(scope); const cross = document.getElementById('cross'); if (cross) cross.style.opacity = 1;
   }
   camDir() { const P = this.player; const pitch = P.pitch + P.recoil * 0.4; return V(-Math.sin(P.yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(P.yaw) * Math.cos(pitch)); }
   assistTarget(maxAng) {
@@ -656,7 +717,7 @@ export class Game {
   // ------------------------------------------------------------------ armas
   switchWeapon(i) {
     const P = this.player; if (i === P.cur || i < 0 || i >= P.weapons.length) return;
-    P.cur = i; P.reloadT = 0; P.fireCd = 0.35; setHumanWeapon(P.model, P.weapons[i]); SFX.sfxClick();
+    P.cur = i; P.reloadT = 0; P.fireCd = 0.35; setHumanWeapon(P.model, P.weapons[i]); if (this.vm) this.vm.setWeapon(P.weapons[i]); SFX.sfxClick();
   }
   reload() {
     const P = this.player, id = P.weapons[P.cur], w = WEAPONS[id], a = P.ammo[id];
@@ -665,7 +726,7 @@ export class Game {
     P.reloadT = w.reload; SFX.sfxReload(id, w.reload); if (Math.random() < 0.35) SFX.playBark(this.role === 'soldado' ? 'jugador_s' : 'jugador_g', 'recarga');
   }
   finishReload() { const P = this.player, id = P.weapons[P.cur], w = WEAPONS[id], a = P.ammo[id]; const n = Math.min(w.mag - a.mag, a.res); a.mag += n; if (!this.infAmmo) a.res -= n; }
-  useMedkit() { const P = this.player; if (P.medkits <= 0) { this.msg('Sin botiquines'); return; } if (P.hp >= P.maxHp) return; P.medkits--; P.hp = Math.min(P.maxHp, P.hp + 55); SFX.sfxPickup(); this.msg('Botiquín usado (+55)'); }
+  useMedkit() { const P = this.player; if (P.medkits <= 0) { this.msg('Sin botiquines'); return; } if (P.hp >= P.maxHp && !P.bleed && !(P.limpT > 0)) return; P.medkits--; P.hp = Math.min(P.maxHp, P.hp + 55); const was = P.bleed || P.limpT > 0; P.bleed = 0; P.limpT = 0; SFX.sfxPickup(); this.msg(was ? 'Te vendaste: la herida dejó de sangrar (+55)' : 'Botiquín usado (+55)'); }
 
   fireWeapon() {
     const P = this.player; const id = P.weapons[P.cur]; const w = WEAPONS[id];
@@ -684,7 +745,7 @@ export class Game {
     const loud = id === 'beretta92' ? 30 : 60;
     for (const ag of this.agents) if (ag.kind === 'enemy' && ag.alive && ag.pos.distanceTo(P.pos) < loud) ag.alertTo(P.pos, P);
     for (const ag of this.agents) if (ag.kind === 'civil' && ag.alive && ag.state !== 'flee' && ag.pos.distanceTo(P.pos) < 35) { ag.state = 'flee'; ag.fleeFrom = P.pos.clone(); ag.fleeT = 6; }
-    if (w.projectile) { this.spawnRocket(muzzle, base.clone(), P); P.recoil += w.recoil; return; }
+    if (w.projectile) { this.spawnRocket(muzzle, base.clone(), P); P.recoil += w.recoil; if (this.vm) this.vm.shot(1.6, P.aiming); return; }
     const spreadBase = w.spread * (P.aiming ? 0.4 : 1) * (P.crouch ? 0.75 : 1) * (P.moving ? 1.6 : 1) * (1 + P.recoil * 6) * (w.scope && P.aiming ? 0.2 : 1);
     let hitAny = false;
     for (let k = 0; k < (w.pellets || 1); k++) {
@@ -706,6 +767,7 @@ export class Game {
       else if (res.hit) { this.particles(end, res.hit === 'terrain' ? 0x6a5a40 : 0x9a9a9a, 4); SFX.sfxImpact(res.hit === 'terrain' ? (this.W.isDeep && this.W.isDeep(end.x, end.z) ? 'agua' : 'tierra') : (this.level.biome === 'ciudad' ? 'concreto' : Math.random() < 0.5 ? 'madera' : 'concreto'), end); }
     }
     P.recoil += w.recoil * (P.aiming ? 0.6 : 1) * (P.crouch ? 0.7 : 1);
+    if (this.vm) this.vm.shot(Math.min(1.4, 0.4 + w.recoil * 6), P.aiming);
     P.pitch += w.recoil * 0.35 * (P.aiming ? 0.6 : 1);
     P.yaw += rand(-1, 1) * w.recoil * 0.12;
 
@@ -716,7 +778,7 @@ export class Game {
     for (const a of this.agents) {
       if (!a.alive || a.kind === 'ally' || a.state === 'saved') continue;
       // segmento vertical del agente
-      const crouch = a.crouch || a.state === 'captive' || a.state === 'cower' || a.state === 'down';
+      const crouch = a.crouch || a.state === 'captive' || a.state === 'cower' || a.state === 'down' || a.state === 'wounded';
       const y0 = a.pos.y + 0.05, y1 = a.pos.y + (crouch ? 1.2 : 1.8) * (a.boss ? 1.12 : 1);
       const wx = o.x - a.pos.x, wz = o.z - a.pos.z;
       const A = d.x * d.x + d.z * d.z; if (A < 1e-6) continue;
@@ -745,6 +807,7 @@ export class Game {
   }
   playerMuzzle() {
     const P = this.player, u = P.model.userData, id = P.weapons[P.cur];
+    if (this.view === 'fps' && this.vm && this.vm.id === id) return this.vm.muzzleWorld(this.camera);
     if (!u.weapon || !P.model.visible) return this.camera.position.clone().addScaledVector(this.camDir(), 0.8).add(V(0, -0.15, 0));
     P.model.updateMatrixWorld(true); return u.weapon.localToWorld(V(0, 0.05, MUZZLE_Z[id] || -0.7));
   }
@@ -785,6 +848,97 @@ export class Game {
       if (p.dead) this.scene.remove(p.mesh);
     }
     this.projectiles = this.projectiles.filter(p => !p.dead);
+  }
+  // Sangre al impacto: rocío, gotas y salpicaduras en el suelo detrás de la víctima
+  bloodHit(a, src, head, dmg) {
+    const at = a.eye.clone(); at.y -= head ? 0.05 : 0.45;
+    this.particles(at, 0x5a0606, head ? 7 : 4, 0.25);
+    if (dmg > 5 && Math.random() < 0.8) {
+      const d = src && src.pos ? tmpV.copy(a.pos).sub(src.pos).setY(0).normalize() : tmpV.set(rand(-1, 1), 0, rand(-1, 1)).normalize();
+      const p = a.pos.clone().addScaledVector(d, rand(0.6, 1.6)); GORE.bloodSplat(this.scene, p, this.W.heightAt(p.x, p.z), head ? 0.8 : 0.55);
+    }
+  }
+  // El arma cae al suelo junto al cuerpo
+  dropWeapon(a) {
+    if (!a.weapon || a.weapon === 'machete' || a.droppedW) return; a.droppedW = true;
+    const m = makeWeapon(a.weapon); const side = rand(-1, 1) < 0 ? -1 : 1; const p = a.pos.clone().add(V(Math.cos(a.yaw) * 0.6 * side + rand(-0.3, 0.3), 0, -Math.sin(a.yaw) * 0.6 * side + rand(-0.3, 0.3)));
+    m.position.set(p.x, this.W.heightAt(p.x, p.z) + 0.04, p.z); m.rotation.set(0, rand(0, 6.28), Math.PI / 2); this.scene.add(m);
+    if (Math.random() < 0.5) this.spawnPickup(p.clone(), 'ammo');
+  }
+  // ------------------------------------------------------------------ vehículos (estilo GTA)
+  enterVehicle(v) {
+    const P = this.player; this.vehicle = v; P.crouch = false; P.aiming = false; P.reloadT = 0; SFX.sfxDoor();
+    this.chaseYaw = 0; this.msg(this.input.usingTouch ? 'Joystick: acelerar, frenar y girar · ✋ para bajarte' : 'W/S: acelerar y frenar · A/D: girar · Espacio: freno de mano · E: bajarte', 3);
+    if (v.T.hide) P.model.visible = false;
+  }
+  exitVehicle(force = false) {
+    const v = this.vehicle; if (!v) return; const P = this.player; this.vehicle = null; SFX.engineLoop(null, 0, 0, false); SFX.sfxDoor();
+    const side = V(Math.cos(v.yaw), 0, -Math.sin(v.yaw)).multiplyScalar(v.type === 'moto' ? 1.2 : 2.2);
+    let p = v.pos.clone().add(side); if (this.W.isDeep(p.x, p.z)) p = this.W.freeSpot(v.pos.x, v.pos.z, 8); p.y = this.W.heightAt(p.x, p.z);
+    P.pos.copy(p); P.yaw = v.yaw; P.vy = 0; P.model.position.copy(P.pos); setHumanWeapon(P.model, P.weapons[P.cur]);
+    if (force && Math.abs(v.v) > 8) this.damagePlayer(Math.abs(v.v) * 1.5, null);
+  }
+  updateDriving(dt) {
+    const I = this.input, P = this.player, v = this.vehicle;
+    const [dx, dy] = I.takeLook(); this.chaseYaw = (this.chaseYaw || 0) - dx; this.chaseYaw *= Math.exp(-dt * (Math.abs(dx) > 0 ? 0 : 1.5)); this.chasePitch = Math.max(-0.5, Math.min(0.5, (this.chasePitch || 0) - dy));
+    if (I.consume('pause') || I.consume('lockLost')) { this.ui.pause(); return; }
+    const handbrake = this.input.keys.has('Space') || I.consume('jump');
+    v.drive(dt, I.move.y, -I.move.x, handbrake);
+    if (!v.alive || !this.vehicle) return;
+    P.pos.copy(v.pos); P.yaw = v.yaw; P.moving = Math.abs(v.v) > 0.5;
+    SFX.engineLoop(v.type, Math.abs(v.v), I.move.y, true);
+    // atropellos
+    if (Math.abs(v.v) > 4) for (const a of this.agents) {
+      if (!a.alive || a.state === 'dead') continue; const d = Math.hypot(a.pos.x - v.pos.x, a.pos.z - v.pos.z);
+      if (d < v.T.radius * 0.75) { const push = V(a.pos.x - v.pos.x, 0, a.pos.z - v.pos.z).normalize(); a.pos.addScaledVector(push, 1.2); a.hurt(Math.abs(v.v) * 9, P, false); SFX.sfxImpact('cuerpo', a.pos); v.v *= 0.85; if (a.kind === 'civil' || a.team === 'N') this.crime(2, 'Atropellaste a alguien'); }
+    }
+    // el modelo del jugador va sentado en la moto o la lancha
+    if (!v.T.hide) { P.model.visible = true; P.model.position.copy(v.pos).add(V(0, v.type === 'moto' ? 0.32 : 0.15, 0)); P.model.position.addScaledVector(V(-Math.sin(v.yaw), 0, -Math.cos(v.yaw)), v.type === 'moto' ? 0.15 : 0.3); P.model.rotation.y = v.yaw; setHumanWeapon(P.model, null); animateHuman(P.model, dt, 0, 'crouch', 0); }
+    else P.model.visible = false;
+    this.updateInteract(dt);
+    this.updateCamera(dt);
+  }
+  updateChaseCamera(dt) {
+    const v = this.vehicle, cam = this.camera, W = this.W;
+    const dist = v.type === 'moto' ? 4.2 : v.type === 'lancha' ? 7.5 : 7, h = v.type === 'moto' ? 1.8 : 2.8;
+    const yaw = v.yaw + (this.chaseYaw || 0); const pitch = -0.18 + (this.chasePitch || 0) * 0.5;
+    const want = V(v.pos.x + Math.sin(yaw) * dist, v.pos.y + h - pitch * 4, v.pos.z + Math.cos(yaw) * dist);
+    want.y = Math.max(want.y, W.heightAt(want.x, want.z) + 0.6);
+    this.chasePos = this.chasePos ? this.chasePos.lerp(want, Math.min(1, dt * 6)) : want;
+    cam.position.copy(this.chasePos); if (this.shake > 0) { this.shake -= dt; cam.position.add(V(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(this.shake * 0.4)); }
+    cam.lookAt(v.pos.x, v.pos.y + 1.2, v.pos.z);
+    const fov = 66 + Math.min(14, Math.abs(v.v) * 0.5); if (Math.abs(cam.fov - fov) > 0.1) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix(); }
+    this.ui.scope(false); const cross = document.getElementById('cross'); if (cross) cross.style.opacity = 0;
+  }
+  crash(v, hit) { SFX.sfxCrash(hit); if (v === this.vehicle) { this.shake = Math.max(this.shake, Math.min(0.6, hit / 30)); if (hit > 15) this.damagePlayer((hit - 15) * 2.2, null); } }
+  vehicleDestroyed(v) {
+    const was = this.vehicle === v; if (was) this.exitVehicle(true);
+    this.explode(v.pos.clone().add(V(0, 1, 0)), 6, 140, null); v.burn();
+    const fire = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.6, 7), new THREE.MeshBasicMaterial({ color: 0xff7020, transparent: true, opacity: 0.8 })); fire.position.copy(v.pos).add(V(0, 1.8, 0)); this.scene.add(fire); this.fires.push(fire);
+    if (was) this.damagePlayer(30, null);
+  }
+  // ------------------------------------------------------------------ nivel de búsqueda (modo libre)
+  crime(n, why) {
+    if (!this.free) return; const before = this.wanted; this.wanted = Math.min(5, this.wanted + n); this.wantedT = 0;
+    if (this.wanted > before) { this.msg(`${'★'.repeat(this.wanted)} ${why}: la ${this.wanted >= 3 ? 'fuerza pública' : 'Policía'} te busca`, 2.5); SFX.sfxBeep(); }
+    for (const a of this.agents) if (a.alive && a.team === 'N') { a.team = 'E3'; a.kind = 'enemy'; a.responder = true; a.alertTo(this.player.pos, this.player); }
+  }
+  updateWanted(dt) {
+    if (!this.free) return;
+    if (this.wantedShown !== this.wanted) { this.wantedShown = this.wanted; this.ui.wanted(this.wanted); }
+    if (this.wanted <= 0) return;
+    const P = this.player, resp = this.agents.filter(a => a.alive && a.responder && !a.surrendered);
+    const seen = resp.some(a => a.target === P && this.time - a.lastSeenT < 1.5);
+    this.wantedT = seen ? 0 : this.wantedT + dt;
+    if (this.wantedT > 16) { this.wantedT = 0; this.wanted--; this.msg(this.wanted ? `${'★'.repeat(this.wanted)} Les perdiste el rastro… por ahora` : 'Ya no te buscan.', 2); if (!this.wanted) for (const a of resp) { a.team = 'N'; a.kind = 'neutral'; a.state = 'patrol'; a.target = null; } }
+    this.respT -= dt;
+    if (this.respT <= 0 && resp.length < this.wanted * 2 + 1) {
+      this.respT = Math.max(3, 9 - this.wanted);
+      const ang = rand(0, Math.PI * 2), d = rand(60, 85); const p = this.W.freeSpot(P.pos.x + Math.cos(ang) * d, P.pos.z + Math.sin(ang) * d, 10);
+      const fac = this.wanted >= 3 ? 'Ejercito' : 'Policia';
+      const a = new Agent(this, { kind: 'enemy', faction: fac, team: 'E3', type: this.wanted >= 4 && Math.random() < 0.4 ? 'ametrallador' : 'fusilero', pos: p, hp: 110, name: fac === 'Policia' ? 'Policía' : 'Soldado' });
+      a.responder = true; a.state = 'search'; a.lastSeen = P.pos.clone(); a.lastSeenT = this.time; this.agents.push(a);
+    }
   }
   surface() { const b = this.level.biome; return this.player.inWater ? 'agua' : b === 'ciudad' ? 'concreto' : b === 'desierto' || b === 'caribe' || b === 'isla' ? 'arena' : b === 'selva' || b === 'llanos' || b === 'cafetero' || b === 'paramo' || b === 'pacifico' ? 'pasto' : 'tierra'; }
   explode(at, radius, dmg, owner) {
@@ -829,7 +983,10 @@ export class Game {
   // ------------------------------------------------------------------ daño al jugador
   damagePlayer(d, from) {
     const P = this.player; if (!P.alive || this.ended) return;
-    P.hp -= d; P.lastHurt = this.time; SFX.sfxHurt(); if (P.hp < 35 && Math.random() < 0.3) SFX.playBark(this.role === 'soldado' ? 'jugador_s' : 'jugador_g', 'herido');
+    if (this.vehicle) { this.vehicle.damage(d * 1.6); d *= this.vehicle.type === 'moto' ? 0.8 : 0.3; }
+    P.hp -= d; P.lastHurt = this.time; SFX.sfxHurt();
+    if (d >= 7 && Math.random() < 0.3 && !P.bleed) { P.bleed = 1; P.bleedT = 0; this.msg(this.input.usingTouch ? 'Estás sangrando: toca 🩹 para vendarte.' : 'Estás sangrando: pulsa H para vendarte.', 3); }
+    if (d >= 7 && Math.random() < 0.12 && !(P.limpT > 0)) { P.limpT = 35; this.msg('Te dieron en la pierna: cojeas.', 2.5); } if (P.hp < 35 && Math.random() < 0.3) SFX.playBark(this.role === 'soldado' ? 'jugador_s' : 'jugador_g', 'herido');
     let ang = 0; if (from) ang = angDiff(Math.atan2(-(from.x - P.pos.x), -(from.z - P.pos.z)), P.yaw);
     this.ui.damage(clamp(d / 30, 0.2, 1), ang);
     if (P.hp <= 0) { P.hp = 0; P.alive = false; this.fail('Has caído en combate.'); }
@@ -901,7 +1058,10 @@ export class Game {
       if (!a.alive || a.pos.distanceTo(P.pos) > 2.6) continue;
       if (a.state === 'captive') { prompt = this.level.obj.evac ? `Guiar a ${a.name} a un lugar seguro` : `Liberar a ${a.name}`; act = () => { a.bark('rescate'); a.state = 'escort'; this.W.extractMarker.ring.visible = this.W.extractMarker.beam.visible = true; this.msg(`${a.name} te sigue. Llévalo a la extracción (verde).`); SFX.sfxObjective(); this.updateObjectiveText(); }; break; }
       if (a.state === 'surrender' && !a.spared) { prompt = 'Perdonar y dejar ir'; act = () => a.spare(); break; }
+      if (a.state === 'wounded' && !a.stabilized) { prompt = 'Auxiliar al herido (torniquete)'; act = () => { a.stabilized = true; a.stabilizedOK = false; a.helpT = 999; this.karma({ hum: 5, honor: 1 }, 'Auxiliar a un enemigo herido'); this.stats.spared++; a.bark('gracias'); this.msg(`Le pusiste un torniquete. Vivirá.`, 2.5); }; break; }
     }
+    if (!act && this.vehicle) { prompt = `Bajarse de la ${this.vehicle.type}`; act = () => this.exitVehicle(); }
+    if (!act && !this.vehicle && this.vehicles) for (const v of this.vehicles) if (v.alive && v.pos.distanceTo(P.pos) < (v.type === 'moto' ? 2.2 : 3.4)) { prompt = `Manejar ${v.type === 'moto' ? 'la moto' : v.type === 'lancha' ? 'la lancha' : 'la camioneta'}`; act = () => this.enterVehicle(v); break; }
     if (!act && S.intel) for (const it of S.intel) if (!it.done && it.pos.distanceTo(P.pos) < 2.4) { prompt = 'Recoger documentos'; act = () => { it.done = true; this.scene.remove(it.mesh); this.collected++; SFX.sfxObjective(); this.msg(`Documentos ${this.collected}/${this.level.obj.n}`); this.checkObjectives(); }; break; }
     if (!act && S.targets) for (const t of S.targets) if (!t.done && !t.armed && t.pos.distanceTo(P.pos) < 3.6) { prompt = this.level.obj.label || 'Colocar carga explosiva (mantén)'; hold = this.op?.defuse ? 3 : 1.8; act = () => { if (this.op?.defuse) { t.done = true; t.mesh.scale.setScalar(0.4); this.sabotaged++; SFX.sfxObjective(); this.msg(`Mina desactivada ${this.sabotaged}/${this.level.obj.n}`); this.checkObjectives(); return; } t.armed = true; t.timer = 4; this.msg('¡Carga colocada! Aléjate.', 2); SFX.sfxBeep(); }; break; }
     if (act) {
@@ -938,6 +1098,7 @@ export class Game {
         done = this.saved > 0 && this.saved + dead >= o.n; break; }
       case 'defender': done = this.defT <= 0; break;
       case 'extraccion': break;
+      case 'libre': break;
     }
     this.updateObjectiveText();
     if (done) this.complete();
@@ -976,6 +1137,7 @@ export class Game {
   }
   nextObjectivePos() {
     const P = this.player, S = this.W.sites, o = this.level.obj;
+    if (o.type === 'libre') return null;
     if (this.needExtract || o.type === 'extraccion') return this.W.extract;
     const near = (arr) => arr.reduce((b, x) => (!b || x.distanceTo(P.pos) < b.distanceTo(P.pos)) ? x : b, null);
     if (o.type === 'recuperar') return near(S.intel.filter(i => !i.done).map(i => i.pos));
@@ -996,6 +1158,26 @@ export class Game {
     if (this.ended) return; this.ended = true; this.input.exitPointer();
     setTimeout(() => { this.running = false; this.ui.levelFailed(this, reason); }, 1500);
   }
-  render() { if (this.scene) { REAL.camPos.copy(this.camera.position); REAL.scene = this.scene; REAL.frame++; this.renderer.render(this.scene, this.camera); } }
+  // Cámara en primera persona (estilo Call of Duty): ojos del soldado, balanceo leve, retroceso y arma en pantalla
+  updateFPSCamera(dt, scope) {
+    const P = this.player, W = this.W, cam = this.camera, id = P.weapons[P.cur], w = WEAPONS[id];
+    this.eyeH = (this.eyeH ?? 1.62) + ((P.crouch ? 1.12 : 1.62) - (this.eyeH ?? 1.62)) * Math.min(1, dt * 10);
+    this.fpsT = (this.fpsT || 0) + dt * (P.moving ? (P.sprinting ? 12 : 8) : 0);
+    const bob = P.moving && P.onGround ? (P.sprinting ? 0.05 : 0.028) * (P.aiming ? 0.3 : 1) * (P.limpT > 0 ? 1.7 : 1) : 0;
+    const limp = P.limpT > 0 && P.moving ? Math.max(0, Math.sin(this.fpsT)) * 0.05 : 0;
+    cam.position.set(P.pos.x, P.pos.y + this.eyeH + Math.abs(Math.sin(this.fpsT)) * bob - limp, P.pos.z);
+    if (this.shake > 0) { this.shake -= dt; cam.position.add(V(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(this.shake * 0.25)); }
+    const pitch = P.pitch + P.recoil * 0.4;
+    cam.rotation.set(pitch, P.yaw, Math.sin(this.fpsT * 0.5) * bob * 0.15, 'YXZ');
+    const fov = scope ? 18 : P.aiming ? (w.scope ? 40 : 54) : 72;
+    if (Math.abs(cam.fov - fov) > 0.1) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 14); cam.updateProjectionMatrix(); }
+    P.model.visible = false; this.camDist = 0.6;
+    this.ui.scope(scope);
+    const cross = document.getElementById('cross'); if (cross && !scope) cross.style.opacity = P.aiming ? 0 : 1;
+    const L = W.lights; const sd = L ? L.sun.position.clone().normalize() : null;
+    this.vm.update(dt, cam, sd, L ? L.sun.intensity : 1.5, L ? L.hemi.intensity * 1.3 : 1, { aiming: P.aiming, moving: P.moving, sprinting: P.sprinting, crouch: P.crouch, limp: P.limpT > 0, lookDX: P.lookDX || 0, lookDY: P.lookDY || 0, reloadP: P.reloadT > 0 ? 1 - P.reloadT / w.reload : 0, swing: P.model.userData.swing || 0 }, this.scene.environment);
+  }
+  render() { if (this.scene) { REAL.camPos.copy(this.camera.position); REAL.scene = this.scene; REAL.frame++; this.renderer.render(this.scene, this.camera);
+    if (this.view === 'fps' && this.vm && this.player.alive && !(this.player.aiming && WEAPONS[this.player.weapons[this.player.cur]].scope) && !this.vehicle) { const ac = this.renderer.autoClear; this.renderer.autoClear = false; this.vm.render(this.renderer); this.renderer.autoClear = ac; } } }
   resize() { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
 }

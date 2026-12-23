@@ -3829,6 +3829,41 @@
   "ctx": "op"
  },
  {
+  "key": "dy4ftg",
+  "spk": "BARK_ejercito",
+  "text": "¡Médico! ¡Necesito un médico!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1aichj8",
+  "spk": "BARK_ejercito",
+  "text": "¡Ayúdenme, me estoy desangrando!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1n3pvk4",
+  "spk": "BARK_ejercito",
+  "text": "No me deje morir, por favor.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "q44j95",
+  "spk": "BARK_ejercito",
+  "text": "Gracias... gracias, hermano.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "4eoqd9",
+  "spk": "BARK_ejercito",
+  "text": "Dios se lo pague.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
   "key": "ysv6d7",
   "spk": "BARK_ejercito",
   "text": "¡Contacto al frente!",
@@ -3944,6 +3979,41 @@
   "key": "17ighhw",
   "spk": "BARK_ejercito",
   "text": "Revisen ese sector.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1opnfmy",
+  "spk": "BARK_guerrilla",
+  "text": "¡Camarada, ayúdeme!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "qv6xzv",
+  "spk": "BARK_guerrilla",
+  "text": "¡Me estoy desangrando!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1x7xveb",
+  "spk": "BARK_guerrilla",
+  "text": "Por favor... no me deje aquí.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "tz6wwb",
+  "spk": "BARK_guerrilla",
+  "text": "Gracias... no se me olvida.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1i7isi4",
+  "spk": "BARK_guerrilla",
+  "text": "Usted no es como dicen.",
   "fx": null,
   "ctx": "bark"
  },
@@ -4067,6 +4137,27 @@
   "ctx": "bark"
  },
  {
+  "key": "1dw63h3",
+  "spk": "BARK_paramilitar",
+  "text": "¡Ayúdeme, hermano!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "nrk22v",
+  "spk": "BARK_paramilitar",
+  "text": "¡Me voy a morir, ayúdeme!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "12ketdg",
+  "spk": "BARK_paramilitar",
+  "text": "Gracias, hermano... gracias.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
   "key": "1my95d8",
   "spk": "BARK_paramilitar",
   "text": "¡Allá, allá, dele!",
@@ -4172,6 +4263,27 @@
   "ctx": "bark"
  },
  {
+  "key": "mpy6bh",
+  "spk": "BARK_sicario",
+  "text": "¡Parce, ayúdeme, por favor!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "njoll7",
+  "spk": "BARK_sicario",
+  "text": "¡Me muero, parce!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1g61i64",
+  "spk": "BARK_sicario",
+  "text": "Gracias, parce... de verdad.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
   "key": "1i4eru8",
   "spk": "BARK_sicario",
   "text": "¡Parce, ahí viene!",
@@ -4273,6 +4385,20 @@
   "key": "1ce0jh9",
   "spk": "BARK_sicario",
   "text": "Pilas, que algo suena.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1ww5ugm",
+  "spk": "BARK_policia",
+  "text": "¡Agente herido, necesito ayuda!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "twxz5i",
+  "spk": "BARK_policia",
+  "text": "Gracias, compañero.",
   "fx": null,
   "ctx": "bark"
  },

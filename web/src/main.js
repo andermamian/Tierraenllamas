@@ -75,6 +75,12 @@ class App {
     this.currentLevel = L; this.currentMods = opt.mod ? [opt.mod] : []; this.currentOp = null;
     this.startGame();
   }
+  // Modo libre (estilo GTA): el mismo departamento, sin misión, con vehículos y la ley que responde a tus delitos
+  playFree(L) {
+    SFX.initAudio(); this.ui.hide('deptCard');
+    const free = { ...L, id: L.id + '_libre', title: 'Modo libre', obj: { type: 'libre' }, e: null, e2: null, boss: null, heli: false, rescueLucia: false, allies: 0, civ: 4, tutorial: false, final: false, unlock: null };
+    this.currentLevel = free; this.currentMods = []; this.currentOp = null; this.startGame();
+  }
   opLevel(op) {
     const base = this.save.levels.find(l => l.id === op.dept), G = op.game;
     return { id: op.dept + '_' + op.id, dept: base.dept, capital: base.capital, chapter: base.chapter, biome: G.biome, time: G.time, weather: G.weather, landmark: G.landmark, skull: G.skull, title: op.name, obj: G.obj, e: G.enemies, e2: G.e2, civ: G.civ, allies: G.allies, boss: G.boss, mines: !!op.defuse, antenas: !!G.antenas, brief: G.intro, outro: [], isOp: true };
@@ -87,6 +93,8 @@ class App {
     this.startGame();
   }
   startGame() {
+    // en el celular: pantalla completa y horizontal, como un juego nativo
+    if (this.input.isTouch && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {});
     this.ui.loading(true); this.ui.show('loading', true); this.mode = 'loading';
     setTimeout(() => {
       try { this.game.start(this.currentLevel, this.currentMods, this.currentOp || null); }
@@ -148,7 +156,12 @@ class App {
   }
 }
 
+// App instalable (PWA): funciona sin internet y se instala en Android como una app
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; const b = document.getElementById('btnInstall'); if (b) b.style.display = ''; });
 window.addEventListener('DOMContentLoaded', async () => {
+  const ib = document.getElementById('btnInstall'); if (ib) ib.onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; ib.style.display = 'none'; };
   const ld = document.getElementById('bootMsg'); if (ld) ld.textContent = 'Cargando personajes realistas…';
   await loadHumans(); if (ld) ld.remove();
   try { new App(); }

@@ -21,7 +21,7 @@ export class Input {
   reset() { this.keys.clear(); this.pressed.clear(); this.fire = this.aim = this.interact = this.sprint = false; this.aimToggle = false; this.move.x = this.move.y = 0; this.lookDX = this.lookDY = 0; }
 
   _bindKeyboard() {
-    const map = { KeyR: 'reload', Space: 'jump', KeyC: 'crouch', ControlLeft: 'crouch', KeyG: 'grenade', KeyQ: 'next', KeyH: 'medkit', Escape: 'pause', KeyP: 'pause', KeyM: 'map', Tab: 'map', KeyV: 'shoulder', KeyF: 'melee', KeyB: 'firemode' };
+    const map = { KeyR: 'reload', Space: 'jump', KeyC: 'crouch', ControlLeft: 'crouch', KeyG: 'grenade', KeyQ: 'next', KeyH: 'medkit', Escape: 'pause', KeyP: 'pause', KeyM: 'map', Tab: 'map', KeyV: 'view', KeyX: 'shoulder', KeyF: 'melee', KeyB: 'firemode' };
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       this.usingTouch = false;
