@@ -198,3 +198,22 @@ web/
 - **Jugar en otros sistemas**: sirve la carpeta `web/` (GitHub Pages o `npx serve web`).
 - **Compilar tras editar**: `cd web && npm install && npm run build`.
 - **Actualizar los JSON de Unity**: `npm run export-unity`.
+
+## Roles (v4): Guerrillero o Soldado
+Al crear el personaje el jugador elige bando. Cambian: uniforme, armas iniciales, facciones, aliados, enemigos, misiones, diálogos y finales.
+
+| | Guerrillero | Soldado |
+|---|---|---|
+| Uniforme | Verde oliva liso, botas de caucho, pañoleta/boina, canana | Camuflado pixelado, casco, chaleco, botas de cuero, bandera |
+| Armas iniciales | Machete, Beretta 92, AK-47 | Machete, Beretta 92, Galil ACE |
+| Aliados | Comandante Araña, Marcos | Sargento Ortega, Pecas Rojas, Capitana Restrepo |
+| Antagonistas | Ejército corrupto, Halcones, Cartel | Frente Amazónico, Halcones, Cartel, Coronel Vargas, Senador Vélez |
+| Finales | 5 (`endings.json`) | 5 (`endings_soldado.json`) |
+
+Las 33 misiones del soldado están en `levels_soldado.json`; usan la misma geografía con objetivos propios.
+
+## Jugabilidad (v4)
+- Recarga automática al vaciar el cargador, incluso mientras caminas o apuntas.
+- Munición de reserva ilimitada por defecto (Ajustes → Munición de reserva → Realista para desactivarla). El HUD muestra ∞.
+- Apuntar caminando: con el clic derecho apuntas mientras te mueves (velocidad 3.9 m/s). Disparar durante un sprint te devuelve a caminar apuntando.
+- Paisajes: Tatacoa ocre y gris, Caño Cristales con lecho rojo/verde/amarillo, Cocora con palmas de cera, Cartagena con murallas, Torre del Reloj y casas coloniales, Guajira con mar y Pilón de Azúcar, Monserrate con su iglesia, cielo físico y pasto animado por el viento.

@@ -1,12 +1,15 @@
 // Interfaz: menús, creación de personaje, mapa, diálogos, HUD, resultados, códice y finales.
 import * as THREE from 'three';
-import { LEVELS, CHAPTERS, CHARACTERS, WEAPONS, FACTIONS, DIFFICULTIES, ENDINGS, BIOMES, OBJECTIVE_TEXT, OPERATIONS, OP_FACTIONS } from './data.js';
+import { LEVELS, CHAPTERS, CHARACTERS, WEAPONS, FACTIONS, DIFFICULTIES, ENDINGS, ENDINGS_SOLDADO, BIOMES, OBJECTIVE_TEXT, OPERATIONS, OP_FACTIONS, ROLES, endingsFor } from './data.js';
+import { UNIFORMS } from './models.js';
 import { makeHuman, setHumanWeapon, animateHuman, makeWeapon, portraitDataURL } from './models.js';
+const ALL_ENDINGS = { ...ENDINGS, ...ENDINGS_SOLDADO };
+export function playerLook(save, role) { const U = UNIFORMS[ROLES[role || save.role || 'guerrillero'].uniform]; const l = save.look || {}; return { ...U, skin: l.skin ?? 0x8d5a3b, hair: l.hair ?? 0x1a1410, hat: (role || save.role) === 'soldado' && !['casco', 'gorra', 'boina'].includes(l.hat) ? U.hat : (l.hat ?? U.hat), hatColor: (role || save.role) === 'soldado' && !['casco', 'gorra', 'boina'].includes(l.hat) ? U.hatColor : (l.hatColor ?? U.hatColor), beard: !!l.beard, female: !!l.female, longHair: !!l.female }; }
 import * as SFX from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const SPEAKER_CHAR = { 'Comandante Araña': 'comandante_arana', 'Marcos': 'marcos', 'Dra. Inés': 'la_doctora', 'Capitana Restrepo': 'capitana_restrepo', 'Don Aurelio': 'el_patron', 'Taita Uriel': 'taita_uriel', 'Profe Yolanda': 'profe_yolanda', 'Coronel Vargas': 'coronel_vargas', 'Buitre Salcedo': 'buitre_salcedo', 'Senador Vélez': 'senador_velez', 'Lucía': 'lucia' };
+const SPEAKER_CHAR = { 'Sargento Ortega': 'sargento_ortega', 'Pecas Rojas': 'soldado_rojas', 'Comandante Araña': 'comandante_arana', 'Marcos': 'marcos', 'Dra. Inés': 'la_doctora', 'Capitana Restrepo': 'capitana_restrepo', 'Don Aurelio': 'el_patron', 'Taita Uriel': 'taita_uriel', 'Profe Yolanda': 'profe_yolanda', 'Coronel Vargas': 'coronel_vargas', 'Buitre Salcedo': 'buitre_salcedo', 'Senador Vélez': 'senador_velez', 'Lucía': 'lucia' };
 const CH_CSS = { 1: '#4f8a34', 2: '#2f8a8a', 3: '#c06a2a', 4: '#d0a020', 5: '#a83a3a' };
 const TIME_TXT = { dia: 'Día', amanecer: 'Amanecer', atardecer: 'Atardecer', noche: 'Noche' };
 const WEATHER_TXT = { claro: 'despejado', lluvia: 'lluvia', niebla: 'niebla', tormenta: 'tormenta' };
@@ -60,19 +63,32 @@ export class UI {
   // ------------------------------------------------------------------ creador
   buildCreator() {
     const skins = [0xc99b76, 0xb5845e, 0x9a6644, 0x8d5a3b, 0x6a4028, 0x4a2c1c];
-    const tops = [[0x3f5a2a, 0x2d3a22], [0x5a5a4a, 0x3a3a30], [0x2f4f7a, 0x2a3346], [0x7a2a1a, 0x3a2a22], [0xd9c9a0, 0x3b4a6b], [0x222222, 0x1a1a1a]];
-    const hats = [['panoleta', 'Pañoleta'], ['boina', 'Boina'], ['gorra', 'Gorra'], ['vueltiao', 'Vueltiao'], ['none', 'Nada']];
-    const L = this.creatorLook = { ...CHARACTERS[0].look };
-    const sw = (cont, list, apply, cur) => { cont.innerHTML = ''; list.forEach((c, i) => { const b = document.createElement('button'); b.className = 'swatch'; const col = Array.isArray(c) ? c[0] : c; b.style.background = '#' + col.toString(16).padStart(6, '0'); b.setAttribute('aria-label', 'color ' + (i + 1)); b.onclick = () => { apply(c); cont.querySelectorAll('button').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); this.updateCreator(); }; if (i === cur) b.classList.add('sel'); cont.appendChild(b); }); };
-    sw($('cSkin'), skins, c => L.skin = c, 3); sw($('cTop'), tops, c => { L.top = c[0]; L.pants = c[1]; }, 0);
-    const hc = $('cHat'); hats.forEach(([id, n], i) => { const b = document.createElement('button'); b.textContent = n; if (i === 0) b.classList.add('sel'); b.onclick = () => { L.hat = id; L.hatColor = id === 'vueltiao' ? 0xe8dcc0 : id === 'boina' ? 0x1d1d1d : id === 'gorra' ? 0x2b4a22 : 0x7a1f1f; hc.querySelectorAll('button').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); this.updateCreator(); }; hc.appendChild(b); });
+    const C = this.cr = { role: 'guerrillero', skin: 0x8d5a3b, hair: 0x1a1410, hat: 'panoleta', hatColor: 0x7a1f1f, beard: false, female: false };
+    const roleBox = $('cRole'); roleBox.innerHTML = '';
+    Object.entries(ROLES).forEach(([id, R]) => { const b = document.createElement('button'); b.dataset.role = id; b.innerHTML = `<b>${R.short}</b><small>${R.desc}</small>`; b.onclick = () => { C.role = id; this.syncCreator(); }; roleBox.appendChild(b); });
+    const sk = $('cSkin'); sk.innerHTML = '';
+    skins.forEach((c, i) => { const b = document.createElement('button'); b.className = 'swatch' + (c === C.skin ? ' sel' : ''); b.style.background = '#' + c.toString(16).padStart(6, '0'); b.setAttribute('aria-label', 'tono ' + (i + 1)); b.onclick = () => { C.skin = c; sk.querySelectorAll('button').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); this.updateCreator(); }; sk.appendChild(b); });
+    const body = $('cBody'); body.innerHTML = '';
+    [['m', 'Hombre'], ['f', 'Mujer'], ['b', 'Barba']].forEach(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.dataset.k = k; b.onclick = () => { if (k === 'b') C.beard = !C.beard; else C.female = k === 'f'; if (C.female) C.beard = false; this.syncCreator(); }; body.appendChild(b); });
     this.diffButtons($('cDiff'), () => this.creatorDiff, (i) => this.creatorDiff = i);
     $('cBack').onclick = () => { this.creatorOpen = false; this.show('title'); };
     $('cGo').onclick = () => {
-      const name = $('cName').value.trim() || 'Ceniza';
-      this.save.reset(); this.save.started = true; this.save.name = name; this.save.look = { ...L }; this.save.difficulty = this.creatorDiff; this.save.persist();
+      const name = $('cName').value.trim() || (C.role === 'soldado' ? 'Ríos' : 'Ceniza');
+      this.save.reset(true, C.role); this.save.started = true; this.save.name = name; this.save.look = { skin: C.skin, hair: C.hair, hat: C.hat, hatColor: C.hatColor, beard: C.beard, female: C.female }; this.save.difficulty = this.creatorDiff; this.save.persist();
       this.creatorOpen = false; this.app.openMap(true);
     };
+  }
+  syncCreator() {
+    const C = this.cr;
+    [...$('cRole').children].forEach(b => b.classList.toggle('sel', b.dataset.role === C.role));
+    [...$('cBody').children].forEach(b => b.classList.toggle('sel', b.dataset.k === 'b' ? C.beard : (b.dataset.k === 'f') === C.female));
+    $('cNameLbl').textContent = C.role === 'soldado' ? 'Apellido (así te llaman en el batallón)' : 'Nombre de guerra';
+    const nm = $('cName'); if (nm.value === 'Ceniza' || nm.value === 'Ríos' || !nm.value) nm.value = C.role === 'soldado' ? 'Ríos' : 'Ceniza';
+    const hats = C.role === 'soldado' ? [['casco', 'Casco', 0x5b6b45], ['gorra', 'Gorra', 0x4a5636], ['boina', 'Boina', 0x2a3a2a]] : [['panoleta', 'Pañoleta roja', 0x7a1f1f], ['boina', 'Boina', 0x1d1d1d], ['gorra', 'Gorra', 0x3a4428], ['vueltiao', 'Vueltiao', 0xe8dcc0], ['none', 'Nada', 0]];
+    if (!hats.some(h => h[0] === C.hat)) { C.hat = hats[0][0]; C.hatColor = hats[0][2]; }
+    const hc = $('cHat'); hc.innerHTML = '';
+    hats.forEach(([id, n, col]) => { const b = document.createElement('button'); b.textContent = n; if (id === C.hat) b.classList.add('sel'); b.onclick = () => { C.hat = id; C.hatColor = col; this.syncCreator(); }; hc.appendChild(b); });
+    this.updateCreator();
   }
   diffButtons(cont, get, set) {
     cont.innerHTML = '';
@@ -83,15 +99,15 @@ export class UI {
     this.creatorDiff = 1; this.diffButtons($('cDiff'), () => this.creatorDiff, (i) => this.creatorDiff = i);
     this.show('creator'); this.creatorOpen = true;
     if (!this.cPrev) this.cPrev = new Preview($('creatorView'));
-    this.updateCreator();
+    this.syncCreator();
   }
-  updateCreator() { const h = makeHuman(this.creatorLook); setHumanWeapon(h, 'ak47'); this.cPrev?.set(h); }
+  updateCreator() { const C = this.cr; const h = makeHuman(playerLook({ look: C, role: C.role }, C.role)); setHumanWeapon(h, C.role === 'soldado' ? 'galil' : 'ak47'); this.cPrev?.set(h); }
 
   // ------------------------------------------------------------------ mapa
   buildMapUI() {
     $('mBack').onclick = () => this.app.openTitle();
     $('dcClose').onclick = () => { $('deptCard').classList.remove('on'); this.app.map.selected = null; };
-    $('dcPlay').onclick = () => { const L = LEVELS.find(l => l.id === this.app.map.selected); if (L) this.app.playLevel(L); };
+    $('dcPlay').onclick = () => { const L = this.save.levels.find(l => l.id === this.app.map.selected); if (L) this.app.playLevel(L); };
     $('mFactions').onclick = () => { this.openCodex('facciones'); };
     $('chapList').innerHTML = CHAPTERS.map(c => `<div><span style="background:${CH_CSS[c.id]}"></span><b>Cap. ${c.id}</b> ${c.name}</div>`).join('') + '<div class="dim" style="margin-top:6px">Toca un departamento. Arrastra para girar.</div>';
   }
@@ -101,8 +117,8 @@ export class UI {
     $('kHum').textContent = Math.round(s.hum); $('mHum').style.width = s.hum + '%';
   }
   showDept(code) {
-    const L = LEVELS.find(l => l.id === code); if (!L) return;
-    const i = LEVELS.indexOf(L), s = this.save, avail = s.levelIndexAvailable(i), done = s.completed[L.id];
+    const LV = this.save.levels; const L = LV.find(l => l.id === code); if (!L) return;
+    const i = LV.indexOf(L), s = this.save, avail = s.levelIndexAvailable(i), done = s.completed[L.id];
     const ch = CHAPTERS[L.chapter - 1];
     $('dcChap').innerHTML = `<span style="color:${CH_CSS[L.chapter]}">Capítulo ${L.chapter} · ${ch.name}</span> · Misión ${i + 1}/33`;
     $('dcTitle').textContent = `${L.dept}: ${L.title}`;
@@ -144,7 +160,7 @@ export class UI {
   }
   portrait(who) {
     const cid = SPEAKER_CHAR[who]; if (cid) return portraitDataURL(CHARACTERS.find(c => c.id === cid).look, who);
-    if (who === 'Ceniza') return portraitDataURL(this.save.look, who);
+    if (who === 'Ceniza') return portraitDataURL(playerLook(this.save), who);
     return portraitDataURL(null, who === 'Narrador' ? '…' : who);
   }
   say(who, text) {
@@ -208,7 +224,7 @@ export class UI {
     if (C.gren !== P.grenades) { C.gren = P.grenades; $('ngren').textContent = P.grenades; }
     const stance = P.crouch ? 'Agachado' : P.sprinting ? 'Corriendo' : ''; if (C.stance !== stance) { C.stance = stance; $('stance').textContent = stance; }
     if (C.w !== id) { C.w = id; $('wname').textContent = `${P.cur + 1}. ${w.name}`; }
-    const a = P.ammo[id]; const am = w.mag ? `${a.mag}<small> / ${a.res}</small>` : '—';
+    const a = P.ammo[id]; const am = w.mag ? `${a.mag}<small> / ${g.infAmmo ? '∞' : a.res}</small>` : '—';
     if (C.am !== am) { C.am = am; $('wammo').innerHTML = am; }
     const rl = P.reloadT > 0 ? 'Recargando…' : (w.mag && a.mag === 0 ? (a.res ? 'Recarga (R)' : 'Sin munición') : ''); if (C.rl !== rl) { C.rl = rl; $('reloadTxt').textContent = rl; }
     // jefe
@@ -269,6 +285,7 @@ export class UI {
     $('sMusic').oninput = (e) => { s.music = +e.target.value; this.app.applySettings(); };
     $('sQual').querySelectorAll('button').forEach(b => b.onclick = () => { s.quality = +b.dataset.q; this.syncSettings(); this.app.applySettings(); });
     $('sInv').querySelectorAll('button').forEach(b => b.onclick = () => { s.invertY = b.dataset.i === '1'; this.syncSettings(); this.app.applySettings(); });
+    $('sAmmo').querySelectorAll('button').forEach(b => b.onclick = () => { s.infAmmo = b.dataset.a === '1'; this.syncSettings(); });
     $('sClose').onclick = () => { this.save.persist(); this.hide('settings'); };
     $('sReset').onclick = async () => { if (await this.askConfirm('¿Borrar todo el progreso? No se puede deshacer.')) { this.save.reset(); this.save.persist(); this.hide('settings'); this.app.openTitle(); } };
   }
@@ -277,6 +294,7 @@ export class UI {
     $('sSens').value = s.sens; $('sSensV').textContent = (+s.sens).toFixed(1); $('sVol').value = s.vol; $('sMusic').value = s.music;
     $('sQual').querySelectorAll('button').forEach(b => b.classList.toggle('sel', +b.dataset.q === s.quality));
     $('sInv').querySelectorAll('button').forEach(b => b.classList.toggle('sel', (b.dataset.i === '1') === !!s.invertY));
+    $('sAmmo').querySelectorAll('button').forEach(b => b.classList.toggle('sel', (b.dataset.a === '1') === (s.infAmmo !== false)));
     this.diffButtons($('sDiff'), () => this.save.difficulty, (i) => { this.save.difficulty = i; });
   }
   openSettings() { this.syncSettings(); this.show('settings', true); }
@@ -293,19 +311,19 @@ export class UI {
     const body = $('cxBody'); const s = this.save; $('codexView').style.display = (t === 'personajes' || t === 'armas') ? 'block' : 'none';
     if (t === 'personajes') {
       body.innerHTML = '<div class="clist" id="cxList"></div><div id="cxDesc" style="margin-top:10px;font-size:14px;line-height:1.5"></div>';
-      const sel = (c, b) => { [...$('cxList').children].forEach(x => x.classList.remove('sel')); b.classList.add('sel'); const look = c.id === 'protagonista' ? s.look : c.look; const h = makeHuman(look); const wpn = { protagonista: 'ak47', comandante_arana: 'ak47', marcos: 'ak47', capitana_restrepo: 'galil', coronel_vargas: 'm4a1', buitre_salcedo: 'remington870', el_patron: 'beretta92' }[c.id]; if (wpn) setHumanWeapon(h, wpn); this.xPrev.set(h); $('cxDesc').innerHTML = `<b style="font-size:17px">${esc(c.id === 'protagonista' ? `${s.name} — “${s.name}”` : c.name)}</b><br><span class="dim">${c.role} · ${c.age} años · ${c.origin} · <span style="color:${FACTIONS[c.faction].css}">${FACTIONS[c.faction].name}</span></span><p>${esc(c.desc)}</p>`; };
+      const sel = (c, b) => { [...$('cxList').children].forEach(x => x.classList.remove('sel')); b.classList.add('sel'); const look = c.id === 'protagonista' ? playerLook(s) : c.look; const h = makeHuman(look); const wpn = { protagonista: 'ak47', comandante_arana: 'ak47', marcos: 'ak47', capitana_restrepo: 'galil', coronel_vargas: 'm4a1', buitre_salcedo: 'remington870', el_patron: 'beretta92' }[c.id]; if (wpn) setHumanWeapon(h, wpn); this.xPrev.set(h); $('cxDesc').innerHTML = `<b style="font-size:17px">${esc(c.id === 'protagonista' ? `${s.name} — “${s.name}”` : c.name)}</b><br><span class="dim">${c.role} · ${c.age} años · ${c.origin} · <span style="color:${FACTIONS[c.faction].css}">${FACTIONS[c.faction].name}</span></span><p>${esc(c.desc)}</p>`; };
       CHARACTERS.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c.id === 'protagonista' ? `${s.name} (tú)` : c.name; b.onclick = () => sel(c, b); $('cxList').appendChild(b); if (i === 0) sel(c, b); });
     } else if (t === 'armas') {
       const un = s.unlockedWeapons();
       body.innerHTML = '<div class="clist" id="cxList"></div><div id="cxDesc" style="margin-top:10px;font-size:14px"></div>';
       const bar = (n, v, max) => `<div class="statbar"><span>${n}</span><div class="bar" style="margin:0"><i style="width:${Math.min(100, v / max * 100)}%;background:var(--fire)"></i></div></div>`;
-      const sel = (id, b) => { [...$('cxList').children].forEach(x => x.classList.remove('sel')); b.classList.add('sel'); const w = WEAPONS[id]; const m = makeWeapon(id); const g = new THREE.Group(); m.rotation.y = Math.PI / 2; m.position.set(0.2, 1.0, 0); m.scale.setScalar(1.4); g.add(m); this.xPrev.set(g, 'weapon'); const from = (LEVELS.find(l => l.unlock === id)); $('cxDesc').innerHTML = `<b style="font-size:17px">${w.name}</b> <span class="dim">(${w.type})</span><p>${esc(w.desc)}</p>${bar('Daño', w.damage * (w.pellets || 1), 300)}${bar('Cadencia', w.rpm, 950)}${bar('Alcance', w.range, 320)}${bar('Precisión', w.spread ? 0.1 - w.spread : 0.1, 0.1)}${bar('Cargador', w.mag, 100)}<p class="dim">${un.includes(id) ? 'Disponible' : `Se desbloquea en ${from ? from.dept : '—'}`}</p>`; };
+      const sel = (id, b) => { [...$('cxList').children].forEach(x => x.classList.remove('sel')); b.classList.add('sel'); const w = WEAPONS[id]; const m = makeWeapon(id); const g = new THREE.Group(); m.rotation.y = Math.PI / 2; m.position.set(0.2, 1.0, 0); m.scale.setScalar(1.4); g.add(m); this.xPrev.set(g, 'weapon'); const from = (this.save.levels.find(l => l.unlock === id)); $('cxDesc').innerHTML = `<b style="font-size:17px">${w.name}</b> <span class="dim">(${w.type})</span><p>${esc(w.desc)}</p>${bar('Daño', w.damage * (w.pellets || 1), 300)}${bar('Cadencia', w.rpm, 950)}${bar('Alcance', w.range, 320)}${bar('Precisión', w.spread ? 0.1 - w.spread : 0.1, 0.1)}${bar('Cargador', w.mag, 100)}<p class="dim">${un.includes(id) ? 'Disponible' : `Se desbloquea en ${from ? from.dept : '—'}`}</p>`; };
       Object.keys(WEAPONS).forEach((id, i) => { const b = document.createElement('button'); b.textContent = (un.includes(id) ? '' : '🔒 ') + WEAPONS[id].name; b.onclick = () => sel(id, b); $('cxList').appendChild(b); if (i === 2) sel(id, b); });
     } else if (t === 'facciones') {
       this.xPrev.set(null);
       body.innerHTML = Object.entries(FACTIONS).map(([k, f]) => `<div style="margin:8px 0"><b style="color:${f.css}">${f.name}</b> <span class="dim">— ${Math.round(s.fac[k] ?? 0)}/100</span><div class="bar"><i style="width:${s.fac[k] ?? 0}%;background:${f.css}"></i></div><div class="dim" style="font-size:12px;margin-top:3px">${f.desc}</div></div>`).join('') +
         `<div style="margin-top:14px"><b>Honor</b> ${Math.round(s.honor)} · <b>Humanidad</b> ${Math.round(s.hum)}</div><p class="dim" style="font-size:12px">Honor: lealtad, palabra y disciplina. Humanidad: compasión con civiles y enemigos. Las facciones recuerdan lo que haces.</p>` +
-        `<div style="margin-top:10px"><b>Finales descubiertos:</b> ${s.endings.length ? s.endings.map(e => ENDINGS[e].name).join(', ') : 'ninguno todavía'} (${s.endings.length}/5)</div>`;
+        `<div style="margin-top:10px"><b>Finales descubiertos:</b> ${s.endings.length ? s.endings.map(e => ALL_ENDINGS[e]?.name).join(', ') : 'ninguno todavía'}</div>`;
     } else if (t === 'operaciones') {
       this.xPrev.set(null);
       body.innerHTML = '<p class="dim" style="font-size:13px">Hechos reales del conflicto armado. Las marcadas con ▶ tienen una misión inspirada en ellos.</p><div class="clist" style="max-height:none">' + OPERATIONS.map((o, k) => `<button data-k="${k}">${o.playable ? '▶' : '📖'} <b>${esc(o.name)}</b> <span class="dim">· ${esc(o.date)} · ${esc(LEVELS.find(l => l.id === o.dept).dept)}</span></button>`).join('') + '</div>';
@@ -340,8 +358,8 @@ export class UI {
 
   // ------------------------------------------------------------------ final
   async showEnding(id) {
-    const E = ENDINGS[id]; const el = $('ending'); this.show('ending');
-    el.innerHTML = `<div class="dim" style="letter-spacing:.3em;text-transform:uppercase;font-size:12px">Final ${Object.keys(ENDINGS).indexOf(id) + 1} de 5 · ${esc(E.tone)}</div><h1 style="color:${E.color}">${esc(E.name)}</h1>` + E.text.map(p => `<p>${esc(p.replace(/Ceniza/g, this.save.name))}</p>`).join('') + `<div id="endBtns" style="margin-top:20px;opacity:0;transition:opacity 1s" class="row"><button id="eCodex">Ver diario</button><button class="primary" id="eMenu">Volver al menú</button></div><p class="dim" style="font-size:12px;margin-top:18px">Tierra en Llamas · Gracias por jugar. Hay 5 finales: tus decisiones cambian la historia.</p>`;
+    const EE = endingsFor(this.save.role); const E = EE[id]; const el = $('ending'); this.show('ending');
+    el.innerHTML = `<div class="dim" style="letter-spacing:.3em;text-transform:uppercase;font-size:12px">Final ${Object.keys(EE).indexOf(id) + 1} de ${Object.keys(EE).length} · ${esc(E.tone)}</div><h1 style="color:${E.color}">${esc(E.name)}</h1>` + E.text.map(p => `<p>${esc(p.replace(/Ceniza/g, this.save.name))}</p>`).join('') + `<div id="endBtns" style="margin-top:20px;opacity:0;transition:opacity 1s" class="row"><button id="eCodex">Ver diario</button><button class="primary" id="eMenu">Volver al menú</button></div><p class="dim" style="font-size:12px;margin-top:18px">Tierra en Llamas · Gracias por jugar. Hay 5 finales: tus decisiones cambian la historia.</p>`;
     const ps = el.querySelectorAll('p'); for (let i = 0; i < ps.length - 1; i++) { await new Promise(r => setTimeout(r, i ? 2600 : 600)); ps[i].classList.add('on'); }
     ps[ps.length - 1].classList.add('on'); $('endBtns').style.opacity = 1;
     $('eMenu').onclick = () => this.app.openTitle(); $('eCodex').onclick = () => this.openCodex('diario');

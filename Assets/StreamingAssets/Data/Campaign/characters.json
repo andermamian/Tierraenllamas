@@ -9,14 +9,12 @@
       "role": "Protagonista",
       "desc": "Hijo de campesinos del Caquetá. La noche que quemaron la finca familiar perdió a sus padres y a su hermana Lucía desapareció. Despierta con fiebre en un campamento del Frente Amazónico sin recordar cómo llegó. Lo llaman “Ceniza” porque lo encontraron entre los escombros.",
       "look": {
+        "uniform": "guerrilla",
+        "boots": "caucho",
         "skin": "#8d5a3b",
-        "top": "#3f5a2a",
-        "pants": "#2d3a22",
         "hat": "panoleta",
         "hatColor": "#7a1f1f",
-        "hair": "#1a1410",
-        "beard": false,
-        "extra": "mochila"
+        "hair": "#1a1410"
       }
     },
     {
@@ -46,9 +44,9 @@
       "role": "Mentor / antagonista potencial",
       "desc": "Veinte años de guerra en la selva. Pragmático, despiadado y con un código de honor propio. Te salvó la vida, y espera que se la pagues.",
       "look": {
+        "uniform": "guerrilla",
+        "boots": "caucho",
         "skin": "#7a4b30",
-        "top": "#34502a",
-        "pants": "#2b3822",
         "hat": "boina",
         "hatColor": "#1d1d1d",
         "hair": "#2a2a2a",
@@ -65,11 +63,13 @@
       "role": "Compañero",
       "desc": "Tu mejor amigo en el campamento. Impulsivo, chistoso y leal hasta los huesos. Sueña con ser futbolista cuando acabe la guerra.",
       "look": {
+        "uniform": "guerrilla",
+        "boots": "caucho",
+        "plainTop": true,
+        "top": "#4e5a34",
         "skin": "#9a6644",
-        "top": "#4a6a33",
-        "pants": "#2d3a22",
         "hat": "gorra",
-        "hatColor": "#2b4a22",
+        "hatColor": "#3a4428",
         "hair": "#14100c",
         "slim": true
       }
@@ -102,14 +102,15 @@
       "role": "Aliada potencial",
       "desc": "Oficial de la Fuerza Nacional que investiga la corrupción dentro de su propia institución. Desconfía de ti, pero necesita lo que tú sabes.",
       "look": {
+        "uniform": "ejercito",
+        "vestOn": true,
+        "boots": "cuero",
+        "bootColor": "#2a2018",
+        "patch": true,
         "skin": "#b5845e",
-        "top": "#3e5a3a",
-        "pants": "#34482f",
         "hat": "casco",
-        "hatColor": "#2f3f2a",
         "hair": "#2a1a10",
-        "female": true,
-        "camo": true
+        "female": true
       }
     },
     {
@@ -121,14 +122,14 @@
       "role": "Antagonista",
       "desc": "Oficial de inteligencia que no distingue entre guerrilleros y civiles. Cobra en secreto al Senador Vélez por mirar hacia otro lado.",
       "look": {
+        "uniform": "ejercito",
+        "boots": "cuero",
+        "bootColor": "#2a2018",
+        "patch": true,
         "skin": "#c29270",
-        "top": "#3e5a3a",
-        "pants": "#34482f",
         "hat": "quepis",
-        "hatColor": "#2f3f2a",
+        "hatColor": "#3e4a32",
         "hair": "#8a8a8a",
-        "beard": false,
-        "camo": true,
         "mustache": true
       }
     },
@@ -141,11 +142,13 @@
       "role": "Antagonista",
       "desc": "Jefe militar de Los Halcones. Frío, metódico, siempre con gafas oscuras. Fue él quien quemó tu finca.",
       "look": {
+        "uniform": "paramilitar",
+        "boots": "cuero",
+        "bootColor": "#161616",
+        "armband": 1118481,
         "skin": "#b07a55",
-        "top": "#5a5a5a",
-        "pants": "#3a3a3a",
         "hat": "gorra",
-        "hatColor": "#2a2a2a",
+        "hatColor": "#111111",
         "hair": "#111111",
         "beard": true,
         "glasses": true
@@ -223,6 +226,47 @@
         "hatColor": "#d06030",
         "hair": "#0a0a0a",
         "female": true
+      }
+    },
+    {
+      "id": "sargento_ortega",
+      "name": "Sargento Ortega",
+      "age": 44,
+      "origin": "Huila",
+      "faction": "FuerzaNacional",
+      "role": "Mentor (campaña del soldado)",
+      "desc": "Veinticinco años en el Ejército, tres heridas de guerra y ningún ascenso. Cree en la ley y en sus muchachos, no en los coroneles de escritorio.",
+      "look": {
+        "uniform": "ejercito",
+        "vestOn": true,
+        "boots": "cuero",
+        "bootColor": "#2a2018",
+        "patch": true,
+        "skin": "#8d5a3b",
+        "hat": "casco",
+        "hair": "#3a3a3a",
+        "mustache": true,
+        "heavy": true
+      }
+    },
+    {
+      "id": "soldado_rojas",
+      "name": "Soldado “Pecas” Rojas",
+      "age": 20,
+      "origin": "Boyacá",
+      "faction": "FuerzaNacional",
+      "role": "Compañero (campaña del soldado)",
+      "desc": "Prestó servicio militar y se quedó como soldado profesional para mandarle plata a su mamá. Habla sin parar y le tiene pánico a las culebras.",
+      "look": {
+        "uniform": "ejercito",
+        "vestOn": true,
+        "boots": "cuero",
+        "bootColor": "#2a2018",
+        "patch": true,
+        "skin": "#d9b08c",
+        "hat": "casco",
+        "hair": "#6a3a1a",
+        "slim": true
       }
     }
   ]

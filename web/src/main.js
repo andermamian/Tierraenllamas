@@ -1,12 +1,13 @@
 // Tierra en Llamas — punto de entrada: renderizador, estados de la aplicación y bucle principal.
 import * as THREE from 'three';
-import { LEVELS, ENDINGS, ENDING_ORDER, DIFFICULTIES, OPERATIONS } from './data.js';
+import { LEVELS, ENDINGS, ENDING_ORDER, DIFFICULTIES, OPERATIONS, levelsFor, endingsFor, ENDING_ORDER_SOLDADO } from './data.js';
 import { Save } from './save.js';
 import { Input } from './input.js';
 import { UI } from './ui.js';
 import { Game } from './game.js';
 import { CampaignMap } from './map3d.js';
 import { lineOfSight } from './world.js';
+import { setQuality } from './models.js';
 import * as SFX from './audio.js';
 
 class App {
@@ -15,6 +16,7 @@ class App {
     this.save = new Save();
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: this.save.settings.quality >= 1, powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 0.78;
     this.input = new Input(canvas);
     this.map = new CampaignMap(this.renderer);
     this.game = new Game(this.renderer, null, this.input, this.save);
@@ -32,6 +34,7 @@ class App {
   }
   applySettings() {
     const s = this.save.settings;
+    setQuality(s.quality ?? 1);
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, s.quality >= 1 ? 2 : 1.25));
     this.renderer.shadowMap.enabled = s.quality >= 1; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.input.sens = s.sens; this.input.invertY = !!s.invertY;
@@ -46,9 +49,10 @@ class App {
     this.map.refresh(this.save); SFX.startMusic('menu');
   }
   openMap(first = false) {
+    for (const L of this.save.levels) if (this.map.depts[L.id]) this.map.depts[L.id].level = L; // campaña según el rol
     this.stopGame(); this.mode = 'map'; this.map.active = true; this.map.refresh(this.save); this.ui.refreshMap(); this.ui.show('mapui');
     document.getElementById('deptCard').classList.remove('on');
-    const next = LEVELS[this.save.nextLevelIndex()]; this.map.select(next.id); this.ui.showDept(next.id);
+    const next = this.save.levels[this.save.nextLevelIndex()]; this.map.select(next.id); this.ui.showDept(next.id);
     SFX.startMusic('menu');
     if (first) this.ui.toast('Tu historia empieza en el Putumayo. Toca “Jugar”.', 4);
   }
@@ -70,7 +74,7 @@ class App {
     this.startGame();
   }
   opLevel(op) {
-    const base = LEVELS.find(l => l.id === op.dept), G = op.game;
+    const base = this.save.levels.find(l => l.id === op.dept), G = op.game;
     return { id: op.dept + '_' + op.id, dept: base.dept, capital: base.capital, chapter: base.chapter, biome: G.biome, time: G.time, weather: G.weather, landmark: G.landmark, skull: G.skull, title: op.name, obj: G.obj, e: G.enemies, e2: G.e2, civ: G.civ, allies: G.allies, boss: G.boss, mines: !!op.defuse, antenas: !!G.antenas, brief: G.intro, outro: [], isOp: true };
   }
   async playOperation(op) {
@@ -117,13 +121,14 @@ class App {
     await this.ui.dialogue(L, L.outro, null, false);
     if (L.final) { this.finishCampaign(); return; }
     this.openMap();
-    const next = LEVELS[LEVELS.indexOf(L) + 1]; if (next) { this.map.select(next.id); this.ui.showDept(next.id); }
+    const lv = this.save.levels; const next = lv[lv.findIndex(x => x.id === L.id) + 1]; if (next) { this.map.select(next.id); this.ui.showDept(next.id); }
   }
   finishCampaign() {
-    const s = this.save; const fin = LEVELS.find(l => l.final); const idx = s.choices[fin.id]; const pref = fin.choice.opts[idx]?.final;
+    const s = this.save; const E = endingsFor(s.role), ORD = s.role === 'soldado' ? ENDING_ORDER_SOLDADO : ENDING_ORDER;
+    const fin = s.levels.find(l => l.final); const idx = s.choices[fin.id]; const pref = fin.choice.opts[idx]?.final;
     const st = { hum: s.hum, honor: s.honor, fac: s.fac };
-    let end = pref && ENDINGS[pref].test(st) ? pref : 'la_ceniza';
-    if (!pref) end = ENDING_ORDER.find(e => ENDINGS[e].test(st));
+    let end = pref && E[pref].test(st) ? pref : ORD[ORD.length - 1];
+    if (!pref) end = ORD.find(e => E[e].test(st));
     if (!s.endings.includes(end)) s.endings.push(end); s.persist();
     this.mode = 'ending'; this.stopGame(); SFX.startMusic('menu');
     this.ui.showEnding(end);

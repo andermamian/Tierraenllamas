@@ -5,6 +5,7 @@ import { WEAPONS, ENEMY_TYPES, FACTIONS, DIFFICULTIES, CHARACTERS, FACTION_RIFLE
 import { makeHuman, setHumanWeapon, animateHuman, makeHelicopter, MUZZLE_Z, VC_MAT, part, merge, box } from './models.js';
 import { buildLevel, raycastWorld, lineOfSight, collideCircle, HALF } from './world.js';
 import * as SFX from './audio.js';
+import { playerLook } from './ui.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const tmpV = V(), tmpV2 = V(), tmpV3 = V();
@@ -19,6 +20,32 @@ function labelSprite(text, color) {
   x.font = 'bold 52px sans-serif'; x.textAlign = 'center'; x.lineWidth = 6; x.strokeStyle = '#000'; x.strokeText(text, 32, 50); x.fillStyle = color; x.fillText(text, 32, 50);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
   s.scale.set(0.7, 0.7, 0.7); s.renderOrder = 10; return s;
+}
+
+// Uniformes: cada bando se distingue a simple vista
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const SKINS = [0x8d5a3b, 0x6a4028, 0xb5845e, 0x9a6644, 0x4a2c1c, 0xc99b76, 0x7a4b30];
+export function factionLook(faction, kind, type, boss) {
+  const skin = pick(SKINS), hair = pick([0x111111, 0x1a1410, 0x2a1a10, 0x3a3a3a]);
+  const heavy = boss || type === 'ametrallador';
+  const F = OP_FACTIONS[{ FrenteAmazonico: 'Guerrilla', FuerzaNacional: 'Ejercito', Halcones: 'Paramilitares' }[faction] || faction];
+  if (F && (kind === 'enemy' || kind === 'ally' || kind === 'neutral')) {
+    const l = { ...F.look, skin, hair, heavy };
+    if (l.uniform === 'guerrilla') { l.hat = pick(['boina', 'panoleta', 'gorra', 'none']); l.hatColor = l.hat === 'panoleta' ? pick([0x7a1f1f, 0x1d1d1d]) : l.hat === 'gorra' ? 0x3a4428 : 0x1d1d1d; l.plainTop = Math.random() < 0.35; l.top = 0x4e5a34; l.beard = Math.random() < 0.35; l.female = Math.random() < 0.3; l.longHair = l.female; l.extra = Math.random() < 0.6 ? 'canana' : undefined; }
+    if (l.uniform === 'policia' && Math.random() < 0.5) { delete l.vestPat; delete l.vest; }
+    if (l.uniform === 'ejercito' && type === 'francotirador') l.hat = 'gorra';
+    if (l.uniform === 'paramilitar') l.beard = Math.random() < 0.4;
+    return l;
+  }
+  if (faction === 'CartelDelNorte') return { skin, hair, heavy, top: pick([0xe0e0e0, 0x2a2a2a, 0x7a1a1a, 0x3a5aa0, 0xd0a040]), topPat: pick(['liso', 'rayas', 'cuadros']), pants: pick([0x2a3a5a, 0x1a2a4a, 0x3a3a3a]), pantsPat: 'jean', hat: pick(['gorra', 'none', 'aguadeno']), hatColor: pick([0x111111, 0xd02020, 0xe8dcc0]), boots: 'cuero', bootColor: pick([0xf0f0f0, 0x222222]), extra: Math.random() < 0.3 ? 'cadena' : undefined, sleeves: Math.random() < 0.5 ? false : undefined, vest: type === 'ametrallador' ? 0x1a1a1a : undefined };
+  // población civil: campesinos, indígenas, maestras, periodistas, médicos, vendedores
+  const roles = [
+    { top: 0xd0c0a0, pants: 0x3a3a50, hat: 'vueltiao' }, { top: 0xf0f0f0, pants: 0x5a5a5a, hat: 'aguadeno', hatColor: 0xe8dcc0 },
+    { top: 0x3a6ab0, topPat: 'cuadros', pants: 0x2a2a40 }, { top: 0xc04040, pants: 0x3a3a50, longHair: true, female: true },
+    { top: 0xe0d040, pants: 0x3a4a6a, hat: 'turbante', hatColor: 0xd06030, longHair: true, female: true }, { top: 0xd8c08a, pants: 0x8a6a3a, hat: 'corona', hatColor: 0xd04020, longHair: true },
+    { top: 0x2a3a5a, pants: 0x2a2a2a, hat: 'gorra', hatColor: 0x1a1a1a, vest: 0x203a6a }, { top: 0xf2f2f2, pants: 0x4a5a7a, extra: 'cruz' },
+    { top: 0x40a070, topPat: 'rayas', pants: 0x3a3a50, hat: 'gorra', hatColor: 0xd02020 }];
+  return { skin, hair, sleeves: false, boots: 'cuero', bootColor: pick([0x3a2a1a, 0x111111, 0xf0f0f0]), ...pick(roles) };
 }
 
 // ===========================================================================
@@ -36,27 +63,7 @@ class Agent {
     this.speedNow = 0; this.crouch = false; this.downT = 0; this.surrendered = false; this.spared = false; this.triedSurrender = false; this.fleeT = 0; this.deadT = 0; this.grenadeT = rand(12, 25);
     this.aimPitch = 0; this.moveSpeed = (T.speed || 3) * (this.kind === 'civil' ? 0.6 : 1);
     let look = o.look;
-    if (!look) {
-      const fc = FACTIONS[this.faction]?.color ?? 0x666666;
-      const skin = [0x8d5a3b, 0x6a4028, 0xb5845e, 0x9a6644, 0x4a2c1c, 0xc99b76][Math.floor(Math.random() * 6)];
-      if (OP_FACTIONS[this.faction]) {
-        const F = OP_FACTIONS[this.faction].look;
-        look = { ...F, skin, hair: 0x111111, beard: this.faction === 'Guerrilla' && Math.random() < 0.4, longHair: this.faction === 'Guerrilla' && Math.random() < 0.25, vest: this.type === 'ametrallador' ? 0x2a2a22 : (this.faction === 'Policia' && Math.random() < 0.5 ? undefined : F.vest), hat: this.faction === 'Guerrilla' && Math.random() < 0.5 ? 'panoleta' : F.hat, hatColor: this.faction === 'Guerrilla' && Math.random() < 0.5 ? 0x7a1f1f : F.hatColor, heavy: this.boss || this.type === 'ametrallador' };
-      } else if (this.kind === 'civil' || this.kind === 'hostage') {
-        // variedad de población civil: campesinos, indígenas, maestras, periodistas, médicos, vendedores
-        const roles = [
-          { top: 0xd0c0a0, pants: 0x3a3a50, hat: 'vueltiao', hatColor: 0xe8dcc0 }, { top: 0xf0f0f0, pants: 0x5a5a5a, hat: 'aguadeno', hatColor: 0xe8dcc0 },
-          { top: 0x3a6ab0, pants: 0x2a2a40, hat: 'none' }, { top: 0xc04040, pants: 0x3a3a50, hat: 'none', longHair: true },
-          { top: 0xe0d040, pants: 0x3a4a6a, hat: 'turbante', hatColor: 0xd06030, longHair: true }, { top: 0xd8c08a, pants: 0x8a6a3a, hat: 'corona', hatColor: 0xd04020, longHair: true },
-          { top: 0x2a3a5a, pants: 0x2a2a2a, hat: 'gorra', hatColor: 0x1a1a1a, vest: 0x203a6a }, { top: 0xf2f2f2, pants: 0x4a5a7a, hat: 'none', extra: 'cruz' },
-          { top: 0x40a070, pants: 0x3a3a50, hat: 'gorra', hatColor: 0xd02020 }];
-        look = { skin, hair: 0x111111, sleeves: false, ...roles[Math.floor(Math.random() * roles.length)] };
-      } else {
-        const hats = { FuerzaNacional: 'casco', Halcones: 'gorra', CartelDelNorte: Math.random() < 0.5 ? 'gorra' : 'none', FrenteAmazonico: Math.random() < 0.5 ? 'boina' : 'panoleta' };
-        const top = this.faction === 'CartelDelNorte' ? [0xe0e0e0, 0x2a2a2a, 0x7a1a1a, 0x3a5aa0][Math.floor(Math.random() * 4)] : fc;
-        look = { skin: [0x8d5a3b, 0x6a4028, 0xb5845e, 0x9a6644][Math.floor(Math.random() * 4)], top, pants: this.faction === 'CartelDelNorte' ? 0x2a3a5a : new THREE.Color(fc).multiplyScalar(0.7).getHex(), hat: hats[this.faction] || 'none', hatColor: new THREE.Color(fc).multiplyScalar(0.6).getHex(), hair: 0x111111, beard: Math.random() < 0.3, camo: this.faction === 'FuerzaNacional', vest: this.type === 'ametrallador' ? 0x2a2a22 : (this.boss ? 0x1a1a1a : undefined), heavy: this.boss || this.type === 'ametrallador' };
-      }
-    }
+    if (!look) look = factionLook(this.faction, this.kind, this.type, this.boss);
     this.model = makeHuman(look); if (this.boss) this.model.scale.setScalar(1.12);
     if (this.weapon) setHumanWeapon(this.model, this.weapon);
     this.model.position.copy(this.pos); this.model.traverse(m => { if (m.isMesh) m.castShadow = game.quality >= 1; });
@@ -363,8 +370,9 @@ export class Game {
     this.dispose();
     this.level = level; this.mods = mods; this.op = op; this.disguised = !!op?.stealth;
     this.diff = DIFFICULTIES[this.save.difficulty ?? 1];
+    this.role = this.save.role || 'guerrillero'; this.infAmmo = this.save.settings.infAmmo !== false && !DIFFICULTIES[this.save.difficulty ?? 1].noHud;
     const scene = this.scene = new THREE.Scene();
-    this.W = buildLevel(scene, level, this.quality);
+    this.W = buildLevel(scene, level, this.quality, this.renderer);
     this.time = 0; this.agents = []; this.projectiles = []; this.effects = []; this.pickups = []; this.fires = [];
     this.stats = { kills: 0, heads: 0, shots: 0, hits: 0, civHurt: 0, execs: 0, spared: 0, time: 0, karma: [] };
     this.bossDead = !level.boss; this.heliDead = !level.heli; this.neutralized = 0; this.saved = 0; this.collected = 0; this.sabotaged = 0;
@@ -380,7 +388,8 @@ export class Game {
     if (mods.includes('botiquin')) P.medkits += 2;
     if (mods.includes('granadas')) P.grenades += 2;
     const sideLook = op ? OP_FACTIONS[op.game.side].look : null;
-    P.model = makeHuman(sideLook ? { ...this.save.look, ...sideLook, extra: sideLook.extra } : this.save.look); P.model.traverse(m => { if (m.isMesh) m.castShadow = this.quality >= 1; });
+    const base = playerLook(this.save);
+    P.model = makeHuman(sideLook ? { ...sideLook, skin: base.skin, hair: base.hair, beard: base.beard, female: base.female, longHair: base.female } : base); P.model.traverse(m => { if (m.isMesh) m.castShadow = this.quality >= 1; });
     scene.add(P.model); setHumanWeapon(P.model, P.weapons[P.cur]);
     // enemigos
     const lv = level; const countMul = this.diff.count * (mods.includes('menos') ? 0.75 : 1);
@@ -417,7 +426,15 @@ export class Game {
         this.agents.push(a);
       }
     }
-    for (let i = 0; i < (op ? 0 : nAllies); i++) {
+    if (!op && this.role === 'soldado') {
+      for (let i = 0; i < nAllies; i++) {
+        const ch = lv.chapter; const named = i === 0 ? (ch === 1 || ch === 5 ? 'sargento_ortega' : 'capitana_restrepo') : i === 1 ? 'soldado_rojas' : null;
+        const nm = named ? CHARACTERS.find(c => c.id === named).name.replace(/ “.*”/, '') : `Soldado ${i + 1}`;
+        const a = new Agent(this, { kind: 'ally', faction: 'FuerzaNacional', team: 'P', type: 'fusilero', pos: this.W.freeSpot(P.pos.x + (i % 2 ? 4 : -4), P.pos.z + 3, 3), hp: 220, name: named === 'soldado_rojas' ? 'Pecas Rojas' : nm, look: named ? charLook(named) : undefined, weapon: i === 0 && ch >= 3 ? 'm4a1' : 'galil' });
+        a.slot = (i % 2 ? 0.8 : -0.8); this.agents.push(a);
+      }
+    }
+    for (let i = 0; i < (op || this.role === 'soldado' ? 0 : nAllies); i++) {
       const isMarcos = i === 0 && !fnAllies && lv.chapter !== 2;
       const isRest = i === 0 && fnAllies;
       const a = new Agent(this, { kind: 'ally', faction: fnAllies ? 'FuerzaNacional' : 'FrenteAmazonico', team: 'P', type: 'fusilero', pos: this.W.freeSpot(P.pos.x + (i ? 3 : -3), P.pos.z + 2, 2), hp: 220, name: isMarcos ? 'Marcos' : isRest ? 'Capitana Restrepo' : 'Aliado', look: isMarcos ? charLook('marcos') : isRest ? charLook('capitana_restrepo') : undefined, weapon: fnAllies ? 'galil' : 'ak47' });
@@ -544,7 +561,8 @@ export class Game {
     P.sprinting = I.sprint && P.moving && mz > 0.2 && !P.aiming && P.stamina > 5 && !P.crouch;
     if (P.sprinting) P.stamina = Math.max(0, P.stamina - dt * 18); else P.stamina = Math.min(100, P.stamina + dt * 14);
     P.inWater = W.water > -100 && P.pos.y < W.water - 0.25;
-    let speed = P.sprinting ? 7.2 : P.crouch ? 2.4 : P.aiming ? 3.2 : 4.6;
+    if (I.fire && P.sprinting) P.sprinting = false; // disparar mientras corres: pasa a caminar apuntando
+    let speed = P.sprinting ? 7.2 : P.crouch ? 2.6 : P.aiming ? 3.9 : 4.6;
     if (P.inWater) speed *= 0.6;
     const f = fwd(P.yaw, tmpV), r = tmpV2.set(-f.z, 0, f.x);
     const ox = P.pos.x, oz = P.pos.z, oy = W.heightAt(ox, oz);
@@ -569,6 +587,7 @@ export class Game {
     // arma
     P.fireCd -= dt; P.swingT -= dt; P.recoil = Math.max(0, P.recoil - dt * 2.5);
     if (P.reloadT > 0) { P.reloadT -= dt; if (P.reloadT <= 0) this.finishReload(); }
+    else if (w.mag && P.ammo[wid].mag === 0 && (P.ammo[wid].res > 0 || this.infAmmo) && P.fireCd <= 0.05) this.reload(); // recarga automática
     P.firing = false;
     if (I.fire) {
       if (w.auto || !P.fireLatch) this.fireWeapon();
@@ -624,10 +643,11 @@ export class Game {
   }
   reload() {
     const P = this.player, id = P.weapons[P.cur], w = WEAPONS[id], a = P.ammo[id];
+    if (this.infAmmo && a.res < w.mag) a.res = w.reserve || w.mag;
     if (!w.mag || P.reloadT > 0 || a.mag >= w.mag || a.res <= 0) return;
     P.reloadT = w.reload; SFX.sfxReload();
   }
-  finishReload() { const P = this.player, id = P.weapons[P.cur], w = WEAPONS[id], a = P.ammo[id]; const n = Math.min(w.mag - a.mag, a.res); a.mag += n; a.res -= n; }
+  finishReload() { const P = this.player, id = P.weapons[P.cur], w = WEAPONS[id], a = P.ammo[id]; const n = Math.min(w.mag - a.mag, a.res); a.mag += n; if (!this.infAmmo) a.res -= n; }
   useMedkit() { const P = this.player; if (P.medkits <= 0) { this.msg('Sin botiquines'); return; } if (P.hp >= P.maxHp) return; P.medkits--; P.hp = Math.min(P.maxHp, P.hp + 55); SFX.sfxPickup(); this.msg('Botiquín usado (+55)'); }
 
   fireWeapon() {
@@ -636,11 +656,12 @@ export class Game {
     if (this.disguised) { this.disguised = false; this.fail('Disparaste y el engaño se descubrió. La Operación Jaque real terminó sin un solo disparo.'); return; }
     if (w.type === 'Melee') { this.melee(); return; }
     const a = P.ammo[id];
-    if (a.mag <= 0) { SFX.sfxEmpty(); P.fireCd = 0.3; if (a.res > 0) this.reload(); else this.msg('Sin munición. Cambia de arma (Q).', 1.5); return; }
+    if (a.mag <= 0) { SFX.sfxEmpty(); P.fireCd = 0.3; if (a.res > 0 || this.infAmmo) this.reload(); else this.msg('Sin munición. Cambia de arma (Q) o recoge cajas de munición.', 1.5); return; }
     a.mag--; P.fireCd = 60 / w.rpm; P.lastShot = this.time; P.firing = true; this.stats.shots++;
     const cam = this.camera.position.clone(), base = this.camDir();
     const muzzle = this.playerMuzzle();
     SFX.sfxShot(id, 0); this.flash(muzzle, true);
+    if (w.type !== 'Shotgun' && w.type !== 'Launcher') { const r = V(Math.cos(P.yaw), 0.6, -Math.sin(P.yaw)); this.particles(muzzle.clone().addScaledVector(fwd(P.yaw, V()), 0.45), 0xc8a040, 1, 0.35); this.effects[this.effects.length - 1] && (this.effects[this.effects.length - 1].v.copy(r).multiplyScalar(2.5)); }
     // ruido → alerta
     const loud = id === 'beretta92' ? 30 : 60;
     for (const ag of this.agents) if (ag.kind === 'enemy' && ag.alive && ag.pos.distanceTo(P.pos) < loud) ag.alertTo(P.pos, P);
@@ -668,7 +689,7 @@ export class Game {
     P.recoil += w.recoil * (P.aiming ? 0.6 : 1) * (P.crouch ? 0.7 : 1);
     P.pitch += w.recoil * 0.35 * (P.aiming ? 0.6 : 1);
     P.yaw += rand(-1, 1) * w.recoil * 0.12;
-    if (a.mag === 0 && a.res > 0) setTimeout(() => this.running && this.reload(), 150);
+
   }
   traceShot(o, d, maxD) {
     const wr = raycastWorld(this.W, o, d, maxD);

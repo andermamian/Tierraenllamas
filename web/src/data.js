@@ -20,28 +20,28 @@ export const START_FACTIONS = { FrenteAmazonico: 60, FuerzaNacional: 20, Halcone
 export const CHARACTERS = [
   { id: 'protagonista', name: 'Tú — “Ceniza”', age: 24, origin: 'Caquetá', faction: 'FrenteAmazonico', role: 'Protagonista',
     desc: 'Hijo de campesinos del Caquetá. La noche que quemaron la finca familiar perdió a sus padres y a su hermana Lucía desapareció. Despierta con fiebre en un campamento del Frente Amazónico sin recordar cómo llegó. Lo llaman “Ceniza” porque lo encontraron entre los escombros.',
-    look: { skin: 0x8d5a3b, top: 0x3f5a2a, pants: 0x2d3a22, hat: 'panoleta', hatColor: 0x7a1f1f, hair: 0x1a1410, beard: false, extra: 'mochila' } },
+    look: { uniform: 'guerrilla', boots: 'caucho', skin: 0x8d5a3b, hat: 'panoleta', hatColor: 0x7a1f1f, hair: 0x1a1410 } },
   { id: 'lucia', name: 'Lucía Ríos', age: 16, origin: 'Caquetá', faction: 'Civiles', role: 'Hermana desaparecida',
     desc: 'La hermana menor del protagonista. Vio quién ordenó quemar la finca. Por eso se la llevaron. Su rastro cruza todo el país.',
     look: { skin: 0x8d5a3b, top: 0xd9c9a0, pants: 0x3b4a6b, hat: 'none', hair: 0x1a1410, longHair: true, female: true } },
   { id: 'comandante_arana', name: 'Comandante Araña', age: 45, origin: 'Meta', faction: 'FrenteAmazonico', role: 'Mentor / antagonista potencial',
     desc: 'Veinte años de guerra en la selva. Pragmático, despiadado y con un código de honor propio. Te salvó la vida, y espera que se la pagues.',
-    look: { skin: 0x7a4b30, top: 0x34502a, pants: 0x2b3822, hat: 'boina', hatColor: 0x1d1d1d, hair: 0x2a2a2a, beard: true, extra: 'canana' } },
+    look: { uniform: 'guerrilla', boots: 'caucho', skin: 0x7a4b30, hat: 'boina', hatColor: 0x1d1d1d, hair: 0x2a2a2a, beard: true, extra: 'canana' } },
   { id: 'marcos', name: 'Marcos “El Flaco”', age: 19, origin: 'Putumayo', faction: 'FrenteAmazonico', role: 'Compañero',
     desc: 'Tu mejor amigo en el campamento. Impulsivo, chistoso y leal hasta los huesos. Sueña con ser futbolista cuando acabe la guerra.',
-    look: { skin: 0x9a6644, top: 0x4a6a33, pants: 0x2d3a22, hat: 'gorra', hatColor: 0x2b4a22, hair: 0x14100c, slim: true } },
+    look: { uniform: 'guerrilla', boots: 'caucho', plainTop: true, top: 0x4e5a34, skin: 0x9a6644, hat: 'gorra', hatColor: 0x3a4428, hair: 0x14100c, slim: true } },
   { id: 'la_doctora', name: 'Dra. Inés Caicedo', age: 32, origin: 'Bogotá', faction: 'Civiles', role: 'Aliada (ONG)',
     desc: 'Médica de una ONG que atiende a todos los heridos sin preguntar el bando. Valiente e idealista. Si alguien puede llevar la verdad a la mesa de paz, es ella.',
     look: { skin: 0xc99b76, top: 0xf2f2f2, pants: 0x4a5a7a, hat: 'none', hair: 0x3a2516, longHair: true, female: true, extra: 'cruz' } },
   { id: 'capitana_restrepo', name: 'Capitana Sofía Restrepo', age: 34, origin: 'Antioquia', faction: 'FuerzaNacional', role: 'Aliada potencial',
     desc: 'Oficial de la Fuerza Nacional que investiga la corrupción dentro de su propia institución. Desconfía de ti, pero necesita lo que tú sabes.',
-    look: { skin: 0xb5845e, top: 0x3e5a3a, pants: 0x34482f, hat: 'casco', hatColor: 0x2f3f2a, hair: 0x2a1a10, female: true, camo: true } },
+    look: { uniform: 'ejercito', vestOn: true, boots: 'cuero', bootColor: 0x2a2018, patch: true, skin: 0xb5845e, hat: 'casco', hair: 0x2a1a10, female: true } },
   { id: 'coronel_vargas', name: 'Coronel Vargas', age: 50, origin: 'Boyacá', faction: 'FuerzaNacional', role: 'Antagonista',
     desc: 'Oficial de inteligencia que no distingue entre guerrilleros y civiles. Cobra en secreto al Senador Vélez por mirar hacia otro lado.',
-    look: { skin: 0xc29270, top: 0x3e5a3a, pants: 0x34482f, hat: 'quepis', hatColor: 0x2f3f2a, hair: 0x8a8a8a, beard: false, camo: true, mustache: true } },
+    look: { uniform: 'ejercito', boots: 'cuero', bootColor: 0x2a2018, patch: true, skin: 0xc29270, hat: 'quepis', hatColor: 0x3e4a32, hair: 0x8a8a8a, mustache: true } },
   { id: 'buitre_salcedo', name: 'Comandante “Buitre” Salcedo', age: 47, origin: 'Córdoba', faction: 'Halcones', role: 'Antagonista',
     desc: 'Jefe militar de Los Halcones. Frío, metódico, siempre con gafas oscuras. Fue él quien quemó tu finca.',
-    look: { skin: 0xb07a55, top: 0x5a5a5a, pants: 0x3a3a3a, hat: 'gorra', hatColor: 0x2a2a2a, hair: 0x111111, beard: true, glasses: true } },
+    look: { uniform: 'paramilitar', boots: 'cuero', bootColor: 0x161616, armband: 0x111111, skin: 0xb07a55, hat: 'gorra', hatColor: 0x111111, hair: 0x111111, beard: true, glasses: true } },
   { id: 'el_patron', name: 'Don Aurelio “El Patrón”', age: 55, origin: 'Antioquia', faction: 'CartelDelNorte', role: 'Antagonista / aliado potencial',
     desc: 'Jefe del Cartel del Norte. Carismático, generoso con los suyos y brutal con todos los demás. Te ofrecerá riqueza a cambio de lealtad.',
     look: { skin: 0xcf9f7a, top: 0xf0e8d8, pants: 0xd8d0bf, hat: 'aguadeno', hatColor: 0xe8dcc0, hair: 0x555555, mustache: true, extra: 'cadena', heavy: true } },
@@ -54,6 +54,12 @@ export const CHARACTERS = [
   { id: 'profe_yolanda', name: 'Profe Yolanda', age: 41, origin: 'Chocó', faction: 'Civiles', role: 'Aliada',
     desc: 'Maestra de una escuela palafítica en el Atrato. Protege a sus estudiantes del reclutamiento como una leona.',
     look: { skin: 0x4a2c1c, top: 0xf0c040, pants: 0x2a3a6a, hat: 'turbante', hatColor: 0xd06030, hair: 0x0a0a0a, female: true } },
+  { id: 'sargento_ortega', name: 'Sargento Ortega', age: 44, origin: 'Huila', faction: 'FuerzaNacional', role: 'Mentor (campaña del soldado)',
+    desc: 'Veinticinco años en el Ejército, tres heridas de guerra y ningún ascenso. Cree en la ley y en sus muchachos, no en los coroneles de escritorio.',
+    look: { uniform: 'ejercito', vestOn: true, boots: 'cuero', bootColor: 0x2a2018, patch: true, skin: 0x8d5a3b, hat: 'casco', hair: 0x3a3a3a, mustache: true, heavy: true } },
+  { id: 'soldado_rojas', name: 'Soldado “Pecas” Rojas', age: 20, origin: 'Boyacá', faction: 'FuerzaNacional', role: 'Compañero (campaña del soldado)',
+    desc: 'Prestó servicio militar y se quedó como soldado profesional para mandarle plata a su mamá. Habla sin parar y le tiene pánico a las culebras.',
+    look: { uniform: 'ejercito', vestOn: true, boots: 'cuero', bootColor: 0x2a2018, patch: true, skin: 0xd9b08c, hat: 'casco', hair: 0x6a3a1a, slim: true } },
 ];
 
 // ---------------------------------------------------------------------------
@@ -96,9 +102,9 @@ export const BIOMES = {
   selva:    { name: 'Selva amazónica', ground: [0x2f4a1e, 0x3e5e26, 0x4a3a22], sky: 0x9fc4a8, fog: 0x7d9c84, fogDensity: 0.016, hills: 6, trees: 520, treeKinds: ['ceiba', 'palma', 'arbusto'], water: 'rio', grass: 0x3e6a2a },
   pacifico: { name: 'Selva del Pacífico', ground: [0x2a4a24, 0x35552a, 0x3a3020], sky: 0x8a9ea0, fog: 0x6f8584, fogDensity: 0.02, hills: 5, trees: 460, treeKinds: ['ceiba', 'palma', 'arbusto'], water: 'rio', grass: 0x356024, stilts: true },
   andes:    { name: 'Montaña andina', ground: [0x4a6a34, 0x5d7a3c, 0x6a5a40], sky: 0xa8c4dc, fog: 0x9fb4c4, fogDensity: 0.011, hills: 22, trees: 260, treeKinds: ['pino', 'arbusto', 'cafeto'], water: 'quebrada', grass: 0x5a7a34 },
-  cafetero: { name: 'Eje cafetero', ground: [0x4f7a30, 0x5f8a38, 0x6a5038], sky: 0xa9cde6, fog: 0xa9c4d4, fogDensity: 0.012, hills: 18, trees: 300, treeKinds: ['palma_cera', 'cafeto', 'platano'], water: 'quebrada', grass: 0x5a8a34 },
+  cafetero: { name: 'Eje cafetero', ground: [0x4f7a30, 0x5f8a38, 0x6a5038], sky: 0xa9cde6, fog: 0xa9c4d4, fogDensity: 0.012, hills: 18, trees: 300, treeKinds: ['palma_cera', 'cafeto', 'cafeto', 'platano', 'guadua'], water: 'quebrada', grass: 0x5a8a34 },
   paramo:   { name: 'Páramo', ground: [0x6a7048, 0x7a7a50, 0x5a5a48], sky: 0xb8c4cc, fog: 0xb0b8bc, fogDensity: 0.022, hills: 16, trees: 380, treeKinds: ['frailejon', 'arbusto'], water: 'laguna', grass: 0x707a48 },
-  llanos:   { name: 'Llanos orientales', ground: [0x8a9a3a, 0x9aa848, 0x7a6a3a], sky: 0xa6d0f0, fog: 0xc6d8e0, fogDensity: 0.007, hills: 1.5, trees: 160, treeKinds: ['moriche', 'arbusto'], water: 'rio', grass: 0x9aa844 },
+  llanos:   { name: 'Llanos orientales', ground: [0x6e7e2c, 0x7e8c36, 0x6a5a32], sky: 0xa6d0f0, fog: 0xc6d8e0, fogDensity: 0.007, hills: 1.5, trees: 160, treeKinds: ['moriche', 'arbusto'], water: 'rio', grass: 0x7c8a30 },
   caribe:   { name: 'Costa Caribe', ground: [0x9a9a50, 0xb0a060, 0xd8c890], sky: 0x8ccbf0, fog: 0xc0e0f0, fogDensity: 0.006, hills: 3, trees: 200, treeKinds: ['coco', 'arbusto', 'platano'], water: 'mar', grass: 0x8a9a40 },
   desierto: { name: 'Desierto', ground: [0xc89a5a, 0xd8b070, 0xb07a40], sky: 0xa8d4f0, fog: 0xe0d0b0, fogDensity: 0.007, hills: 4, trees: 140, treeKinds: ['cactus', 'trupillo'], water: 'none', grass: 0xb09050 },
   ciudad:   { name: 'Ciudad', ground: [0x5a5a58, 0x6a6a66, 0x4a4a48], sky: 0x8a96a8, fog: 0x7a8494, fogDensity: 0.012, hills: 2, trees: 60, treeKinds: ['arbol_urbano'], water: 'none', grass: 0x4a6a34, urban: true },
@@ -468,12 +474,12 @@ export const FACTION_RIFLE = { FrenteAmazonico: 'ak47', FuerzaNacional: 'galil',
 // por la justicia quedan como fichas de memoria, sin misión de combate.
 // ===========================================================================
 export const OP_FACTIONS = {
-  Ejercito:      { name: 'Ejército', css: '#6b8a4a', look: { top: 0x4a5a3a, pants: 0x3e4a32, hat: 'casco', hatColor: 0x3a4630, camo: true, vest: 0x3a4228 }, weapon: 'galil' },
-  Policia:       { name: 'Policía', css: '#3f7a4a', look: { top: 0x3d5a3d, pants: 0x2f3f2f, hat: 'gorra', hatColor: 0x2a3a2a, vest: 0xc8d83a }, weapon: 'galil' },
-  Guerrilla:     { name: 'Guerrilla', css: '#8a7a3a', look: { top: 0x4a5a32, pants: 0x3a4428, hat: 'boina', hatColor: 0x1d1d1d, extra: 'canana' }, weapon: 'ak47' },
-  Paramilitares: { name: 'Paramilitares', css: '#7a7a7a', look: { top: 0x3a3a34, pants: 0x2a2a26, hat: 'gorra', hatColor: 0x111111, camo: true }, weapon: 'ak47' },
-  Rescate:       { name: 'Brigada de rescate', css: '#e07020', look: { top: 0xe07020, pants: 0x2a3a5a, hat: 'casco', hatColor: 0xf0f0f0 }, weapon: 'beretta92' },
-  Humanitaria:   { name: 'Misión “humanitaria”', css: '#f0f0f0', look: { top: 0xf2f2f2, pants: 0x3a4a6a, hat: 'gorra', hatColor: 0xf2f2f2, extra: 'cruz' }, weapon: 'beretta92' },
+  Ejercito:      { name: 'Ejército', css: '#6b8a4a', look: { uniform: 'ejercito', vestOn: true, boots: 'cuero', bootColor: 0x2a2018, patch: true, hat: 'casco' }, weapon: 'galil' },
+  Policia:       { name: 'Policía', css: '#3f7a4a', look: { uniform: 'policia', vestPat: 'chaleco', vest: 0xc8e030, hat: 'gorra', hatColor: 0x2a3a2a, boots: 'cuero', bootColor: 0x111111 }, weapon: 'galil' },
+  Guerrilla:     { name: 'Guerrilla', css: '#8a7a3a', look: { uniform: 'guerrilla', boots: 'caucho', hat: 'boina', hatColor: 0x1d1d1d, extra: 'canana' }, weapon: 'ak47' },
+  Paramilitares: { name: 'Paramilitares', css: '#7a7a7a', look: { uniform: 'paramilitar', boots: 'cuero', bootColor: 0x161616, armband: 0x111111, hat: 'gorra', hatColor: 0x111111 }, weapon: 'ak47' },
+  Rescate:       { name: 'Brigada de rescate', css: '#e07020', look: { top: 0xe07020, pants: 0x2a3a5a, pantsPat: 'liso', hat: 'casco', hatColor: 0xf0f0f0, boots: 'cuero', bootColor: 0x2a2018 }, weapon: 'beretta92' },
+  Humanitaria:   { name: 'Misión “humanitaria”', css: '#f0f0f0', look: { top: 0xf2f2f2, pants: 0x3a4a6a, hat: 'gorra', hatColor: 0xf2f2f2, extra: 'cruz', boots: 'cuero', bootColor: 0x3a2a1a }, weapon: 'beretta92' },
 };
 
 const NAR_ = 'Narrador';
@@ -586,3 +592,255 @@ export const OPERATIONS = [
 
 // Un objetivo puede traer su propio texto (operaciones históricas)
 for (const k of Object.keys(OBJECTIVE_TEXT)) { const f = OBJECTIVE_TEXT[k]; OBJECTIVE_TEXT[k] = (o) => o.text || f(o); }
+
+// ===========================================================================
+// ROLES — el jugador decide si es guerrillero o soldado; la campaña cambia.
+// ===========================================================================
+export const ROLES = {
+  guerrillero: { name: 'Guerrillero del Frente Amazónico', short: 'Guerrillero', faction: 'FrenteAmazonico', uniform: 'guerrilla',
+    desc: 'Eres “Ceniza”, un campesino del Caquetá que despierta en un campamento guerrillero. Buscas a tu hermana Lucía y descubres el Pacto de las Cenizas desde la selva.',
+    startWeapons: ['machete', 'beretta92', 'ak47'], startFactions: { FrenteAmazonico: 60, FuerzaNacional: 20, Halcones: 0, CartelDelNorte: 30, Civiles: 40 } },
+  soldado: { name: 'Soldado profesional de la Fuerza Nacional', short: 'Soldado', faction: 'FuerzaNacional', uniform: 'ejercito',
+    desc: 'Eres un soldado profesional del Batallón de Selva. Tu unidad recibe órdenes extrañas de un coronel; con la Capitana Restrepo descubres que el enemigo también viste uniforme.',
+    startWeapons: ['machete', 'beretta92', 'galil'], startFactions: { FrenteAmazonico: 10, FuerzaNacional: 60, Halcones: 10, CartelDelNorte: 20, Civiles: 40 } },
+};
+
+const O = 'Sargento Ortega', PE = 'Pecas Rojas';
+// Campaña del soldado: misma geografía, misiones, enemigos y diálogos propios.
+export const SOLDIER = {
+  PUT: { title: 'Bautismo de Fuego', obj: { type: 'eliminar' }, e: ['FrenteAmazonico', 5, ['fusilero', 'fusilero', 'escopetero']], allies: 1, tutorial: true,
+    brief: [[O, 'Bienvenido al Batallón de Selva, muchacho. Aquí no hay héroes: hay soldados vivos y soldados muertos.'], [PE, '¡Mi sargento! Disparos en el caserío del río. Dicen que es el Frente Amazónico.'], [O, 'Pues vamos. Usted va detrás de mí y no dispara a nada que no le dispare primero.']],
+    choice: { who: O, text: 'Antes de salir: ¿por qué se metió al Ejército?', opts: [
+      { t: 'Para proteger a la gente, mi sargento.', hum: 4, fac: { Civiles: 4 }, mod: 'botiquin', note: 'Le dije al sargento que me enlisté para proteger a la gente.' },
+      { t: 'Por el sueldo. En mi pueblo no hay más.', honor: 2, mod: 'municion', note: 'Fui honesto: me enlisté por necesidad.' },
+      { t: 'Para acabar con la guerrilla.', hum: -4, honor: 3, fac: { FuerzaNacional: 4 }, mod: 'granadas', note: 'Dije que vine a acabar con la guerrilla.' }] },
+    outro: [[O, 'Nada mal. Ahora escuche: el coronel Vargas nos manda al Caquetá a “verificar” una finca quemada. Raro que le interese.']] },
+  CAQ: { title: 'El Informe Falso', obj: { type: 'recuperar', n: 3 }, e: ['Halcones', 8, ['fusilero', 'fusilero', 'escopetero']], allies: 2, unlock: 'remington870',
+    brief: [[N, 'Una finca quemada en el Caquetá. El informe oficial dice que fue la guerrilla.'], [PE, 'Mi sargento... estos casquillos no son de fusiles de la guerrilla. Y hay hombres de gris vigilando.'], [O, 'Halcones. Recojan todo lo que encuentren. Y nadie habla de esto por radio.']],
+    choice: { who: PE, text: 'Un niño del caserío dice que vio quién quemó la finca.', opts: [
+      { t: 'Que hable tranquilo. Nadie lo va a tocar.', hum: 6, fac: { Civiles: 6 }, mod: 'menos', note: 'Protegí al niño testigo.' },
+      { t: 'Que no hable. Es peligroso para él.', honor: 3, mod: 'municion', note: 'Le pedí al niño guardar silencio por su seguridad.' }] },
+    outro: [[N, 'Entre las cenizas: una foto de una muchacha subida a un camión gris y una orden firmada “Cnel. Vargas”.'], [O, 'Esto no lo vio nadie. Guárdelo. Si Vargas sabe que lo tenemos, estamos muertos.']] },
+  GUV: { title: 'El Convoy', obj: { type: 'defender', t: 120 }, e: ['FrenteAmazonico', 12, ['fusilero', 'fusilero', 'ametrallador']], allies: 3,
+    brief: [[O, 'Escoltamos un convoy de víveres por la trocha. El Frente del Comandante Araña ronda la zona.'], [PE, '¿Y por qué el convoy lleva cajas selladas que dicen “medicinas” y pesan como plomo?'], [O, 'Porque no es asunto suyo, soldado. Todavía.']],
+    choice: { who: O, text: 'Capturamos a un guerrillero joven, herido. Dice llamarse Marcos.', opts: [
+      { t: 'Atiéndanlo y entréguenlo a la justicia.', hum: 8, honor: 3, fac: { FrenteAmazonico: 4 }, note: 'Ordené atender al guerrillero herido.' },
+      { t: 'Interróguenlo aquí. Necesitamos saber dónde está Araña.', honor: 2, hum: -3, mod: 'aliado', note: 'Interrogamos a Marcos en el terreno.' },
+      { t: 'Que lo trate como él trata a los nuestros.', hum: -10, fac: { FrenteAmazonico: -8 }, mod: 'granadas', note: 'Pedí mano dura con el prisionero.' }] },
+    outro: [[N, 'Las cajas selladas no tienen medicinas: tienen fusiles nuevos. Destino: “Halcones — Hacienda Montería”.'], [O, 'El Ejército armando paramilitares... Que Dios nos ampare.']] },
+  AMA: { title: 'La Frontera de los Tres Países', obj: { type: 'rescatar', n: 3 }, e: ['CartelDelNorte', 9, ['fusilero', 'sicario', 'escopetero']], allies: 2, civ: 2,
+    brief: [[T, 'Soldado. Los del Norte se llevaron a tres muchachos de mi comunidad para cargar su mercancía.'], [T, 'Ustedes casi nunca vienen. Hoy vinieron. Demuestren que sirven para algo.'], [O, 'Los traemos de vuelta, Taita. Palabra de soldado.']],
+    choice: { who: T, text: '¿Me permite guiarlos? Conozco la trocha.', opts: [
+      { t: 'Será un honor, Taita.', hum: 4, fac: { Civiles: 6 }, mod: 'menos', note: 'Acepté que el Taita Uriel nos guiara.' },
+      { t: 'Es muy peligroso para usted. Quédese.', honor: 2, mod: 'botiquin', note: 'Protegí al Taita dejándolo en la comunidad.' }] },
+    outro: [[T, 'Usted es distinto, muchacho. Un consejo: el que firma las órdenes en Bogotá no es el que se muere aquí.']] },
+  VAU: { title: 'La Aldea', obj: { type: 'rescatar', n: 4 }, e: ['Halcones', 10, ['fusilero', 'fusilero', 'escopetero', 'francotirador']], allies: 2, civ: 3,
+    brief: [[N, 'Una aldea indígena del Vaupés sin señal desde hace tres días.'], [PE, 'Mi sargento, la orden del coronel dice “no intervenir”. ¿No intervenir en qué?'], [O, 'En lo que sea que estén haciendo sus amigos de gris. Vamos a intervenir.']],
+    choice: { who: O, text: 'Esto es desobedecer una orden directa. ¿Está conmigo?', opts: [
+      { t: 'Con usted, mi sargento. La gente primero.', hum: 8, honor: 2, fac: { Civiles: 8, FuerzaNacional: -4 }, mod: 'aliado', note: 'Desobedecí a Vargas para salvar la aldea.' },
+      { t: 'Cumplo órdenes, pero no voy a dejar morir a nadie.', honor: 4, mod: 'municion', note: 'Seguí al sargento sin desafiar abiertamente al coronel.' }] },
+    outro: [[N, 'Un Halcón capturado confiesa: “Vargas nos paga. Llevamos a una muchacha de Caquetá a las dragas del Guainía. Es testigo de algo grande.”']] },
+  GUA: { title: 'Las Dragas de Mercurio', obj: { type: 'sabotaje', n: 3 }, e: ['CartelDelNorte', 11, ['fusilero', 'sicario', 'ametrallador']], allies: 2,
+    brief: [[O, 'Tres dragas ilegales del Cartel en el río Inírida. Envenenan el agua con mercurio.'], [PE, 'Esos cerros parecen gigantes dormidos, mi sargento.'], [O, 'Pues no los despierte. Cargas en las dragas y salimos.']],
+    choice: { who: PE, text: 'Hay mineros esclavizados en las dragas.', opts: [
+      { t: 'Los sacamos primero.', hum: 8, fac: { Civiles: 6, CartelDelNorte: -4 }, mod: 'alerta', note: 'Liberé a los mineros antes de volar las dragas.' },
+      { t: 'Les avisamos y que corran. No hay tiempo.', hum: -2, honor: 3, mod: 'menos', note: 'Prioricé la misión sobre los mineros.' }] },
+    outro: [[N, 'En una draga: el registro de “carga especial — L. Ríos”, trasladada al sur. Y un sobre con dólares a nombre de Vargas.'], [O, 'Me trasladaron a Bogotá, muchacho. Usted queda con una capitana nueva: Restrepo. Confíe en ella.']] },
+  NAR: { title: 'Escolta en el Volcán', obj: { type: 'extraccion' }, e: ['CartelDelNorte', 10, ['fusilero', 'sicario', 'francotirador']], e2: ['Halcones', 5, ['fusilero']], allies: 1,
+    brief: [[R, 'Capitana Sofía Restrepo. Usted es el que encontró la orden de Vargas. Bien: ahora es mi problema también.'], [R, 'Hay una médica de una ONG atrapada al otro lado del volcán. Tiene historias clínicas de víctimas de los Halcones.'], [R, 'La sacamos viva. Esas historias son pruebas.']],
+    choice: { who: R, text: '¿Por qué le importa esto a un soldado raso?', opts: [
+      { t: 'Porque el uniforme no es para tapar crímenes.', hum: 4, honor: 6, fac: { FuerzaNacional: 6 }, mod: 'botiquin', note: 'Le dije a Restrepo que el uniforme no tapa crímenes.' },
+      { t: 'Porque si Vargas cae, yo quedo libre de sospecha.', honor: -2, mod: 'municion', note: 'Fui pragmático con Restrepo.' }] },
+    outro: [[D, 'Inés Caicedo. Gracias, soldado. Atendí a una muchacha llamada Lucía Ríos en Popayán. Estaba asustada: decía haber visto a un senador en una finca quemada.']] },
+  CAU: { title: 'La Clínica de Popayán', obj: { type: 'defender', t: 120 }, e: ['Halcones', 14, ['fusilero', 'escopetero', 'ametrallador']], allies: 3, civ: 3, unlock: 'ak47',
+    brief: [[D, 'Los Halcones vienen por mi clínica. Quieren quemar los archivos de las víctimas.'], [R, 'Defendemos la clínica. Sin permiso del coronel, claro.'], [PE, 'Ya nos acostumbramos a desobedecer, mi capitana.']],
+    choice: { who: D, text: 'Mis enfermeros quieren ayudar. ¿Les damos armas?', opts: [
+      { t: 'No. Ustedes curan, nosotros peleamos.', hum: 6, fac: { Civiles: 6 }, mod: 'botiquin', note: 'Mantuve a los enfermeros fuera del combate.' },
+      { t: 'Que se cubran detrás de nosotros y pasen munición.', honor: 3, mod: 'municion', note: 'Organicé a los enfermeros como apoyo.' }] },
+    outro: [[D, 'Los archivos están a salvo. Lucía pasó por aquí y la sacaron hacia Cali. Pagó su cuenta un tal Don Aurelio.'], [R, 'El Patrón. El dinero de Vargas viene de algún lado.']] },
+  VAC: { title: 'Las Bodegas de Cali', obj: { type: 'recuperar', n: 3 }, e: ['CartelDelNorte', 13, ['sicario', 'sicario', 'fusilero', 'escopetero']], allies: 1, civ: 4, unlock: 'mini_uzi',
+    brief: [[R, 'Allanamiento a tres bodegas del Cartel junto al río Cali. Buscamos memorias USB de su contador.'], [R, 'Hay rumba en el barrio. Un tiro mal puesto y salimos en las noticias por las razones equivocadas.'], [PE, 'Uy, mi capitana, ¿y si después nos tomamos un champús?']],
+    choice: { who: N, text: 'Un sicario adolescente tira el arma y llora: “No me mate, soldado”.', opts: [
+      { t: 'Esposado y a Bienestar Familiar. Es un niño.', hum: 8, fac: { CartelDelNorte: -2 }, mod: 'menos', note: 'Entregué al sicario menor de edad a Bienestar Familiar.' },
+      { t: '¿Dónde están las USB? Hable y le va mejor.', honor: 3, mod: 'municion', note: 'Usé al muchacho como informante.' }] },
+    outro: [[N, 'Las USB muestran transferencias entre El Patrón, los Halcones, una cuenta de “Cnel. Vargas” y otra de “E. Vélez”.'], [R, 'El Senador Vélez. El de los discursos de paz. Si esto sale mal, nos fusilan a los dos.']] },
+  CHO: { title: 'La Escuela del Atrato', obj: { type: 'defender', t: 150 }, e: ['CartelDelNorte', 15, ['fusilero', 'sicario', 'escopetero']], allies: 2, civ: 4,
+    brief: [[Y, 'Soy la profe Yolanda. Ustedes son los primeros soldados que vienen a cuidar y no a requisar.'], [Y, 'Hoy vienen en lancha a llevarse a mis muchachos “a trabajar”. No se van.'], [R, 'No se va nadie, profe.']],
+    choice: { who: Y, text: '¿Escondo a los niños en la iglesia o los dejo en el salón?', opts: [
+      { t: 'A la iglesia, lejos del combate.', hum: 8, fac: { Civiles: 8 }, note: 'Escondí a los niños lejos del combate.' },
+      { t: 'En el salón, donde los podamos ver.', honor: 2, hum: -3, mod: 'aliado', note: 'Mantuve a los niños cerca de la línea de defensa.' }] },
+    outro: [[Y, 'Ninguno se fue. Dios le pague, mijo. Unos lancheros hablan de un francotirador de los Halcones en la Tatacoa que cuidó a una muchacha de Caquetá.']] },
+  HUI: { title: 'El Búho', obj: { type: 'jefe', boss: '“El Búho”' }, e: ['Halcones', 10, ['francotirador', 'fusilero', 'fusilero']], allies: 1, unlock: 'dragunov', boss: { name: 'El Búho', type: 'francotirador', hp: 450 },
+    brief: [[R, 'Un francotirador de los Halcones mató a dos soldados nuestros. Vargas dijo que fue la guerrilla.'], [PE, 'Mi capitana, en ese desierto hasta las piedras le apuntan a uno.'], [R, 'Atento a los destellos. Tome el Dragunov del primer francotirador que caiga.']],
+    choice: { who: R, text: '¿Vivo o muerto?', opts: [
+      { t: 'Vivo. Tiene que declarar contra Vargas.', hum: 4, honor: 6, fac: { FuerzaNacional: 4 }, note: 'Quise capturar al Búho para que declarara.' },
+      { t: 'Mató a dos de los nuestros. Que caiga.', hum: -6, honor: 2, mod: 'municion', note: 'Fui por la cabeza del Búho.' }] },
+    outro: [[N, 'El Búho, herido: “Vargas me paga... la muchacha está con Salcedo... en el Tolima... El senador va a firmar la paz sobre las tumbas”.']] },
+  TOL: { title: 'Sordos y Ciegos', obj: { type: 'sabotaje', n: 3 }, e: ['Halcones', 13, ['fusilero', 'ametrallador', 'francotirador']], allies: 2,
+    brief: [[R, 'Los Halcones tienen tres antenas en la cordillera, conectadas con la oficina de inteligencia de Vargas.'], [R, 'Si las tumbamos, Vargas queda sordo y nosotros ganamos tiempo.'], [PE, 'Me encanta cuando la capitana dice “tumbar”.']],
+    choice: { who: PE, text: 'Mi cabo... ¿usted cree que nos van a meter presos por esto?', opts: [
+      { t: 'Si hacemos lo correcto, que nos juzguen.', honor: 6, hum: 2, fac: { FuerzaNacional: 4 }, note: 'Le dije a Pecas que lo correcto vale el riesgo.' },
+      { t: 'No si nadie se entera. Cero fotos, cero radio.', honor: -2, mod: 'menos', note: 'Le pedí a Pecas sigilo absoluto.' }] },
+    outro: [[N, 'Última transmisión interceptada: “Paquete Ríos a Medellín. Lo recibe El Patrón”.']] },
+  QUI: { title: 'La Trampa del Coronel', obj: { type: 'extraccion' }, e: ['Halcones', 12, ['fusilero', 'fusilero', 'francotirador']], allies: 1,
+    brief: [[V, '(radio) Cabo, felicitaciones por su servicio. Lo espero en el valle de Cocora para condecorarlo.'], [R, '(radio privada) Es una trampa. Ese valle está lleno de Halcones con uniformes prestados.'], [N, 'Palmas de cera entre la niebla. Hermosas. Y llenas de miras.']],
+    choice: { who: R, text: 'Vargas espera que usted llegue al puente. ¿Qué hace?', opts: [
+      { t: 'Voy por el camino largo, sin pelear si puedo.', hum: 4, mod: 'menos', note: 'Evité la emboscada de Vargas por el camino largo.' },
+      { t: 'Que vengan. Grabo todo con la cámara del casco.', honor: 4, mod: 'alerta', note: 'Me dejé emboscar para grabar a los Halcones.' }] },
+    outro: [[R, 'Si sigues vivo es porque Vargas tiene miedo. Desde hoy eres “desertor” en los papeles. Bienvenido a la clandestinidad, cabo.']] },
+  RIS: { title: 'Bajo el Viaducto', obj: { type: 'eliminar' }, e: ['CartelDelNorte', 14, ['sicario', 'fusilero', 'escopetero', 'ametrallador']], allies: 1, civ: 3,
+    brief: [[R, 'Una célula del Cartel cobra vacunas bajo el viaducto de Pereira. Sus celulares conectan con El Patrón.'], [R, 'Sin uniforme y sin apoyo oficial. Solo nosotros.'], [PE, 'Me fui con ustedes, mi capitana. Si me van a echar, que sea por algo bueno.']],
+    choice: { who: PE, text: 'Los comerciantes ofrecen plata por limpiar el barrio.', opts: [
+      { t: 'No cobramos por hacer nuestro trabajo.', hum: 4, honor: 5, fac: { Civiles: 8 }, note: 'Rechacé el pago de los comerciantes.' },
+      { t: 'Acepto. Estamos sin sueldo y sin apoyo.', honor: -6, fac: { Civiles: -4 }, mod: 'municion', note: 'Acepté el dinero de los comerciantes.' }] },
+    outro: [[P, '(celular) Soldadito... soy Aurelio. Usted me cae bien. Venga a Medellín, hablemos como gente decente.']] },
+  CAL: { title: 'Entre Nevados', obj: { type: 'recuperar', n: 4 }, e: ['FrenteAmazonico', 12, ['fusilero', 'ametrallador', 'francotirador']], allies: 2,
+    brief: [[R, 'Un avión con medicinas robadas a la ONG de Inés cayó en el páramo. El Frente Amazónico ya va por las cajas.'], [A, '(radio interceptada) Muchachos: cajas primero, soldados después.'], [PE, 'Mi capitana, aquí hace un frío que ni las culebras.']],
+    choice: { who: R, text: 'Podemos negociar con el Frente: las medicinas son para todos.', opts: [
+      { t: 'Intentemos hablar antes de disparar.', hum: 6, honor: 2, fac: { FrenteAmazonico: 6 }, mod: 'menos', note: 'Intenté negociar con el Frente las medicinas.' },
+      { t: 'No se negocia con la guerrilla.', honor: 4, fac: { FrenteAmazonico: -6, FuerzaNacional: 4 }, mod: 'municion', note: 'Me negué a negociar con el Frente.' }] },
+    outro: [[A, '(radio) Soldado... soy Araña. Usted tiene algo de mi gente: un muchacho, Marcos. Y yo sé dónde está la hermana del que usted busca. Hablemos en Medellín.']] },
+  ANT: { title: 'La Casa del Patrón', obj: { type: 'jefe', boss: 'los escoltas de El Patrón' }, e: ['CartelDelNorte', 16, ['sicario', 'sicario', 'fusilero', 'escopetero', 'ametrallador']], civ: 4, allies: 0, boss: { name: 'Jefe de escoltas “Tornillo”', type: 'escopetero', hp: 520 },
+    brief: [[P, 'Siéntese, soldado. ¿Aguardientico? Usted y yo queremos lo mismo: ver caer a Vargas.'], [P, 'Vargas me robó. Le doy todas las pruebas contra él... si usted olvida mi nombre en el informe.'], [P, 'La muchacha Ríos ya no está aquí. Salcedo se la llevó a Córdoba.']],
+    choice: { who: P, text: '¿Trato hecho?', opts: [
+      { t: 'Acepto las pruebas. Y su nombre también va al informe.', honor: 8, hum: 2, fac: { CartelDelNorte: -15 }, note: 'Rechacé el trato de El Patrón.' },
+      { t: 'Trato hecho, Don Aurelio.', honor: -10, fac: { CartelDelNorte: 20, FuerzaNacional: -6 }, mod: 'menos', note: 'Acepté el trato de El Patrón.' }] },
+    outro: [[P, 'Terco como todos los soldados honrados. Por eso los entierran jóvenes. Salga por la puerta de atrás... si puede.']] },
+  COR: { title: 'La Hacienda del Sinú', obj: { type: 'rescatar', n: 4 }, e: ['Halcones', 15, ['fusilero', 'escopetero', 'ametrallador', 'francotirador']], allies: 2, civ: 2,
+    brief: [[R, 'La hacienda de Salcedo a orillas del Sinú. Ahí llegaron los fusiles de aquel convoy.'], [PE, 'Veo cuatro campesinos amarrados en el corral. A Lucía no la veo.'], [R, 'Los sacamos a todos y nos llevamos las pruebas.']],
+    choice: { who: R, text: 'Podríamos llamar a la Fiscalía y esperar. O entrar ya.', opts: [
+      { t: 'Llamemos a la Fiscalía y entramos con ellos al terminar.', honor: 6, fac: { FuerzaNacional: 6 }, mod: 'alerta', note: 'Llamé a la Fiscalía antes del asalto.' },
+      { t: 'Entramos ya. Esa gente no aguanta otra noche.', hum: 6, mod: 'menos', note: 'Entré de inmediato para salvar a los campesinos.' }] },
+    outro: [[N, 'Un capataz liberado: “La muchacha la movieron a los Llanos, al Meta. Salcedo y un coronel se reúnen junto al río rojo”.']] },
+  MET: { title: 'El Río de Cinco Colores', obj: { type: 'eliminar' }, e: ['Halcones', 15, ['fusilero', 'fusilero', 'ametrallador', 'francotirador']], allies: 3, unlock: 'm4a1',
+    brief: [[R, 'Vargas y Salcedo se reúnen junto a Caño Cristales. Fuerzas especiales leales a la Fiscalía nos apoyan.'], [R, 'Si los capturamos juntos, el caso queda sellado.'], [PE, 'Qué belleza de río, mi cabo. Lástima que hoy vamos a ensuciarlo.']],
+    choice: { who: R, text: 'Hay guardias de Vargas que son soldados engañados. ¿Qué hacemos con ellos?', opts: [
+      { t: 'Que se rindan. Son de los nuestros.', hum: 6, honor: 4, fac: { FuerzaNacional: 10 }, mod: 'aliado', note: 'Ofrecí rendición a los soldados engañados por Vargas.' },
+      { t: 'El que dispare contra nosotros es enemigo.', honor: 2, mod: 'municion', note: 'Traté a todos los guardias de Vargas como enemigos.' }] },
+    outro: [[R, 'Vargas escapó otra vez. Pero tenemos el contrato: tierras de desplazados en Casanare y Arauca para una empresa de Vélez.']] },
+  CAS: { title: 'Oro Negro', obj: { type: 'sabotaje', n: 3 }, e: ['CartelDelNorte', 15, ['fusilero', 'sicario', 'ametrallador']], allies: 2, civ: 2,
+    brief: [[R, 'El Cartel roba combustible del oleoducto para sus laboratorios. Tres válvulas ilegales.'], [PE, 'Huele a gasolina. Nadie fume, por favor, que quiero conocer el mar.'], [R, 'Ciérrelas sin incendiar el Llano.']],
+    choice: { who: R, text: 'Los trabajadores de las válvulas son campesinos endeudados.', opts: [
+      { t: 'Avisémosles para que se vayan.', hum: 6, fac: { Civiles: 6 }, mod: 'alerta', note: 'Avisé a los trabajadores endeudados.' },
+      { t: 'Los capturamos: pueden declarar.', honor: 4, mod: 'menos', note: 'Capturé a los trabajadores como testigos.' }] },
+    outro: [[N, 'En la oficina del Cartel: un mapa con un punto en Arauca, en la frontera. “Entrega Ríos”.']] },
+  ARA: { title: 'La Frontera Caliente', obj: { type: 'eliminar' }, e: ['CartelDelNorte', 10, ['sicario', 'fusilero', 'ametrallador']], e2: ['FrenteAmazonico', 10, ['fusilero', 'escopetero', 'ametrallador']], allies: 3, unlock: 'm60',
+    brief: [[N, 'En la frontera, el Cartel y el Frente Amazónico se disputan un cargamento y una prisionera.'], [PE, 'Se están matando entre ellos, mi capitana.'], [R, 'Y cuando se cansen, entramos nosotros.']],
+    choice: { who: R, text: 'Araña ofrece por radio una tregua de una hora para sacar a la prisionera.', opts: [
+      { t: 'Aceptamos. Primero la vida de la muchacha.', hum: 6, fac: { FrenteAmazonico: 8 }, mod: 'menos', note: 'Acepté una tregua con Araña para salvar a la prisionera.' },
+      { t: 'No hay treguas con la guerrilla.', honor: 3, fac: { FrenteAmazonico: -6 }, note: 'Rechacé la tregua de Araña.' }] },
+    outro: [[N, 'La celda está vacía. En la pared, rayado: “L.R. — mar”.'], [A, '(radio) Se la llevaron a la costa, soldado. Esta vez no fui yo.']] },
+  VID: { title: 'La Avioneta del Senador', obj: { type: 'recuperar', n: 4 }, e: ['Halcones', 14, ['fusilero', 'francotirador', 'ametrallador']], allies: 2,
+    brief: [[R, 'Una avioneta de Vélez cayó en el Tuparro con documentos de la compra de tierras.'], [R, 'Los Halcones ya están allá. Cuatro cajas.'], [T, '(radio) Cuiden las piedras sagradas, muchachos.']],
+    choice: { who: R, text: 'Cuando las tengamos, ¿a quién se las damos?', opts: [
+      { t: 'A la Fiscalía y a la Comisión de la Verdad.', hum: 6, honor: 4, fac: { Civiles: 8 }, note: 'Decidí que las pruebas irían a la Fiscalía y a la Comisión.' },
+      { t: 'Al alto mando. Que el Ejército limpie su casa.', honor: 4, fac: { FuerzaNacional: 10 }, note: 'Decidí entregar las pruebas al alto mando.' }] },
+    outro: [[N, 'Los papeles son claros: Vélez financia a los Halcones para sabotear la paz y quedarse con millones de hectáreas.']] },
+  SUC: { title: 'Líderes Sociales', obj: { type: 'rescatar', n: 4 }, e: ['Halcones', 15, ['fusilero', 'escopetero', 'ametrallador']], allies: 2, civ: 3,
+    brief: [[D, 'Los Halcones tienen a cuatro líderes sociales en una finca. Los van a desaparecer esta noche.'], [R, 'No esta noche.'], [PE, 'Mi capitana, uno de ellos es el que denunció a nuestro batallón por un falso positivo.']],
+    choice: { who: PE, text: '¿Lo sacamos igual?', opts: [
+      { t: 'Claro que sí. Y lo protegemos para que declare.', hum: 8, honor: 6, fac: { Civiles: 8, FuerzaNacional: -4 }, note: 'Rescaté también al líder que denunció al batallón.' },
+      { t: 'Lo sacamos, pero que no hable del batallón.', honor: -4, fac: { FuerzaNacional: 4 }, mod: 'menos', note: 'Le pedí al líder callar lo del batallón.' }] },
+    outro: [[N, 'El líder te da la mano: “Usted no es como los otros”. Y agrega: “A la muchacha la embarcaron en Cartagena”.']] },
+  BOL: { title: 'El Puerto', obj: { type: 'recuperar', n: 3 }, e: ['CartelDelNorte', 16, ['sicario', 'fusilero', 'escopetero', 'ametrallador']], allies: 1, civ: 4, unlock: 'rpg7',
+    brief: [[R, 'Manifiestos de carga del Cartel en tres oficinas del puerto. Ahí está el lavado de dinero.'], [N, 'Murallas color miel, balcones de colores y buganvilias. Y contenedores llenos de lo que no se ve.'], [P, '(llamada) Soldadito, en Cartagena no lo puedo proteger. Aquí mandan los de Vélez.']],
+    choice: { who: P, text: 'Le cambio un lanzacohetes por no tocar mi contenedor.', opts: [
+      { t: 'Su contenedor también va al informe.', honor: 6, fac: { CartelDelNorte: -10, Civiles: 4 }, note: 'Rechacé el soborno de El Patrón en Cartagena.' },
+      { t: 'Trato hecho.', honor: -6, fac: { CartelDelNorte: 10 }, mod: 'municion', note: 'Hice un trato con El Patrón en Cartagena.' }] },
+    outro: [[N, 'Los manifiestos muestran un yate, “Esperanza”, rumbo a San Andrés. Pasajera: Lucía Ríos.']] },
+  ATL: { title: 'Carnaval de Pólvora', obj: { type: 'eliminar' }, e: ['Halcones', 14, ['sicario', 'fusilero', 'escopetero']], allies: 2, civ: 8,
+    brief: [[R, 'Un comando de Halcones disfrazado en el Carnaval quiere matar a un fiscal que investiga a Vélez.'], [PE, '¡Marimondas, mi capitana! Si salgo vivo me disfrazo de marimonda.'], [R, 'Cuidado: miles de civiles. Cada bala cuenta.']],
+    choice: { who: R, text: '¿Evacuamos la calle o seguimos encubiertos?', opts: [
+      { t: 'Evacuar. Las vidas primero.', hum: 8, fac: { Civiles: 6 }, mod: 'alerta', note: 'Ordené evacuar el Carnaval.' },
+      { t: 'Encubiertos. Si nos ven, el fiscal muere.', honor: 3, mod: 'menos', note: 'Peleé encubierto entre la multitud.' }] },
+    outro: [[N, 'El fiscal sobrevive y entrega una pista: Vélez guarda testigos en una casa de la Sierra Nevada.']] },
+  MAG: { title: 'La Sierra Nevada', obj: { type: 'rescatar', n: 3 }, e: ['Halcones', 15, ['fusilero', 'francotirador', 'ametrallador', 'escopetero']], allies: 1, civ: 2,
+    brief: [[N, 'Terrazas de piedra, ríos fríos y bosque de niebla. El corazón del mundo, dicen sus pueblos.'], [N, 'Un mamo te detiene: “Aquí no se derrama sangre sin pagar el precio”.'], [R, 'Venimos por tres testigos, abuelo. Nada más.']],
+    choice: { who: N, text: 'El mamo pide dejar las armas pesadas fuera de la tierra sagrada.', opts: [
+      { t: 'Respetamos su tierra.', hum: 6, fac: { Civiles: 8 }, mod: 'menos', note: 'Respeté la tierra sagrada de la Sierra.' },
+      { t: 'Lo siento, abuelo. No podemos.', honor: 2, fac: { Civiles: -6 }, mod: 'municion', note: 'Entré armado a la tierra sagrada.' }] },
+    outro: [[N, 'Un testigo es el piloto del yate: “La muchacha no fue a San Andrés: fue un señuelo. Pero en la isla está el libro contable de Vélez”.']] },
+  CES: { title: 'Tierra de Acordeones', obj: { type: 'sabotaje', n: 3 }, e: ['Halcones', 16, ['fusilero', 'ametrallador', 'escopetero', 'francotirador']], allies: 2, civ: 3,
+    brief: [[PE, '¡Festival vallenato, mi cabo! Hasta la guerra se detiene por un acordeón.'], [R, 'Los Halcones no. Tres camiones con armas para el golpe en Bogotá.'], [PE, 'Pues esos camiones no llegan a Bogotá.']],
+    choice: { who: PE, text: 'Mi cabo, cuando esto acabe, ¿me acompaña a ver a mi mamá en Boyacá?', opts: [
+      { t: 'Hecho, Pecas. Le llevo almojábanas.', hum: 6, mod: 'aliado', note: 'Le prometí a Pecas visitar a su mamá.' },
+      { t: 'Concéntrese. Primero sobrevivir.', honor: 4, mod: 'municion', note: 'Le pedí a Pecas concentrarse.' }] },
+    outro: [[N, 'Los camiones arden. Pecas toca un acordeón abandonado, desafinado, y por un momento todos se ríen.']] },
+  LAG: { title: 'El Viento de la Guajira', obj: { type: 'extraccion' }, e: ['CartelDelNorte', 17, ['sicario', 'fusilero', 'ametrallador', 'francotirador']], allies: 1, civ: 2,
+    brief: [[N, 'Dunas, molinos de viento y el mar más azul que has visto. Tierra wayuu.'], [R, 'Una lancha de la Armada nos espera en el Cabo de la Vela para ir a San Andrés.'], [N, 'Una tejedora wayuu: “El viento ve todo, alijuna. Cuídate de él”.']],
+    choice: { who: N, text: 'La tejedora ofrece un camino escondido si compartes tu agua.', opts: [
+      { t: 'Le doy mi agua. Gracias, señora.', hum: 6, fac: { Civiles: 6 }, mod: 'menos', note: 'Compartí mi agua con una tejedora wayuu.' },
+      { t: 'Necesito el agua. Vamos por la trocha.', honor: 2, mod: 'municion', note: 'Seguí por el desierto sin ayuda.' }] },
+    outro: [[N, 'La lancha arranca hacia el norte. Atrás, el Pilón de Azúcar se tiñe de naranja.']] },
+  SAP: { title: 'El Mar de Siete Colores', obj: { type: 'jefe', boss: 'el contador “Gringo” Lemaitre' }, e: ['CartelDelNorte', 14, ['sicario', 'sicario', 'fusilero', 'escopetero']], allies: 1, civ: 4, boss: { name: 'Contador “Gringo” Lemaitre', type: 'ametrallador', hp: 600 },
+    brief: [[N, 'Agua de siete azules, música kriol y un yate de lujo en el muelle.'], [R, 'El contador de Vélez guarda el libro contable en su villa. Sabe dónde está Lucía.'], [PE, 'Mi capitana, ¿se puede ser soldado y turista al mismo tiempo?']],
+    choice: { who: N, text: 'El contador ofrece una fortuna en dólares por tu silencio.', opts: [
+      { t: 'Guárdese su plata.', honor: 6, hum: 2, fac: { CartelDelNorte: -8 }, note: 'Rechacé el soborno del contador.' },
+      { t: 'Acepto la plata... y el libro también.', honor: -10, fac: { CartelDelNorte: 12 }, mod: 'municion', note: 'Acepté el soborno del contador.' }] },
+    outro: [[N, 'El libro tiene todo. Y una nota: “Testigo L. Ríos — base Guatavita. Eliminar tras la firma”.']] },
+  NSA: { title: 'El Puente de la Frontera', obj: { type: 'eliminar' }, e: ['Halcones', 18, ['fusilero', 'escopetero', 'ametrallador', 'francotirador', 'sicario']], allies: 3, civ: 4,
+    brief: [[O, '¡Muchacho! Volví. Me sacaron de Bogotá por hacer preguntas. Los Halcones se reagrupan en Cúcuta.'], [R, 'Sargento Ortega, bienvenido a la unidad de los “desertores”.'], [O, 'Es un honor desertar con gente decente.']],
+    choice: { who: O, text: 'Algunos soldados del batallón de Vargas quieren pasarse a nuestro lado.', opts: [
+      { t: 'Que vengan. Necesitamos a cada soldado honesto.', honor: 4, fac: { FuerzaNacional: 8 }, mod: 'aliado', note: 'Acepté a los soldados que dejaron a Vargas.' },
+      { t: 'No confío. Pueden ser espías.', honor: 2, mod: 'municion', note: 'Rechacé a los soldados de Vargas por desconfianza.' }] },
+    outro: [[O, 'Mañana, Santander. El cañón es el único camino que Vargas no vigila.']] },
+  SAN: { title: 'El Cañón del Chicamocha', obj: { type: 'extraccion' }, e: ['Halcones', 17, ['fusilero', 'francotirador', 'ametrallador']], e2: ['FrenteAmazonico', 6, ['fusilero']], allies: 2,
+    brief: [[N, 'Kilómetros de roca dorada cayendo hacia el río. Un error y no hay regreso.'], [V, '(radio) Cabo, entrégueme el libro y le devuelvo su carrera.'], [R, '(radio) No le crea. Vargas ya no tiene nada que perder.']],
+    choice: { who: V, text: '¿Qué me responde, soldado?', opts: [
+      { t: 'Le respondo en el juicio, mi coronel.', honor: 6, fac: { FuerzaNacional: 4 }, mod: 'alerta', note: 'Desafié a Vargas por radio.' },
+      { t: '(silencio de radio y avanzar)', honor: 1, mod: 'menos', note: 'Ignoré a Vargas y avancé en silencio.' }] },
+    outro: [[R, 'Vargas se atrincheró en el Puente de Boyacá. Quiere cerrarnos el paso a Bogotá.']] },
+  BOY: { title: 'El Puente de Boyacá', obj: { type: 'jefe', boss: 'el Coronel Vargas' }, e: ['Halcones', 16, ['fusilero', 'ametrallador', 'francotirador', 'escopetero']], allies: 3, boss: { name: 'Coronel Vargas', type: 'fusilero', hp: 650, char: 'coronel_vargas' },
+    brief: [[N, 'Niebla sobre el páramo y un puente de piedra donde se ganó la independencia.'], [V, 'Aquí nació la patria, cabo. Y aquí se muere su carrera.'], [O, 'No, mi coronel. Aquí se acaba la suya.']],
+    choice: { who: R, text: 'Si capturamos a Vargas vivo, declara contra Vélez.', opts: [
+      { t: 'Vivo. Que lo juzgue un tribunal.', hum: 6, honor: 6, fac: { FuerzaNacional: 10 }, note: 'Decidí entregar a Vargas a la justicia.' },
+      { t: 'Vargas mandó a matar soldados. Se acaba hoy.', hum: -6, fac: { FuerzaNacional: -4 }, mod: 'municion', note: 'Fui a matar a Vargas.' }] },
+    outro: [[V, '(herido) Vélez... me va a matar igual... La muchacha está en Guatavita... con Salcedo. Corran.']] },
+  CUN: { title: 'La Laguna Sagrada', obj: { type: 'rescatar', n: 1 }, e: ['Halcones', 18, ['fusilero', 'escopetero', 'ametrallador', 'francotirador']], allies: 2, rescueLucia: true, boss: { name: 'Buitre Salcedo', type: 'escopetero', hp: 700, char: 'buitre_salcedo' },
+    brief: [[N, 'La laguna de Guatavita, redonda como un espejo negro bajo la lluvia.'], [B, '(megáfono) ¡Soldadito! La testigo está aquí. Venga por ella.'], [PE, 'Mi cabo... vamos juntos. Como siempre.']],
+    choice: { who: PE, text: 'Si algo sale mal, ¿a quién salvo primero, a la muchacha o a usted?', opts: [
+      { t: 'A Lucía. Ella es la verdad de todo esto.', hum: 6, honor: 4, mod: 'aliado', note: 'Le pedí a Pecas salvar primero a Lucía.' },
+      { t: 'Nadie se queda atrás.', honor: 6, mod: 'botiquin', note: 'Prometí que nadie se quedaba atrás.' }] },
+    outro: [[L, '¿Usted es el soldado que me buscaba? Yo vi al Senador en la finca, dando la orden de quemar todo.'], [C, 'Ya pasó, Lucía. Ahora lo va a saber todo el país.']] },
+  DC: { title: 'La Capital Gris', obj: { type: 'jefe', boss: 'la guardia del Senador Vélez' }, e: ['Halcones', 20, ['fusilero', 'escopetero', 'ametrallador', 'francotirador', 'sicario']], allies: 3, civ: 5, heli: true, final: true, boss: { name: 'Senador Vélez (guardia blindada)', type: 'ametrallador', hp: 900, char: 'senador_velez' },
+    brief: [[N, 'Bogotá. Lluvia fría y la mesa de paz instalada en el centro.'], [R, 'Tenemos el libro, los documentos, a Lucía y a Vargas detenido.'], [S, '(televisión) “Colombia merece paz. Y yo la voy a firmar.”'], [O, 'Su guardia privada y un helicóptero de los Halcones cubren el edificio.']],
+    choice: { who: N, text: 'Antes de entrar, todos te miran: Ortega, Restrepo, Pecas, Lucía. Tu celular suena: es El Patrón.', opts: [
+      { t: 'Llevar a Lucía y las pruebas a la mesa de paz, ante el país.', hum: 15, honor: 10, fac: { Civiles: 15 }, final: 'sold_verdad', note: 'Elegí llevar la verdad a la mesa de paz.' },
+      { t: 'Entregar todo al alto mando y a la Fiscalía, sin cámaras.', honor: 12, fac: { FuerzaNacional: 25 }, final: 'sold_uniforme', note: 'Elegí la justicia institucional.' },
+      { t: 'Vélez mandó a matar a mis compañeros. Justicia propia.', hum: -12, honor: -4, final: 'sold_venganza', note: 'Elegí la venganza.' },
+      { t: 'Contestar a El Patrón: el libro vale una fortuna.', honor: -15, fac: { CartelDelNorte: 30 }, final: 'sold_precio', note: 'Elegí venderme a El Patrón.' }] },
+    outro: [[N, 'El helicóptero cae envuelto en humo sobre los cerros. Vélez, rodeado, ya no tiene a dónde huir.']] },
+};
+
+export const ENDINGS_SOLDADO = {
+  sold_verdad: { name: 'La Verdad del Uniforme', tone: 'Esperanzador', color: '#e0b52c', test: (s) => s.hum >= 60 && s.honor >= 50,
+    text: ['Lucía declara frente a las cámaras. Detrás de ella, un soldado de uniforme sostiene el libro contable. Vélez sale esposado entre la lluvia.', 'Te dan de baja por insubordinación. Una semana después, la Comisión de la Verdad te pide declarar. Cientos de soldados te escriben: “Gracias por recordarnos para qué juramos”.', 'Pecas visita a su mamá en Boyacá, con almojábanas. El Sargento Ortega por fin recibe su ascenso, ya retirado.', 'Tú vuelves al Caquetá, a la finca de Lucía, a ayudar a sembrar. Ya no llevas fusil. Sigues siendo soldado.'] },
+  sold_uniforme: { name: 'El Uniforme Limpio', tone: 'Institucional, agridulce', color: '#3d6fb0', test: (s) => s.fac.FuerzaNacional >= 65 && s.honor >= 45,
+    text: ['Entregas todo al alto mando. Vélez cae en un juicio a puerta cerrada; la mitad de la verdad nunca se publica.', 'La Capitana Restrepo es ascendida a coronel y te nombra su segundo. El batallón de Vargas se disuelve en silencio.', 'Hay orden. También hay archivos clasificados por cincuenta años. Lucía vive protegida, lejos, con otro nombre.', 'Cada noviembre recibes una carta sin remitente: “Gracias, soldado. Pero el país merecía saberlo todo”.'] },
+  sold_venganza: { name: 'Fuego Amigo', tone: 'Trágico', color: '#a83a3a', test: (s) => s.hum < 55,
+    text: ['Vélez cae en las escalinatas del Capitolio, frente a las cámaras. El país entero lo ve. La mesa de paz se rompe esa misma noche.', 'Te juzga un consejo de guerra. Restrepo declara a tu favor; no alcanza.', 'Desde la cárcel ves en la televisión cómo los Halcones cambian de nombre y vuelven a los Llanos.', 'Pecas te visita cada mes. Nunca te reprocha nada. Eso es lo que más duele.'] },
+  sold_precio: { name: 'El Precio', tone: 'Oscuro, corrupto', color: '#c43b3b', test: (s) => s.fac.CartelDelNorte >= 50 && s.honor < 45,
+    text: ['Con el libro en tus manos, Vélez se arrodilla. Y El Patrón sonríe: ahora el Senador trabaja para ustedes.', 'Te ascienden rápido: alguien paga cada ascenso. Tienes escoltas, fincas y amigos que no te miran a los ojos.', 'Restrepo te arresta cinco años después. Ortega se niega a saludarte en el juicio.', 'En la celda, recuerdas al muchacho que se enlistó para proteger a la gente. No sabes en qué momento lo perdiste.'] },
+  sold_ceniza: { name: 'Soldado Desconocido', tone: 'Nihilista', color: '#888888', test: () => true,
+    text: ['Nadie te cree. El Ejército te llama desertor; el Cartel te pone precio; los Halcones te buscan.', 'Las pruebas desaparecen en un incendio de un archivo. Vélez da otro discurso sobre la paz.', 'Te encuentran en una trocha del Caquetá, cerca de la finca donde empezó todo.', 'Lucía sobrevive y cuenta la historia. En su historia eres el soldado que la buscó cuando nadie más lo hizo.'] },
+};
+
+// Niveles según el rol: misma geografía; misiones, enemigos y diálogos según el bando
+export function levelsFor(role = 'guerrillero') {
+  if (role !== 'soldado') return LEVELS;
+  return LEVELS.map(L => {
+    const S = SOLDIER[L.id]; if (!S) return L;
+    const m = { ...L, ...S };
+    if (!('e2' in S)) delete m.e2;
+    if (!('boss' in S)) delete m.boss;
+    if (!('heli' in S)) delete m.heli;
+    if (!('rescueLucia' in S)) delete m.rescueLucia;
+    if (!('unlock' in S)) delete m.unlock;
+    if (!('tutorial' in S)) delete m.tutorial;
+    if (!('final' in S)) delete m.final;
+    if (S.civ === undefined) m.civ = L.civ;
+    return m;
+  });
+}
+export function endingsFor(role) { return role === 'soldado' ? ENDINGS_SOLDADO : ENDINGS; }
+export const ENDING_ORDER_SOLDADO = ['sold_verdad', 'sold_uniforme', 'sold_venganza', 'sold_precio', 'sold_ceniza'];

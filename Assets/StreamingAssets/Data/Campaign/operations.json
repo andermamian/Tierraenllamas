@@ -5,12 +5,12 @@
       "name": "Ejército",
       "css": "#6b8a4a",
       "look": {
-        "top": "#4a5a3a",
-        "pants": "#3e4a32",
-        "hat": "casco",
-        "hatColor": "#3a4630",
-        "camo": true,
-        "vest": "#3a4228"
+        "uniform": "ejercito",
+        "vestOn": true,
+        "boots": "cuero",
+        "bootColor": "#2a2018",
+        "patch": true,
+        "hat": "casco"
       },
       "weapon": "galil"
     },
@@ -18,11 +18,13 @@
       "name": "Policía",
       "css": "#3f7a4a",
       "look": {
-        "top": "#3d5a3d",
-        "pants": "#2f3f2f",
+        "uniform": "policia",
+        "vestPat": "chaleco",
+        "vest": "#c8e030",
         "hat": "gorra",
         "hatColor": "#2a3a2a",
-        "vest": "#c8d83a"
+        "boots": "cuero",
+        "bootColor": "#111111"
       },
       "weapon": "galil"
     },
@@ -30,8 +32,8 @@
       "name": "Guerrilla",
       "css": "#8a7a3a",
       "look": {
-        "top": "#4a5a32",
-        "pants": "#3a4428",
+        "uniform": "guerrilla",
+        "boots": "caucho",
         "hat": "boina",
         "hatColor": "#1d1d1d",
         "extra": "canana"
@@ -42,11 +44,12 @@
       "name": "Paramilitares",
       "css": "#7a7a7a",
       "look": {
-        "top": "#3a3a34",
-        "pants": "#2a2a26",
+        "uniform": "paramilitar",
+        "boots": "cuero",
+        "bootColor": "#161616",
+        "armband": 1118481,
         "hat": "gorra",
-        "hatColor": "#111111",
-        "camo": true
+        "hatColor": "#111111"
       },
       "weapon": "ak47"
     },
@@ -56,8 +59,11 @@
       "look": {
         "top": "#e07020",
         "pants": "#2a3a5a",
+        "pantsPat": "liso",
         "hat": "casco",
-        "hatColor": "#f0f0f0"
+        "hatColor": "#f0f0f0",
+        "boots": "cuero",
+        "bootColor": "#2a2018"
       },
       "weapon": "beretta92"
     },
@@ -69,7 +75,9 @@
         "pants": "#3a4a6a",
         "hat": "gorra",
         "hatColor": "#f2f2f2",
-        "extra": "cruz"
+        "extra": "cruz",
+        "boots": "cuero",
+        "bootColor": "#3a2a1a"
       },
       "weapon": "beretta92"
     }

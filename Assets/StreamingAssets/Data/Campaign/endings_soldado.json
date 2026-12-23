@@ -1,0 +1,66 @@
+{
+  "order": [
+    "sold_verdad",
+    "sold_uniforme",
+    "sold_venganza",
+    "sold_precio",
+    "sold_ceniza"
+  ],
+  "endings": {
+    "sold_verdad": {
+      "name": "La Verdad del Uniforme",
+      "tone": "Esperanzador",
+      "color": "#e0b52c",
+      "text": [
+        "Lucía declara frente a las cámaras. Detrás de ella, un soldado de uniforme sostiene el libro contable. Vélez sale esposado entre la lluvia.",
+        "Te dan de baja por insubordinación. Una semana después, la Comisión de la Verdad te pide declarar. Cientos de soldados te escriben: “Gracias por recordarnos para qué juramos”.",
+        "Pecas visita a su mamá en Boyacá, con almojábanas. El Sargento Ortega por fin recibe su ascenso, ya retirado.",
+        "Tú vuelves al Caquetá, a la finca de Lucía, a ayudar a sembrar. Ya no llevas fusil. Sigues siendo soldado."
+      ]
+    },
+    "sold_uniforme": {
+      "name": "El Uniforme Limpio",
+      "tone": "Institucional, agridulce",
+      "color": "#3d6fb0",
+      "text": [
+        "Entregas todo al alto mando. Vélez cae en un juicio a puerta cerrada; la mitad de la verdad nunca se publica.",
+        "La Capitana Restrepo es ascendida a coronel y te nombra su segundo. El batallón de Vargas se disuelve en silencio.",
+        "Hay orden. También hay archivos clasificados por cincuenta años. Lucía vive protegida, lejos, con otro nombre.",
+        "Cada noviembre recibes una carta sin remitente: “Gracias, soldado. Pero el país merecía saberlo todo”."
+      ]
+    },
+    "sold_venganza": {
+      "name": "Fuego Amigo",
+      "tone": "Trágico",
+      "color": "#a83a3a",
+      "text": [
+        "Vélez cae en las escalinatas del Capitolio, frente a las cámaras. El país entero lo ve. La mesa de paz se rompe esa misma noche.",
+        "Te juzga un consejo de guerra. Restrepo declara a tu favor; no alcanza.",
+        "Desde la cárcel ves en la televisión cómo los Halcones cambian de nombre y vuelven a los Llanos.",
+        "Pecas te visita cada mes. Nunca te reprocha nada. Eso es lo que más duele."
+      ]
+    },
+    "sold_precio": {
+      "name": "El Precio",
+      "tone": "Oscuro, corrupto",
+      "color": "#c43b3b",
+      "text": [
+        "Con el libro en tus manos, Vélez se arrodilla. Y El Patrón sonríe: ahora el Senador trabaja para ustedes.",
+        "Te ascienden rápido: alguien paga cada ascenso. Tienes escoltas, fincas y amigos que no te miran a los ojos.",
+        "Restrepo te arresta cinco años después. Ortega se niega a saludarte en el juicio.",
+        "En la celda, recuerdas al muchacho que se enlistó para proteger a la gente. No sabes en qué momento lo perdiste."
+      ]
+    },
+    "sold_ceniza": {
+      "name": "Soldado Desconocido",
+      "tone": "Nihilista",
+      "color": "#888888",
+      "text": [
+        "Nadie te cree. El Ejército te llama desertor; el Cartel te pone precio; los Halcones te buscan.",
+        "Las pruebas desaparecen en un incendio de un archivo. Vélez da otro discurso sobre la paz.",
+        "Te encuentran en una trocha del Caquetá, cerca de la finca donde empezó todo.",
+        "Lucía sobrevive y cuenta la historia. En su historia eres el soldado que la buscó cuando nadie más lo hizo."
+      ]
+    }
+  }
+}

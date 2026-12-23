@@ -209,13 +209,14 @@ body.touch #marker span { font-size:10px; }
 <div id="creator" class="screen modal">
   <div class="panel">
     <h2>Tu personaje</h2>
-    <p class="dim" style="margin:6px 0 0">Un joven campesino del Caquetá. La guerra le quitó todo menos un nombre de guerra.</p>
+    <p class="dim" style="margin:6px 0 0">Elige tu bando. La historia, las misiones, los aliados y los enemigos cambian según tu decisión.</p>
+    <label class="f">Bando</label><div class="diffs" id="cRole"></div>
     <div class="cgrid" style="margin-top:12px">
       <div><canvas id="creatorView"></canvas></div>
       <div>
-        <label class="f">Nombre de guerra</label><input type="text" id="cName" maxlength="18" value="Ceniza">
+        <label class="f" id="cNameLbl">Nombre de guerra</label><input type="text" id="cName" maxlength="18" value="Ceniza">
         <label class="f">Tono de piel</label><div class="row" id="cSkin"></div>
-        <label class="f">Ropa</label><div class="row" id="cTop"></div>
+        <label class="f">Rasgos</label><div class="row chips" id="cBody"></div>
         <label class="f">Cabeza</label><div class="row chips" id="cHat"></div>
       </div>
     </div>
@@ -326,6 +327,7 @@ body.touch #marker span { font-size:10px; }
   <label class="f">Volumen música</label><input type="range" id="sMusic" min="0" max="1" step="0.05">
   <label class="f">Calidad gráfica</label><div class="row chips" id="sQual"><button data-q="0">Baja (celular)</button><button data-q="1">Alta (sombras)</button></div>
   <label class="f">Eje vertical</label><div class="row chips" id="sInv"><button data-i="0">Normal</button><button data-i="1">Invertido</button></div>
+  <label class="f">Munición de reserva</label><div class="row chips" id="sAmmo"><button data-a="1">Ilimitada (recarga siempre)</button><button data-a="0">Realista (se acaba)</button></div>
   <label class="f">Dificultad</label><div class="diffs" id="sDiff"></div>
   <div class="row" style="justify-content:space-between;margin-top:18px"><button id="sReset" style="border-color:#7a2a2a">Borrar progreso</button><button class="primary" id="sClose">Listo</button></div>
 </div></div>

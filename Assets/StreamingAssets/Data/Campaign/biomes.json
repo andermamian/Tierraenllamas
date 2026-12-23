@@ -76,7 +76,9 @@
       "treeKinds": [
         "palma_cera",
         "cafeto",
-        "platano"
+        "cafeto",
+        "platano",
+        "guadua"
       ],
       "water": "quebrada",
       "grass": "#5a8a34"
@@ -103,9 +105,9 @@
     "llanos": {
       "name": "Llanos orientales",
       "ground": [
-        9083450,
-        10135624,
-        8022586
+        7241260,
+        8293430,
+        6969906
       ],
       "sky": "#a6d0f0",
       "fog": "#c6d8e0",
@@ -117,7 +119,7 @@
         "arbusto"
       ],
       "water": "rio",
-      "grass": "#9aa844"
+      "grass": "#7c8a30"
     },
     "caribe": {
       "name": "Costa Caribe",
