@@ -32,7 +32,7 @@ class App {
     this.renderer.setAnimationLoop((t) => this.frame(t));
     window.__TEL = this; this.__ops = OPERATIONS; // gancho para pruebas
     window.__los = (a, b) => lineOfSight(this.game.W, a, b);
-    window.__H = { makeHuman, setHumanWeapon, animateHuman, REAL, THREE };
+    window.__H = { makeHuman, setHumanWeapon, animateHuman, REAL, THREE }; window.__SFX = SFX;
   }
   applySettings() {
     const s = this.save.settings;
@@ -40,7 +40,7 @@ class App {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, s.quality >= 1 ? 2 : 1.25));
     this.renderer.shadowMap.enabled = s.quality >= 1; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.input.sens = s.sens; this.input.invertY = !!s.invertY;
-    SFX.setVolumes(s.vol, s.music);
+    SFX.setVolumes(s.vol, s.music, s.voice ?? 1);
     this.resize();
   }
   resize() { this.renderer.setSize(innerWidth, innerHeight, false); this.map.resize(); this.game.resize(); }

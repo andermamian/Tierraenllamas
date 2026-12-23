@@ -1,0 +1,56 @@
+// Voces: diálogos doblados (archivos mp3 generados con TTS neuronal) y gritos de combate.
+// Clave de cada línea = hash(hablante|texto original); assets/voz/index.json la relaciona con su archivo.
+export function voiceKey(spk, text) {
+  let h = 0x811c9dc5; const s = spk + '|' + text;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(36);
+}
+// Gritos de combate por grupo de voz
+export const BARKS = {
+  ejercito: {
+    contacto: ['¡Contacto al frente!', '¡Enemigo a la vista!', '¡Allá están, allá!', '¡Fuego, fuego!'],
+    recarga: ['¡Recargando!', '¡Cúbranme, recargo!'],
+    granada: ['¡Granada!', '¡Al suelo, granada!'],
+    herido: ['¡Me dieron!', '¡Ay, mi pierna!', '¡Estoy herido!'],
+    rendirse: ['¡No dispare, me rindo!', '¡Está bien, me entrego!'],
+    baja: ['¡Hombre abajo!', '¡Cayó uno!'],
+    buscar: ['Algo se movió por allá.', 'Revisen ese sector.'],
+  },
+  guerrilla: {
+    contacto: ['¡Ahí vienen los chulos!', '¡Plomo, muchachos!', '¡Contacto, contacto!', '¡Por allá, camaradas!'],
+    recarga: ['¡Recargo, compa!', '¡Cúbrame, que recargo!'],
+    granada: ['¡Granada, abran!', '¡Cuidado, granada!'],
+    herido: ['¡Me pegaron!', '¡Ay, Dios!', '¡Estoy herido, camarada!'],
+    rendirse: ['¡No dispare! ¡Me rindo!', '¡Me entrego, no me mate!'],
+    baja: ['¡Mataron a uno de los nuestros!', '¡Cayó un compañero!'],
+    buscar: ['¿Quién anda ahí?', 'Ojo, que algo se movió.'],
+  },
+  paramilitar: {
+    contacto: ['¡Allá, allá, dele!', '¡Quiubo, plomo con esos!', '¡Ahí está el man!'],
+    recarga: ['¡Recargando, cúbrame!', '¡Me quedé sin tiros!'],
+    granada: ['¡Granada, pilas!', '¡Agáchese, granada!'],
+    herido: ['¡Me dieron, hermano!', '¡Ay, jueputa!'],
+    rendirse: ['¡Ya, ya, me rindo!', '¡No me mate, patrón!'],
+    baja: ['¡Le dieron al compa!', '¡Cayó el Mono!'],
+    buscar: ['¿Quién es? ¡Salga!', 'Por aquí hay alguien.'],
+  },
+  sicario: {
+    contacto: ['¡Parce, ahí viene!', '¡Dele, dele!', '¡Llegó la ley, mijo!'],
+    recarga: ['¡Recargo, parce!', '¡Pásenme un proveedor!'],
+    granada: ['¡Uy, granada!', '¡Abran, abran!'],
+    herido: ['¡Me dieron, parce!', '¡Ay, mamá!'],
+    rendirse: ['¡Tranquilo, tranquilo, me rindo!', '¡No me mate, pelao!'],
+    baja: ['¡Mataron al Flaco!', '¡Cayó uno, parce!'],
+    buscar: ['¿Quién está ahí, parce?', 'Pilas, que algo suena.'],
+  },
+  policia: {
+    contacto: ['¡Alto, Policía Nacional!', '¡Quieto ahí!'],
+    recarga: ['¡Recargando!'], granada: ['¡Granada!'], herido: ['¡Agente herido!'], rendirse: ['¡Me rindo!'], baja: ['¡Compañero caído!'], buscar: ['¿Quién está ahí? ¡Identifíquese!'],
+  },
+  civil: {
+    miedo: ['¡Ayuda! ¡Ayuda!', '¡No dispare, por favor!', '¡Corran, corran!', '¡Dios mío!', '¡Mis hijos, mis hijos!', '¡No, por favor!'],
+    rescate: ['¡Gracias, gracias!', '¡Dios le pague, mijo!', 'Sáqueme de aquí, por favor.'],
+  },
+  jugador_g: { recarga: ['¡Recargando!'], granada: ['¡Granada!'], herido: ['¡Ah!'] },
+  jugador_s: { recarga: ['¡Recargando!'], granada: ['¡Granada va!'], herido: ['¡Ah!'] },
+};

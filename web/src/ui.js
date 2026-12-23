@@ -145,16 +145,18 @@ export class UI {
       <p class="dim" style="font-size:12px">${op.playable ? 'Recreación jugable simplificada e inspirada en hechos reales. Ningún personaje del juego representa a una persona real.' : 'Ficha de memoria: por respeto a las víctimas este hecho no tiene misión de combate.'}</p>
       <div class="src"><span class="dim" style="font-size:12px">Fuentes:</span>${op.sources.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])}</a>`).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:12px"><button id="opClose">${after ? 'Volver al mapa' : 'Cerrar'}</button>${op.playable && !after ? '<button class="primary" id="opPlay">Jugar operación</button>' : ''}</div>`;
-    this.show('opCard', true);
-    $('opClose').onclick = () => { this.hide('opCard'); onDone && onDone(); };
-    if ($('opPlay')) $('opPlay').onclick = () => { this.hide('opCard'); this.hide('codex'); this.codexOpen = false; this.app.playOperation(op); };
+    this.show('opCard', true); SFX.initAudio(); SFX.playLine('Narrador', op.summary);
+    $('opClose').onclick = () => { SFX.stopVoice(); this.hide('opCard'); onDone && onDone(); };
+    if ($('opPlay')) $('opPlay').onclick = () => { SFX.stopVoice(); this.hide('opCard'); this.hide('codex'); this.codexOpen = false; this.app.playOperation(op); };
   }
 
   // ------------------------------------------------------------------ diálogos
   async dialogue(L, lines, choice = null, header = true) {
     this.show('dialog');
     $('dlgDept').textContent = header ? `${L.dept} · ${L.capital}` : ''; $('dlgTitle').textContent = header ? L.title : '';
+    SFX.preloadLines([...lines, ...(choice ? [[choice.who, choice.text]] : [])]);
     for (const [who, text] of lines) await this.say(who, text);
+    SFX.stopVoice();
     if (!choice) return null;
     return await this.ask(choice, L);
   }
@@ -169,9 +171,10 @@ export class UI {
       $('dlgWho').textContent = name; $('dlgImg').src = this.portrait(who); $('dlgOpts').innerHTML = ''; $('dlgTimer').style.width = '0';
       const t = text.replace(/Ceniza/g, this.save.name);
       const el = $('dlgTxt'); el.textContent = ''; let i = 0; let done = false;
+      SFX.playLine(who, text);
       const next = $('dlgNext'); next.style.display = '';
       const iv = setInterval(() => { i += 2; el.textContent = t.slice(0, i); if (i >= t.length) { clearInterval(iv); done = true; } }, 18);
-      const go = () => { if (!done) { clearInterval(iv); el.textContent = t; done = true; return; } cleanup(); res(); };
+      const go = () => { if (!done) { clearInterval(iv); el.textContent = t; done = true; return; } SFX.stopVoice(); cleanup(); res(); };
       const key = (e) => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); go(); } };
       const cleanup = () => { next.onclick = null; $('dialog').onclick = null; window.removeEventListener('keydown', key); };
       next.onclick = (e) => { e.stopPropagation(); go(); };
@@ -185,7 +188,16 @@ export class UI {
       $('dlgTxt').textContent = choice.text.replace(/Ceniza/g, this.save.name); $('dlgNext').style.display = 'none'; $('dialog').onclick = null;
       const box = $('dlgOpts'); box.innerHTML = '';
       const total = 30 * DIFFICULTIES[this.save.difficulty].decisionTime; let left = total; let finished = false;
-      const pick = (i) => { if (finished) return; finished = true; clearInterval(iv); box.innerHTML = ''; res(i); };
+      SFX.playLine(choice.who, choice.text);
+      const pick = async (i) => {
+        if (finished) return; finished = true; clearInterval(iv); box.innerHTML = '';
+        // el jugador dice su respuesta en voz alta
+        const me = this.save.role === 'soldado' ? 'JUGADOR_S' : 'JUGADOR_G';
+        $('dlgWho').textContent = this.save.name; $('dlgImg').src = this.portrait('Ceniza'); $('dlgTxt').textContent = choice.opts[i].t;
+        const pr = SFX.playLine(me, choice.opts[i].t);
+        await Promise.race([pr.then(ok => ok ? null : new Promise(r => setTimeout(r, 900))), new Promise(r => setTimeout(r, 7000))]);
+        res(i);
+      };
       choice.opts.forEach((o, i) => {
         const tags = []; if (o.hum) tags.push(`Humanidad ${o.hum > 0 ? '↑' : '↓'}`); if (o.honor) tags.push(`Honor ${o.honor > 0 ? '↑' : '↓'}`);
         if (o.fac) for (const [k, v] of Object.entries(o.fac)) tags.push(`${FACTIONS[k].name} ${v > 0 ? '↑' : '↓'}`);
@@ -283,6 +295,7 @@ export class UI {
     $('sSens').oninput = (e) => { s.sens = +e.target.value; $('sSensV').textContent = s.sens.toFixed(1); this.app.applySettings(); };
     $('sVol').oninput = (e) => { s.vol = +e.target.value; this.app.applySettings(); };
     $('sMusic').oninput = (e) => { s.music = +e.target.value; this.app.applySettings(); };
+    $('sVoice').oninput = (e) => { s.voice = +e.target.value; this.app.applySettings(); };
     $('sQual').querySelectorAll('button').forEach(b => b.onclick = () => { s.quality = +b.dataset.q; this.syncSettings(); this.app.applySettings(); });
     $('sInv').querySelectorAll('button').forEach(b => b.onclick = () => { s.invertY = b.dataset.i === '1'; this.syncSettings(); this.app.applySettings(); });
     $('sAmmo').querySelectorAll('button').forEach(b => b.onclick = () => { s.infAmmo = b.dataset.a === '1'; this.syncSettings(); });
@@ -292,7 +305,7 @@ export class UI {
   }
   syncSettings() {
     const s = this.save.settings;
-    $('sSens').value = s.sens; $('sSensV').textContent = (+s.sens).toFixed(1); $('sVol').value = s.vol; $('sMusic').value = s.music;
+    $('sSens').value = s.sens; $('sSensV').textContent = (+s.sens).toFixed(1); $('sVol').value = s.vol; $('sMusic').value = s.music; $('sVoice').value = s.voice ?? 1;
     $('sQual').querySelectorAll('button').forEach(b => b.classList.toggle('sel', +b.dataset.q === s.quality));
     $('sInv').querySelectorAll('button').forEach(b => b.classList.toggle('sel', (b.dataset.i === '1') === !!s.invertY));
     $('sAmmo').querySelectorAll('button').forEach(b => b.classList.toggle('sel', (b.dataset.a === '1') === (s.infAmmo !== false)));
@@ -362,9 +375,9 @@ export class UI {
   async showEnding(id) {
     const EE = endingsFor(this.save.role); const E = EE[id]; const el = $('ending'); this.show('ending');
     el.innerHTML = `<div class="dim" style="letter-spacing:.3em;text-transform:uppercase;font-size:12px">Final ${Object.keys(EE).indexOf(id) + 1} de ${Object.keys(EE).length} · ${esc(E.tone)}</div><h1 style="color:${E.color}">${esc(E.name)}</h1>` + E.text.map(p => `<p>${esc(p.replace(/Ceniza/g, this.save.name))}</p>`).join('') + `<div id="endBtns" style="margin-top:20px;opacity:0;transition:opacity 1s" class="row"><button id="eCodex">Ver diario</button><button class="primary" id="eMenu">Volver al menú</button></div><p class="dim" style="font-size:12px;margin-top:18px">Tierra en Llamas · Gracias por jugar. Hay 5 finales: tus decisiones cambian la historia.</p>`;
-    const ps = el.querySelectorAll('p'); for (let i = 0; i < ps.length - 1; i++) { await new Promise(r => setTimeout(r, i ? 2600 : 600)); ps[i].classList.add('on'); }
+    const ps = el.querySelectorAll('p'); for (let i = 0; i < ps.length - 1; i++) { await new Promise(r => setTimeout(r, i ? 600 : 600)); ps[i].classList.add('on'); if (i < E.text.length) { const ok = await Promise.race([SFX.playLine('Narrador', E.text[i]), new Promise(r => setTimeout(() => r('t'), 20000))]); if (!ok) await new Promise(r => setTimeout(r, 2000)); } }
     ps[ps.length - 1].classList.add('on'); $('endBtns').style.opacity = 1;
-    $('eMenu').onclick = () => this.app.openTitle(); $('eCodex').onclick = () => this.openCodex('diario');
+    $('eMenu').onclick = () => { SFX.stopVoice(); this.app.openTitle(); }; $('eCodex').onclick = () => this.openCodex('diario');
   }
   loading(on) { if (on) { $('loadTip').textContent = TIPS[Math.floor(Math.random() * TIPS.length)]; $('loading').classList.add('on'); } else $('loading').classList.remove('on'); }
   renderPreviews(dt) { if (this.creatorOpen && this.cPrev) this.cPrev.render(dt); if (this.codexOpen && this.xPrev) this.xPrev.render(dt); }

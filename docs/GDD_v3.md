@@ -228,3 +228,18 @@ Todos los personajes usan una malla humana con esqueleto (`web/src/humans.js`):
 - Rendimiento: los personajes a más de 40 m se animan a 1/4 de frecuencia y sin IK. Solo el cuerpo proyecta sombra.
 - En Ajustes → Personajes se puede elegir "Simples" para equipos lentos (vuelven los modelos procedurales).
 - Los retratos de los diálogos se renderizan en 3D desde el mismo modelo.
+
+## Sonido y voces (v6)
+- **Diálogos doblados:** todas las líneas de las dos campañas (brief, decisiones, respuestas del jugador y desenlaces), las fichas de las 15 operaciones y los 10 finales tienen voz. Son 15 personajes con voces distintas. La radio, el megáfono, la televisión y el celular suenan con su filtro.
+- **Gritos de combate** en 3D por bando: Ejército, guerrilla, paramilitares, sicarios, policía y civiles. Dicen contacto, recarga, granada, herido, rendición, compañero caído, búsqueda, miedo y gracias al ser rescatados. El jugador también grita al recargar, al lanzar granadas y cuando está herido.
+- **Armas:** disparo por capas (chasquido supersónico, cuerpo, golpe grave) con eco que depende del entorno (valle, cañón o ciudad). Las armas tienen recarga mecánica propia, la escopeta se carga cartucho a cartucho y se oyen los casquillos al caer.
+- **Combate:** se oyen las balas que pasan cerca y los impactos en tierra, roca, madera, metal, agua y cuerpos. Las explosiones sueltan escombros, la granada suena al quitarle el seguro y el helicóptero tiene un rotor 3D. Con poca vida se oye el latido.
+- **Pasos** según el suelo: pasto, tierra, arena, agua o concreto; al correr suenan más fuerte.
+- **Ambientes:**
+  - Selva: chicharras, aves, monos aulladores, tucanes y ranas de noche.
+  - Llanos: viento, ganado y aves.
+  - Caribe: olas y gaviotas.
+  - Ciudad: tráfico, bocinas, perros, campanas y motos.
+  - Páramo y desierto: viento en ráfagas.
+  - Ríos, lluvia y tormenta.
+- **Ajustes:** volumen de efectos, música y voces por separado.
