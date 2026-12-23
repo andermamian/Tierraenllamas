@@ -44,13 +44,14 @@ export class UI {
     const em = $('embers'); for (let i = 0; i < 40; i++) { const e = document.createElement('i'); e.style.left = Math.random() * 100 + '%'; e.style.animationDuration = 5 + Math.random() * 8 + 's'; e.style.animationDelay = -Math.random() * 10 + 's'; const s = 2 + Math.random() * 4; e.style.width = e.style.height = s + 'px'; em.appendChild(e); }
     document.addEventListener('click', (e) => { if (e.target.tagName === 'BUTTON') SFX.sfxClick(); });
   }
+  askConfirm(text) { return new Promise((res) => { $('confirmTxt').textContent = text; $('confirmBox').classList.add('on'); $('confirmYes').onclick = () => { $('confirmBox').classList.remove('on'); res(true); }; $('confirmNo').onclick = () => { $('confirmBox').classList.remove('on'); res(false); }; }); }
   show(id, overlay = false) { if (!overlay) document.querySelectorAll('.screen.on').forEach(s => { if (s.id !== id) s.classList.remove('on'); }); $(id).classList.add('on'); }
   hide(id) { $(id).classList.remove('on'); }
 
   // ------------------------------------------------------------------ título
   buildTitle() {
     $('btnContinue').onclick = () => { SFX.initAudio(); this.app.openMap(); };
-    $('btnNew').onclick = () => { SFX.initAudio(); if (this.save.started && !confirm('¿Empezar de nuevo? Se borrará el progreso de la campaña actual.')) return; this.openCreator(); };
+    $('btnNew').onclick = async () => { SFX.initAudio(); if (this.save.started && !(await this.askConfirm('¿Empezar de nuevo? Se borrará el progreso de la campaña actual.'))) return; this.openCreator(); };
     $('btnCodex').onclick = () => { SFX.initAudio(); this.openCodex(); };
     $('btnSettings').onclick = () => this.openSettings();
   }
@@ -250,7 +251,7 @@ export class UI {
     $('sQual').querySelectorAll('button').forEach(b => b.onclick = () => { s.quality = +b.dataset.q; this.syncSettings(); this.app.applySettings(); });
     $('sInv').querySelectorAll('button').forEach(b => b.onclick = () => { s.invertY = b.dataset.i === '1'; this.syncSettings(); this.app.applySettings(); });
     $('sClose').onclick = () => { this.save.persist(); this.hide('settings'); };
-    $('sReset').onclick = () => { if (confirm('¿Borrar todo el progreso? No se puede deshacer.')) { this.save.reset(); this.save.persist(); this.hide('settings'); this.app.openTitle(); } };
+    $('sReset').onclick = async () => { if (await this.askConfirm('¿Borrar todo el progreso? No se puede deshacer.')) { this.save.reset(); this.save.persist(); this.hide('settings'); this.app.openTitle(); } };
   }
   syncSettings() {
     const s = this.save.settings;

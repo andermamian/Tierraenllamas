@@ -7,6 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Tierra en Llamas — Colombia: Selva, Ciudad y Conflicto</title>
+<meta name="claude:search" content="Videojuego 3D de acción en tercera persona ambientado en un conflicto armado ficticio en Colombia. El jugador elige misiones en un mapa 3D de los 32 departamentos y Bogotá, combate, rescata rehenes y toma decisiones morales que llevan a cinco finales. Gráficos low-poly, controles de teclado, ratón y táctiles.">
 <style>
 :root { --fire:#ff7a20; --gold:#e0b52c; --ink:#0e1418; --panel:rgba(12,16,18,.86); --line:rgba(255,255,255,.12); --txt:#f1ece2; --dim:#a8a296; --green:#5fbf4a; --red:#e04a3a; --blue:#4a8ad0; }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -334,6 +335,9 @@ body.touch #marker span { font-size:10px; }
   <p class="dim" style="font-size:13px;line-height:1.5;margin:0">Cada departamento es una misión. Los enemigos patrullan; si te ven aparece <b style="color:#ffd23a">?</b> (sospecha) y luego <b style="color:#ff3a3a">!</b> (alerta). Agáchate para no ser visto. Algunos enemigos se rinden: puedes perdonarlos (más Humanidad) o no. Herir civiles baja tu Humanidad. Tus decisiones en los diálogos cambian tu Honor, tu Humanidad y tu relación con las facciones. Al final, en Bogotá, eso decide cuál de los 5 finales vives.</p>
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="primary" id="ctClose">Entendido</button></div>
 </div></div>
+
+<!-- CONFIRMACIÓN -->
+<div id="confirmBox" class="screen modal" style="z-index:50"><div class="panel" style="width:min(420px,90vw)"><p id="confirmTxt" style="font-size:16px"></p><div class="row" style="justify-content:flex-end"><button id="confirmNo">Cancelar</button><button class="primary" id="confirmYes">Sí, continuar</button></div></div></div>
 
 <!-- FINAL -->
 <div id="ending" class="screen"></div>

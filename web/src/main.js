@@ -73,7 +73,7 @@ class App {
     this.ui.loading(true); this.ui.show('loading', true); this.mode = 'loading';
     setTimeout(() => {
       try { this.game.start(this.currentLevel, this.currentMods); }
-      catch (e) { console.error(e); this.ui.loading(false); alert('Error al cargar el nivel: ' + e.message); this.openMap(); return; }
+      catch (e) { console.error(e); this.ui.loading(false); this.openMap(); this.ui.toast('Error al cargar el nivel: ' + e.message, 6); return; }
       document.querySelectorAll('.screen.on').forEach(s => s.classList.remove('on'));
       this.ui.loading(false); this.ui.showHUD(true); this.ui.hudCache = {};
       this.input.reset(); this.input.enabled = true; this.input.showTouch(true);
