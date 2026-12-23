@@ -7,7 +7,8 @@ import { UI } from './ui.js';
 import { Game } from './game.js';
 import { CampaignMap } from './map3d.js';
 import { lineOfSight } from './world.js';
-import { setQuality } from './models.js';
+import { setQuality, REAL, makeHuman, setHumanWeapon, animateHuman } from './models.js';
+import { loadHumans } from './humans.js';
 import * as SFX from './audio.js';
 
 class App {
@@ -31,10 +32,11 @@ class App {
     this.renderer.setAnimationLoop((t) => this.frame(t));
     window.__TEL = this; this.__ops = OPERATIONS; // gancho para pruebas
     window.__los = (a, b) => lineOfSight(this.game.W, a, b);
+    window.__H = { makeHuman, setHumanWeapon, animateHuman, REAL, THREE };
   }
   applySettings() {
     const s = this.save.settings;
-    setQuality(s.quality ?? 1);
+    setQuality(s.quality ?? 1); REAL.on = s.realHumans !== false;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, s.quality >= 1 ? 2 : 1.25));
     this.renderer.shadowMap.enabled = s.quality >= 1; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.input.sens = s.sens; this.input.invertY = !!s.invertY;
@@ -146,7 +148,9 @@ class App {
   }
 }
 
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
+  const ld = document.getElementById('bootMsg'); if (ld) ld.textContent = 'Cargando personajes realistas…';
+  await loadHumans(); if (ld) ld.remove();
   try { new App(); }
   catch (e) { document.body.innerHTML = `<div style="padding:24px;color:#fff;font-family:sans-serif"><h2>No se pudo iniciar el juego</h2><p>Tu navegador necesita WebGL. Prueba con Chrome actualizado.</p><pre>${e.message}</pre></div>`; console.error(e); }
 });

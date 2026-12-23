@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { REG, WREG, humanMaterial, weaponMaterial } from './textures.js';
+import { REAL, makeRealHuman, realAnimate, realSetWeapon, realPortrait } from './humans.js';
+export { REAL };
 
 export let QUALITY = 1;
 export let VC_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
@@ -191,6 +193,7 @@ export const UNIFORMS = {
   paramilitar: { uniform: 'paramilitar', top: 0x6c6c68, pants: 0x6c6c68, hat: 'gorra', hatColor: 0x111111, boots: 'cuero', bootColor: 0x161616, armband: 0x111111 },
 };
 export function makeHuman(look = {}) {
+  if (REAL.ready && REAL.on !== false && !look.blocky) return makeRealHuman(look);
   const L = look; const U = L.uniform;
   const w = L.heavy ? 1.14 : L.slim ? 0.9 : L.female ? 0.92 : 1.0;
   const mat = humanMaterial(L, QUALITY);
@@ -273,6 +276,7 @@ export function makeHuman(look = {}) {
 
 export function setHumanWeapon(h, id) {
   const u = h.userData;
+  if (u.real) return realSetWeapon(h, id, makeWeapon);
   if (u.weapon) { if (u.weapon.parent) u.weapon.parent.remove(u.weapon); u.weapon = null; }
   if (id) {
     u.weapon = makeWeapon(id); u.weaponId = id;
@@ -285,6 +289,7 @@ export function setHumanWeapon(h, id) {
 // pose: 'idle'|'walk'|'run'|'aim'|'crouch'|'surrender'|'kneel'|'cower'
 // moveAim: true si camina apuntando (las piernas andan y los brazos apuntan)
 export function animateHuman(h, dt, speed, pose, aimPitch = 0) {
+  if (h.userData.real) return realAnimate(h, dt, speed, pose, aimPitch);
   const u = h.userData; u.anim += dt * (speed * 1.9 + 0.001);
   const ph = u.anim, s = Math.sin(ph), amp = Math.min(1, speed / 4.5) * 0.65;
   const { torso, armL, armR, elL, elR, legL, legR, knL, knR, mount } = u;
@@ -446,6 +451,7 @@ export function makeHelicopter() {
 
 // Retrato (canvas) para los diálogos
 export function portraitDataURL(look, name) {
+  if (look && REAL.ready && REAL.on !== false) { const u = realPortrait(look, name); if (u) return u; }
   const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d');
   const hex = (n) => '#' + n.toString(16).padStart(6, '0');
   x.fillStyle = '#1b1b1b'; x.fillRect(0, 0, 96, 96);

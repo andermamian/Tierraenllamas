@@ -2,7 +2,7 @@
 // aliados, objetivos, efectos, HUD dinámico.
 import * as THREE from 'three';
 import { WEAPONS, ENEMY_TYPES, FACTIONS, DIFFICULTIES, CHARACTERS, FACTION_RIFLE, OBJECTIVE_TEXT, GRENADES, OP_FACTIONS } from './data.js';
-import { makeHuman, setHumanWeapon, animateHuman, makeHelicopter, MUZZLE_Z, VC_MAT, part, merge, box } from './models.js';
+import { makeHuman, setHumanWeapon, animateHuman, makeHelicopter, MUZZLE_Z, VC_MAT, part, merge, box, REAL } from './models.js';
 import { buildLevel, raycastWorld, lineOfSight, collideCircle, HALF } from './world.js';
 import * as SFX from './audio.js';
 import { playerLook } from './ui.js';
@@ -976,6 +976,6 @@ export class Game {
     if (this.ended) return; this.ended = true; this.input.exitPointer();
     setTimeout(() => { this.running = false; this.ui.levelFailed(this, reason); }, 1500);
   }
-  render() { if (this.scene) this.renderer.render(this.scene, this.camera); }
+  render() { if (this.scene) { REAL.camPos.copy(this.camera.position); REAL.scene = this.scene; REAL.frame++; this.renderer.render(this.scene, this.camera); } }
   resize() { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
 }

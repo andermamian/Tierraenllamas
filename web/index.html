@@ -188,6 +188,7 @@ body.touch #marker span { font-size:10px; }
 </style>
 </head>
 <body>
+<div id="bootMsg" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#e0b52c;font:600 18px system-ui;background:#0b0e0c;z-index:99">Cargando…</div>
 <canvas id="c"></canvas>
 
 <!-- PANTALLA DE TÍTULO -->
@@ -327,6 +328,7 @@ body.touch #marker span { font-size:10px; }
   <label class="f">Volumen música</label><input type="range" id="sMusic" min="0" max="1" step="0.05">
   <label class="f">Calidad gráfica</label><div class="row chips" id="sQual"><button data-q="0">Baja (celular)</button><button data-q="1">Alta (sombras)</button></div>
   <label class="f">Eje vertical</label><div class="row chips" id="sInv"><button data-i="0">Normal</button><button data-i="1">Invertido</button></div>
+  <label class="f">Personajes</label><div class="row chips" id="sReal"><button data-r="1">Realistas</button><button data-r="0">Simples (más rápido)</button></div>
   <label class="f">Munición de reserva</label><div class="row chips" id="sAmmo"><button data-a="1">Ilimitada (recarga siempre)</button><button data-a="0">Realista (se acaba)</button></div>
   <label class="f">Dificultad</label><div class="diffs" id="sDiff"></div>
   <div class="row" style="justify-content:space-between;margin-top:18px"><button id="sReset" style="border-color:#7a2a2a">Borrar progreso</button><button class="primary" id="sClose">Listo</button></div>

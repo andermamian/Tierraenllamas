@@ -217,3 +217,14 @@ Las 33 misiones del soldado están en `levels_soldado.json`; usan la misma geogr
 - Munición de reserva ilimitada por defecto (Ajustes → Munición de reserva → Realista para desactivarla). El HUD muestra ∞.
 - Apuntar caminando: con el clic derecho apuntas mientras te mueves (velocidad 3.9 m/s). Disparar durante un sprint te devuelve a caminar apuntando.
 - Paisajes: Tatacoa ocre y gris, Caño Cristales con lecho rojo/verde/amarillo, Cocora con palmas de cera, Cartagena con murallas, Torre del Reloj y casas coloniales, Guajira con mar y Pilón de Azúcar, Monserrate con su iglesia, cielo físico y pasto animado por el viento.
+
+## Humanos realistas (v5)
+Todos los personajes usan una malla humana con esqueleto (`web/src/humans.js`):
+- Animaciones de Mixamo (reposo, caminar y correr) adaptadas al esqueleto del avatar, con la velocidad de reproducción ajustada a la velocidad real de desplazamiento.
+- Los brazos sostienen el arma con IK de dos huesos: la mano derecha va a la empuñadura y la izquierda al guardamanos. El torso se inclina con la mira.
+- Las poses de agachado, de rodillas, rendición (manos arriba) y protección se construyen sobre la animación.
+- Los uniformes se repintan sobre la textura original, conservando arrugas y costuras: camuflado pixelado del Ejército, camuflado de selva de la guerrilla, gris paramilitar y verde policía.
+- La ropa de civiles es lisa o de jean. Piel, pelo, barba y pelo largo son configurables.
+- Rendimiento: los personajes a más de 40 m se animan a 1/4 de frecuencia y sin IK. Solo el cuerpo proyecta sombra.
+- En Ajustes → Personajes se puede elegir "Simples" para equipos lentos (vuelven los modelos procedurales).
+- Los retratos de los diálogos se renderizan en 3D desde el mismo modelo.

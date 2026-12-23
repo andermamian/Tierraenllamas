@@ -286,6 +286,7 @@ export class UI {
     $('sQual').querySelectorAll('button').forEach(b => b.onclick = () => { s.quality = +b.dataset.q; this.syncSettings(); this.app.applySettings(); });
     $('sInv').querySelectorAll('button').forEach(b => b.onclick = () => { s.invertY = b.dataset.i === '1'; this.syncSettings(); this.app.applySettings(); });
     $('sAmmo').querySelectorAll('button').forEach(b => b.onclick = () => { s.infAmmo = b.dataset.a === '1'; this.syncSettings(); });
+    $('sReal').querySelectorAll('button').forEach(b => b.onclick = () => { s.realHumans = b.dataset.r === '1'; this.syncSettings(); this.app.applySettings(); this.toast('Se aplica al empezar la próxima misión.', 3); });
     $('sClose').onclick = () => { this.save.persist(); this.hide('settings'); };
     $('sReset').onclick = async () => { if (await this.askConfirm('¿Borrar todo el progreso? No se puede deshacer.')) { this.save.reset(); this.save.persist(); this.hide('settings'); this.app.openTitle(); } };
   }
@@ -295,6 +296,7 @@ export class UI {
     $('sQual').querySelectorAll('button').forEach(b => b.classList.toggle('sel', +b.dataset.q === s.quality));
     $('sInv').querySelectorAll('button').forEach(b => b.classList.toggle('sel', (b.dataset.i === '1') === !!s.invertY));
     $('sAmmo').querySelectorAll('button').forEach(b => b.classList.toggle('sel', (b.dataset.a === '1') === (s.infAmmo !== false)));
+    $('sReal').querySelectorAll('button').forEach(b => b.classList.toggle('sel', (b.dataset.r === '1') === (s.realHumans !== false)));
     this.diffButtons($('sDiff'), () => this.save.difficulty, (i) => { this.save.difficulty = i; });
   }
   openSettings() { this.syncSettings(); this.show('settings', true); }
