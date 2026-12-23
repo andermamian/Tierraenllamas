@@ -1,7 +1,7 @@
 // Núcleo jugable: jugador en tercera persona, armas, IA táctica, civiles, rehenes,
 // aliados, objetivos, efectos, HUD dinámico.
 import * as THREE from 'three';
-import { WEAPONS, ENEMY_TYPES, FACTIONS, DIFFICULTIES, CHARACTERS, FACTION_RIFLE, OBJECTIVE_TEXT, GRENADES } from './data.js';
+import { WEAPONS, ENEMY_TYPES, FACTIONS, DIFFICULTIES, CHARACTERS, FACTION_RIFLE, OBJECTIVE_TEXT, GRENADES, OP_FACTIONS } from './data.js';
 import { makeHuman, setHumanWeapon, animateHuman, makeHelicopter, MUZZLE_Z, VC_MAT, part, merge, box } from './models.js';
 import { buildLevel, raycastWorld, lineOfSight, collideCircle, HALF } from './world.js';
 import * as SFX from './audio.js';
@@ -32,15 +32,25 @@ class Agent {
     this.state = o.state || (this.kind === 'enemy' ? 'patrol' : this.kind === 'ally' ? 'follow' : this.kind === 'hostage' ? 'captive' : 'wander');
     this.goal = null; this.target = null; this.lastSeen = null; this.lastSeenT = -99; this.suspicion = 0;
     this.fireCd = rand(0.5, 1.5); this.burst = 0; this.decideT = 0; this.perceiveT = rand(0, 0.25); this.stuckT = 0; this.lastPos = this.pos.clone();
-    this.weapon = o.weapon || (this.kind === 'enemy' || this.kind === 'ally' ? (this.type === 'fusilero' ? (FACTION_RIFLE[this.faction] || T.weapon) : T.weapon) : null);
+    this.weapon = o.weapon || (this.kind === 'enemy' || this.kind === 'ally' || this.kind === 'neutral' ? (this.type === 'fusilero' ? (FACTION_RIFLE[this.faction] || OP_FACTIONS[this.faction]?.weapon || T.weapon) : T.weapon) : null);
     this.speedNow = 0; this.crouch = false; this.downT = 0; this.surrendered = false; this.spared = false; this.triedSurrender = false; this.fleeT = 0; this.deadT = 0; this.grenadeT = rand(12, 25);
     this.aimPitch = 0; this.moveSpeed = (T.speed || 3) * (this.kind === 'civil' ? 0.6 : 1);
     let look = o.look;
     if (!look) {
       const fc = FACTIONS[this.faction]?.color ?? 0x666666;
-      if (this.kind === 'civil' || this.kind === 'hostage') {
-        const tops = [0xd0c0a0, 0x3a6ab0, 0xc04040, 0xe0d040, 0x40a070, 0xf0f0f0];
-        look = { skin: [0x8d5a3b, 0x5a3a24, 0xc99b76, 0x7a4b30][Math.floor(Math.random() * 4)], top: tops[Math.floor(Math.random() * tops.length)], pants: 0x3a3a50, hat: Math.random() < 0.4 ? 'vueltiao' : 'none', hatColor: 0xe8dcc0, hair: 0x111111, longHair: Math.random() < 0.4, sleeves: false };
+      const skin = [0x8d5a3b, 0x6a4028, 0xb5845e, 0x9a6644, 0x4a2c1c, 0xc99b76][Math.floor(Math.random() * 6)];
+      if (OP_FACTIONS[this.faction]) {
+        const F = OP_FACTIONS[this.faction].look;
+        look = { ...F, skin, hair: 0x111111, beard: this.faction === 'Guerrilla' && Math.random() < 0.4, longHair: this.faction === 'Guerrilla' && Math.random() < 0.25, vest: this.type === 'ametrallador' ? 0x2a2a22 : (this.faction === 'Policia' && Math.random() < 0.5 ? undefined : F.vest), hat: this.faction === 'Guerrilla' && Math.random() < 0.5 ? 'panoleta' : F.hat, hatColor: this.faction === 'Guerrilla' && Math.random() < 0.5 ? 0x7a1f1f : F.hatColor, heavy: this.boss || this.type === 'ametrallador' };
+      } else if (this.kind === 'civil' || this.kind === 'hostage') {
+        // variedad de población civil: campesinos, indígenas, maestras, periodistas, médicos, vendedores
+        const roles = [
+          { top: 0xd0c0a0, pants: 0x3a3a50, hat: 'vueltiao', hatColor: 0xe8dcc0 }, { top: 0xf0f0f0, pants: 0x5a5a5a, hat: 'aguadeno', hatColor: 0xe8dcc0 },
+          { top: 0x3a6ab0, pants: 0x2a2a40, hat: 'none' }, { top: 0xc04040, pants: 0x3a3a50, hat: 'none', longHair: true },
+          { top: 0xe0d040, pants: 0x3a4a6a, hat: 'turbante', hatColor: 0xd06030, longHair: true }, { top: 0xd8c08a, pants: 0x8a6a3a, hat: 'corona', hatColor: 0xd04020, longHair: true },
+          { top: 0x2a3a5a, pants: 0x2a2a2a, hat: 'gorra', hatColor: 0x1a1a1a, vest: 0x203a6a }, { top: 0xf2f2f2, pants: 0x4a5a7a, hat: 'none', extra: 'cruz' },
+          { top: 0x40a070, pants: 0x3a3a50, hat: 'gorra', hatColor: 0xd02020 }];
+        look = { skin, hair: 0x111111, sleeves: false, ...roles[Math.floor(Math.random() * roles.length)] };
       } else {
         const hats = { FuerzaNacional: 'casco', Halcones: 'gorra', CartelDelNorte: Math.random() < 0.5 ? 'gorra' : 'none', FrenteAmazonico: Math.random() < 0.5 ? 'boina' : 'panoleta' };
         const top = this.faction === 'CartelDelNorte' ? [0xe0e0e0, 0x2a2a2a, 0x7a1a1a, 0x3a5aa0][Math.floor(Math.random() * 4)] : fc;
@@ -59,7 +69,7 @@ class Agent {
     if (this.icon) { this.model.remove(this.icon); this.icon = null; }
     if (t) { this.icon = this.g.icons[t].clone(); this.icon.position.y = 2.3; this.model.add(this.icon); }
   }
-  hostileTo(o) { if (!o.alive || o.surrendered) return false; if (this.team === 'C' || o.team === 'C') return false; return this.team !== o.team; }
+  hostileTo(o) { if (!o.alive || o.surrendered) return false; if (this.team === 'C' || o.team === 'C' || this.team === 'N' || o.team === 'N') return false; if (o.isPlayer && this.g.disguised) return false; return this.team !== o.team; }
 
   hurt(dmg, src, head = false) {
     if (!this.alive) return;
@@ -67,6 +77,12 @@ class Agent {
     if (this.kind === 'ally') { this.hp -= dmg; if (this.hp <= 0) { this.hp = 0; this.downT = 10; this.state = 'down'; g.msg(`${this.name} está herido. Se recupera en unos segundos.`); } return; }
     this.hp -= dmg;
     if (src && src.team && this.kind === 'enemy') { this.alertTo(src.pos, src); }
+    if (this.kind === 'neutral') {
+      if (src && src.isPlayer && this.team === 'N') { this.team = 'E3'; g.karma({ hum: -4, honor: -3 }, 'Atacar a un uniformado que no te atacaba'); }
+      if (src && src.isPlayer) { this.target = src; this.lastSeen = src.pos.clone(); this.lastSeenT = g.time; this.state = 'combat'; }
+      if (this.hp <= 0) this.die(src);
+      return;
+    }
     if (this.kind === 'civil' || this.kind === 'hostage') {
       if (src && src.isPlayer) { this.die(src); g.karma({ hum: -8, fac: { Civiles: -10 } }, 'Herir a un civil inocente'); g.stats.civHurt++; }
       else if (this.hp <= 0) this.die(src);
@@ -118,7 +134,7 @@ class Agent {
     let moveTarget = null, speed = 0, pose = 'idle', faceYaw = null;
     // ---------------------------------------------------------------- percepción
     this.perceiveT -= dt;
-    if (this.perceiveT <= 0 && (this.kind === 'enemy' || this.kind === 'ally') && this.state !== 'surrender' && this.state !== 'fleeing' && this.state !== 'down') {
+    if (this.perceiveT <= 0 && (this.kind === 'enemy' || this.kind === 'ally' || this.kind === 'neutral') && this.state !== 'surrender' && this.state !== 'fleeing' && this.state !== 'down') {
       this.perceiveT = 0.25;
       this.perceive();
     }
@@ -168,9 +184,23 @@ class Agent {
           this.grenadeT -= dt;
           if (!vis && this.kind === 'enemy' && this.grenadeT <= 0 && dist < 28 && dist > 8 && (this.type === 'fusilero' || this.boss)) { this.grenadeT = rand(18, 30); g.throwGrenade(this, t.pos.clone()); }
         } else {
-          this.state = this.kind === 'ally' ? 'follow' : 'search'; this.searchT = 8; this.target = null; this.crouch = false; if (this.laser) this.laser.visible = false;
+          this.state = this.kind === 'ally' ? (this.mode0 || 'follow') : 'search'; this.searchT = 8; this.target = null; this.crouch = false; if (this.laser) this.laser.visible = false;
           if (this.kind === 'enemy') this.setIcon('q');
         }
+        break;
+      }
+      case 'advance': { // aliado de escuadra: avanza hacia el enemigo más cercano
+        if (!this.goal || this.pos.distanceTo(this.goal) < 3 || (this.advT = (this.advT || 0) - dt) <= 0) {
+          this.advT = 5; let best = null, bd = 1e9;
+          for (const a of g.agents) if (a.kind === 'enemy' && a.alive && !a.surrendered) { const d = a.pos.distanceTo(this.pos); if (d < bd) { bd = d; best = a; } }
+          this.goal = best ? W.freeSpot(best.pos.x, best.pos.z, 8) : W.freeSpot(g.player.pos.x, g.player.pos.z, 6);
+        }
+        moveTarget = this.goal; speed = this.moveSpeed * 0.7;
+        break;
+      }
+      case 'hold': { // aliado defensor
+        if (!this.goal) this.goal = W.freeSpot(this.home.x, this.home.z, 9);
+        if (this.pos.distanceTo(this.goal) > 1.2) { moveTarget = this.goal; speed = this.moveSpeed * 0.8; } else this.crouch = true;
         break;
       }
       case 'follow': { // aliado
@@ -180,7 +210,7 @@ class Agent {
         if (d > 45) { this.pos.copy(W.freeSpot(P.pos.x, P.pos.z, 4)); }
         break;
       }
-      case 'down': { this.downT -= dt; pose = 'kneel'; if (this.downT <= 0) { this.hp = this.maxHp * 0.6; this.state = 'follow'; } break; }
+      case 'down': { this.downT -= dt; pose = 'kneel'; if (this.downT <= 0) { this.hp = this.maxHp * 0.6; this.state = this.mode0 || 'follow'; } break; }
       case 'surrender': { pose = 'surrender'; break; }
       case 'fleeing': case 'flee': {
         this.fleeT -= dt; const from = this.fleeFrom || g.player.pos;
@@ -229,7 +259,7 @@ class Agent {
 
   perceive() {
     const g = this.g, W = g.W;
-    const cands = [g.player, ...g.agents.filter(a => a !== this && (a.kind === 'enemy' || a.kind === 'ally'))];
+    const cands = [g.player, ...g.agents.filter(a => a !== this && (a.kind === 'enemy' || a.kind === 'ally' || a.kind === 'neutral'))];
     let best = null, bd = 1e9;
     const night = g.level.time === 'noche' ? 0.6 : 1, fog = g.level.weather === 'niebla' ? 0.65 : g.level.weather === 'tormenta' ? 0.75 : 1;
     const sight = (this.kind === 'ally' ? 45 : this.type === 'francotirador' ? 110 : 60) * night * fog;
@@ -283,7 +313,7 @@ class Agent {
   }
   shootAt(t, dist) {
     const g = this.g; const w = WEAPONS[this.weapon] || WEAPONS.ak47;
-    const isE = this.kind === 'enemy';
+    const isE = this.kind !== 'ally';
     let acc = isE ? g.diff.enemyAcc : 0.55;
     if (this.boss) acc = Math.min(0.95, acc + 0.15);
     let p = acc * 0.8 * clamp(1.15 - dist / (this.T.range * 1.5), 0.15, 1);
@@ -329,9 +359,9 @@ export class Game {
   get quality() { return this.save.settings.quality ?? 1; }
 
   // ------------------------------------------------------------------ carga
-  start(level, mods = []) {
+  start(level, mods = [], op = null) {
     this.dispose();
-    this.level = level; this.mods = mods;
+    this.level = level; this.mods = mods; this.op = op; this.disguised = !!op?.stealth;
     this.diff = DIFFICULTIES[this.save.difficulty ?? 1];
     const scene = this.scene = new THREE.Scene();
     this.W = buildLevel(scene, level, this.quality);
@@ -343,13 +373,14 @@ export class Game {
     const res = this.diff.res;
     const P = this.player = { isPlayer: true, team: 'P', alive: true, pos: this.W.spawn.clone(), vy: 0, onGround: true, yaw: 0, pitch: -0.05, hp: 100, maxHp: 100, stamina: 100,
       crouch: false, aiming: false, moving: false, sprinting: false, lastHurt: -99, fireCd: 0, reloadT: 0, recoil: 0, swingT: 0, interactT: 0, shoulder: 1, firing: false,
-      weapons: this.save.unlockedWeapons(), cur: 2, ammo: {}, grenades: Math.round(3 * res), medkits: Math.max(1, Math.round(2 * res)) };
-    P.cur = Math.min(2, P.weapons.length - 1);
+      weapons: op ? [...op.game.loadout] : this.save.unlockedWeapons(), cur: 2, ammo: {}, grenades: op?.stealth ? 0 : Math.round(3 * res), medkits: Math.max(1, Math.round(2 * res)) };
+    P.cur = op ? P.weapons.length - 1 : Math.min(2, P.weapons.length - 1);
     for (const id of P.weapons) { const w = WEAPONS[id]; P.ammo[id] = { mag: w.mag, res: Math.round(w.reserve * res) }; }
     if (mods.includes('municion')) for (const id of P.weapons) P.ammo[id].res = Math.round(P.ammo[id].res * 1.6);
     if (mods.includes('botiquin')) P.medkits += 2;
     if (mods.includes('granadas')) P.grenades += 2;
-    P.model = makeHuman(this.save.look); P.model.traverse(m => { if (m.isMesh) m.castShadow = this.quality >= 1; });
+    const sideLook = op ? OP_FACTIONS[op.game.side].look : null;
+    P.model = makeHuman(sideLook ? { ...this.save.look, ...sideLook, extra: sideLook.extra } : this.save.look); P.model.traverse(m => { if (m.isMesh) m.castShadow = this.quality >= 1; });
     scene.add(P.model); setHumanWeapon(P.model, P.weapons[P.cur]);
     // enemigos
     const lv = level; const countMul = this.diff.count * (mods.includes('menos') ? 0.75 : 1);
@@ -376,21 +407,40 @@ export class Game {
     // aliados
     const nAllies = (lv.allies || 0) + (mods.includes('aliado') ? 1 : 0);
     const fnAllies = ['MET', 'BOY', 'SAN', 'ATL', 'QUI', 'VID'].includes(lv.id);
-    for (let i = 0; i < nAllies; i++) {
+    if (op) {
+      const af = op.game.allyFaction || op.game.side; const nm = { Ejercito: 'Soldado', Policia: 'Policía', Rescate: 'Rescatista' }[af] || 'Aliado';
+      const def = lv.obj.type === 'defender';
+      for (let i = 0; i < nAllies; i++) {
+        const home = def ? this.W.sites.defend : P.pos;
+        const a = new Agent(this, { kind: 'ally', faction: af, team: 'P', type: i % 4 === 3 ? 'ametrallador' : 'fusilero', pos: this.W.freeSpot(home.x + (i % 2 ? 6 : -6) + rand(-3, 3), home.z + (def ? 0 : 7) + rand(-3, 3), 4), hp: 180, name: `${nm} ${i + 1}`, weapon: i % 4 === 3 ? 'm60' : OP_FACTIONS[af].weapon });
+        a.mode0 = def ? 'hold' : (i % 2 === 0 ? 'advance' : 'follow'); a.state = a.mode0; a.home = home.clone(); a.slot = (i % 2 ? 0.8 : -0.8);
+        this.agents.push(a);
+      }
+    }
+    for (let i = 0; i < (op ? 0 : nAllies); i++) {
       const isMarcos = i === 0 && !fnAllies && lv.chapter !== 2;
       const isRest = i === 0 && fnAllies;
       const a = new Agent(this, { kind: 'ally', faction: fnAllies ? 'FuerzaNacional' : 'FrenteAmazonico', team: 'P', type: 'fusilero', pos: this.W.freeSpot(P.pos.x + (i ? 3 : -3), P.pos.z + 2, 2), hp: 220, name: isMarcos ? 'Marcos' : isRest ? 'Capitana Restrepo' : 'Aliado', look: isMarcos ? charLook('marcos') : isRest ? charLook('capitana_restrepo') : undefined, weapon: fnAllies ? 'galil' : 'ak47' });
       a.slot = (i % 2 ? 0.8 : -0.8); this.agents.push(a);
     }
     // civiles
-    for (let i = 0; i < (lv.civ || 0); i++) {
+    const nCiv = op ? (lv.civ || 0) : (lv.civ || 0) + 3;
+    for (let i = 0; i < nCiv; i++) {
       const out = this.W.outposts[(i + 1) % this.W.outposts.length];
       const base = i % 2 ? this.W.spawn.clone().add(V(rand(-25, 25), 0, -20)) : V(out.x + rand(-15, 15), 0, out.z + 18);
       this.agents.push(new Agent(this, { kind: 'civil', faction: 'Civiles', team: 'C', type: 'fusilero', pos: this.W.freeSpot(base.x, base.z, 6), hp: 40 }));
     }
+    // patrullas neutrales de la Policía en las ciudades (no atacan si no las atacas)
+    if (!op && lv.biome === 'ciudad') for (let i = 0; i < 4; i++) {
+      const pos = this.W.freeSpot(rand(-60, 60), rand(-60, 40), 10);
+      const a = new Agent(this, { kind: 'neutral', faction: 'Policia', team: 'N', type: 'fusilero', pos, hp: 100, name: 'Policía', state: 'patrol' });
+      this.agents.push(a);
+    }
     // rehenes
     if (this.W.sites.hostages) this.W.sites.hostages.forEach((p, i) => {
-      const a = new Agent(this, { kind: 'hostage', faction: 'Civiles', team: 'C', pos: p, hp: 60, state: 'captive', name: lv.rescueLucia ? 'Lucía' : 'Rehén', look: lv.rescueLucia ? charLook('lucia') : undefined });
+      const hf = lv.obj.hostageFaction || (op?.stealth && i % 2 ? 'Policia' : null);
+      const hLook = lv.rescueLucia ? charLook('lucia') : hf ? { ...OP_FACTIONS[hf].look, skin: 0x9a6644, hair: 0x111111, hat: 'none', vest: undefined } : undefined;
+      const a = new Agent(this, { kind: 'hostage', faction: 'Civiles', team: 'C', pos: p, hp: 60, state: 'captive', name: lv.rescueLucia ? 'Lucía' : (lv.obj.who || 'Rehén'), look: hLook });
       this.agents.push(a);
     });
     // helicóptero
@@ -404,6 +454,11 @@ export class Game {
     this.muzzleLight = new THREE.PointLight(0xffb060, 0, 12); scene.add(this.muzzleLight);
     if (lv.time === 'noche') { this.flashlight = new THREE.SpotLight(0xfff0d0, 40, 45, 0.45, 0.5, 1.2); scene.add(this.flashlight); scene.add(this.flashlight.target); }
     this.partGeo = new THREE.BoxGeometry(0.12, 0.12, 0.12);
+    this.airstrikes = [];
+    if (op?.airstrike) this.W.outposts.forEach((o, i) => { for (let k = 0; k < 3; k++) this.airstrikes.push({ t: 2.5 + i * 1.3 + k * 0.4, pos: V(o.x + rand(-9, 9), 0, o.z + rand(-9, 9)) }); });
+    this.ambientHelis = [];
+    if (op?.helis) for (let i = 0; i < 2; i++) { const h = makeHelicopter(); h.position.set(-10 + i * 20, 30, 120); h.rotation.y = 0; scene.add(h); this.ambientHelis.push(h); }
+    if (op?.game.heliExtract) { const h = makeHelicopter(); h.position.copy(this.W.extract).add(V(7, 1.6, 0)); h.rotation.y = 1.2; scene.add(h); this.parkedHeli = h; this.W.extractMarker.ring.visible = this.W.extractMarker.beam.visible = true; }
     scene.add(this.camera);
     this.camDist = 3; this.shake = 0;
     this.lightningT = rand(6, 14);
@@ -443,6 +498,9 @@ export class Game {
     this.updatePickups(dt);
     this.updateObjectives(dt);
     for (const u of W.updaters) u(dt, this.time);
+    for (const a of this.airstrikes) if (!a.done && this.time >= a.t) { a.done = true; a.pos.y = W.heightAt(a.pos.x, a.pos.z) + 0.5; this.explode(a.pos, 10, 260, null); if (!this.airMsg) { this.airMsg = true; this.msg('¡Bombardeo sobre el campamento! Avanza cuando termine.', 3); } }
+    this.ambientHelis.forEach((h, i) => { h.position.z -= dt * 22; h.position.y = 26 + Math.sin(this.time + i) * 2; h.rotation.y = Math.PI; h.userData.rotor.rotation.y += dt * 30; if (h.position.z < -300) h.visible = false; });
+    if (this.parkedHeli) this.parkedHeli.userData.rotor.rotation.y += dt * 12;
     // clima
     if (W.rain) { W.rain.position.set(this.camera.position.x, this.camera.position.y - 12, this.camera.position.z); const p = W.rain.geometry.attributes.position; for (let i = 0; i < p.count; i += 2) { let y = p.getY(i) - dt * 26; if (y < 0) y += 30; p.setY(i, y); p.setY(i + 1, y - 0.9); } p.needsUpdate = true; }
     if (this.level.weather === 'tormenta') { this.lightningT -= dt; if (this.lightningT <= 0) { this.lightningT = rand(7, 16); this.lightning = 0.25; setTimeout(() => SFX.sfxThunder(), 600); } }
@@ -475,7 +533,7 @@ export class Game {
     for (let s = 1; s <= 10; s++) if (I.consume('slot' + s) && s <= P.weapons.length) this.switchWeapon(s - 1);
     if (I.consume('next')) this.switchWeapon((P.cur + 1) % P.weapons.length);
     if (I.consume('prev')) this.switchWeapon((P.cur - 1 + P.weapons.length) % P.weapons.length);
-    if (I.consume('melee') && wid !== 'machete') { const prev = P.cur; this.switchWeapon(0); this.fireWeapon(); P.backTo = prev; }
+    if (I.consume('melee') && wid !== 'machete' && P.weapons.includes('machete')) { const prev = P.cur; this.switchWeapon(P.weapons.indexOf('machete')); this.fireWeapon(); P.backTo = prev; }
     if (I.consume('reload')) this.reload();
     if (I.consume('medkit')) this.useMedkit();
     if (I.consume('grenade')) { if (P.grenades > 0) { P.grenades--; const dir = this.camDir(); this.throwGrenade(P, null, dir); } else this.msg('Sin granadas'); }
@@ -575,6 +633,7 @@ export class Game {
   fireWeapon() {
     const P = this.player; const id = P.weapons[P.cur]; const w = WEAPONS[id];
     if (P.fireCd > 0 || P.reloadT > 0) return;
+    if (this.disguised) { this.disguised = false; this.fail('Disparaste y el engaño se descubrió. La Operación Jaque real terminó sin un solo disparo.'); return; }
     if (w.type === 'Melee') { this.melee(); return; }
     const a = P.ammo[id];
     if (a.mag <= 0) { SFX.sfxEmpty(); P.fireCd = 0.3; if (a.res > 0) this.reload(); else this.msg('Sin munición. Cambia de arma (Q).', 1.5); return; }
@@ -799,11 +858,11 @@ export class Game {
     let prompt = null, act = null, hold = 0;
     for (const a of this.agents) {
       if (!a.alive || a.pos.distanceTo(P.pos) > 2.6) continue;
-      if (a.state === 'captive') { prompt = `Liberar a ${a.name}`; act = () => { a.state = 'escort'; this.W.extractMarker.ring.visible = this.W.extractMarker.beam.visible = true; this.msg(`${a.name} te sigue. Llévalo a la extracción (verde).`); SFX.sfxObjective(); this.updateObjectiveText(); }; break; }
+      if (a.state === 'captive') { prompt = this.level.obj.evac ? `Guiar a ${a.name} a un lugar seguro` : `Liberar a ${a.name}`; act = () => { a.state = 'escort'; this.W.extractMarker.ring.visible = this.W.extractMarker.beam.visible = true; this.msg(`${a.name} te sigue. Llévalo a la extracción (verde).`); SFX.sfxObjective(); this.updateObjectiveText(); }; break; }
       if (a.state === 'surrender' && !a.spared) { prompt = 'Perdonar y dejar ir'; act = () => a.spare(); break; }
     }
     if (!act && S.intel) for (const it of S.intel) if (!it.done && it.pos.distanceTo(P.pos) < 2.4) { prompt = 'Recoger documentos'; act = () => { it.done = true; this.scene.remove(it.mesh); this.collected++; SFX.sfxObjective(); this.msg(`Documentos ${this.collected}/${this.level.obj.n}`); this.checkObjectives(); }; break; }
-    if (!act && S.targets) for (const t of S.targets) if (!t.done && !t.armed && t.pos.distanceTo(P.pos) < 3.6) { prompt = 'Colocar carga explosiva (mantén)'; hold = 1.8; act = () => { t.armed = true; t.timer = 4; this.msg('¡Carga colocada! Aléjate.', 2); SFX.sfxBeep(); }; break; }
+    if (!act && S.targets) for (const t of S.targets) if (!t.done && !t.armed && t.pos.distanceTo(P.pos) < 3.6) { prompt = this.level.obj.label || 'Colocar carga explosiva (mantén)'; hold = this.op?.defuse ? 3 : 1.8; act = () => { if (this.op?.defuse) { t.done = true; t.mesh.scale.setScalar(0.4); this.sabotaged++; SFX.sfxObjective(); this.msg(`Mina desactivada ${this.sabotaged}/${this.level.obj.n}`); this.checkObjectives(); return; } t.armed = true; t.timer = 4; this.msg('¡Carga colocada! Aléjate.', 2); SFX.sfxBeep(); }; break; }
     if (act) {
       if (hold > 0) {
         if (I.interact) { P.interactT += dt; if (P.interactT >= hold) { P.interactT = 0; act(); I.interact = false; } }

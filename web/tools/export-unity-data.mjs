@@ -1,7 +1,7 @@
 // Exporta los datos de diseño del juego web a JSON para el proyecto Unity (StreamingAssets).
 // Uso: node tools/export-unity-data.mjs
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { FACTIONS, START_FACTIONS, CHARACTERS, WEAPONS, START_WEAPONS, GRENADES, DIFFICULTIES, BIOMES, LEVELS, ENDINGS, ENDING_ORDER, CHAPTERS, ENEMY_TYPES } from '../src/data.js';
+import { FACTIONS, START_FACTIONS, CHARACTERS, WEAPONS, START_WEAPONS, GRENADES, DIFFICULTIES, BIOMES, LEVELS, ENDINGS, ENDING_ORDER, CHAPTERS, ENEMY_TYPES, OPERATIONS, OP_FACTIONS } from '../src/data.js';
 import { GEO } from '../src/geo.js';
 
 const out = new URL('../../Assets/StreamingAssets/Data/Campaign/', import.meta.url);
@@ -23,6 +23,7 @@ save('weapons_campaign.json', { start_weapons: START_WEAPONS, weapons: WEAPONS, 
 save('difficulty.json', { difficulties: DIFFICULTIES });
 save('biomes.json', { biomes: BIOMES });
 save('chapters.json', { chapters: CHAPTERS });
+save('operations.json', { note: 'Operaciones históricas del conflicto armado: fichas de memoria con fuentes; las jugables traen la configuración de la misión en game.', factions: OP_FACTIONS, operations: OPERATIONS });
 save('levels.json', { note: 'Un nivel por departamento (32) + Bogotá D.C. en orden de campaña. brief/outro: [hablante, texto]. choice.opts: efectos en honor, hum (humanidad), fac (facciones) y mod (modificador de jugabilidad).', levels: LEVELS });
 save('endings.json', { order: ENDING_ORDER, endings: Object.fromEntries(Object.entries(ENDINGS).map(([k, e]) => [k, { name: e.name, tone: e.tone, color: e.color, requirements: REQ[k], text: e.text }])) });
 // geometría simplificada (lon, lat) de los departamentos — fuente: Natural Earth (dominio público)

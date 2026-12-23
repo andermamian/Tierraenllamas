@@ -458,3 +458,131 @@ export const ENEMY_TYPES = {
 };
 // Armas que usan las facciones (sustituyen a la del tipo cuando aplica)
 export const FACTION_RIFLE = { FrenteAmazonico: 'ak47', FuerzaNacional: 'galil', Halcones: 'ak47', CartelDelNorte: 'ak47' };
+
+// ===========================================================================
+// OPERACIONES HISTÓRICAS DEL CONFLICTO ARMADO (modo "Operaciones")
+// Fichas de memoria con datos públicos verificados. Las jugables son
+// recreaciones simplificadas: no aparecen personas reales como personajes, y
+// en los ataques contra la población o contra bases el jugador protege,
+// evacúa o defiende. Los hechos con víctimas civiles o crímenes investigados
+// por la justicia quedan como fichas de memoria, sin misión de combate.
+// ===========================================================================
+export const OP_FACTIONS = {
+  Ejercito:      { name: 'Ejército', css: '#6b8a4a', look: { top: 0x4a5a3a, pants: 0x3e4a32, hat: 'casco', hatColor: 0x3a4630, camo: true, vest: 0x3a4228 }, weapon: 'galil' },
+  Policia:       { name: 'Policía', css: '#3f7a4a', look: { top: 0x3d5a3d, pants: 0x2f3f2f, hat: 'gorra', hatColor: 0x2a3a2a, vest: 0xc8d83a }, weapon: 'galil' },
+  Guerrilla:     { name: 'Guerrilla', css: '#8a7a3a', look: { top: 0x4a5a32, pants: 0x3a4428, hat: 'boina', hatColor: 0x1d1d1d, extra: 'canana' }, weapon: 'ak47' },
+  Paramilitares: { name: 'Paramilitares', css: '#7a7a7a', look: { top: 0x3a3a34, pants: 0x2a2a26, hat: 'gorra', hatColor: 0x111111, camo: true }, weapon: 'ak47' },
+  Rescate:       { name: 'Brigada de rescate', css: '#e07020', look: { top: 0xe07020, pants: 0x2a3a5a, hat: 'casco', hatColor: 0xf0f0f0 }, weapon: 'beretta92' },
+  Humanitaria:   { name: 'Misión “humanitaria”', css: '#f0f0f0', look: { top: 0xf2f2f2, pants: 0x3a4a6a, hat: 'gorra', hatColor: 0xf2f2f2, extra: 'cruz' }, weapon: 'beretta92' },
+};
+
+const NAR_ = 'Narrador';
+export const OPERATIONS = [
+  // ----------------------------------------------------------- jugables
+  { id: 'delicias', dept: 'PUT', name: 'Toma de la base de Las Delicias', date: '30 de agosto de 1996', place: 'Base militar Las Delicias, La Tagua, Puerto Leguízamo (Putumayo)', kind: 'Ataque guerrillero', playable: true,
+    summary: 'Hacia las 7 de la noche, mientras la tropa estaba en formación, el Bloque Sur de las FARC atacó la base militar de Las Delicias. Muchos soldados llevaban apenas meses de servicio. Fue el primero de una serie de grandes ataques de esa guerrilla en los años noventa y el inicio del largo pulso por el “canje” de uniformados secuestrados.',
+    toll: 'El Consejo de Estado registra 27 soldados muertos, 17 heridos y 60 secuestrados (otras fuentes hablan de hasta 31 muertos). La justicia condenó a la Nación por fallas de planeación y seguridad.',
+    memory: 'Los soldados secuestrados fueron liberados tiempo después en un acuerdo humanitario. Los sobrevivientes y sus familias siguen reclamando reparación.',
+    sources: ['https://www.colombia.com/actualidad/nacionales/sdi/11898/estado-debe-pagar-millonaria-indemnizacion-por-toma-de-base-militar-en-1996', 'https://www.bluradio.com/nacion/estado-debe-pagar-mas-de-800-millones-a-un-soldado-y-su-familia-por-toma-de-las-delicias-rg10'],
+    game: { side: 'Ejercito', biome: 'selva', time: 'noche', weather: 'lluvia', landmark: 'base_militar', obj: { type: 'rescatar', n: 5, who: 'Soldado herido', hostageFaction: 'Ejercito', text: 'Rescata a 5 soldados heridos (USAR) y llévalos a la lancha' }, allies: 4, enemies: ['Guerrilla', 26, ['fusilero', 'fusilero', 'ametrallador', 'escopetero']], civ: 0, loadout: ['machete', 'beretta92', 'galil'], skull: 3,
+      intro: [[NAR_, 'Putumayo, 30 de agosto de 1996. Cae la noche y la base está siendo rodeada.'], [NAR_, 'Recreación: eres parte de la patrulla de refuerzo. Rescata a los soldados heridos y llévalos a la lancha de evacuación.']] } },
+
+  { id: 'billar', dept: 'CAQ', name: 'Batalla de El Billar', date: '1 al 3 de marzo de 1998', place: 'Quebrada El Billar, Cartagena del Chairá (Caquetá)', kind: 'Ataque guerrillero', playable: true,
+    summary: 'El Batallón de Contraguerrillas n.° 52 de la Brigada Móvil n.° 3 fue atacado por varias estructuras de las FARC cerca de la quebrada El Billar. Es recordada como una de las mayores derrotas militares del Ejército. Los análisis posteriores señalaron falta de apoyo aéreo, de inteligencia y de material de guerra.',
+    toll: 'Según el Ejército, 64 soldados murieron, 19 resultaron heridos y 43 fueron secuestrados (otras fuentes judiciales citan 61 muertos). Algunos secuestrados permanecieron más de una década en cautiverio.',
+    memory: 'Ante la JEP, excomandantes de las FARC reconocieron su responsabilidad por los secuestros de El Billar.',
+    sources: ['https://www.cgfm.mil.co/fr/node/14954', 'https://www.elespectador.com/judicial/el-billar-caqueta-grave-error-operacional-article-514605/'],
+    game: { side: 'Ejercito', biome: 'selva', time: 'dia', weather: 'niebla', landmark: 'trocha', obj: { type: 'extraccion', text: 'Rompe el cerco y llega con tu escuadra a la extracción' }, allies: 7, enemies: ['Guerrilla', 32, ['fusilero', 'fusilero', 'ametrallador', 'francotirador', 'escopetero']], civ: 0, loadout: ['machete', 'beretta92', 'galil', 'm60'], skull: 4,
+      intro: [[NAR_, 'Caquetá, marzo de 1998. El batallón está rodeado en la selva, sin apoyo aéreo.'], [NAR_, 'Recreación: abre paso con tu escuadra hasta el punto de extracción.']] } },
+
+  { id: 'jaque', dept: 'GUV', name: 'Operación Jaque', date: '2 de julio de 2008', place: 'Selva del Guaviare, cerca del río Apaporis', kind: 'Operación de la Fuerza Pública', playable: true, stealth: true,
+    summary: 'Tras infiltrar las comunicaciones de las FARC, el Ejército montó una falsa misión humanitaria: dos helicópteros pintados como de una ONG llegaron a recoger a los secuestrados como si fuera un traslado ordenado por la propia guerrilla. Un hombre y una mujer se hicieron pasar por médico y enfermera. El rescate duró 22 minutos y se hizo sin disparar.',
+    toll: 'Fueron liberadas 15 personas: Íngrid Betancourt, tres contratistas estadounidenses y once militares y policías. No hubo muertos.',
+    memory: 'Algunos rescatados llevaban más de diez años secuestrados. La operación se cita como ejemplo de que la inteligencia puede salvar más vidas que la fuerza.',
+    sources: ['https://www.elpais.com.co/colombia/operacion-jaque-18-anos-de-la-historica-liberacion-de-15-secuestrados-0223.html', 'https://www.noticiasrcn.com/colombia/operacion-jaque-recuento-del-2-de-julio-de-2008-449119'],
+    game: { side: 'Humanitaria', biome: 'selva', time: 'dia', weather: 'claro', landmark: 'none', obj: { type: 'rescatar', n: 5, who: 'Secuestrado', text: 'Guía a 5 secuestrados (USAR) al helicóptero sin disparar' }, allies: 0, enemies: ['Guerrilla', 16, ['fusilero', 'fusilero', 'ametrallador']], civ: 0, loadout: ['beretta92'], skull: 3, heliExtract: true,
+      intro: [[NAR_, 'Guaviare, 2 de julio de 2008. Llegas en un helicóptero pintado de blanco, con chaleco de “misión humanitaria”.'], [NAR_, 'Recreación de sigilo: nadie debe descubrir el engaño. Si disparas, la operación fracasa. Guía a los secuestrados hasta el helicóptero.']] } },
+
+  { id: 'mitu', dept: 'VAU', name: 'Toma de Mitú y Operación Vuelo de Ángel', date: '1 al 4 de noviembre de 1998', place: 'Mitú, capital del Vaupés', kind: 'Ataque guerrillero y retoma', playable: true,
+    summary: 'Antes del amanecer, cerca de 1.500 guerrilleros de las FARC atacaron Mitú con fusiles y cilindros bomba. Unos 120 policías resistieron en su estación hasta quedarse sin munición. El Ejército retomó la ciudad días después en la llamada Operación Vuelo de Ángel.',
+    toll: 'Murieron 16 policías, 14 militares y 11 civiles según Blu Radio (otras cifras llegan a 43 muertos). Decenas de policías fueron secuestrados, entre ellos su comandante, que pasó cerca de 12 años en cautiverio.',
+    memory: 'La justicia condenó al Estado por no proteger a la población. Las víctimas de Mitú aún piden verdad y reparación.',
+    sources: ['https://www.bluradio.com/nacion/se-cumplen-28-anos-de-la-toma-de-las-farc-a-mitu-que-se-extendio-por-tres-dias-y-dejo-41-muertos-rg10', 'https://www.semana.com/nacion/articulo/toma-de-mitu-20-anos-despues/589108/'],
+    game: { side: 'Policia', biome: 'selva', time: 'amanecer', weather: 'niebla', landmark: 'pueblo', obj: { type: 'defender', t: 150, text: 'Resiste en la estación de Policía (zona azul)' }, allies: 6, enemies: ['Guerrilla', 34, ['fusilero', 'fusilero', 'ametrallador', 'escopetero', 'francotirador']], civ: 8, loadout: ['machete', 'beretta92', 'galil', 'remington870'], skull: 4,
+      intro: [[NAR_, 'Mitú, 1 de noviembre de 1998, 4:30 a. m. Las primeras explosiones despiertan al pueblo.'], [NAR_, 'Recreación: resiste con los policías en la estación hasta que llegue el Ejército. Protege a los civiles.']] } },
+
+  { id: 'patascoy', dept: 'NAR', name: 'Ataque al cerro de Patascoy', date: '21 de diciembre de 1997', place: 'Base de comunicaciones del Ejército, cerro Patascoy (límites de Nariño y Putumayo)', kind: 'Ataque guerrillero', playable: true,
+    summary: 'De madrugada, en un cerro frío y nublado, cerca de 300 guerrilleros de las FARC atacaron a los soldados que custodiaban la estación de comunicaciones del Ejército. Casi todos eran jóvenes que prestaban servicio militar.',
+    toll: 'Murieron 10 militares y 18 fueron secuestrados. Uno de ellos, Libio José Martínez, pasó 14 años secuestrado y murió en cautiverio en 2011.',
+    memory: 'El secuestro del cabo Pablo Emilio Moncayo inspiró las largas caminatas de su padre, el “profesor Moncayo”, por la liberación de los secuestrados.',
+    sources: ['https://www.elespectador.com/colombia/mas-regiones/libio-jose-martinez-espero-14-anos-su-libertad-article-136226/', 'https://diariodelsur.com.co/noticias/patascoy-la-memoria-escrita-de-1-286-dias-de-secuestro-en-la-selva'],
+    game: { side: 'Ejercito', biome: 'paramo', time: 'noche', weather: 'niebla', landmark: 'base_militar', antenas: true, obj: { type: 'defender', t: 120, text: 'Defiende la estación de comunicaciones (zona azul)' }, allies: 4, enemies: ['Guerrilla', 26, ['fusilero', 'fusilero', 'ametrallador', 'escopetero']], civ: 0, loadout: ['machete', 'beretta92', 'galil'], skull: 4,
+      intro: [[NAR_, 'Cerro Patascoy, 21 de diciembre de 1997, 2 de la madrugada. Frío, niebla y un estallido.'], [NAR_, 'Recreación: defiende la estación de comunicaciones hasta el amanecer.']] } },
+
+  { id: 'libertad1', dept: 'CUN', name: 'Operación Libertad I', date: 'Junio a diciembre de 2003', place: 'La Palma, Yacopí, Caparrapí y otros municipios de Cundinamarca', kind: 'Operación de la Fuerza Pública', playable: true, defuse: true,
+    summary: 'Ofensiva de más de 8.000 militares para recuperar municipios de Cundinamarca disputados entre las FARC y las AUC, y frenar el cerco que la guerrilla montaba alrededor de Bogotá. Los soldados avanzaron entre campos minados.',
+    toll: 'En sus primeras semanas el Ejército desactivó cerca de 160 minas antipersonal, algunas de las cuales ya habían dejado víctimas. En seis meses quedaron fuera de combate cinco jefes de frentes guerrilleros.',
+    memory: 'Las minas antipersonal siguen siendo una de las heridas más duraderas del conflicto para campesinos y soldados.',
+    sources: ['https://www.semana.com/noticias/articulo/libertad-uno-batalla-contra-farc/59347-3', 'https://www.eluniverso.com/2004/04/26/0001/14/C91F86B86703445EBCD0BA9DD3DF4B9B.html'],
+    game: { side: 'Ejercito', biome: 'andes', time: 'dia', weather: 'claro', landmark: 'none', obj: { type: 'sabotaje', n: 4, label: 'Desactivar mina (mantén)', text: 'Desactiva 4 minas antipersonal (mantén USAR)' }, allies: 8, enemies: ['Guerrilla', 20, ['fusilero', 'francotirador', 'ametrallador']], e2: ['Paramilitares', 10, ['fusilero', 'escopetero']], civ: 4, loadout: ['machete', 'beretta92', 'galil', 'dragunov'], skull: 4,
+      intro: [[NAR_, 'Cundinamarca, 2003. El campo está sembrado de minas y dos grupos armados se disputan las veredas.'], [NAR_, 'Recreación: desactiva las minas para abrir el paso a los campesinos y a tu batallón.']] } },
+
+  { id: 'sodoma', dept: 'MET', name: 'Operación Sodoma', date: '22 y 23 de septiembre de 2010', place: 'Vereda La Escalera, serranía de La Macarena (Meta)', kind: 'Operación de la Fuerza Pública', playable: true, airstrike: true,
+    summary: 'Tras meses de inteligencia de la Policía, la Fuerza Pública bombardeó durante unas dos horas el campamento del jefe militar de las FARC y luego desembarcó tropas en medio de varios combates. Fue el mayor despliegue de su tipo hasta entonces.',
+    toll: 'Participaron unos 400 integrantes de fuerzas especiales y 56 aeronaves. Murió el jefe militar de las FARC junto con otros guerrilleros, y dos uniformados perdieron la vida.',
+    memory: 'Para los habitantes de La Macarena, el fin de la presencia guerrillera no trajo por sí solo el desarrollo prometido.',
+    sources: ['https://www.noticiasrcn.com/nacional/operacion-sodoma-10-anos-despues-del-operativo-que-puso-fin-la-leyenda-del-mono-jojoy', 'https://www.lafm.com.co/judicial/el-dia-en-que-el-mono-jojoy-cayo-por-sus-zapatos'],
+    game: { side: 'Ejercito', biome: 'selva', time: 'amanecer', weather: 'claro', landmark: 'none', obj: { type: 'eliminar', text: 'Asegura el campamento tras el bombardeo' }, allies: 9, enemies: ['Guerrilla', 28, ['fusilero', 'fusilero', 'ametrallador', 'escopetero', 'francotirador']], civ: 0, loadout: ['machete', 'beretta92', 'm4a1', 'm60'], skull: 4,
+      intro: [[NAR_, 'La Macarena, septiembre de 2010. Primero vienen los aviones. Después, tú.'], [NAR_, 'Recreación: tras el bombardeo, asegura el campamento con tu escuadra de fuerzas especiales.']] } },
+
+  { id: 'odiseo', dept: 'CAU', name: 'Operación Odiseo', date: '4 de noviembre de 2011', place: 'Vereda El Chirriadero, Suárez (Cauca)', kind: 'Operación de la Fuerza Pública', playable: true, helis: true,
+    summary: 'Tras meses de persecución por Tolima, Huila, Valle y Cauca, Ejército, Fuerza Aérea y Policía cercaron al máximo jefe de las FARC en las montañas de Suárez. Las tropas descendieron de helicópteros en menos de un minuto y combatieron durante horas.',
+    toll: 'Participaron entre 800 y 1.000 uniformados con decenas de helicópteros. Murieron el máximo comandante de las FARC y otros dos guerrilleros. Un soldado resultó herido.',
+    memory: 'Un año después comenzaron en La Habana los diálogos de paz que llevaron al acuerdo de 2016.',
+    sources: ['https://www.vanguardia.com/colombia/2011/11/06/vea-las-imagenes-de-la-primera-fase-de-la-operacion-odiseo/', 'https://www.ecoi.net/de/dokument/1056747.html'],
+    game: { side: 'Ejercito', biome: 'andes', time: 'dia', weather: 'niebla', landmark: 'none', obj: { type: 'jefe', boss: 'el comandante de la columna', text: 'Encuentra y neutraliza al comandante de la columna' }, boss: { name: 'Comandante de la columna (personaje ficticio)', type: 'fusilero', hp: 500 }, allies: 9, enemies: ['Guerrilla', 24, ['fusilero', 'fusilero', 'ametrallador', 'francotirador']], civ: 0, loadout: ['machete', 'beretta92', 'm4a1', 'dragunov'], skull: 4,
+      intro: [[NAR_, 'Suárez, Cauca, noviembre de 2011. Los helicópteros te dejan en una ladera cubierta de niebla.'], [NAR_, 'Recreación: persigue a la columna guerrillera y captura o neutraliza a su comandante.']] } },
+
+  { id: 'bojaya', dept: 'CHO', name: 'Masacre de Bojayá', date: '2 de mayo de 2002', place: 'Bellavista, Bojayá (Chocó), a orillas del río Atrato', kind: 'Crimen contra la población civil', playable: true, humanitarian: true,
+    summary: 'Durante combates entre las FARC y paramilitares de las AUC dentro del pueblo, cientos de habitantes se refugiaron en la iglesia de San Pablo Apóstol. Un cilindro bomba lanzado por las FARC cayó dentro de la iglesia.',
+    toll: 'Murieron al menos 79 personas, entre ellas 48 menores de edad, según el registro oficial citado por RCN; otras fuentes hablan de hasta 119 víctimas. Miles de personas fueron desplazadas.',
+    memory: 'El 2 de mayo es el Día Conmemorativo de las Víctimas de Bojayá. La comunidad dice que está dispuesta a perdonar, pero no a olvidar.',
+    sources: ['https://www.noticiasrcn.com/colombia/asi-va-reparacion-a-victimas-de-la-masacre-de-bojaya-689457', 'https://www.unidadvictimas.gov.co/wp-content/uploads/2021/04/paperbojayaimpresion.pdf'],
+    game: { side: 'Rescate', biome: 'pacifico', time: 'dia', weather: 'lluvia', landmark: 'pueblo', obj: { type: 'rescatar', n: 6, who: 'Habitante', evac: true, text: 'Guía a 6 habitantes (USAR) lejos del fuego cruzado' }, allies: 3, allyFaction: 'Ejercito', enemies: ['Guerrilla', 12, ['fusilero', 'fusilero', 'ametrallador']], e2: ['Paramilitares', 12, ['fusilero', 'escopetero', 'ametrallador']], civ: 6, loadout: ['beretta92'], skull: 3,
+      intro: [[NAR_, 'Bojayá, 2002. Dos grupos armados combaten en medio de las casas. La gente no tiene a dónde huir.'], [NAR_, 'Misión humanitaria inspirada en los hechos: guía a los habitantes lejos del fuego cruzado, hasta las lanchas.']] } },
+
+  // ----------------------------------------------------------- fichas de memoria
+  { id: 'marquetalia', dept: 'TOL', name: 'Operación Marquetalia', date: 'Mayo de 1964', place: 'Marquetalia, Planadas (Tolima)', kind: 'Operación de la Fuerza Pública', playable: false,
+    summary: 'El Gobierno lanzó una gran ofensiva militar para recuperar la región de Marquetalia, donde se había asentado un núcleo de autodefensa campesina armada. El Ejército la presentó como una acción cívico-militar; los campesinos la denunciaron como una agresión. Sus combatientes escaparon.',
+    toll: 'Las fuentes coinciden en que había 48 hombres armados entre una población de cerca de mil habitantes. El número de soldados es objeto de debate.',
+    memory: 'Los sobrevivientes fundaron las FARC ese mismo año. Marquetalia sigue siendo un punto central en el debate sobre el origen del conflicto.',
+    sources: ['https://www.semana.com/especiales/articulo/mayo-27-1964brel-huevo-serpiente/65764-3/', 'https://www.semana.com/nacion/galeria/fotos-ineditas-de-las-farc-53-anos-en-marquetalia/526706'] },
+  { id: 'palacio', dept: 'DC', name: 'Toma y retoma del Palacio de Justicia', date: '6 y 7 de noviembre de 1985', place: 'Plaza de Bolívar, Bogotá', kind: 'Ataque guerrillero y retoma militar', playable: false,
+    summary: 'Un comando del M-19 tomó por la fuerza el Palacio de Justicia con más de cien personas adentro. El Ejército respondió con una retoma militar que duró unas 28 horas. El edificio ardió.',
+    toll: 'Murieron decenas de personas, entre ellas magistrados de la Corte Suprema, empleados, visitantes, soldados y guerrilleros; aún no hay certeza sobre la cifra final. Varias personas que salieron con vida desaparecieron.',
+    memory: 'En 2014 la Corte Interamericana declaró al Estado responsable por los desaparecidos y las torturas tras la retoma.',
+    sources: ['https://www.comisiondelaverdad.co/sites/default/files/2022-08/Caso%20Palacio%20de%20Justicia-pdf-676kb.pdf', 'https://www.elheraldo.co/nacional/dos-dias-que-estremecieron-colombia-226785'] },
+  { id: 'orion', dept: 'ANT', name: 'Operación Orión', date: '16 y 17 de octubre de 2002', place: 'Comuna 13 (San Javier), Medellín', kind: 'Operación con graves crímenes investigados', playable: false,
+    summary: 'Más de 2.000 uniformados del Ejército y la Policía entraron a la Comuna 13 con el propósito declarado de expulsar a las milicias urbanas de las FARC y el ELN. Después vinieron capturas arbitrarias y desapariciones, y la JEP investiga la alianza con paramilitares.',
+    toll: 'La JEP registra 459 víctimas de desaparición en la Comuna 13 entre 1978 y 2016, cerca de 200 de ellas en 2002. En La Escombrera se buscan restos.',
+    memory: 'Las madres de la Comuna 13 siguen buscando a sus hijos. La JEP ha imputado a militares y policías por estos hechos.',
+    sources: ['https://cambiocolombia.com/conflicto-armado-en-colombia/articulo/2022/11/asi-sera-la-busqueda-de-desaparecidos-en-la-escombrera-de-la-comuna-13-de', 'https://www.publimetro.co/medellin/2026/10/30/operacion-orion-vuelve-a-sacudir-a-medellin-jep-imputa-a-12-militares-y-policias-por-graves-crimenes-en-la-comuna-13/'] },
+  { id: 'berlin', dept: 'SAN', name: 'Operación Berlín', date: 'Noviembre de 2000 a enero de 2001', place: 'Páramo de Berlín y Suratá (Santander)', kind: 'Operación con graves crímenes investigados', playable: false,
+    summary: 'La Quinta Brigada del Ejército enfrentó a la columna móvil Arturo Ruiz de las FARC, que había salido de la zona de distensión hacia los Santanderes. Gran parte de esa columna eran niños reclutados.',
+    toll: 'Se habla de cerca de 70 menores muertos, aunque la cifra exacta nunca se ha establecido. La Unidad de Búsqueda ha exhumado cuerpos de menores en el cementerio de Bucaramanga.',
+    memory: 'Es una herida doble: el reclutamiento de menores por las FARC y los abusos denunciados contra la tropa. No es una misión jugable.',
+    sources: ['https://www.vanguardia.com/area-metropolitana/bucaramanga/2024/08/16/unidad-de-busqueda-intervendra-en-el-cementerio-municipal-de-bucaramanga-para-identificar-desaparecidos-de-la-operacion-berlin/', 'https://www.noticiascaracol.com/los-informantes/operacion-berlin-desvelando-la-barbarie-que-acabo-con-la-vida-de-cerca-de-70-menores-pr30'] },
+  { id: 'miraflores', dept: 'GUV', name: 'Toma de Miraflores', date: '3 y 4 de agosto de 1998', place: 'Miraflores (Guaviare)', kind: 'Ataque guerrillero', playable: false,
+    summary: 'Unos mil guerrilleros del Bloque Oriental de las FARC atacaron la base antinarcóticos de Miraflores, defendida por menos de 200 soldados y policías, usando cilindros bomba. Con la toma, las FARC consolidaron su control sobre el municipio.',
+    toll: '1998 fue el año con más tomas guerrilleras registradas: 58, de las cuales 44 fueron de las FARC.',
+    memory: 'Meses después, la misma guerrilla atacó Mitú.',
+    sources: ['https://datospaz.unidadvictimas.gov.co/wp-content/uploads/2026/08/ESPECIAL-MIRAFLORES.pdf', 'https://www.semana.com/nacion/articulo/toma-de-mitu-20-anos-despues/589108/'] },
+  { id: 'camaleon', dept: 'GUV', name: 'Operación Camaleón', date: '13 de junio de 2010', place: 'Selva del Guaviare', kind: 'Operación de la Fuerza Pública', playable: false,
+    summary: 'A unos 28 kilómetros del lugar de la Operación Jaque, la Fuerza Pública rescató a cuatro uniformados secuestrados por las FARC, entre ellos el oficial que comandaba la Policía en Mitú durante la toma de 1998.',
+    toll: 'Fueron rescatados un general de la Policía, dos coroneles y un sargento del Ejército. Algunos llevaban casi 12 años secuestrados.',
+    memory: 'Aún quedaban entonces 19 uniformados en poder de las FARC.',
+    sources: ['https://www.elespectador.com/?p=2959954', 'https://www.libertaddigital.com/mundo/una-operacion-historica-1276402621/'] },
+];
+
+// Un objetivo puede traer su propio texto (operaciones históricas)
+for (const k of Object.keys(OBJECTIVE_TEXT)) { const f = OBJECTIVE_TEXT[k]; OBJECTIVE_TEXT[k] = (o) => o.text || f(o); }

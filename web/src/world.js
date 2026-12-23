@@ -66,7 +66,7 @@ export function buildLevel(scene, level, quality = 1) {
     W.outposts.push({ x, z, r: 11 }); addFlat(x, z, 13);
   }
   W.extract = new THREE.Vector3((r() - 0.5) * 60, 0, level.biome === 'isla' ? -78 : -88); addFlat(W.extract.x, W.extract.z, 9);
-  W.defend = new THREE.Vector3(0, 0, -10); if (level.obj.type === 'defender') { addFlat(0, -10, 16); W.spawn.set(0, 0, 10); }
+  W.defend = new THREE.Vector3(0, 0, L === 'pueblo' ? 6 : -10); if (level.obj.type === 'defender') { addFlat(W.defend.x, W.defend.z, 16); W.spawn.set(0, 0, W.defend.z + 20); }
 
   const hills = B.hills;
   const rawH = (x, z) => {
@@ -95,6 +95,9 @@ export function buildLevel(scene, level, quality = 1) {
     return h;
   };
   // zonas planas de monumentos
+  const baseC = level.obj.type === 'defender' ? { x: 0, z: -10 } : { x: 0, z: 70 };
+  if (L === 'base_militar') addFlat(baseC.x, baseC.z, 22);
+  if (L === 'pueblo') addFlat(0, -18, 36);
   ({ finca_quemada: [[-12, 0, 8]], aldea: [[-20, -15, 22]], ciudad_blanca: [[-10, -10, 30]], escuela_palafito: [[0, -26, 8]], hacienda: [[-20, -30, 10]], acordeones: [[20, 0, 9]], campamento: [[0, 80, 14]] }[L] || []).forEach(([x, z, rr]) => addFlat(x, z, rr));
   const Hs = new Float32Array(GRID * GRID);
   for (let j = 0; j < GRID; j++) for (let i = 0; i < GRID; i++) Hs[j * GRID + i] = rawH(-HALF + i * CELL, -HALF + j * CELL);
@@ -221,6 +224,26 @@ export function buildLevel(scene, level, quality = 1) {
     case 'monserrate': lm(() => { bigBack(merge([part(cone(1, 1, 10), 0x3a5a3a, 0, 0.5, 0)]), 10, -240, 150); bigBack(merge([part(box(6, 4, 10), 0xf4f4f4, 0, 2, 0), part(box(3, 8, 3), 0xf4f4f4, 0, 4, -4)]), 10, -240, 1, 150); }); break;
     case 'trocha': lm(() => { const sg = []; for (let z = -90; z < 90; z += 4) { const x = Math.sin(z / 30) * 25; sg.push(part(box(5, 0.05, 4.2), 0x6a5030, x, 0, z)); } const tm = new THREE.Mesh(merge(sg), VC_MAT); group.add(tm); tm.geometry.attributes.position && (() => { const p = tm.geometry.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, W.heightAt(p.getX(k), p.getZ(k)) + 0.06); p.needsUpdate = true; })(); addStatic(makeTruck(0x3a4a2a), 25 * Math.sin(-20 / 30), -20, 0); addBox(25 * Math.sin(-20 / 30), -20, 1.3, 4, 3); addStatic(makeJeep(0x3a4a2a), 25 * Math.sin(-35 / 30), -35, 0); addBox(25 * Math.sin(-35 / 30), -35, 1.1, 2.1, 2.2); }); break;
     case 'sabana': break;
+    case 'base_militar': lm(() => {
+      const bx = baseC.x, bz = baseC.z, R = 17;
+      for (let a = 0; a < Math.PI * 2; a += 0.32) { if (Math.abs(Math.sin(a)) > 0.92) continue; const x = bx + Math.cos(a) * R, z = bz + Math.sin(a) * R; addStatic(makeSandbags(), x, z, -a + Math.PI / 2); addCyl(x, z, 1.2, 1.1, true); }
+      for (const [dx, dz] of [[-R + 2, -R + 4], [R - 2, R - 4]]) { const P = [part(box(0.3, 6, 0.3), 0x5a4030, -1.2, 3, -1.2), part(box(0.3, 6, 0.3), 0x5a4030, 1.2, 3, -1.2), part(box(0.3, 6, 0.3), 0x5a4030, -1.2, 3, 1.2), part(box(0.3, 6, 0.3), 0x5a4030, 1.2, 3, 1.2), part(box(3, 0.3, 3), 0x6a5030, 0, 6, 0), part(box(3, 1.2, 0.2), 0x8a8a5a, 0, 6.8, 1.4), part(box(3, 1.2, 0.2), 0x8a8a5a, 0, 6.8, -1.4), part(cone(2.4, 1.2, 4), 0x4a4a3a, 0, 8, 0, 0, Math.PI / 4, 0)]; addStatic(merge(P), bx + dx, bz + dz); addBox(bx + dx, bz + dz, 1.4, 1.4, 6); }
+      for (const dx of [-7, 7]) { addStatic(makeHouse(9, 5, 3, 0x6a6a52, 0x4a5a3a, { flat: true }), bx + dx, bz + 4); addBox(bx + dx, bz + 4, 4.5, 2.5, 3); }
+      addStatic(merge([part(box(0.15, 8, 0.15), 0xaaaaaa, 0, 4, 0), part(box(1.2, 0.8, 0.02), 0xf0d020, 0.6, 7.4, 0), part(box(1.2, 0.4, 0.02), 0x2050c0, 0.6, 6.8, 0), part(box(1.2, 0.4, 0.02), 0xd02020, 0.6, 6.4, 0)]), bx, bz - 6);
+      if (level.antenas) for (const dx of [-5, 5]) { addStatic(merge([part(box(1, 16, 1), 0xb0b0b0, 0, 8, 0), part(box(0.2, 3, 0.2), 0xd02020, 0, 17.5, 0), part(cyl(1.2, 1.2, 0.2, 10), 0xd0d0d0, 0.8, 12, 0, 0, 0, Math.PI / 2)]), bx + dx, bz - 12); addBox(bx + dx, bz - 12, 0.7, 0.7, 16); }
+    }); break;
+    case 'pueblo': lm(() => {
+      const stilt = level.biome === 'pacifico';
+      const cols = [0x3a8ac0, 0xe0a030, 0x40a060, 0xc04040, 0xf0e0c0, 0x8a5ac0];
+      for (let i = 0; i < 16; i++) {
+        const a = i / 16 * Math.PI * 2 + r() * 0.2, d = 14 + (i % 3) * 7, x = Math.cos(a) * d, z = -18 + Math.sin(a) * d;
+        if (blocked(x, z, 4) || (level.obj.type === 'defender' && Math.hypot(x - W.defend.x, z - W.defend.z) < 13)) continue;
+        if (stilt) { addStatic(makeStilt(6, 5, cols[i % 6]), x, z, -a); addBox(x, z, 3, 3, 6); }
+        else { addStatic(makeHouse(6, 5, 3.2, cols[i % 6], 0x8a3a2a, {}), x, z, 0); addBox(x, z, 3, 2.5, 3.2); }
+      }
+      addStatic(merge([part(box(7, 6, 11), 0xf2f0e8, 0, 3, 0), part(box(3, 13, 3), 0xf2f0e8, 0, 6.5, -6), part(cone(2.2, 3, 4), 0x7a3a2a, 0, 14.5, -6, 0, Math.PI / 4), part(box(0.2, 1.4, 0.2), 0x222222, 0, 16.6, -6), part(box(0.9, 0.2, 0.2), 0x222222, 0, 16.6, -6), part(box(1.6, 2.6, 0.1), 0x5a3a20, 0, 1.3, 5.52)]), 0, -18); addBox(0, -18, 3.5, 5.5, 6); addBox(0, -24, 1.5, 1.5, 13);
+      if (level.obj.type === 'defender') { addStatic(makeHouse(9, 7, 4, 0x3d5a3d, 0x2a2a2a, { flat: true }), 0, -2); addBox(0, -2, 4.5, 3.5, 4); for (const dx of [-6, 6]) { addStatic(makeSandbags(), dx, 4, 0); addBox(dx, 4, 1.8, 0.4, 1.1); } }
+    }); break;
   }
 
   // ------------------------------------------------------------------ puestos (cobertura)
@@ -303,9 +326,10 @@ export function buildLevel(scene, level, quality = 1) {
       if (level.landmark === 'antenas') g = merge([part(box(1.4, 18, 1.4), 0xb0b0b0, 0, 9, 0), part(box(0.2, 4, 0.2), 0xd02020, 0, 19.5, 0), part(box(2, 2, 2), 0x3a3a3a, 1.8, 1, 0)]);
       else if (level.landmark === 'cerros_mavecure') g = merge([part(box(4, 1.2, 7), 0x6a6a5a, 0, 0.6, 0), part(box(3, 3, 3), 0x8a6a30, 0, 2.4, 1), part(cyl(0.3, 0.3, 4), 0x333333, 0, 3, -2, 0.8, 0, 0)]);
       else if (level.landmark === 'pozos') g = merge([part(cyl(0.5, 0.5, 6), 0x5a5a5a, 0, 0.6, 0, 0, 0, Math.PI / 2), part(cyl(0.6, 0.6, 1.4, 10), 0xd02020, 0, 1.4, 0), part(cyl(0.9, 0.9, 0.1, 10), 0xd02020, 0, 2.2, 0)]);
+      else if (level.mines) g = merge([part(cyl(0.35, 0.42, 0.16, 10), 0x4a5a3a, 0, 0.06, 0), part(box(0.12, 0.08, 0.12), 0x222222, 0, 0.17, 0), part(box(0.06, 1.1, 0.06), 0x6a5030, 0.9, 0.55, 0.6), part(box(0.6, 0.45, 0.03), 0xd02020, 0.9, 1.0, 0.62), part(box(0.5, 0.06, 0.04), 0xf0f0f0, 0.9, 1.0, 0.64)]);
       else g = makeTruck(0x5a5a4a);
       const m = new THREE.Mesh(g, VC_MAT); m.position.copy(p); m.rotation.y = r() * Math.PI; group.add(m);
-      addBox(p.x, p.z, 1.6, 1.6, 2.5);
+      if (!level.mines) addBox(p.x, p.z, 1.6, 1.6, 2.5);
       W.sites.targets.push({ pos: p, mesh: m, done: false, armed: false, timer: 0 });
     }
   }

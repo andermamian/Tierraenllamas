@@ -30,7 +30,9 @@ La carpeta [`web/`](web/) contiene **Tierra en Llamas 100 % jugable** en 3D, en 
 - **Historia completa** con diálogos, decisiones con temporizador, karma (Honor / Humanidad), 5 facciones, diario y **5 finales**.
 - **4 dificultades** (Explorador, Guerrillero, Veterano, Realista), controles de **teclado/ratón y táctiles**.
 
-Cómo jugar: publica la carpeta con GitHub Pages (Settings → Pages) o ejecuta `npx serve web` y abre el enlace. Diseño completo en [`docs/GDD_v3.md`](docs/GDD_v3.md).
+- **Operaciones históricas**: 15 fichas de memoria con fuentes (Las Delicias, El Billar, Patascoy, Mitú, Jaque, Sodoma, Odiseo, Libertad I, Bojayá, Marquetalia, Palacio de Justicia, Orión, Berlín, Miraflores, Camaleón); 9 de ellas tienen una misión jugable inspirada en los hechos, con escuadras de soldados, policías, guerrilleros, paramilitares, rescatistas y civiles.
+
+**Cómo jugar en Linux (Mint/Ubuntu):** clona el repo y ejecuta `./jugar.sh` (solo necesita `python3`, que ya viene instalado). En Windows o Android: publica la carpeta `web/` con GitHub Pages (Settings → Pages). Diseño completo en [`docs/GDD_v3.md`](docs/GDD_v3.md).
 Los datos de diseño se exportan a Unity en `Assets/StreamingAssets/Data/Campaign/` (`npm run export-unity` dentro de `web/`).
 
 ---

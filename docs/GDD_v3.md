@@ -151,7 +151,28 @@ En Bogotá, la decisión final y tu karma deciden el final:
 
 **Táctil (Android)**: joystick izquierdo (al borde = correr) · arrastrar a la derecha para mirar · 🔥 disparar (se puede arrastrar para apuntar) · 🎯 mira · ⟳ recargar · ⤒ saltar · ⤓ agacharse · ✋ usar · 💣 granada · 🔪 machete · ⇄ arma · 🩹 botiquín · ❚❚ pausa · 📋 objetivos. Asistencia de apuntado activa en táctil.
 
-## 9. Arquitectura del juego web
+## 9. Modo Operaciones históricas
+
+Cada departamento puede tener fichas de **operaciones reales** del conflicto (botón en la tarjeta del departamento y pestaña del Códice). Cada ficha trae fecha, lugar, qué pasó, cifras, nota de memoria y fuentes periodísticas o judiciales.
+
+| Operación | Departamento | Tipo | En el juego |
+|---|---|---|---|
+| Toma de Las Delicias (1996) | Putumayo | Ataque guerrillero | Ejército: rescatar 5 soldados heridos de noche |
+| Batalla de El Billar (1998) | Caquetá | Ataque guerrillero | Ejército: romper el cerco hasta la extracción |
+| Operación Jaque (2008) | Guaviare | Fuerza Pública | Sigilo: sacar a 5 secuestrados sin disparar |
+| Toma de Mitú / Vuelo de Ángel (1998) | Vaupés | Ataque y retoma | Policía: resistir en la estación protegiendo civiles |
+| Cerro de Patascoy (1997) | Nariño | Ataque guerrillero | Ejército: defender la estación de comunicaciones |
+| Operación Libertad I (2003) | Cundinamarca | Fuerza Pública | Ejército: desactivar minas entre dos grupos armados |
+| Operación Sodoma (2010) | Meta | Fuerza Pública | Fuerzas especiales: bombardeo y asalto al campamento |
+| Operación Odiseo (2011) | Cauca | Fuerza Pública | Inserción en helicóptero y persecución del comandante |
+| Masacre de Bojayá (2002) | Chocó | Crimen contra civiles | Brigada de rescate: evacuar habitantes del fuego cruzado |
+| Marquetalia (1964), Palacio de Justicia (1985), Orión (2002), Berlín (2000), Miraflores (1998), Camaleón (2010) | Tolima, Bogotá, Antioquia, Santander, Guaviare | Varios | Solo ficha de memoria |
+
+Criterios: ningún personaje representa a una persona real; en los ataques contra la población o contra bases el jugador protege, evacúa o defiende; los hechos con víctimas civiles masivas, desapariciones o menores reclutados quedan como fichas de memoria sin combate.
+
+**Más bots en todo el juego**: escuadras aliadas que avanzan o defienden, enemigos de varias facciones (guerrilla, paramilitares, ejército, cartel), patrullas neutrales de Policía en las ciudades (atacarlas baja tu karma) y población civil variada (campesinos, indígenas, maestras, periodistas, médicos).
+
+## 10. Arquitectura del juego web
 
 ```
 web/
@@ -173,6 +194,7 @@ web/
 └── tools/export-unity-data.mjs   # Exporta data.js → JSON para Unity
 ```
 
-- **Jugar**: abre `web/index.html` desde un servidor (por ejemplo GitHub Pages o `npx serve web`).
+- **Jugar en Linux Mint**: `./jugar.sh` en la raíz del repo (abre el navegador con un servidor local de Python).
+- **Jugar en otros sistemas**: sirve la carpeta `web/` (GitHub Pages o `npx serve web`).
 - **Compilar tras editar**: `cd web && npm install && npm run build`.
 - **Actualizar los JSON de Unity**: `npm run export-unity`.

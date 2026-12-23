@@ -1,6 +1,6 @@
 // Interfaz: menús, creación de personaje, mapa, diálogos, HUD, resultados, códice y finales.
 import * as THREE from 'three';
-import { LEVELS, CHAPTERS, CHARACTERS, WEAPONS, FACTIONS, DIFFICULTIES, ENDINGS, BIOMES, OBJECTIVE_TEXT } from './data.js';
+import { LEVELS, CHAPTERS, CHARACTERS, WEAPONS, FACTIONS, DIFFICULTIES, ENDINGS, BIOMES, OBJECTIVE_TEXT, OPERATIONS, OP_FACTIONS } from './data.js';
 import { makeHuman, setHumanWeapon, animateHuman, makeWeapon, portraitDataURL } from './models.js';
 import * as SFX from './audio.js';
 
@@ -111,8 +111,27 @@ export class UI {
     const fx = [L.e, L.e2].filter(Boolean).map(e => `<span style="color:${FACTIONS[e[0]].css}">${FACTIONS[e[0]].name}</span>`).join(' y ');
     $('dcInfo').innerHTML = `Enemigos: ${fx}${L.unlock ? ` · Desbloquea: <b>${WEAPONS[L.unlock].name}</b>` : ''}${avail ? '' : '<br><b style="color:#e04a3a">Bloqueado:</b> completa la misión anterior.'}`;
     $('dcStars').textContent = done ? '★'.repeat(done.stars) + '☆'.repeat(3 - done.stars) : '';
-    $('dcPlay').disabled = !avail; $('dcPlay').textContent = done ? 'Repetir' : 'Jugar';
+    $('dcPlay').disabled = !avail; $('dcPlay').textContent = done ? 'Repetir' : 'Jugar historia';
+    const ops = OPERATIONS.filter(o => o.dept === code);
+    $('dcOps').innerHTML = ops.length ? '<div style="font-size:12px;color:var(--gold);letter-spacing:.06em">OPERACIONES HISTÓRICAS</div>' + ops.map((o, k) => `<div class="op"><span>${esc(o.name)} <span class="dim">· ${esc(o.date.replace(/.* de (\d{4})$/, '$1'))}</span>${s.opsDone[o.id] ? ` <span style="color:var(--gold)">${'★'.repeat(s.opsDone[o.id])}</span>` : ''}</span><button data-op="${k}">${o.playable ? '▶ Operación' : '📖 Memoria'}</button></div>`).join('') : '';
+    $('dcOps').querySelectorAll('button').forEach(b => b.onclick = () => { const op = ops[+b.dataset.op]; this.showOpCard(op, null); });
     $('deptCard').classList.add('on');
+  }
+
+  // ------------------------------------------------------------------ fichas de operaciones históricas
+  showOpCard(op, onDone, after = false) {
+    const side = op.game ? OP_FACTIONS[op.game.side] : null;
+    const enemies = op.game ? [op.game.enemies, op.game.e2].filter(Boolean).map(e => OP_FACTIONS[e[0]].name).join(' y ') : '';
+    $('opBody').innerHTML = `<div class="dim" style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">${after ? 'Memoria · ' : ''}${esc(op.kind)}</div>
+      <h2>${esc(op.name)}</h2><div class="meta">${esc(op.date)} · ${esc(op.place)}</div>
+      <p>${esc(op.summary)}</p><p class="toll">${esc(op.toll)}</p><p class="dim">${esc(op.memory)}</p>
+      ${op.playable && !after ? `<p style="font-size:13px"><b>En el juego:</b> juegas del lado de <span style="color:${side.css}">${esc(side.name)}</span>${enemies ? ` contra ${esc(enemies)}` : ''}. ${esc(OBJECTIVE_TEXT[op.game.obj.type]({ ...op.game.obj, boss: op.game.obj.boss }))}.</p>` : ''}
+      <p class="dim" style="font-size:12px">${op.playable ? 'Recreación jugable simplificada e inspirada en hechos reales. Ningún personaje del juego representa a una persona real.' : 'Ficha de memoria: por respeto a las víctimas este hecho no tiene misión de combate.'}</p>
+      <div class="src"><span class="dim" style="font-size:12px">Fuentes:</span>${op.sources.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])}</a>`).join('')}</div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button id="opClose">${after ? 'Volver al mapa' : 'Cerrar'}</button>${op.playable && !after ? '<button class="primary" id="opPlay">Jugar operación</button>' : ''}</div>`;
+    this.show('opCard', true);
+    $('opClose').onclick = () => { this.hide('opCard'); onDone && onDone(); };
+    if ($('opPlay')) $('opPlay').onclick = () => { this.hide('opCard'); this.hide('codex'); this.codexOpen = false; this.app.playOperation(op); };
   }
 
   // ------------------------------------------------------------------ diálogos
@@ -265,7 +284,7 @@ export class UI {
   // ------------------------------------------------------------------ códice
   buildCodex() {
     $('cxClose').onclick = () => { this.hide('codex'); this.codexOpen = false; };
-    const tabs = [['personajes', 'Personajes'], ['armas', 'Armas'], ['facciones', 'Facciones'], ['diario', 'Diario']];
+    const tabs = [['personajes', 'Personajes'], ['armas', 'Armas'], ['facciones', 'Facciones'], ['operaciones', 'Operaciones históricas'], ['diario', 'Diario']];
     $('cxTabs').innerHTML = ''; tabs.forEach(([id, n]) => { const b = document.createElement('button'); b.textContent = n; b.dataset.t = id; b.onclick = () => this.codexTab(id); $('cxTabs').appendChild(b); });
   }
   openCodex(tab = 'personajes') { this.show('codex', true); this.codexOpen = true; if (!this.xPrev) this.xPrev = new Preview($('codexView')); this.codexTab(tab); }
@@ -287,6 +306,10 @@ export class UI {
       body.innerHTML = Object.entries(FACTIONS).map(([k, f]) => `<div style="margin:8px 0"><b style="color:${f.css}">${f.name}</b> <span class="dim">— ${Math.round(s.fac[k] ?? 0)}/100</span><div class="bar"><i style="width:${s.fac[k] ?? 0}%;background:${f.css}"></i></div><div class="dim" style="font-size:12px;margin-top:3px">${f.desc}</div></div>`).join('') +
         `<div style="margin-top:14px"><b>Honor</b> ${Math.round(s.honor)} · <b>Humanidad</b> ${Math.round(s.hum)}</div><p class="dim" style="font-size:12px">Honor: lealtad, palabra y disciplina. Humanidad: compasión con civiles y enemigos. Las facciones recuerdan lo que haces.</p>` +
         `<div style="margin-top:10px"><b>Finales descubiertos:</b> ${s.endings.length ? s.endings.map(e => ENDINGS[e].name).join(', ') : 'ninguno todavía'} (${s.endings.length}/5)</div>`;
+    } else if (t === 'operaciones') {
+      this.xPrev.set(null);
+      body.innerHTML = '<p class="dim" style="font-size:13px">Hechos reales del conflicto armado. Las marcadas con ▶ tienen una misión inspirada en ellos.</p><div class="clist" style="max-height:none">' + OPERATIONS.map((o, k) => `<button data-k="${k}">${o.playable ? '▶' : '📖'} <b>${esc(o.name)}</b> <span class="dim">· ${esc(o.date)} · ${esc(LEVELS.find(l => l.id === o.dept).dept)}</span></button>`).join('') + '</div>';
+      body.querySelectorAll('[data-k]').forEach(b => b.onclick = () => this.showOpCard(OPERATIONS[+b.dataset.k], null));
     } else {
       this.xPrev.set(null);
       body.innerHTML = `<h3 style="font-size:16px">Diario de ${esc(s.name)}</h3>` + (s.journal.length ? `<ul class="journal">${s.journal.map(j => `<li><b>${esc(j.dept)}:</b> ${esc(j.note)}</li>`).join('')}</ul>` : '<p class="dim">Aún no hay entradas. Tus decisiones quedarán aquí.</p>');

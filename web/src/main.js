@@ -1,6 +1,6 @@
 // Tierra en Llamas — punto de entrada: renderizador, estados de la aplicación y bucle principal.
 import * as THREE from 'three';
-import { LEVELS, ENDINGS, ENDING_ORDER, DIFFICULTIES } from './data.js';
+import { LEVELS, ENDINGS, ENDING_ORDER, DIFFICULTIES, OPERATIONS } from './data.js';
 import { Save } from './save.js';
 import { Input } from './input.js';
 import { UI } from './ui.js';
@@ -27,7 +27,7 @@ class App {
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.mode === 'play') this.pause(); });
     this.last = performance.now();
     this.renderer.setAnimationLoop((t) => this.frame(t));
-    window.__TEL = this; // gancho para pruebas
+    window.__TEL = this; this.__ops = OPERATIONS; // gancho para pruebas
     window.__los = (a, b) => lineOfSight(this.game.W, a, b);
   }
   applySettings() {
@@ -66,13 +66,24 @@ class App {
     }
     this.save.choices[L.id] = idx; this.save.persist();
     this.ui.toast(opt.note, 3);
-    this.currentLevel = L; this.currentMods = opt.mod ? [opt.mod] : [];
+    this.currentLevel = L; this.currentMods = opt.mod ? [opt.mod] : []; this.currentOp = null;
+    this.startGame();
+  }
+  opLevel(op) {
+    const base = LEVELS.find(l => l.id === op.dept), G = op.game;
+    return { id: op.dept + '_' + op.id, dept: base.dept, capital: base.capital, chapter: base.chapter, biome: G.biome, time: G.time, weather: G.weather, landmark: G.landmark, skull: G.skull, title: op.name, obj: G.obj, e: G.enemies, e2: G.e2, civ: G.civ, allies: G.allies, boss: G.boss, mines: !!op.defuse, antenas: !!G.antenas, brief: G.intro, outro: [], isOp: true };
+  }
+  async playOperation(op) {
+    SFX.initAudio(); this.map.active = false; this.mode = 'dialog'; SFX.stopMusic();
+    const L = this.opLevel(op);
+    await this.ui.dialogue(L, op.game.intro, null, true);
+    this.currentLevel = L; this.currentMods = []; this.currentOp = op;
     this.startGame();
   }
   startGame() {
     this.ui.loading(true); this.ui.show('loading', true); this.mode = 'loading';
     setTimeout(() => {
-      try { this.game.start(this.currentLevel, this.currentMods); }
+      try { this.game.start(this.currentLevel, this.currentMods, this.currentOp || null); }
       catch (e) { console.error(e); this.ui.loading(false); this.openMap(); this.ui.toast('Error al cargar el nivel: ' + e.message, 6); return; }
       document.querySelectorAll('.screen.on').forEach(s => s.classList.remove('on'));
       this.ui.loading(false); this.ui.showHUD(true); this.ui.hudCache = {};
@@ -88,6 +99,13 @@ class App {
   async onLevelComplete(g) {
     const L = g.level, s = this.save; this.mode = 'results';
     this.ui.showHUD(false); this.input.enabled = false; this.input.showTouch(false); SFX.stopMusic(); this.ui.clearToasts();
+    if (g.op) {
+      const op = g.op; let st = 1; if (!g.stats.civHurt && !g.stats.execs) st++; if (g.stats.time < 420 || s.difficulty >= 2 || op.stealth) st++;
+      s.opsDone[op.id] = Math.max(st, s.opsDone[op.id] || 0); s.persist();
+      await new Promise(r => this.ui.showResults(g, st, null, r));
+      await new Promise(r => this.ui.showOpCard(op, r, true));
+      this.openMap(); this.map.select(op.dept); this.ui.showDept(op.dept); return;
+    }
     const par = 360 + L.skull * 60;
     let stars = 1; if (!g.stats.civHurt && !g.stats.execs) stars++; if (g.stats.time < par || s.difficulty >= 2) stars++;
     const prev = s.completed[L.id];
