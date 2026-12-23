@@ -55,3 +55,7 @@ Thumbs.db
 .gradle/
 build/
 local.properties
+
+# Juego web
+web/node_modules/
+web/game.js.map

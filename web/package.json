@@ -1,0 +1,16 @@
+{
+  "name": "tierra-en-llamas-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tierra en Llamas — versión web 3D jugable (Three.js)",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2020 --outfile=game.js",
+    "dev": "esbuild src/main.js --bundle --format=esm --target=es2020 --outfile=game.js --sourcemap --watch",
+    "export-unity": "node tools/export-unity-data.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "^0.188.0"
+  },
+  "type": "module"
+}

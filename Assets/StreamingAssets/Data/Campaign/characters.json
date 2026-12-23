@@ -1,0 +1,229 @@
+{
+  "characters": [
+    {
+      "id": "protagonista",
+      "name": "Tú — “Ceniza”",
+      "age": 24,
+      "origin": "Caquetá",
+      "faction": "FrenteAmazonico",
+      "role": "Protagonista",
+      "desc": "Hijo de campesinos del Caquetá. La noche que quemaron la finca familiar perdió a sus padres y a su hermana Lucía desapareció. Despierta con fiebre en un campamento del Frente Amazónico sin recordar cómo llegó. Lo llaman “Ceniza” porque lo encontraron entre los escombros.",
+      "look": {
+        "skin": "#8d5a3b",
+        "top": "#3f5a2a",
+        "pants": "#2d3a22",
+        "hat": "panoleta",
+        "hatColor": "#7a1f1f",
+        "hair": "#1a1410",
+        "beard": false,
+        "extra": "mochila"
+      }
+    },
+    {
+      "id": "lucia",
+      "name": "Lucía Ríos",
+      "age": 16,
+      "origin": "Caquetá",
+      "faction": "Civiles",
+      "role": "Hermana desaparecida",
+      "desc": "La hermana menor del protagonista. Vio quién ordenó quemar la finca. Por eso se la llevaron. Su rastro cruza todo el país.",
+      "look": {
+        "skin": "#8d5a3b",
+        "top": "#d9c9a0",
+        "pants": "#3b4a6b",
+        "hat": "none",
+        "hair": "#1a1410",
+        "longHair": true,
+        "female": true
+      }
+    },
+    {
+      "id": "comandante_arana",
+      "name": "Comandante Araña",
+      "age": 45,
+      "origin": "Meta",
+      "faction": "FrenteAmazonico",
+      "role": "Mentor / antagonista potencial",
+      "desc": "Veinte años de guerra en la selva. Pragmático, despiadado y con un código de honor propio. Te salvó la vida, y espera que se la pagues.",
+      "look": {
+        "skin": "#7a4b30",
+        "top": "#34502a",
+        "pants": "#2b3822",
+        "hat": "boina",
+        "hatColor": "#1d1d1d",
+        "hair": "#2a2a2a",
+        "beard": true,
+        "extra": "canana"
+      }
+    },
+    {
+      "id": "marcos",
+      "name": "Marcos “El Flaco”",
+      "age": 19,
+      "origin": "Putumayo",
+      "faction": "FrenteAmazonico",
+      "role": "Compañero",
+      "desc": "Tu mejor amigo en el campamento. Impulsivo, chistoso y leal hasta los huesos. Sueña con ser futbolista cuando acabe la guerra.",
+      "look": {
+        "skin": "#9a6644",
+        "top": "#4a6a33",
+        "pants": "#2d3a22",
+        "hat": "gorra",
+        "hatColor": "#2b4a22",
+        "hair": "#14100c",
+        "slim": true
+      }
+    },
+    {
+      "id": "la_doctora",
+      "name": "Dra. Inés Caicedo",
+      "age": 32,
+      "origin": "Bogotá",
+      "faction": "Civiles",
+      "role": "Aliada (ONG)",
+      "desc": "Médica de una ONG que atiende a todos los heridos sin preguntar el bando. Valiente e idealista. Si alguien puede llevar la verdad a la mesa de paz, es ella.",
+      "look": {
+        "skin": "#c99b76",
+        "top": "#f2f2f2",
+        "pants": "#4a5a7a",
+        "hat": "none",
+        "hair": "#3a2516",
+        "longHair": true,
+        "female": true,
+        "extra": "cruz"
+      }
+    },
+    {
+      "id": "capitana_restrepo",
+      "name": "Capitana Sofía Restrepo",
+      "age": 34,
+      "origin": "Antioquia",
+      "faction": "FuerzaNacional",
+      "role": "Aliada potencial",
+      "desc": "Oficial de la Fuerza Nacional que investiga la corrupción dentro de su propia institución. Desconfía de ti, pero necesita lo que tú sabes.",
+      "look": {
+        "skin": "#b5845e",
+        "top": "#3e5a3a",
+        "pants": "#34482f",
+        "hat": "casco",
+        "hatColor": "#2f3f2a",
+        "hair": "#2a1a10",
+        "female": true,
+        "camo": true
+      }
+    },
+    {
+      "id": "coronel_vargas",
+      "name": "Coronel Vargas",
+      "age": 50,
+      "origin": "Boyacá",
+      "faction": "FuerzaNacional",
+      "role": "Antagonista",
+      "desc": "Oficial de inteligencia que no distingue entre guerrilleros y civiles. Cobra en secreto al Senador Vélez por mirar hacia otro lado.",
+      "look": {
+        "skin": "#c29270",
+        "top": "#3e5a3a",
+        "pants": "#34482f",
+        "hat": "quepis",
+        "hatColor": "#2f3f2a",
+        "hair": "#8a8a8a",
+        "beard": false,
+        "camo": true,
+        "mustache": true
+      }
+    },
+    {
+      "id": "buitre_salcedo",
+      "name": "Comandante “Buitre” Salcedo",
+      "age": 47,
+      "origin": "Córdoba",
+      "faction": "Halcones",
+      "role": "Antagonista",
+      "desc": "Jefe militar de Los Halcones. Frío, metódico, siempre con gafas oscuras. Fue él quien quemó tu finca.",
+      "look": {
+        "skin": "#b07a55",
+        "top": "#5a5a5a",
+        "pants": "#3a3a3a",
+        "hat": "gorra",
+        "hatColor": "#2a2a2a",
+        "hair": "#111111",
+        "beard": true,
+        "glasses": true
+      }
+    },
+    {
+      "id": "el_patron",
+      "name": "Don Aurelio “El Patrón”",
+      "age": 55,
+      "origin": "Antioquia",
+      "faction": "CartelDelNorte",
+      "role": "Antagonista / aliado potencial",
+      "desc": "Jefe del Cartel del Norte. Carismático, generoso con los suyos y brutal con todos los demás. Te ofrecerá riqueza a cambio de lealtad.",
+      "look": {
+        "skin": "#cf9f7a",
+        "top": "#f0e8d8",
+        "pants": "#d8d0bf",
+        "hat": "aguadeno",
+        "hatColor": "#e8dcc0",
+        "hair": "#555555",
+        "mustache": true,
+        "extra": "cadena",
+        "heavy": true
+      }
+    },
+    {
+      "id": "senador_velez",
+      "name": "Senador Esteban Vélez",
+      "age": 61,
+      "origin": "Bogotá",
+      "faction": "Halcones",
+      "role": "Villano final",
+      "desc": "Político respetado en Bogotá. Detrás de su discurso de paz financia a Los Halcones y lava el dinero de El Patrón. Quiere sabotear el acuerdo para quedarse con las tierras de los desplazados.",
+      "look": {
+        "skin": "#d9b08c",
+        "top": "#1d2433",
+        "pants": "#1d2433",
+        "hat": "none",
+        "hair": "#b0b0b0",
+        "extra": "corbata",
+        "heavy": true
+      }
+    },
+    {
+      "id": "taita_uriel",
+      "name": "Taita Uriel",
+      "age": 70,
+      "origin": "Amazonas",
+      "faction": "Civiles",
+      "role": "Guía",
+      "desc": "Sabedor indígena del Amazonas. Conoce cada río y cada trocha. Te recuerda que la selva no tiene bando.",
+      "look": {
+        "skin": "#7a5232",
+        "top": "#d8c08a",
+        "pants": "#8a6a3a",
+        "hat": "corona",
+        "hatColor": "#d04020",
+        "hair": "#101010",
+        "longHair": true
+      }
+    },
+    {
+      "id": "profe_yolanda",
+      "name": "Profe Yolanda",
+      "age": 41,
+      "origin": "Chocó",
+      "faction": "Civiles",
+      "role": "Aliada",
+      "desc": "Maestra de una escuela palafítica en el Atrato. Protege a sus estudiantes del reclutamiento como una leona.",
+      "look": {
+        "skin": "#4a2c1c",
+        "top": "#f0c040",
+        "pants": "#2a3a6a",
+        "hat": "turbante",
+        "hatColor": "#d06030",
+        "hair": "#0a0a0a",
+        "female": true
+      }
+    }
+  ]
+}

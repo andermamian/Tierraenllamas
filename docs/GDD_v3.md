@@ -1,0 +1,178 @@
+# Tierra en Llamas — Documento de diseño v3.0 (versión jugable)
+
+**Colombia: Selva, Ciudad y Conflicto** · Acción en tercera persona con narrativa ramificada.
+Esta versión agrega el juego **100 % jugable** en 3D para navegador (PC y Android) dentro de la carpeta `web/`, y exporta todos los datos de diseño en JSON para el proyecto Unity (`Assets/StreamingAssets/Data/Campaign/`).
+
+> Obra de ficción. Las facciones, los personajes y los hechos son inventados. El juego busca mostrar el costo humano del conflicto: perdonar, proteger civiles y decir la verdad tiene peso en la historia.
+
+---
+
+## 1. Historia
+
+Un joven campesino del Caquetá despierta con fiebre en un campamento del **Frente Amazónico**, en el Putumayo. Lo llaman **“Ceniza”** porque lo encontraron entre los escombros de la finca de su familia, quemada por **Los Halcones**. Sus padres murieron. Su hermana menor, **Lucía**, desapareció: ella vio quién dio la orden.
+
+Siguiendo el rastro de Lucía, Ceniza recorre los **32 departamentos y Bogotá D.C.** y descubre el **Pacto de las Cenizas**: el **Senador Esteban Vélez** financia a Los Halcones del **“Buitre” Salcedo** y lava el dinero de **Don Aurelio “El Patrón”** (Cartel del Norte), con la complicidad del **Coronel Vargas**, para sabotear el acuerdo de paz y quedarse con las tierras de los desplazados.
+
+Arco por capítulos:
+
+1. **La Selva No Perdona** (Amazonía): el despertar, la finca quemada, la foto de Lucía, las dragas de oro del Guainía.
+2. **Ríos de Sangre** (Pacífico y Macizo): la Dra. Inés Caicedo, la clínica de Popayán, las USB de Cali, la escuela del Atrato, el francotirador de la Tatacoa.
+3. **Luces y Sombras** (Antioquia y Eje Cafetero): Marcos, la caza del Coronel Vargas en Cocora, la oferta de El Patrón en Medellín.
+4. **Fuego en la Llanura y el Mar** (Orinoquía, Caribe e Insular): la alianza con la Capitana Restrepo, los documentos del Tuparro, Cartagena, el Carnaval, la Sierra Nevada, la Guajira y el libro contable de San Andrés.
+5. **Cenizas** (Andes nororientales y la capital): Cúcuta, el Chicamocha, el Puente de Boyacá, el rescate de Lucía en Guatavita y el enfrentamiento final en Bogotá.
+
+## 2. Personajes
+
+| Personaje | Rol | Facción | Descripción |
+|---|---|---|---|
+| Tú — “Ceniza” | Protagonista | Frente Amazónico | Hijo de campesinos del Caquetá. La noche que quemaron la finca familiar perdió a sus padres y a su hermana Lucía desapareció. Despierta con fiebre en un campamento del Frente Amazónico sin recordar cómo llegó. Lo llaman “Ceniza” porque lo encontraron entre los escombros. |
+| Lucía Ríos | Hermana desaparecida | Civiles y ONG | La hermana menor del protagonista. Vio quién ordenó quemar la finca. Por eso se la llevaron. Su rastro cruza todo el país. |
+| Comandante Araña | Mentor / antagonista potencial | Frente Amazónico | Veinte años de guerra en la selva. Pragmático, despiadado y con un código de honor propio. Te salvó la vida, y espera que se la pagues. |
+| Marcos “El Flaco” | Compañero | Frente Amazónico | Tu mejor amigo en el campamento. Impulsivo, chistoso y leal hasta los huesos. Sueña con ser futbolista cuando acabe la guerra. |
+| Dra. Inés Caicedo | Aliada (ONG) | Civiles y ONG | Médica de una ONG que atiende a todos los heridos sin preguntar el bando. Valiente e idealista. Si alguien puede llevar la verdad a la mesa de paz, es ella. |
+| Capitana Sofía Restrepo | Aliada potencial | Fuerza Nacional | Oficial de la Fuerza Nacional que investiga la corrupción dentro de su propia institución. Desconfía de ti, pero necesita lo que tú sabes. |
+| Coronel Vargas | Antagonista | Fuerza Nacional | Oficial de inteligencia que no distingue entre guerrilleros y civiles. Cobra en secreto al Senador Vélez por mirar hacia otro lado. |
+| Comandante “Buitre” Salcedo | Antagonista | Los Halcones | Jefe militar de Los Halcones. Frío, metódico, siempre con gafas oscuras. Fue él quien quemó tu finca. |
+| Don Aurelio “El Patrón” | Antagonista / aliado potencial | Cartel del Norte | Jefe del Cartel del Norte. Carismático, generoso con los suyos y brutal con todos los demás. Te ofrecerá riqueza a cambio de lealtad. |
+| Senador Esteban Vélez | Villano final | Los Halcones | Político respetado en Bogotá. Detrás de su discurso de paz financia a Los Halcones y lava el dinero de El Patrón. Quiere sabotear el acuerdo para quedarse con las tierras de los desplazados. |
+| Taita Uriel | Guía | Civiles y ONG | Sabedor indígena del Amazonas. Conoce cada río y cada trocha. Te recuerda que la selva no tiene bando. |
+| Profe Yolanda | Aliada | Civiles y ONG | Maestra de una escuela palafítica en el Atrato. Protege a sus estudiantes del reclutamiento como una leona. |
+
+El jugador personaliza al protagonista (nombre de guerra, tono de piel, ropa y sombrero, incluido el **sombrero vueltiao**).
+Todos los modelos 3D son procedurales (low-poly, `web/src/models.js`): cada personaje tiene su silueta, ropa, sombrero y accesorios (boina y canana de Araña, gafas del Buitre, aguadeño y cadena de El Patrón, corbata del Senador, corona de plumas del Taita).
+
+## 3. Armas
+
+| Arma | Tipo | Daño | Cadencia (dpm) | Cargador | Alcance | Se obtiene en |
+|---|---|---|---|---|---|---|
+| Machete | Melee | 60 | 90 | — | 2.6 m | Inicio |
+| Beretta 92 | Pistol | 25 | 300 | 15 | 60 m | Inicio |
+| AK-47 | AssaultRifle | 35 | 600 | 30 | 140 m | Inicio |
+| Remington 870 | Shotgun | 16 ×8 | 70 | 7 | 30 m | Caquetá |
+| Galil ACE | AssaultRifle | 38 | 680 | 35 | 160 m | Cauca |
+| Mini Uzi | SMG | 22 | 950 | 32 | 50 m | Valle del Cauca |
+| SVD Dragunov | SniperRifle | 95 | 45 | 10 | 320 m | Huila |
+| M4A1 | AssaultRifle | 33 | 720 | 30 | 150 m | Meta |
+| M60 | MachineGun | 40 | 550 | 100 | 150 m | Arauca |
+| RPG-7 | Launcher | 300 | 12 | 1 | 200 m | Bolívar |
+
+Además: **granadas de fragmentación** (G), **machetazo rápido** (F) y **eliminación silenciosa** con machete contra enemigos que no te han visto.
+La mira (clic derecho / 🎯) reduce la dispersión; el Dragunov activa la mira telescópica.
+
+## 4. Mapas: un nivel por departamento
+
+Cada departamento es un mapa 3D de 200 × 200 m generado con su bioma, clima, hora del día y monumento característico. Algunos ejemplos: el campamento del Putumayo, la finca quemada del Caquetá, las malocas del Vaupés, los cerros de Mavecure, el volcán de Nariño, la Ciudad Blanca (Popayán), las escuelas palafíticas del Atrato, el desierto de la Tatacoa, las palmas de cera de Cocora, el metrocable de Medellín, Caño Cristales con su río rojo, los pozos petroleros del Casanare, las murallas de Cartagena, el Carnaval de Barranquilla, los molinos de viento de la Guajira, el mar de siete colores de San Andrés, el cañón del Chicamocha, el Puente de Boyacá, la laguna de Guatavita y Monserrate en Bogotá.
+
+El **mapa de campaña** es un mapa 3D de Colombia con los 33 territorios extruidos (geometría simplificada de Natural Earth, dominio público).
+
+| # | Departamento | Misión | Cap. | Bioma | Hora / clima | Objetivo | Enemigos (base) | Dificultad | Desbloquea |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Putumayo | Despertar en la Selva | 1 | Selva amazónica | Amanecer, lluvia | Neutraliza a todos los hostiles | Los Halcones (5) | ☠ | — |
+| 2 | Caquetá | Las Cenizas de Casa | 1 | Selva amazónica | Atardecer, claro | Recupera 3 documentos de inteligencia | Los Halcones (8) | ☠ | Remington 870 |
+| 3 | Guaviare | Emboscada en la Trocha | 1 | Selva amazónica | Día, niebla | Neutraliza a todos los hostiles | Fuerza Nacional (9) | ☠☠ | — |
+| 4 | Amazonas | El Río de los Tres Países | 1 | Selva amazónica | Día, lluvia | Libera a 3 rehenes  y llévalos a la extracción | Cartel del Norte (9) | ☠☠ | — |
+| 5 | Vaupés | La Aldea Silenciosa | 1 | Selva amazónica | Atardecer, niebla | Libera a 4 rehenes  y llévalos a la extracción | Los Halcones (10) | ☠☠ | — |
+| 6 | Guainía | Los Cerros de Mavecure | 1 | Selva amazónica | Noche, claro | Sabotea 3 objetivos | Cartel del Norte (11) | ☠☠ | — |
+| 7 | Nariño | La Frontera del Volcán | 2 | Montaña andina | Día, niebla | Llega al punto de extracción | Cartel del Norte (10) + Los Halcones (5) | ☠☠ | — |
+| 8 | Cauca | La Ciudad Blanca | 2 | Montaña andina | Atardecer, claro | Defiende la posición durante 120 s | Los Halcones (14) | ☠☠☠ | Galil ACE |
+| 9 | Valle del Cauca | Salsa y Plomo | 2 | Ciudad | Noche, claro | Recupera 3 documentos de inteligencia | Cartel del Norte (13) | ☠☠☠ | Mini Uzi |
+| 10 | Chocó | La Escuela sobre el Río | 2 | Selva del Pacífico | Día, tormenta | Defiende la posición durante 150 s | Cartel del Norte (15) | ☠☠☠ | — |
+| 11 | Huila | El Desierto de la Tatacoa | 2 | Desierto | Atardecer, claro | Derrota a “El Búho” | Los Halcones (10) | ☠☠☠ | SVD Dragunov |
+| 12 | Tolima | La Capital Musical | 3 | Eje cafetero | Día, claro | Sabotea 3 objetivos | Los Halcones (13) | ☠☠☠ | — |
+| 13 | Quindío | Las Palmas de Cocora | 3 | Eje cafetero | Amanecer, niebla | Llega al punto de extracción | Fuerza Nacional (12) | ☠☠☠ | — |
+| 14 | Risaralda | El Viaducto | 3 | Ciudad | Noche, lluvia | Neutraliza a todos los hostiles | Cartel del Norte (14) | ☠☠☠ | — |
+| 15 | Caldas | Entre Nevados | 3 | Páramo | Día, niebla | Recupera 4 documentos de inteligencia | Fuerza Nacional (12) | ☠☠☠ | — |
+| 16 | Antioquia | Luces y Sombras | 3 | Ciudad | Noche, claro | Derrota a los escoltas de El Patrón | Cartel del Norte (16) | ☠☠☠☠ | — |
+| 17 | Córdoba | El Río Sinú | 3 | Llanos orientales | Atardecer, claro | Libera a 4 rehenes  y llévalos a la extracción | Los Halcones (15) | ☠☠☠☠ | — |
+| 18 | Meta | Caño Cristales | 4 | Llanos orientales | Día, claro | Neutraliza a todos los hostiles | Los Halcones (15) | ☠☠☠☠ | M4A1 |
+| 19 | Casanare | Oro Negro | 4 | Llanos orientales | Atardecer, claro | Sabotea 3 objetivos | Cartel del Norte (15) | ☠☠☠☠ | — |
+| 20 | Arauca | La Frontera Caliente | 4 | Llanos orientales | Día, claro | Neutraliza a todos los hostiles | Cartel del Norte (10) + Los Halcones (10) | ☠☠☠☠ | M60 |
+| 21 | Vichada | El Tuparro | 4 | Llanos orientales | Día, claro | Recupera 4 documentos de inteligencia | Los Halcones (14) | ☠☠☠☠ | — |
+| 22 | Sucre | Sabanas de Sucre | 4 | Costa Caribe | Día, claro | Libera a 4 rehenes  y llévalos a la extracción | Los Halcones (15) | ☠☠☠☠ | — |
+| 23 | Bolívar | La Ciudad Amurallada | 4 | Costa Caribe | Atardecer, claro | Recupera 3 documentos de inteligencia | Cartel del Norte (16) | ☠☠☠☠ | RPG-7 |
+| 24 | Atlántico | Carnaval de Pólvora | 4 | Ciudad | Día, claro | Neutraliza a todos los hostiles | Los Halcones (14) | ☠☠☠☠ | — |
+| 25 | Magdalena | La Sierra Nevada | 4 | Selva amazónica | Amanecer, niebla | Libera a 3 rehenes  y llévalos a la extracción | Los Halcones (15) | ☠☠☠☠ | — |
+| 26 | Cesar | Tierra de Acordeones | 4 | Costa Caribe | Atardecer, claro | Sabotea 3 objetivos | Los Halcones (16) | ☠☠☠☠ | — |
+| 27 | La Guajira | El Viento del Desierto | 4 | Desierto | Día, claro | Llega al punto de extracción | Cartel del Norte (17) | ☠☠☠☠☠ | — |
+| 28 | San Andrés y Providencia | El Mar de Siete Colores | 4 | Isla caribeña | Día, claro | Derrota a el contador “Gringo” Lemaitre | Cartel del Norte (14) | ☠☠☠☠ | — |
+| 29 | Norte de Santander | El Puente de la Frontera | 5 | Ciudad | Atardecer, claro | Neutraliza a todos los hostiles | Los Halcones (18) | ☠☠☠☠☠ | — |
+| 30 | Santander | El Cañón del Chicamocha | 5 | Montaña andina | Día, claro | Llega al punto de extracción | Fuerza Nacional (17) + Los Halcones (6) | ☠☠☠☠☠ | — |
+| 31 | Boyacá | El Puente de Boyacá | 5 | Páramo | Amanecer, niebla | Derrota a el Coronel Vargas | Fuerza Nacional (16) | ☠☠☠☠☠ | — |
+| 32 | Cundinamarca | La Laguna Sagrada | 5 | Páramo | Noche, lluvia | Libera a Lucía  y llévala a la extracción | Los Halcones (18) | ☠☠☠☠☠ | — |
+| 33 | Bogotá D.C. | La Capital Gris | 5 | Ciudad | Atardecer, lluvia | Derrota a la guardia del Senador Vélez | Los Halcones (20) | ☠☠☠☠☠ | — |
+
+### Tipos de objetivo
+- **Eliminar**: neutralizar a todos los hostiles (rendidos cuentan).
+- **Rescatar**: liberar rehenes (USAR) y escoltarlos a la extracción verde.
+- **Sabotaje**: mantener USAR para colocar cargas; alejarse antes de la explosión; luego extracción.
+- **Recuperar**: recoger documentos de inteligencia; luego extracción.
+- **Defender**: permanecer en la zona azul mientras llegan oleadas.
+- **Extracción**: cruzar el mapa hasta el punto verde.
+- **Jefe**: derrotar a un enemigo único con barra de vida (El Búho, Tornillo, Lemaitre, Vargas, Salcedo, la guardia de Vélez y el helicóptero de Los Halcones).
+
+## 5. Dificultad
+
+| Nivel | Daño enemigo | Daño del jugador | Puntería enemiga | Asistencia de apuntado | Recursos | Enemigos |
+|---|---|---|---|---|---|---|
+| Explorador | ×0,45 | ×1,5 | 35 % | Alta | ×1,5 | ×0,75 |
+| Guerrillero | ×1,0 | ×1,0 | 60 % | Media | ×1,0 | ×1,0 |
+| Veterano | ×1,5 | ×0,85 | 75 % | Baja | ×0,65 | ×1,25 |
+| Realista | ×2,5 | ×0,6 | 85 % | Ninguna | ×0,35 | ×1,4 (sin HUD ni regeneración) |
+
+Cada misión además tiene una dificultad propia (☠ a ☠☠☠☠☠) que sube con la campaña: más enemigos, francotiradores con láser de aviso, ametralladores, segunda facción enemiga, jefes y helicóptero.
+
+**Estrellas por misión**: ★ cumplirla · ★ sin civiles heridos ni ejecuciones · ★ terminar rápido o jugar en Veterano o superior.
+
+## 6. IA enemiga
+Máquina de estados: **patrulla → sospecha (?) → alerta (!) → combate → búsqueda**. En combate los enemigos se acercan, buscan cobertura detrás de obstáculos, flanquean, disparan en ráfagas, lanzan granadas si pierden la vista y alertan a su escuadra. La visión depende de la distancia, el ángulo, la noche, la niebla y si el jugador está agachado. Algunos enemigos heridos **se rinden** (⚑): el jugador puede perdonarlos.
+Facciones enemigas distintas se atacan entre sí (Nariño, Arauca, Santander).
+Aliados (Marcos, la Capitana Restrepo y otros) siguen al jugador, pelean y quedan heridos en vez de morir.
+
+## 7. Karma, facciones y los 5 finales
+- **Honor** (lealtad, palabra) y **Humanidad** (compasión) de 0 a 100, empiezan en 50.
+- Reputación con 5 facciones: Frente Amazónico, Fuerza Nacional, Los Halcones, Cartel del Norte y Civiles.
+- Cada misión empieza con una **decisión con temporizador** que cambia el karma y la jugabilidad (más aliados, menos enemigos, munición, botiquines, enemigos en alerta).
+- Durante el combate: perdonar a un rendido (+Humanidad), ejecutarlo (−), herir civiles (−).
+- El **diario** registra cada decisión.
+
+En Bogotá, la decisión final y tu karma deciden el final:
+
+| Final | Requisito |
+|---|---|
+| La Paz Imperfecta | Mesa de paz · Humanidad ≥ 60 y Honor ≥ 50 |
+| El Hombre del Estado | Entregar todo al Estado · Fuerza Nacional ≥ 60 y Honor ≥ 45 |
+| La Selva lo Reclamó | Justicia del Frente · Frente Amazónico ≥ 65 y Humanidad < 60 |
+| El Señor del Norte | Aliarse con El Patrón · Cartel del Norte ≥ 55 y Honor < 45 |
+| La Ceniza | Si no cumples los requisitos de tu elección |
+
+## 8. Controles
+
+**Teclado y ratón**: WASD moverse · Ratón apuntar · Clic izq. disparar · Clic der. mira · Shift correr · C agacharse · Espacio saltar · R recargar · E usar · F machete · G granada · H botiquín · 1–0 / Q / rueda cambiar arma · V cambiar hombro · Tab/M objetivos · Esc/P pausa.
+
+**Táctil (Android)**: joystick izquierdo (al borde = correr) · arrastrar a la derecha para mirar · 🔥 disparar (se puede arrastrar para apuntar) · 🎯 mira · ⟳ recargar · ⤒ saltar · ⤓ agacharse · ✋ usar · 💣 granada · 🔪 machete · ⇄ arma · 🩹 botiquín · ❚❚ pausa · 📋 objetivos. Asistencia de apuntado activa en táctil.
+
+## 9. Arquitectura del juego web
+
+```
+web/
+├── index.html            # Interfaz, HUD, menús y controles táctiles
+├── game.js               # Compilado (esbuild) — lo que carga el navegador
+├── package.json
+├── src/
+│   ├── main.js           # Estados de la app y bucle principal
+│   ├── data.js           # FUENTE ÚNICA de diseño: personajes, armas, niveles, diálogos, finales
+│   ├── geo.js            # Polígonos simplificados de los 33 territorios
+│   ├── map3d.js          # Mapa 3D de campaña
+│   ├── world.js          # Generador de mapas por bioma y monumento + colisiones
+│   ├── game.js           # Jugador, cámara, armas, IA, objetivos, efectos
+│   ├── models.js         # Modelos 3D procedurales (personajes, armas, vegetación, vehículos)
+│   ├── ui.js             # Menús, diálogos, HUD, códice, resultados y finales
+│   ├── input.js          # Teclado/ratón y táctil
+│   ├── audio.js          # Sonido sintetizado (WebAudio): disparos, ambiente, cumbia
+│   └── save.js           # Guardado local
+└── tools/export-unity-data.mjs   # Exporta data.js → JSON para Unity
+```
+
+- **Jugar**: abre `web/index.html` desde un servidor (por ejemplo GitHub Pages o `npx serve web`).
+- **Compilar tras editar**: `cd web && npm install && npm run build`.
+- **Actualizar los JSON de Unity**: `npm run export-unity`.

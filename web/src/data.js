@@ -1,0 +1,460 @@
+// ============================================================================
+// TIERRA EN LLAMAS — Datos de diseño (fuente única para el juego web y Unity)
+// Personajes, facciones, armas, dificultad, biomas, 33 niveles (32 departamentos
+// + Bogotá D.C.), diálogos con decisiones y los 5 finales.
+// ============================================================================
+
+export const FACTIONS = {
+  FrenteAmazonico: { name: 'Frente Amazónico', color: 0x3f6b2a, css: '#4f8a34', desc: 'Guerrilla ideológica de la selva. Disciplina férrea y un código propio.' },
+  FuerzaNacional: { name: 'Fuerza Nacional', color: 0x2f4f7a, css: '#3d6fb0', desc: 'Ejército del Estado. Entre ellos hay oficiales honestos y otros que no lo son.' },
+  Halcones:       { name: 'Los Halcones', color: 0x6b6b6b, css: '#9a9a9a', desc: 'Paramilitares de uniforme gris. Siembran terror para quedarse con la tierra.' },
+  CartelDelNorte: { name: 'Cartel del Norte', color: 0x8a2222, css: '#c43b3b', desc: 'Narcotráfico, minería ilegal y contrabando. Todo tiene precio.' },
+  Civiles:        { name: 'Civiles y ONG', color: 0xc9a227, css: '#e0b52c', desc: 'Campesinos, comunidades indígenas y afro, maestros y médicos. Los que siempre ponen los muertos.' },
+};
+
+export const START_FACTIONS = { FrenteAmazonico: 60, FuerzaNacional: 20, Halcones: 0, CartelDelNorte: 30, Civiles: 40 };
+
+// ---------------------------------------------------------------------------
+// PERSONAJES — apariencia usada por el generador procedural de modelos 3D
+// ---------------------------------------------------------------------------
+export const CHARACTERS = [
+  { id: 'protagonista', name: 'Tú — “Ceniza”', age: 24, origin: 'Caquetá', faction: 'FrenteAmazonico', role: 'Protagonista',
+    desc: 'Hijo de campesinos del Caquetá. La noche que quemaron la finca familiar perdió a sus padres y a su hermana Lucía desapareció. Despierta con fiebre en un campamento del Frente Amazónico sin recordar cómo llegó. Lo llaman “Ceniza” porque lo encontraron entre los escombros.',
+    look: { skin: 0x8d5a3b, top: 0x3f5a2a, pants: 0x2d3a22, hat: 'panoleta', hatColor: 0x7a1f1f, hair: 0x1a1410, beard: false, extra: 'mochila' } },
+  { id: 'lucia', name: 'Lucía Ríos', age: 16, origin: 'Caquetá', faction: 'Civiles', role: 'Hermana desaparecida',
+    desc: 'La hermana menor del protagonista. Vio quién ordenó quemar la finca. Por eso se la llevaron. Su rastro cruza todo el país.',
+    look: { skin: 0x8d5a3b, top: 0xd9c9a0, pants: 0x3b4a6b, hat: 'none', hair: 0x1a1410, longHair: true, female: true } },
+  { id: 'comandante_arana', name: 'Comandante Araña', age: 45, origin: 'Meta', faction: 'FrenteAmazonico', role: 'Mentor / antagonista potencial',
+    desc: 'Veinte años de guerra en la selva. Pragmático, despiadado y con un código de honor propio. Te salvó la vida, y espera que se la pagues.',
+    look: { skin: 0x7a4b30, top: 0x34502a, pants: 0x2b3822, hat: 'boina', hatColor: 0x1d1d1d, hair: 0x2a2a2a, beard: true, extra: 'canana' } },
+  { id: 'marcos', name: 'Marcos “El Flaco”', age: 19, origin: 'Putumayo', faction: 'FrenteAmazonico', role: 'Compañero',
+    desc: 'Tu mejor amigo en el campamento. Impulsivo, chistoso y leal hasta los huesos. Sueña con ser futbolista cuando acabe la guerra.',
+    look: { skin: 0x9a6644, top: 0x4a6a33, pants: 0x2d3a22, hat: 'gorra', hatColor: 0x2b4a22, hair: 0x14100c, slim: true } },
+  { id: 'la_doctora', name: 'Dra. Inés Caicedo', age: 32, origin: 'Bogotá', faction: 'Civiles', role: 'Aliada (ONG)',
+    desc: 'Médica de una ONG que atiende a todos los heridos sin preguntar el bando. Valiente e idealista. Si alguien puede llevar la verdad a la mesa de paz, es ella.',
+    look: { skin: 0xc99b76, top: 0xf2f2f2, pants: 0x4a5a7a, hat: 'none', hair: 0x3a2516, longHair: true, female: true, extra: 'cruz' } },
+  { id: 'capitana_restrepo', name: 'Capitana Sofía Restrepo', age: 34, origin: 'Antioquia', faction: 'FuerzaNacional', role: 'Aliada potencial',
+    desc: 'Oficial de la Fuerza Nacional que investiga la corrupción dentro de su propia institución. Desconfía de ti, pero necesita lo que tú sabes.',
+    look: { skin: 0xb5845e, top: 0x3e5a3a, pants: 0x34482f, hat: 'casco', hatColor: 0x2f3f2a, hair: 0x2a1a10, female: true, camo: true } },
+  { id: 'coronel_vargas', name: 'Coronel Vargas', age: 50, origin: 'Boyacá', faction: 'FuerzaNacional', role: 'Antagonista',
+    desc: 'Oficial de inteligencia que no distingue entre guerrilleros y civiles. Cobra en secreto al Senador Vélez por mirar hacia otro lado.',
+    look: { skin: 0xc29270, top: 0x3e5a3a, pants: 0x34482f, hat: 'quepis', hatColor: 0x2f3f2a, hair: 0x8a8a8a, beard: false, camo: true, mustache: true } },
+  { id: 'buitre_salcedo', name: 'Comandante “Buitre” Salcedo', age: 47, origin: 'Córdoba', faction: 'Halcones', role: 'Antagonista',
+    desc: 'Jefe militar de Los Halcones. Frío, metódico, siempre con gafas oscuras. Fue él quien quemó tu finca.',
+    look: { skin: 0xb07a55, top: 0x5a5a5a, pants: 0x3a3a3a, hat: 'gorra', hatColor: 0x2a2a2a, hair: 0x111111, beard: true, glasses: true } },
+  { id: 'el_patron', name: 'Don Aurelio “El Patrón”', age: 55, origin: 'Antioquia', faction: 'CartelDelNorte', role: 'Antagonista / aliado potencial',
+    desc: 'Jefe del Cartel del Norte. Carismático, generoso con los suyos y brutal con todos los demás. Te ofrecerá riqueza a cambio de lealtad.',
+    look: { skin: 0xcf9f7a, top: 0xf0e8d8, pants: 0xd8d0bf, hat: 'aguadeno', hatColor: 0xe8dcc0, hair: 0x555555, mustache: true, extra: 'cadena', heavy: true } },
+  { id: 'senador_velez', name: 'Senador Esteban Vélez', age: 61, origin: 'Bogotá', faction: 'Halcones', role: 'Villano final',
+    desc: 'Político respetado en Bogotá. Detrás de su discurso de paz financia a Los Halcones y lava el dinero de El Patrón. Quiere sabotear el acuerdo para quedarse con las tierras de los desplazados.',
+    look: { skin: 0xd9b08c, top: 0x1d2433, pants: 0x1d2433, hat: 'none', hair: 0xb0b0b0, extra: 'corbata', heavy: true } },
+  { id: 'taita_uriel', name: 'Taita Uriel', age: 70, origin: 'Amazonas', faction: 'Civiles', role: 'Guía',
+    desc: 'Sabedor indígena del Amazonas. Conoce cada río y cada trocha. Te recuerda que la selva no tiene bando.',
+    look: { skin: 0x7a5232, top: 0xd8c08a, pants: 0x8a6a3a, hat: 'corona', hatColor: 0xd04020, hair: 0x101010, longHair: true } },
+  { id: 'profe_yolanda', name: 'Profe Yolanda', age: 41, origin: 'Chocó', faction: 'Civiles', role: 'Aliada',
+    desc: 'Maestra de una escuela palafítica en el Atrato. Protege a sus estudiantes del reclutamiento como una leona.',
+    look: { skin: 0x4a2c1c, top: 0xf0c040, pants: 0x2a3a6a, hat: 'turbante', hatColor: 0xd06030, hair: 0x0a0a0a, female: true } },
+];
+
+// ---------------------------------------------------------------------------
+// ARMAS — valores tomados de weapons_config.json y adaptados a escala de juego
+// slot: 1 cuerpo a cuerpo, 2 pistola, 3+ principales
+// ---------------------------------------------------------------------------
+export const WEAPONS = {
+  machete:     { name: 'Machete', type: 'Melee', slot: 1, damage: 60, rpm: 90, mag: 0, reserve: 0, reload: 0, range: 2.6, spread: 0, auto: false, pellets: 1, desc: 'Herramienta y arma de la selva. Silencioso y letal de cerca.', color: 0x9aa0a6 },
+  beretta92:   { name: 'Beretta 92', type: 'Pistol', slot: 2, damage: 25, rpm: 300, mag: 15, reserve: 60, reload: 1.5, range: 60, spread: 0.018, auto: false, pellets: 1, recoil: 0.018, desc: 'Pistola semiautomática. Arma secundaria estándar.', color: 0x2a2a2a },
+  ak47:        { name: 'AK-47', type: 'AssaultRifle', slot: 3, damage: 35, rpm: 600, mag: 30, reserve: 120, reload: 2.5, range: 140, spread: 0.028, auto: true, pellets: 1, recoil: 0.022, desc: 'Fusil de asalto soviético. Confiable en cualquier condición.', color: 0x5a3a22 },
+  remington870:{ name: 'Remington 870', type: 'Shotgun', slot: 4, damage: 16, rpm: 70, mag: 7, reserve: 28, reload: 3.2, range: 30, spread: 0.09, auto: false, pellets: 8, recoil: 0.06, desc: 'Escopeta de bombeo. Devastadora a corta distancia.', color: 0x4a3020 },
+  galil:       { name: 'Galil ACE', type: 'AssaultRifle', slot: 5, damage: 38, rpm: 680, mag: 35, reserve: 140, reload: 2.3, range: 160, spread: 0.022, auto: true, pellets: 1, recoil: 0.018, desc: 'Fusil estándar de las Fuerzas Militares. Preciso y moderno.', color: 0x2b2b2b },
+  mini_uzi:    { name: 'Mini Uzi', type: 'SMG', slot: 6, damage: 22, rpm: 950, mag: 32, reserve: 128, reload: 1.8, range: 50, spread: 0.045, auto: true, pellets: 1, recoil: 0.014, desc: 'Subfusil compacto. Favorito de sicarios y escoltas.', color: 0x1f1f1f },
+  dragunov:    { name: 'SVD Dragunov', type: 'SniperRifle', slot: 7, damage: 95, rpm: 45, mag: 10, reserve: 40, reload: 3.0, range: 320, spread: 0.002, auto: false, pellets: 1, recoil: 0.08, scope: true, desc: 'Rifle de francotirador. Preciso a larga distancia. Mantén apuntado para usar la mira.', color: 0x5a3a22 },
+  m4a1:        { name: 'M4A1', type: 'AssaultRifle', slot: 8, damage: 33, rpm: 720, mag: 30, reserve: 150, reload: 2.1, range: 150, spread: 0.017, auto: true, pellets: 1, recoil: 0.014, desc: 'Carabina ligera y precisa, usada por fuerzas especiales.', color: 0x2a2a28 },
+  m60:         { name: 'M60', type: 'MachineGun', slot: 9, damage: 40, rpm: 550, mag: 100, reserve: 200, reload: 5.0, range: 150, spread: 0.04, auto: true, pellets: 1, recoil: 0.02, desc: 'Ametralladora pesada. Fuego de supresión incansable, pero lenta de recargar.', color: 0x2a2a28 },
+  rpg7:        { name: 'RPG-7', type: 'Launcher', slot: 10, damage: 300, rpm: 12, mag: 1, reserve: 4, reload: 4.0, range: 200, spread: 0.01, auto: false, pellets: 1, recoil: 0.1, projectile: true, splash: 8, desc: 'Lanzacohetes. Destruye vehículos, helicópteros y posiciones fortificadas.', color: 0x4a5a3a },
+};
+export const START_WEAPONS = ['machete', 'beretta92', 'ak47'];
+
+export const GRENADES = {
+  frag:    { name: 'Granada de fragmentación', damage: 150, radius: 9, fuse: 2.6, key: 'G' },
+  molotov: { name: 'Cóctel molotov', damage: 20, radius: 5, fuse: 0, dps: 22, duration: 7, key: 'G' },
+};
+
+// ---------------------------------------------------------------------------
+// DIFICULTAD (de game_config.json)
+// ---------------------------------------------------------------------------
+export const DIFFICULTIES = [
+  { id: 0, name: 'Explorador', desc: 'Disfruta la historia sin frustración.', enemyDmg: 0.45, playerDmg: 1.5, enemyAcc: 0.35, aimAssist: 0.8, decisionTime: 2.0, res: 1.5, count: 0.75 },
+  { id: 1, name: 'Guerrillero', desc: 'Experiencia balanceada. Combate desafiante con narrativa rica.', enemyDmg: 1.0, playerDmg: 1.0, enemyAcc: 0.6, aimAssist: 0.4, decisionTime: 1.0, res: 1.0, count: 1.0 },
+  { id: 2, name: 'Veterano', desc: 'Para jugadores experimentados. Cada bala cuenta.', enemyDmg: 1.5, playerDmg: 0.85, enemyAcc: 0.75, aimAssist: 0.1, decisionTime: 0.7, res: 0.65, count: 1.25 },
+  { id: 3, name: 'Realista', desc: 'Un par de disparos te matan. Sin HUD de ayuda. Sin piedad.', enemyDmg: 2.5, playerDmg: 0.6, enemyAcc: 0.85, aimAssist: 0.0, decisionTime: 0.5, res: 0.35, count: 1.4, noHud: true },
+];
+
+// ---------------------------------------------------------------------------
+// BIOMAS — paletas y parámetros del generador de mapas 3D
+// ---------------------------------------------------------------------------
+export const BIOMES = {
+  selva:    { name: 'Selva amazónica', ground: [0x2f4a1e, 0x3e5e26, 0x4a3a22], sky: 0x9fc4a8, fog: 0x7d9c84, fogDensity: 0.016, hills: 6, trees: 520, treeKinds: ['ceiba', 'palma', 'arbusto'], water: 'rio', grass: 0x3e6a2a },
+  pacifico: { name: 'Selva del Pacífico', ground: [0x2a4a24, 0x35552a, 0x3a3020], sky: 0x8a9ea0, fog: 0x6f8584, fogDensity: 0.02, hills: 5, trees: 460, treeKinds: ['ceiba', 'palma', 'arbusto'], water: 'rio', grass: 0x356024, stilts: true },
+  andes:    { name: 'Montaña andina', ground: [0x4a6a34, 0x5d7a3c, 0x6a5a40], sky: 0xa8c4dc, fog: 0x9fb4c4, fogDensity: 0.011, hills: 22, trees: 260, treeKinds: ['pino', 'arbusto', 'cafeto'], water: 'quebrada', grass: 0x5a7a34 },
+  cafetero: { name: 'Eje cafetero', ground: [0x4f7a30, 0x5f8a38, 0x6a5038], sky: 0xa9cde6, fog: 0xa9c4d4, fogDensity: 0.012, hills: 18, trees: 300, treeKinds: ['palma_cera', 'cafeto', 'platano'], water: 'quebrada', grass: 0x5a8a34 },
+  paramo:   { name: 'Páramo', ground: [0x6a7048, 0x7a7a50, 0x5a5a48], sky: 0xb8c4cc, fog: 0xb0b8bc, fogDensity: 0.022, hills: 16, trees: 380, treeKinds: ['frailejon', 'arbusto'], water: 'laguna', grass: 0x707a48 },
+  llanos:   { name: 'Llanos orientales', ground: [0x8a9a3a, 0x9aa848, 0x7a6a3a], sky: 0xa6d0f0, fog: 0xc6d8e0, fogDensity: 0.007, hills: 1.5, trees: 160, treeKinds: ['moriche', 'arbusto'], water: 'rio', grass: 0x9aa844 },
+  caribe:   { name: 'Costa Caribe', ground: [0x9a9a50, 0xb0a060, 0xd8c890], sky: 0x8ccbf0, fog: 0xc0e0f0, fogDensity: 0.006, hills: 3, trees: 200, treeKinds: ['coco', 'arbusto', 'platano'], water: 'mar', grass: 0x8a9a40 },
+  desierto: { name: 'Desierto', ground: [0xc89a5a, 0xd8b070, 0xb07a40], sky: 0xa8d4f0, fog: 0xe0d0b0, fogDensity: 0.007, hills: 4, trees: 140, treeKinds: ['cactus', 'trupillo'], water: 'none', grass: 0xb09050 },
+  ciudad:   { name: 'Ciudad', ground: [0x5a5a58, 0x6a6a66, 0x4a4a48], sky: 0x8a96a8, fog: 0x7a8494, fogDensity: 0.012, hills: 2, trees: 60, treeKinds: ['arbol_urbano'], water: 'none', grass: 0x4a6a34, urban: true },
+  isla:     { name: 'Isla caribeña', ground: [0x9aa050, 0xc0b070, 0xe8dcb0], sky: 0x7cc8f4, fog: 0xbfe6f6, fogDensity: 0.005, hills: 3, trees: 180, treeKinds: ['coco', 'arbusto'], water: 'mar', grass: 0x8aa040 },
+};
+
+export const OBJECTIVE_TEXT = {
+  eliminar:   (o) => `Neutraliza a todos los hostiles`,
+  rescatar:   (o) => o.n === 1 ? 'Libera a Lucía (USAR) y llévala a la extracción' : `Libera a ${o.n} rehenes (USAR) y llévalos a la extracción`,
+  sabotaje:   (o) => `Sabotea ${o.n} objetivos (mantén USAR)`,
+  recuperar:  (o) => `Recupera ${o.n} documentos de inteligencia`,
+  defender:   (o) => `Defiende la posición durante ${o.t} s`,
+  extraccion: (o) => `Llega al punto de extracción`,
+  jefe:       (o) => `Derrota a ${o.boss}`,
+};
+
+export const CHAPTERS = [
+  { id: 1, name: 'La Selva No Perdona', region: 'Amazonía' },
+  { id: 2, name: 'Ríos de Sangre', region: 'Pacífico y Macizo' },
+  { id: 3, name: 'Luces y Sombras', region: 'Antioquia y Eje Cafetero' },
+  { id: 4, name: 'Fuego en la Llanura y el Mar', region: 'Orinoquía, Caribe e Insular' },
+  { id: 5, name: 'Cenizas', region: 'Andes nororientales y la Capital' },
+];
+
+// ---------------------------------------------------------------------------
+// NIVELES — uno por departamento (orden de campaña)
+// e: [facción, cantidad, tipos]   e2: segunda facción enemiga (se pelean entre sí)
+// mods de opción: aliado | menos | municion | botiquin | alerta | granadas
+// ---------------------------------------------------------------------------
+const A = 'Comandante Araña', M = 'Marcos', N = 'Narrador', D = 'Dra. Inés', R = 'Capitana Restrepo',
+  P = 'Don Aurelio', T = 'Taita Uriel', Y = 'Profe Yolanda', V = 'Coronel Vargas', B = 'Buitre Salcedo',
+  S = 'Senador Vélez', L = 'Lucía', C = 'Ceniza';
+
+export const LEVELS = [
+  // ============================ CAPÍTULO 1 ==================================
+  { id: 'PUT', dept: 'Putumayo', capital: 'Mocoa', chapter: 1, biome: 'selva', time: 'amanecer', weather: 'lluvia', landmark: 'campamento', skull: 1,
+    title: 'Despertar en la Selva', obj: { type: 'eliminar' }, e: ['Halcones', 5, ['fusilero', 'fusilero', 'escopetero']], civ: 0, allies: 1, tutorial: true,
+    brief: [[A, 'Al fin despertaste, hermano. Tres días con fiebre... pensamos que la selva te iba a tragar.'], [A, 'Aquí no hay hospital ni mamá que te cuide. Aquí sobrevives o te pudres. Así de simple.'], [M, '¡Comandante! ¡Paracos en la orilla! ¡Vienen hacia el campamento!']],
+    choice: { who: A, text: 'Te necesito operativo. ¿Estás listo?', opts: [
+      { t: 'Estoy listo, Comandante. Cuente conmigo.', honor: 5, fac: { FrenteAmazonico: 5 }, mod: 'municion', note: 'Mostré lealtad al Comandante Araña.' },
+      { t: '¿Qué pasó mientras estuve inconsciente?', note: 'Pedí información antes de comprometerme.', mod: 'botiquin' },
+      { t: 'No sé si esto es lo que quiero...', honor: -5, hum: 5, fac: { FrenteAmazonico: -3 }, note: 'Expresé dudas sobre mi lugar en la guerrilla.' }] },
+    outro: [[M, '¡Eso, Ceniza! Pensé que te habías olvidado de disparar.'], [A, 'No está mal para un muerto. Mañana salimos río abajo, hacia el Caquetá. Dicen que allá alguien pregunta por ti.']] },
+
+  { id: 'CAQ', dept: 'Caquetá', capital: 'Florencia', chapter: 1, biome: 'selva', time: 'atardecer', weather: 'claro', landmark: 'finca_quemada', skull: 1,
+    title: 'Las Cenizas de Casa', obj: { type: 'recuperar', n: 3 }, e: ['Halcones', 8, ['fusilero', 'fusilero', 'escopetero']], civ: 2, allies: 1, unlock: 'remington870',
+    brief: [[N, 'La finca de tu familia. O lo que queda de ella. Las vigas negras todavía huelen a humo.'], [C, '(interno) Aquí jugaba con Lucía... aquí nos escondíamos de los aguaceros.'], [M, 'Hay Halcones vigilando las ruinas. ¿Por qué cuidarían una casa quemada?']],
+    choice: { who: M, text: 'Un campesino dice que vio todo esa noche. Está muerto del miedo.', opts: [
+      { t: 'Háblale con calma. Nadie le va a hacer daño.', hum: 6, fac: { Civiles: 6 }, mod: 'menos', note: 'Protegí al testigo. Me contó por dónde patrullan.' },
+      { t: 'Que hable ya o que se atenga.', honor: 2, hum: -6, fac: { Civiles: -6 }, mod: 'municion', note: 'Amenacé a un campesino asustado.' }] },
+    outro: [[N, 'Entre los papeles quemados aparece una foto: Lucía, viva, subida a un camión de Los Halcones. Al reverso, una firma: “B. Salcedo”.'], [C, 'Está viva. Lucía está viva.']] },
+
+  { id: 'GUV', dept: 'Guaviare', capital: 'San José del Guaviare', chapter: 1, biome: 'selva', time: 'dia', weather: 'niebla', landmark: 'trocha', skull: 2,
+    title: 'Emboscada en la Trocha', obj: { type: 'eliminar' }, e: ['FuerzaNacional', 9, ['fusilero', 'fusilero', 'ametrallador']], civ: 0, allies: 2,
+    brief: [[A, 'Un convoy de la Fuerza Nacional sube por la trocha. Traen pertrechos y un oficial de inteligencia.'], [A, 'Los emboscamos en la curva del caño. Nadie dispara antes de mi orden.'], [M, 'Hermano... yo nunca he disparado contra soldados. ¿Tú sí?']],
+    choice: { who: A, text: 'Cuando caigan, ¿qué hacemos con los heridos?', opts: [
+      { t: 'Los heridos se respetan. Se les deja agua y se les deja ir.', hum: 8, honor: 3, fac: { FuerzaNacional: 6, FrenteAmazonico: -4 }, note: 'Pedí respetar a los soldados heridos.' },
+      { t: 'Usted da las órdenes, Comandante.', honor: 4, fac: { FrenteAmazonico: 5 }, mod: 'aliado', note: 'Obedecí sin cuestionar.' },
+      { t: 'Ni uno debe quedar para contarlo.', hum: -10, fac: { FrenteAmazonico: 6, FuerzaNacional: -12 }, mod: 'granadas', note: 'Pedí no dejar testigos.' }] },
+    outro: [[N, 'Entre los documentos del convoy hay una lista: nombres de campesinos señalados como “colaboradores”. La firma un tal Coronel Vargas.'], [A, 'Vargas... ese perro sigue vivo. Guarda esa lista, Ceniza.']] },
+
+  { id: 'AMA', dept: 'Amazonas', capital: 'Leticia', chapter: 1, biome: 'selva', time: 'dia', weather: 'lluvia', landmark: 'rio_amazonas', skull: 2,
+    title: 'El Río de los Tres Países', obj: { type: 'rescatar', n: 3 }, e: ['CartelDelNorte', 9, ['fusilero', 'sicario', 'escopetero']], civ: 2, allies: 0,
+    brief: [[T, 'Los del Norte se llevaron a tres de nuestros jóvenes para cargar su mercancía por el río.'], [T, 'La selva no tiene bando, muchacho. Pero tú sí. Escoge bien.'], [C, 'Los traeré de vuelta, Taita.']],
+    choice: { who: T, text: 'Te ofrezco medicina de la selva para el camino. ¿La aceptas?', opts: [
+      { t: 'La acepto con respeto, Taita.', hum: 4, fac: { Civiles: 6 }, mod: 'botiquin', note: 'Acepté la medicina del Taita Uriel.' },
+      { t: 'No necesito rezos, necesito balas.', honor: 2, fac: { Civiles: -4 }, mod: 'municion', note: 'Rechacé la ayuda del Taita.' }] },
+    outro: [[T, 'Los muchachos están en casa. La selva te lo va a recordar.'], [T, 'Uno de ellos vio a una muchacha de Caquetá en una lancha gris. Iba hacia el norte... hacia el Vaupés.']] },
+
+  { id: 'VAU', dept: 'Vaupés', capital: 'Mitú', chapter: 1, biome: 'selva', time: 'atardecer', weather: 'niebla', landmark: 'aldea', skull: 2,
+    title: 'La Aldea Silenciosa', obj: { type: 'rescatar', n: 4 }, e: ['Halcones', 10, ['fusilero', 'fusilero', 'escopetero', 'francotirador']], civ: 3, allies: 1,
+    brief: [[N, 'La aldea no ha respondido por radio en tres días. Ni un perro ladra.'], [N, 'Un anciano sale de entre las malocas con las manos arriba: “¡No dispare! Somos gente de paz.”'], [N, '“Vinieron los hombres de gris. Se llevaron a los jóvenes. Dijeron que volverían a quemar todo si hablábamos con la guerrilla.”']],
+    choice: { who: N, text: 'El anciano tiembla. Sabe dónde están los Halcones.', opts: [
+      { t: 'No le vamos a hacer daño, abuelo. Ayúdenos a ayudarlos.', hum: 8, fac: { Civiles: 8 }, mod: 'menos', note: 'Calmé al anciano. Me mostró la ruta sin vigilancia.' },
+      { t: 'Necesito saber dónde están. Ahora.', hum: -2, mod: 'alerta', note: 'Presioné al anciano. Los Halcones oyeron el escándalo.' },
+      { t: '¿Y cómo sé que ustedes no son informantes?', hum: -8, honor: 2, fac: { Civiles: -10 }, note: 'Traté a la aldea como enemiga.' }] },
+    outro: [[N, 'Los rehenes vuelven a sus malocas. Uno de los Halcones capturados habla antes de huir:'], [N, '“La muchacha de Caquetá... Salcedo la mandó al Guainía, a las dragas de oro. Allá trabajan para El Patrón.”']] },
+
+  { id: 'GUA', dept: 'Guainía', capital: 'Inírida', chapter: 1, biome: 'selva', time: 'noche', weather: 'claro', landmark: 'cerros_mavecure', skull: 2,
+    title: 'Los Cerros de Mavecure', obj: { type: 'sabotaje', n: 3 }, e: ['CartelDelNorte', 11, ['fusilero', 'sicario', 'ametrallador']], civ: 0, allies: 1,
+    brief: [[A, 'Las dragas de oro del Cartel envenenan el río con mercurio. Quiero esas tres máquinas hundidas.'], [M, 'Dicen que esos cerros tienen espíritus. Yo no les tengo miedo... casi.'], [A, 'Pon las cargas y sal de ahí. Sin heroísmos.']],
+    choice: { who: M, text: 'Hay mineros obligados a trabajar en las dragas. ¿Los sacamos primero?', opts: [
+      { t: 'Primero la gente. Después las máquinas.', hum: 8, honor: 2, fac: { Civiles: 6, CartelDelNorte: -6 }, mod: 'alerta', note: 'Saqué a los mineros antes de sabotear.' },
+      { t: 'No hay tiempo. Que corran cuando suene.', hum: -4, honor: 3, mod: 'menos', note: 'Prioricé la misión sobre los mineros.' }] },
+    outro: [[N, 'Las dragas arden bajo los cerros. En la cabina de una aparece un registro: “Carga especial — Lucía R. — trasladada a Nariño”.'], [A, 'Se acabó la selva para ti, Ceniza. Te vas al sur, con la ONG. Y no me preguntes por qué.']] },
+
+  // ============================ CAPÍTULO 2 ==================================
+  { id: 'NAR', dept: 'Nariño', capital: 'Pasto', chapter: 2, biome: 'andes', time: 'dia', weather: 'niebla', landmark: 'volcan', skull: 2,
+    title: 'La Frontera del Volcán', obj: { type: 'extraccion' }, e: ['CartelDelNorte', 10, ['fusilero', 'sicario', 'francotirador']], e2: ['Halcones', 5, ['fusilero']], civ: 2, allies: 0,
+    brief: [[D, 'Soy Inés Caicedo, médica. Araña dice que eres de fiar. Yo no estoy tan segura.'], [D, 'El Cartel y Los Halcones se pelean esta frontera. Mi brigada quedó atrapada al otro lado del volcán.'], [D, 'Llega a la camioneta de la ONG. Si los dos bandos se matan entre ellos, mejor para nosotros.']],
+    choice: { who: D, text: '¿Por qué un guerrillero ayuda a una ONG?', opts: [
+      { t: 'Porque busco a mi hermana. Y porque usted cura a todos.', hum: 6, fac: { Civiles: 8 }, mod: 'botiquin', note: 'Le conté a Inés la verdad sobre Lucía.' },
+      { t: 'Porque me lo ordenaron.', honor: 4, fac: { FrenteAmazonico: 3 }, mod: 'municion', note: 'Fui frío con la Dra. Inés.' }] },
+    outro: [[D, 'Llegamos. Gracias... Ceniza. Vi un nombre en los registros de mis pacientes: Lucía Ríos. Pasó por mi clínica en Popayán hace un mes.']] },
+
+  { id: 'CAU', dept: 'Cauca', capital: 'Popayán', chapter: 2, biome: 'andes', time: 'atardecer', weather: 'claro', landmark: 'ciudad_blanca', skull: 3,
+    title: 'La Ciudad Blanca', obj: { type: 'defender', t: 120 }, e: ['Halcones', 14, ['fusilero', 'escopetero', 'ametrallador']], civ: 3, allies: 2, unlock: 'galil',
+    brief: [[D, 'Los Halcones vienen por la clínica. Saben que guardamos las historias clínicas de las víctimas.'], [D, 'Ahí están las pruebas de lo que hicieron. Si las queman, nadie nos creerá nunca.'], [N, 'A lo lejos, camionetas grises suben por la calle empedrada.']],
+    choice: { who: D, text: 'Mis enfermeros quieren ayudar a pelear. ¿Les das armas?', opts: [
+      { t: 'Sí. Que defiendan lo suyo.', honor: 3, hum: -2, mod: 'aliado', note: 'Armé a los enfermeros de la clínica.' },
+      { t: 'No. Ustedes curan, nosotros peleamos.', hum: 6, fac: { Civiles: 6 }, mod: 'botiquin', note: 'Protegí a los enfermeros de la pelea.' }] },
+    outro: [[D, 'Las historias siguen a salvo. Y encontré la de Lucía: la trataron por una herida leve y la llevaron a Cali. Un tal Don Aurelio pagó la cuenta.'], [C, 'El Patrón. ¿Qué quiere El Patrón con mi hermana?']] },
+
+  { id: 'VAC', dept: 'Valle del Cauca', capital: 'Cali', chapter: 2, biome: 'ciudad', time: 'noche', weather: 'claro', landmark: 'bodegas', skull: 3,
+    title: 'Salsa y Plomo', obj: { type: 'recuperar', n: 3 }, e: ['CartelDelNorte', 13, ['sicario', 'sicario', 'fusilero', 'escopetero']], civ: 4, allies: 0, unlock: 'mini_uzi',
+    brief: [[N, 'Cali de noche: salsa en cada esquina y bodegas del Cartel junto al río.'], [D, 'Los contadores de El Patrón guardan memorias USB en tres bodegas. Ahí está el rastro del dinero.'], [D, 'Hay rumba cerca. Cuidado con los civiles.']],
+    choice: { who: N, text: 'Un sicario joven te reconoce y baja el arma: “Yo no quiero morir por esto, parce.”', opts: [
+      { t: 'Vete. Y no vuelvas a esta vida.', hum: 8, fac: { CartelDelNorte: -2 }, mod: 'menos', note: 'Dejé ir a un sicario arrepentido.' },
+      { t: 'Dime dónde están las USB y vivirás.', honor: 3, mod: 'municion', note: 'Usé a un sicario como informante.' },
+      { t: 'Trabajas para El Patrón. Eso basta.', hum: -10, fac: { CartelDelNorte: -6 }, note: 'Ejecuté a un sicario que se rendía.' }] },
+    outro: [[N, 'Las memorias muestran transferencias entre El Patrón, Los Halcones y una cuenta en Bogotá: “E. Vélez”.'], [D, 'Vélez... el senador que da discursos de paz en la televisión. Dios mío.']] },
+
+  { id: 'CHO', dept: 'Chocó', capital: 'Quibdó', chapter: 2, biome: 'pacifico', time: 'dia', weather: 'tormenta', landmark: 'escuela_palafito', skull: 3,
+    title: 'La Escuela sobre el Río', obj: { type: 'defender', t: 150 }, e: ['CartelDelNorte', 15, ['fusilero', 'sicario', 'escopetero']], civ: 4, allies: 1,
+    brief: [[Y, 'Soy la profe Yolanda. Ayer vinieron en lancha a llevarse a mis muchachos para “trabajar”.'], [Y, 'Hoy vuelven. Y mis muchachos no se van. Primero me llevan a mí.'], [C, 'Nadie se lleva a sus estudiantes, profe.']],
+    choice: { who: Y, text: '¿Me ayuda a esconder a los niños en la iglesia o se quedan en el salón?', opts: [
+      { t: 'A la iglesia. Que no vean nada de esto.', hum: 8, fac: { Civiles: 8 }, note: 'Escondí a los niños lejos del combate.' },
+      { t: 'Que se queden. Así sé dónde están.', honor: 2, hum: -3, mod: 'aliado', note: 'Mantuve a los niños cerca del combate.' }] },
+    outro: [[Y, 'Ninguno se fue. Ninguno. Que Dios se lo pague, mijo.'], [Y, 'Los lancheros hablaban de un francotirador de Los Halcones en la Tatacoa, “El Búho”. Dicen que él custodió a una muchacha de Caquetá.']] },
+
+  { id: 'HUI', dept: 'Huila', capital: 'Neiva', chapter: 2, biome: 'desierto', time: 'atardecer', weather: 'claro', landmark: 'tatacoa', skull: 3,
+    title: 'El Desierto de la Tatacoa', obj: { type: 'jefe', boss: '“El Búho”' }, e: ['Halcones', 10, ['francotirador', 'fusilero', 'fusilero']], civ: 0, allies: 0, unlock: 'dragunov', boss: { name: 'El Búho', type: 'francotirador', hp: 450 },
+    brief: [[N, 'Laberintos de arcilla roja y gris. En algún lugar, una mira te observa.'], [M, '(radio) Ceniza, me mandaron a cubrirte. Si ves un destello en las rocas... agáchate.'], [N, 'Toma el rifle de un francotirador caído. Vas a necesitarlo.']],
+    choice: { who: M, text: '¿Lo quieres vivo o muerto?', opts: [
+      { t: 'Vivo. Sabe dónde está Lucía.', hum: 4, honor: 4, note: 'Quise capturar al Búho con vida.' },
+      { t: 'Muerto. Que pague.', hum: -6, honor: 2, mod: 'municion', note: 'Fui a matar al Búho.' }] },
+    outro: [[N, 'El Búho, herido, escupe arena: “La muchacha está en el Tolima... con la gente de Salcedo. Pero ya no importa: el Senador va a firmar la paz encima de sus tumbas.”']] },
+
+  // ============================ CAPÍTULO 3 ==================================
+  { id: 'TOL', dept: 'Tolima', capital: 'Ibagué', chapter: 3, biome: 'cafetero', time: 'dia', weather: 'claro', landmark: 'antenas', skull: 3,
+    title: 'La Capital Musical', obj: { type: 'sabotaje', n: 3 }, e: ['Halcones', 13, ['fusilero', 'ametrallador', 'francotirador']], civ: 2, allies: 1,
+    brief: [[M, '¡Ceniza! Araña me mandó contigo. Dice que no confía en que vuelvas solo.'], [M, 'Los Halcones tienen tres antenas en esas montañas. Así coordinan sus patrullas.'], [M, 'Sin antenas, quedan sordos. Y los sordos se pierden.']],
+    choice: { who: M, text: 'Araña dice que estás cambiando, que la doctora te ablandó. ¿Es cierto?', opts: [
+      { t: 'Estoy abriendo los ojos, Flaco. Esta guerra se come a los pobres.', hum: 6, fac: { FrenteAmazonico: -4, Civiles: 4 }, note: 'Le confesé mis dudas a Marcos.' },
+      { t: 'Sigo siendo del Frente. Hasta el final.', honor: 5, fac: { FrenteAmazonico: 6 }, mod: 'aliado', note: 'Reafirmé mi lealtad al Frente.' }] },
+    outro: [[N, 'Las antenas caen. En la radio muerta queda una última transmisión: “Paquete Ríos trasladado a Medellín. Lo recibe El Patrón.”']] },
+
+  { id: 'QUI', dept: 'Quindío', capital: 'Armenia', chapter: 3, biome: 'cafetero', time: 'amanecer', weather: 'niebla', landmark: 'cocora', skull: 3,
+    title: 'Las Palmas de Cocora', obj: { type: 'extraccion' }, e: ['FuerzaNacional', 12, ['fusilero', 'fusilero', 'francotirador']], civ: 0, allies: 0,
+    brief: [[N, 'Palmas de cera más altas que edificios entre la niebla. Hermoso... y lleno de soldados.'], [V, '(radio interceptada) Todas las unidades: el guerrillero “Ceniza” cruza el valle. Lo quiero en una bolsa.'], [C, 'Vargas me está cazando. Tengo que cruzar el valle hasta el puente.']],
+    choice: { who: N, text: 'Un soldado joven se separó de su patrulla y está perdido en la niebla.', opts: [
+      { t: 'Esquivarlo. Él no es el enemigo.', hum: 6, fac: { FuerzaNacional: 6 }, mod: 'menos', note: 'Evité a un soldado perdido.' },
+      { t: 'Quitarle el radio para escuchar a Vargas.', honor: 3, fac: { FuerzaNacional: -3 }, mod: 'alerta', note: 'Robé el radio de un soldado.' }] },
+    outro: [[R, '(por el radio robado) Aquí Capitana Restrepo. Sé quién eres. Y sé que Vargas trabaja para alguien. Cuando quieras hablar, búscame en el Meta.']] },
+
+  { id: 'RIS', dept: 'Risaralda', capital: 'Pereira', chapter: 3, biome: 'ciudad', time: 'noche', weather: 'lluvia', landmark: 'viaducto', skull: 3,
+    title: 'El Viaducto', obj: { type: 'eliminar' }, e: ['CartelDelNorte', 14, ['sicario', 'fusilero', 'escopetero', 'ametrallador']], civ: 3, allies: 1,
+    brief: [[M, 'Una célula del Cartel cobra “vacunas” a todo el barrio bajo el viaducto.'], [M, 'Si los sacamos, El Patrón va a saber que vamos por él. Y nos va a llamar.'], [C, 'Que llame.']],
+    choice: { who: M, text: 'Los comerciantes ofrecen pagarte por limpiar el barrio.', opts: [
+      { t: 'No cobramos por proteger a la gente.', hum: 5, honor: 4, fac: { Civiles: 8 }, note: 'Rechacé el pago de los comerciantes.' },
+      { t: 'Acepto. La guerra no se paga sola.', honor: -6, fac: { Civiles: -4, CartelDelNorte: 2 }, mod: 'municion', note: 'Cobré a los comerciantes.' }] },
+    outro: [[N, 'Suena un celular en el bolsillo de un sicario caído. Una voz tranquila: “Muchacho, soy Aurelio. Ven a Medellín. Tu hermana te manda saludos.”']] },
+
+  { id: 'CAL', dept: 'Caldas', capital: 'Manizales', chapter: 3, biome: 'paramo', time: 'dia', weather: 'niebla', landmark: 'nevado', skull: 3,
+    title: 'Entre Nevados', obj: { type: 'recuperar', n: 4 }, e: ['FuerzaNacional', 12, ['fusilero', 'ametrallador', 'francotirador']], civ: 0, allies: 1,
+    brief: [[A, '(radio) Un avión nuestro cayó en el páramo del nevado. Lleva cuatro cajas: munición y medicinas.'], [A, 'Recupéralas antes que el ejército. Y Ceniza... no vayas a Medellín. Es una trampa.'], [C, '(interno) Si es una trampa, ella está ahí.']],
+    choice: { who: A, text: '¿Me vas a obedecer?', opts: [
+      { t: 'Iré a Medellín, Comandante. Es mi hermana.', hum: 4, fac: { FrenteAmazonico: -6 }, note: 'Desobedecí a Araña por Lucía.' },
+      { t: 'Haré lo que el Frente necesite.', honor: 6, fac: { FrenteAmazonico: 6 }, mod: 'municion', note: 'Prometí obediencia a Araña.' }] },
+    outro: [[N, 'El frío cala hasta los huesos. Entre las medicinas del avión hay vacunas con el sello de la ONG de la Dra. Inés. Robadas.']] },
+
+  { id: 'ANT', dept: 'Antioquia', capital: 'Medellín', chapter: 3, biome: 'ciudad', time: 'noche', weather: 'claro', landmark: 'metrocable', skull: 4,
+    title: 'Luces y Sombras', obj: { type: 'jefe', boss: 'los escoltas de El Patrón' }, e: ['CartelDelNorte', 16, ['sicario', 'sicario', 'fusilero', 'escopetero', 'ametrallador']], civ: 4, allies: 0, boss: { name: 'Jefe de escoltas “Tornillo”', type: 'escopetero', hp: 520 },
+    brief: [[P, 'Bienvenido a Medellín, muchacho. Siéntate. ¿Aguardientico?'], [P, 'Tu hermana está bien. Yo la saqué de las manos de Salcedo. Ese hombre es un animal.'], [P, 'Te la devuelvo. Solo te pido una cosa: trabaja para mí. Con tu cabeza y mi plata, este país es nuestro.']],
+    choice: { who: P, text: '¿Qué me dices, muchacho?', opts: [
+      { t: 'Acepto, Don Aurelio. Por ahora.', honor: -8, fac: { CartelDelNorte: 20, FrenteAmazonico: -8 }, mod: 'menos', note: 'Acepté trabajar para El Patrón.' },
+      { t: 'Mi hermana no es mercancía. No hay trato.', honor: 6, hum: 4, fac: { CartelDelNorte: -15 }, note: 'Rechacé a El Patrón en su propia casa.' },
+      { t: 'Déjeme pensarlo... (buscar una salida)', honor: -2, mod: 'alerta', note: 'Intenté engañar a El Patrón.' }] },
+    outro: [[P, 'Eres terco como tu papá. Tu hermana ya no está aquí: Salcedo la recuperó anoche. Se la llevó a Córdoba.'], [P, 'Si cambias de idea, ya sabes dónde encontrarme.']] },
+
+  { id: 'COR', dept: 'Córdoba', capital: 'Montería', chapter: 3, biome: 'llanos', time: 'atardecer', weather: 'claro', landmark: 'hacienda', skull: 4,
+    title: 'El Río Sinú', obj: { type: 'rescatar', n: 4 }, e: ['Halcones', 15, ['fusilero', 'escopetero', 'ametrallador', 'francotirador']], civ: 2, allies: 1,
+    brief: [[N, 'La hacienda de Salcedo a orillas del Sinú. Ganado, palmas... y una casa donde encierran campesinos.'], [M, 'No veo a Lucía, hermano. Pero hay cuatro personas amarradas en el corral.'], [C, 'Las sacamos a todas.']],
+    choice: { who: M, text: 'Podríamos quemar la hacienda para distraerlos.', opts: [
+      { t: 'No. Hay animales y peones que no tienen la culpa.', hum: 6, fac: { Civiles: 4 }, note: 'Me negué a quemar la hacienda.' },
+      { t: 'Que arda. Es de Salcedo.', hum: -6, honor: 2, fac: { Halcones: -6 }, mod: 'menos', note: 'Quemé la hacienda de Salcedo.' }] },
+    outro: [[N, 'Uno de los rescatados era capataz de Salcedo: “La muchacha se la llevaron a los Llanos. Al Meta. Allá Salcedo se reúne con un coronel del ejército.”']] },
+
+  // ============================ CAPÍTULO 4 ==================================
+  { id: 'MET', dept: 'Meta', capital: 'Villavicencio', chapter: 4, biome: 'llanos', time: 'dia', weather: 'claro', landmark: 'cano_cristales', skull: 4,
+    title: 'Caño Cristales', obj: { type: 'eliminar' }, e: ['Halcones', 15, ['fusilero', 'fusilero', 'ametrallador', 'francotirador']], civ: 0, allies: 2, unlock: 'm4a1',
+    brief: [[R, 'Así que tú eres Ceniza. Más flaco de lo que pensaba.'], [R, 'Vargas y Salcedo se reúnen junto al Caño Cristales. Si los atrapamos juntos, tengo cómo probar la corrupción.'], [R, 'No me caes bien. Pero hoy peleamos del mismo lado.']],
+    choice: { who: R, text: 'Mis superiores dicen que te arreste después. ¿Confías en mí?', opts: [
+      { t: 'Confío en usted, Capitana. Hagámoslo bien.', honor: 4, fac: { FuerzaNacional: 12 }, mod: 'aliado', note: 'Me alié con la Capitana Restrepo.' },
+      { t: 'Confío en mi fusil. Usted cubra el flanco.', fac: { FuerzaNacional: 3 }, mod: 'municion', note: 'Cooperé con Restrepo, con distancia.' }] },
+    outro: [[R, 'Vargas escapó. Pero encontramos esto: un contrato. Tierras de desplazados en Casanare y Arauca, a nombre de una empresa del Senador Vélez.'], [R, 'Esto es más grande de lo que pensaba.']] },
+
+  { id: 'CAS', dept: 'Casanare', capital: 'Yopal', chapter: 4, biome: 'llanos', time: 'atardecer', weather: 'claro', landmark: 'pozos', skull: 4,
+    title: 'Oro Negro', obj: { type: 'sabotaje', n: 3 }, e: ['CartelDelNorte', 15, ['fusilero', 'sicario', 'ametrallador']], civ: 2, allies: 1,
+    brief: [[R, 'El Cartel roba combustible de los oleoductos para procesar droga. Tres válvulas ilegales.'], [R, 'Ciérralas sin hacer volar todo el Llano, por favor.'], [M, 'Uy, qué olor a gasolina... nadie prenda un cigarrillo.']],
+    choice: { who: R, text: 'Los trabajadores de las válvulas son campesinos endeudados con el Cartel.', opts: [
+      { t: 'Avisémosles para que se vayan antes.', hum: 6, fac: { Civiles: 6 }, mod: 'alerta', note: 'Avisé a los trabajadores endeudados.' },
+      { t: 'Si están ahí, es su problema.', hum: -5, mod: 'menos', note: 'Ignoré a los trabajadores.' }] },
+    outro: [[N, 'Las válvulas cerradas. En la oficina del Cartel, un mapa marca un punto en Arauca, en la frontera: “Entrega Ríos”.']] },
+
+  { id: 'ARA', dept: 'Arauca', capital: 'Arauca', chapter: 4, biome: 'llanos', time: 'dia', weather: 'claro', landmark: 'rio_frontera', skull: 4,
+    title: 'La Frontera Caliente', obj: { type: 'eliminar' }, e: ['CartelDelNorte', 10, ['sicario', 'fusilero', 'ametrallador']], e2: ['Halcones', 10, ['fusilero', 'escopetero', 'ametrallador']], civ: 2, allies: 1, unlock: 'm60',
+    brief: [[N, 'En la frontera, el Cartel y Los Halcones se disputan un cargamento. Y a una prisionera.'], [M, 'Se están matando entre ellos, hermano. Dejemos que se cansen.'], [C, 'Y cuando se cansen, entramos.']],
+    choice: { who: M, text: '¿Apoyamos a un bando para inclinar la pelea?', opts: [
+      { t: 'Que se destruyan solos.', honor: 3, note: 'Dejé que Cartel y Halcones se desangraran.' },
+      { t: 'Ayudemos al Cartel. El Patrón me debe una.', honor: -4, fac: { CartelDelNorte: 10, Halcones: -10 }, mod: 'menos', note: 'Ayudé al Cartel en la frontera.' }] },
+    outro: [[N, 'Entre los cajones hay una ametralladora M60. Y una celda vacía con unas iniciales rayadas en la pared: “L.R. — mar”.'], [C, 'El mar... se la llevan a la costa.']] },
+
+  { id: 'VID', dept: 'Vichada', capital: 'Puerto Carreño', chapter: 4, biome: 'llanos', time: 'dia', weather: 'claro', landmark: 'tuparro', skull: 4,
+    title: 'El Tuparro', obj: { type: 'recuperar', n: 4 }, e: ['Halcones', 14, ['fusilero', 'francotirador', 'ametrallador']], civ: 0, allies: 1,
+    brief: [[R, 'Una avioneta de Vélez se estrelló en el Tuparro. Lleva documentos que lo hunden.'], [R, 'Los Halcones ya están allá. Recupera las cuatro cajas.'], [T, '(por radio, desde lejos) Cuida las rocas sagradas, muchacho.']],
+    choice: { who: R, text: 'Si los documentos son reales, ¿a quién se los damos?', opts: [
+      { t: 'A la Dra. Inés. Que lleguen a la mesa de paz.', hum: 6, fac: { Civiles: 8 }, note: 'Decidí que las pruebas irían a la mesa de paz.' },
+      { t: 'A usted, Capitana. Que el Estado limpie su casa.', honor: 4, fac: { FuerzaNacional: 10 }, note: 'Confié las pruebas al Estado.' },
+      { t: 'Me las quedo. Valen mucho.', honor: -6, fac: { CartelDelNorte: 6 }, mod: 'municion', note: 'Me quedé con las pruebas para negociar.' }] },
+    outro: [[N, 'Los papeles son claros: Vélez financia a Los Halcones para sabotear la paz y quedarse con millones de hectáreas.']] },
+
+  { id: 'SUC', dept: 'Sucre', capital: 'Sincelejo', chapter: 4, biome: 'caribe', time: 'dia', weather: 'claro', landmark: 'sabana', skull: 4,
+    title: 'Sabanas de Sucre', obj: { type: 'rescatar', n: 4 }, e: ['Halcones', 15, ['fusilero', 'escopetero', 'ametrallador']], civ: 3, allies: 1,
+    brief: [[N, 'Sabanas calientes, sombreros vueltiaos y el olor del mar cerca.'], [D, 'Los Halcones tienen a cuatro líderes sociales encerrados en una finca. Los van a “desaparecer” esta noche.'], [C, 'No esta noche.']],
+    choice: { who: D, text: 'Uno de los líderes es el que denunció a tu Frente por reclutamiento.', opts: [
+      { t: 'No importa. Lo saco igual.', hum: 8, honor: 4, fac: { Civiles: 8, FrenteAmazonico: -4 }, note: 'Rescaté también al líder que denunció al Frente.' },
+      { t: 'Que lo saque otro.', hum: -8, fac: { FrenteAmazonico: 4, Civiles: -8 }, mod: 'menos', note: 'Me negué a rescatar al denunciante.' }] },
+    outro: [[N, 'Los líderes llegan a salvo. Uno de ellos te da la mano: “Su hermana pasó por aquí. La embarcaron en Cartagena.”']] },
+
+  { id: 'BOL', dept: 'Bolívar', capital: 'Cartagena', chapter: 4, biome: 'caribe', time: 'atardecer', weather: 'claro', landmark: 'murallas', skull: 4,
+    title: 'La Ciudad Amurallada', obj: { type: 'recuperar', n: 3 }, e: ['CartelDelNorte', 16, ['sicario', 'fusilero', 'escopetero', 'ametrallador']], civ: 4, allies: 0, unlock: 'rpg7',
+    brief: [[N, 'Murallas de piedra, balcones de colores y un puerto lleno de contenedores del Cartel.'], [D, 'Los manifiestos de carga prueban el lavado de dinero. Están en tres oficinas del puerto.'], [P, '(llamada) Muchacho... en Cartagena no te puedo proteger. Aquí mandan los de Vélez.']],
+    choice: { who: P, text: 'Te ofrezco un lanzacohetes a cambio de que no toques mi contenedor.', opts: [
+      { t: 'Trato hecho, Don Aurelio.', honor: -5, fac: { CartelDelNorte: 10 }, mod: 'municion', note: 'Hice un trato con El Patrón en Cartagena.' },
+      { t: 'Sus contenedores se hunden con todo lo demás.', honor: 4, fac: { CartelDelNorte: -10, Civiles: 4 }, note: 'Rechacé el trato de El Patrón.' }] },
+    outro: [[N, 'Los manifiestos muestran un yate: “Esperanza”, rumbo a San Andrés. Pasajera: Lucía Ríos.']] },
+
+  { id: 'ATL', dept: 'Atlántico', capital: 'Barranquilla', chapter: 4, biome: 'ciudad', time: 'dia', weather: 'claro', landmark: 'carnaval', skull: 4,
+    title: 'Carnaval de Pólvora', obj: { type: 'eliminar' }, e: ['Halcones', 14, ['sicario', 'fusilero', 'escopetero']], civ: 8, allies: 1,
+    brief: [[N, 'Barranquilla en Carnaval: marimondas, cumbia y miles de personas en la calle.'], [R, 'Hay un comando de Halcones disfrazado entre la gente. Quieren matar a un fiscal que investiga a Vélez.'], [R, 'Mucho cuidado: hay civiles por todas partes. Cada bala cuenta.']],
+    choice: { who: R, text: '¿Evacuamos la calle o seguimos ocultos?', opts: [
+      { t: 'Evacuar. Las vidas primero.', hum: 8, fac: { Civiles: 6 }, mod: 'alerta', note: 'Ordené evacuar el Carnaval.' },
+      { t: 'Ocultos. Si nos ven, el fiscal muere.', honor: 3, mod: 'menos', note: 'Peleé oculto entre la multitud.' }] },
+    outro: [[R, 'El fiscal está vivo. Y nos dio una pista: Vélez tiene una “casa de descanso” en la Sierra Nevada, donde guarda a los testigos.']] },
+
+  { id: 'MAG', dept: 'Magdalena', capital: 'Santa Marta', chapter: 4, biome: 'selva', time: 'amanecer', weather: 'niebla', landmark: 'sierra_nevada', skull: 4,
+    title: 'La Sierra Nevada', obj: { type: 'rescatar', n: 3 }, e: ['Halcones', 15, ['fusilero', 'francotirador', 'ametrallador', 'escopetero']], civ: 2, allies: 0,
+    brief: [[N, 'Terrazas de piedra antiguas, ríos fríos y bosque de niebla. La Sierra es el corazón del mundo, dicen sus pueblos.'], [N, 'Un mamo te detiene en el camino: “Aquí no se derrama sangre sin pagar el precio.”'], [C, 'Vengo por tres testigos, abuelo. Solo eso.']],
+    choice: { who: N, text: 'El mamo te pide dejar las armas pesadas fuera de la tierra sagrada.', opts: [
+      { t: 'Respeto su tierra. Entro solo con lo necesario.', hum: 6, fac: { Civiles: 8 }, mod: 'menos', note: 'Respeté la tierra sagrada de la Sierra.' },
+      { t: 'Lo siento, abuelo. No puedo.', honor: 2, fac: { Civiles: -6 }, mod: 'municion', note: 'Entré armado a la tierra sagrada.' }] },
+    outro: [[N, 'Uno de los testigos rescatados era el piloto del yate “Esperanza”: “La muchacha no fue a San Andrés. Fue un señuelo. Pero en la isla está el libro contable de Vélez.”']] },
+
+  { id: 'CES', dept: 'Cesar', capital: 'Valledupar', chapter: 4, biome: 'caribe', time: 'atardecer', weather: 'claro', landmark: 'acordeones', skull: 4,
+    title: 'Tierra de Acordeones', obj: { type: 'sabotaje', n: 3 }, e: ['Halcones', 16, ['fusilero', 'ametrallador', 'escopetero', 'francotirador']], civ: 3, allies: 1,
+    brief: [[M, '¡Ceniza! Hay festival vallenato en el pueblo. Hasta la guerra se detiene por un acordeón.'], [M, 'Pero los Halcones no. Tienen tres camiones con armas para el golpe en Bogotá.'], [C, 'Entonces esos camiones no llegan a Bogotá.']],
+    choice: { who: M, text: 'Hermano... cuando esto acabe, ¿me vas a ayudar a ser futbolista?', opts: [
+      { t: 'Te voy a ver jugar en el Campín, Flaco. Te lo juro.', hum: 6, mod: 'aliado', note: 'Le prometí a Marcos verlo jugar.' },
+      { t: 'Concéntrate. No hay “después” en la guerra.', honor: 4, mod: 'municion', note: 'Le corté el sueño a Marcos.' }] },
+    outro: [[N, 'Los camiones arden. Marcos toca un acordeón abandonado, desafinado, y por un momento todos se ríen.']] },
+
+  { id: 'LAG', dept: 'La Guajira', capital: 'Riohacha', chapter: 4, biome: 'desierto', time: 'dia', weather: 'claro', landmark: 'molinos', skull: 5,
+    title: 'El Viento del Desierto', obj: { type: 'extraccion' }, e: ['CartelDelNorte', 17, ['sicario', 'fusilero', 'ametrallador', 'francotirador']], civ: 2, allies: 0,
+    brief: [[N, 'Dunas, molinos de viento y el mar más azul que has visto. Tierra wayuu.'], [N, 'Los contrabandistas del Cartel controlan las trochas al Cabo de la Vela. Ahí te espera una lancha a San Andrés.'], [N, 'Una mujer wayuu teje a la sombra de una enramada: “El viento ve todo, alijuna. Cuídate de él.”']],
+    choice: { who: N, text: 'La mujer ofrece guiarte por un camino escondido si compartes tu agua.', opts: [
+      { t: 'Le doy mi agua. Gracias, señora.', hum: 6, fac: { Civiles: 6 }, mod: 'menos', note: 'Compartí mi agua con una tejedora wayuu.' },
+      { t: 'Necesito mi agua. Iré por la trocha.', honor: 2, mod: 'municion', note: 'Seguí solo por el desierto.' }] },
+    outro: [[N, 'La lancha arranca hacia el norte. Atrás, el Cabo de la Vela se tiñe de naranja.']] },
+
+  { id: 'SAP', dept: 'San Andrés y Providencia', capital: 'San Andrés', chapter: 4, biome: 'isla', time: 'dia', weather: 'claro', landmark: 'mar_siete_colores', skull: 4,
+    title: 'El Mar de Siete Colores', obj: { type: 'jefe', boss: 'el contador “Gringo” Lemaitre' }, e: ['CartelDelNorte', 14, ['sicario', 'sicario', 'fusilero', 'escopetero']], civ: 4, allies: 0, boss: { name: 'Contador “Gringo” Lemaitre', type: 'ametrallador', hp: 600 },
+    brief: [[N, 'Agua de siete azules, música kriol y un yate de lujo atracado en el muelle.'], [N, 'El contador de Vélez y El Patrón guarda el libro contable en su villa. Él sabe a dónde llevaron a Lucía.'], [C, 'Después de esto, se acaba el escondite, Senador.']],
+    choice: { who: N, text: 'El contador ofrece una fortuna en dólares por tu silencio.', opts: [
+      { t: 'Guárdese su plata.', honor: 6, hum: 2, fac: { CartelDelNorte: -8 }, note: 'Rechacé el soborno del contador.' },
+      { t: 'Acepto la plata... y el libro también.', honor: -10, fac: { CartelDelNorte: 12 }, mod: 'municion', note: 'Acepté el soborno del contador.' }] },
+    outro: [[N, 'El libro tiene todo: nombres, fechas, cuentas. Y una nota: “Testigo L. Ríos — base Guatavita. Eliminar tras la firma.”'], [C, 'Guatavita... Cundinamarca. Voy por ti, Lucía.']] },
+
+  // ============================ CAPÍTULO 5 ==================================
+  { id: 'NSA', dept: 'Norte de Santander', capital: 'Cúcuta', chapter: 5, biome: 'ciudad', time: 'atardecer', weather: 'claro', landmark: 'puente_frontera', skull: 5,
+    title: 'El Puente de la Frontera', obj: { type: 'eliminar' }, e: ['Halcones', 18, ['fusilero', 'escopetero', 'ametrallador', 'francotirador', 'sicario']], civ: 4, allies: 2,
+    brief: [[A, 'Ceniza. Volví por ti. Los Halcones se reagrupan en Cúcuta antes de subir a Bogotá.'], [A, 'Sé que hablas con la Capitana. Sé que la doctora te cambió. No importa: hoy peleamos juntos.'], [A, 'Después de esto... tendremos que hablar.']],
+    choice: { who: A, text: '¿Sigues siendo de los nuestros, Ceniza?', opts: [
+      { t: 'Siempre fui del Frente, Comandante.', honor: 6, fac: { FrenteAmazonico: 10 }, mod: 'aliado', note: 'Le dije a Araña que seguía con el Frente.' },
+      { t: 'Soy de mi gente, Comandante. No de un bando.', hum: 6, fac: { FrenteAmazonico: -6, Civiles: 6 }, note: 'Le dije a Araña que ya no tenía bando.' }] },
+    outro: [[A, 'Peleaste bien. Mañana, Santander. El cañón es el único camino que Vargas no vigila.']] },
+
+  { id: 'SAN', dept: 'Santander', capital: 'Bucaramanga', chapter: 5, biome: 'andes', time: 'dia', weather: 'claro', landmark: 'chicamocha', skull: 5,
+    title: 'El Cañón del Chicamocha', obj: { type: 'extraccion' }, e: ['FuerzaNacional', 17, ['fusilero', 'francotirador', 'ametrallador']], e2: ['Halcones', 6, ['fusilero']], civ: 0, allies: 1,
+    brief: [[N, 'El cañón: kilómetros de roca dorada cayendo hacia el río. Un error y no hay regreso.'], [V, '(radio) Ceniza... sé que tienes el libro. Entrégamelo y te dejo vivir.'], [R, '(radio) No le creas. Vargas ya no tiene nada que perder.']],
+    choice: { who: V, text: '¿Qué me respondes, guerrillero?', opts: [
+      { t: 'Venga a buscarlo, Coronel.', honor: 6, fac: { FuerzaNacional: -4 }, mod: 'alerta', note: 'Desafié a Vargas por radio.' },
+      { t: '(silencio de radio y avanzar escondido)', honor: 1, mod: 'menos', note: 'Ignoré a Vargas y avancé en silencio.' }] },
+    outro: [[R, 'Lo lograste. Vargas se replegó a Boyacá, al puente histórico. Quiere cerrarte el paso a Bogotá.']] },
+
+  { id: 'BOY', dept: 'Boyacá', capital: 'Tunja', chapter: 5, biome: 'paramo', time: 'amanecer', weather: 'niebla', landmark: 'puente_boyaca', skull: 5,
+    title: 'El Puente de Boyacá', obj: { type: 'jefe', boss: 'el Coronel Vargas' }, e: ['FuerzaNacional', 16, ['fusilero', 'ametrallador', 'francotirador', 'escopetero']], civ: 0, allies: 1, boss: { name: 'Coronel Vargas', type: 'fusilero', hp: 650, char: 'coronel_vargas' },
+    brief: [[N, 'Niebla sobre el páramo y un pequeño puente de piedra donde una vez se ganó la independencia.'], [V, 'Aquí empezó este país, guerrillero. Y aquí se acaba tu historia.'], [R, 'Ceniza, mis soldados no saben que Vargas es corrupto. No los mates si puedes evitarlo.']],
+    choice: { who: R, text: 'Si capturamos a Vargas vivo, puede declarar contra Vélez.', opts: [
+      { t: 'Lo quiero vivo. Que hable en un juicio.', hum: 6, honor: 6, fac: { FuerzaNacional: 10 }, note: 'Decidí entregar a Vargas a la justicia.' },
+      { t: 'Vargas firmó la lista de mi pueblo. Se acaba hoy.', hum: -6, fac: { FrenteAmazonico: 6, FuerzaNacional: -6 }, mod: 'municion', note: 'Fui a matar a Vargas.' }] },
+    outro: [[V, '(herido) Vélez... me va a matar de todas formas... La muchacha... está en Guatavita... con Salcedo. Corran.']] },
+
+  { id: 'CUN', dept: 'Cundinamarca', capital: 'Bogotá (sede)', chapter: 5, biome: 'paramo', time: 'noche', weather: 'lluvia', landmark: 'guatavita', skull: 5,
+    title: 'La Laguna Sagrada', obj: { type: 'rescatar', n: 1 }, e: ['Halcones', 18, ['fusilero', 'escopetero', 'ametrallador', 'francotirador']], civ: 0, allies: 1, rescueLucia: true, boss: { name: 'Buitre Salcedo', type: 'escopetero', hp: 700, char: 'buitre_salcedo' },
+    brief: [[N, 'La laguna de Guatavita, redonda como un espejo negro bajo la lluvia. En la orilla, una base de Los Halcones.'], [B, '(megáfono) ¡Ceniza! Tu hermana está aquí. Ven por ella... si te atreves.'], [M, 'Hermano, es una trampa. Lo sé. Pero voy contigo.']],
+    choice: { who: M, text: 'Si las cosas salen mal... ¿a quién salvo primero, a Lucía o a ti?', opts: [
+      { t: 'A Lucía. Siempre a Lucía.', hum: 6, honor: 4, mod: 'aliado', note: 'Le pedí a Marcos salvar primero a Lucía.' },
+      { t: 'Nadie se queda atrás. Ni tú, Flaco.', honor: 6, mod: 'botiquin', note: 'Prometí que nadie se quedaba atrás.' }] },
+    outro: [[L, '¿...Hermano? ¡Hermano! Sabía que vendrías. Yo los vi, esa noche. Vi al Senador en la finca, dando la orden.'], [C, 'Ya pasó, Lucía. Ya pasó. Ahora vamos a Bogotá. Todo el país lo va a saber.']] },
+
+  { id: 'DC', dept: 'Bogotá D.C.', capital: 'Bogotá', chapter: 5, biome: 'ciudad', time: 'atardecer', weather: 'lluvia', landmark: 'monserrate', skull: 5, final: true,
+    title: 'La Capital Gris', obj: { type: 'jefe', boss: 'la guardia del Senador Vélez' }, e: ['Halcones', 20, ['fusilero', 'escopetero', 'ametrallador', 'francotirador', 'sicario']], civ: 5, allies: 2, heli: true, boss: { name: 'Senador Vélez (guardia blindada)', type: 'ametrallador', hp: 900, char: 'senador_velez' },
+    brief: [[N, 'Bogotá. Lluvia fría, cerros envueltos en niebla y la mesa de paz instalada en el centro.'], [D, 'Tenemos el libro, los documentos y a Lucía. Si llegamos a la mesa, Vélez cae.'], [S, '(televisión) “Colombia merece paz. Y yo, Esteban Vélez, la voy a firmar.”'], [R, 'Su guardia privada y un helicóptero de Los Halcones cubren el edificio. Es ahora o nunca.']],
+    choice: { who: N, text: 'Antes de entrar, todos te miran: Araña, Inés, Restrepo, Lucía. Y tu teléfono suena: es El Patrón.', opts: [
+      { t: 'Llevar las pruebas a la mesa de paz, a la vista de todo el país.', hum: 15, honor: 10, fac: { Civiles: 15 }, final: 'la_paz_imperfecta', note: 'Elegí llevar la verdad a la mesa de paz.' },
+      { t: 'Entregar todo a la Capitana Restrepo y a la justicia del Estado.', honor: 12, fac: { FuerzaNacional: 25 }, final: 'el_hombre_del_estado', note: 'Elegí entregar todo al Estado.' },
+      { t: 'Hacer justicia a la manera del Frente: Vélez no sale vivo.', hum: -12, fac: { FrenteAmazonico: 25 }, final: 'la_selva_lo_reclamo', note: 'Elegí la justicia del Frente.' },
+      { t: 'Contestar a El Patrón: con el libro, el país es nuestro.', honor: -15, fac: { CartelDelNorte: 30 }, final: 'el_senor_del_norte', note: 'Elegí el poder de El Patrón.' }] },
+    outro: [[N, 'El helicóptero cae envuelto en humo sobre los cerros. Vélez, rodeado, ya no tiene a dónde huir.']] },
+];
+
+// ---------------------------------------------------------------------------
+// FINALES (de game_config.json) — condición evaluada al terminar Bogotá
+// ---------------------------------------------------------------------------
+export const ENDINGS = {
+  la_paz_imperfecta: { name: 'La Paz Imperfecta', tone: 'Esperanzador pero agridulce', color: '#e0b52c',
+    test: (s) => s.hum >= 60 && s.honor >= 50,
+    text: ['Las pruebas se leen en voz alta frente a las cámaras. El Senador Vélez sale esposado del recinto mientras la lluvia lava las escalinatas.',
+      'El acuerdo se firma meses después. No es perfecto: hay quienes no lo cumplen y la tierra tarda en volver a sus dueños. Pero hay pueblos donde por primera vez en décadas los niños duermen sin oír disparos.',
+      'Lucía declara ante la Comisión de la Verdad. La Dra. Inés abre una clínica en el Caquetá. La profe Yolanda te manda una foto: todos sus muchachos, graduados.',
+      'Tú siembras cacao en la tierra de tus padres. Cuando te preguntan tu nombre, ya no dices “Ceniza”.'] },
+  el_hombre_del_estado: { name: 'El Hombre del Estado', tone: 'Autoritario, frío', color: '#3d6fb0',
+    test: (s) => s.fac.FuerzaNacional >= 60 && s.honor >= 45,
+    text: ['Entregas todo a la Capitana Restrepo. Vélez cae, pero el juicio es a puerta cerrada y la verdad completa nunca llega al público.',
+      'Te ofrecen un indulto a cambio de servir como informante. Aceptas. Con los años, Restrepo asciende a general y tú te vuelves su sombra.',
+      'Hay orden en las carreteras. También hay silencio. Lucía vive protegida bajo otro nombre, lejos de ti.',
+      'A veces, en las noches frías de Bogotá, te preguntas si cambiaste de bando... o solo de uniforme.'] },
+  la_selva_lo_reclamo: { name: 'La Selva lo Reclamó', tone: 'Trágico, inevitable', color: '#4f8a34',
+    test: (s) => s.fac.FrenteAmazonico >= 65 && s.hum < 60,
+    text: ['Vélez muere en las escalinatas del Capitolio. El país entero lo ve. La mesa de paz se rompe esa misma noche.',
+      'El Comandante Araña cae meses después en un bombardeo. Los muchachos te miran a ti. Ahora el comandante eres tú.',
+      'Lucía no te habla. Inés tampoco. Marcos guarda un balón desinflado en su equipo, por si acaso.',
+      'La selva te recibe como a uno de los suyos. Y como a todos los suyos, algún día te va a tragar.'] },
+  el_senor_del_norte: { name: 'El Señor del Norte', tone: 'Oscuro, corrupto', color: '#c43b3b',
+    test: (s) => s.fac.CartelDelNorte >= 55 && s.honor < 45,
+    text: ['Con el libro contable en tus manos, Vélez se arrodilla. Y El Patrón sonríe: ahora el Senador trabaja para ustedes.',
+      'Las rutas del Pacífico, las dragas del Guainía, los puertos de Cartagena. Todo es tuyo cuando Don Aurelio muere “de un infarto”.',
+      'Tienes fincas, helicópteros y guardaespaldas. Lucía se fue al extranjero y no contesta tus llamadas.',
+      'En el espejo de tu mansión en Medellín ya no ves a un muchacho del Caquetá. Ves a El Patrón.'] },
+  la_ceniza: { name: 'La Ceniza', tone: 'Nihilista, devastador', color: '#888888',
+    test: () => true,
+    text: ['Nadie confía en ti. El Frente te llama traidor, el Estado te busca, El Patrón te puso precio.',
+      'Las pruebas desaparecen en un “incendio” en un archivo. Vélez da otro discurso sobre la paz.',
+      'Te encuentran en una trocha del Caquetá, cerca de la finca donde todo empezó. Solo. Sin bando. Sin causa.',
+      'Lucía sobrevive. Ella sí cuenta la historia. Y en su historia, tú no eres un villano: eres una víctima más de una guerra que se come a sus hijos.'] },
+};
+export const ENDING_ORDER = ['la_paz_imperfecta', 'el_hombre_del_estado', 'la_selva_lo_reclamo', 'el_senor_del_norte', 'la_ceniza'];
+
+// Tipos de enemigo (stats base; el arma decide el daño)
+export const ENEMY_TYPES = {
+  fusilero:      { name: 'Fusilero', hp: 100, weapon: 'ak47', speed: 3.2, range: 55, burst: 4, cd: 1.1 },
+  escopetero:    { name: 'Escopetero', hp: 130, weapon: 'remington870', speed: 3.8, range: 16, burst: 1, cd: 1.2 },
+  ametrallador:  { name: 'Ametrallador', hp: 170, weapon: 'm60', speed: 2.4, range: 60, burst: 6, cd: 1.9 },
+  francotirador: { name: 'Francotirador', hp: 80, weapon: 'dragunov', speed: 2.6, range: 140, burst: 1, cd: 3.2 },
+  sicario:       { name: 'Sicario', hp: 85, weapon: 'mini_uzi', speed: 4.2, range: 28, burst: 6, cd: 0.9 },
+};
+// Armas que usan las facciones (sustituyen a la del tipo cuando aplica)
+export const FACTION_RIFLE = { FrenteAmazonico: 'ak47', FuerzaNacional: 'galil', Halcones: 'ak47', CartelDelNorte: 'ak47' };

@@ -20,6 +20,21 @@ El juego busca el máximo realismo en:
 
 ---
 
+## ▶ Versión jugable (web 3D) — NUEVO
+
+La carpeta [`web/`](web/) contiene **Tierra en Llamas 100 % jugable** en 3D, en el navegador del PC o del celular Android (Three.js):
+
+- **33 misiones**: una por cada departamento de Colombia + Bogotá D.C., con mapas 3D por bioma (selva, Pacífico, Andes, Eje Cafetero, páramo, Llanos, Caribe, desierto, ciudad e isla) y sus monumentos.
+- **Mapa 3D de Colombia** para elegir la misión.
+- **12 personajes** con modelos 3D, **10 armas**, granadas, IA táctica, rehenes, civiles, aliados, jefes y helicóptero.
+- **Historia completa** con diálogos, decisiones con temporizador, karma (Honor / Humanidad), 5 facciones, diario y **5 finales**.
+- **4 dificultades** (Explorador, Guerrillero, Veterano, Realista), controles de **teclado/ratón y táctiles**.
+
+Cómo jugar: publica la carpeta con GitHub Pages (Settings → Pages) o ejecuta `npx serve web` y abre el enlace. Diseño completo en [`docs/GDD_v3.md`](docs/GDD_v3.md).
+Los datos de diseño se exportan a Unity en `Assets/StreamingAssets/Data/Campaign/` (`npm run export-unity` dentro de `web/`).
+
+---
+
 ## Estructura del Proyecto
 
 ```

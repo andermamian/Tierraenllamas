@@ -1,0 +1,29 @@
+{
+  "chapters": [
+    {
+      "id": 1,
+      "name": "La Selva No Perdona",
+      "region": "Amazonía"
+    },
+    {
+      "id": 2,
+      "name": "Ríos de Sangre",
+      "region": "Pacífico y Macizo"
+    },
+    {
+      "id": 3,
+      "name": "Luces y Sombras",
+      "region": "Antioquia y Eje Cafetero"
+    },
+    {
+      "id": 4,
+      "name": "Fuego en la Llanura y el Mar",
+      "region": "Orinoquía, Caribe e Insular"
+    },
+    {
+      "id": 5,
+      "name": "Cenizas",
+      "region": "Andes nororientales y la Capital"
+    }
+  ]
+}

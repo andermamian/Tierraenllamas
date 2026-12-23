@@ -1,0 +1,71 @@
+{
+  "order": [
+    "la_paz_imperfecta",
+    "el_hombre_del_estado",
+    "la_selva_lo_reclamo",
+    "el_senor_del_norte",
+    "la_ceniza"
+  ],
+  "endings": {
+    "la_paz_imperfecta": {
+      "name": "La Paz Imperfecta",
+      "tone": "Esperanzador pero agridulce",
+      "color": "#e0b52c",
+      "requirements": "Elegir la mesa de paz en Bogotá con Humanidad ≥ 60 y Honor ≥ 50",
+      "text": [
+        "Las pruebas se leen en voz alta frente a las cámaras. El Senador Vélez sale esposado del recinto mientras la lluvia lava las escalinatas.",
+        "El acuerdo se firma meses después. No es perfecto: hay quienes no lo cumplen y la tierra tarda en volver a sus dueños. Pero hay pueblos donde por primera vez en décadas los niños duermen sin oír disparos.",
+        "Lucía declara ante la Comisión de la Verdad. La Dra. Inés abre una clínica en el Caquetá. La profe Yolanda te manda una foto: todos sus muchachos, graduados.",
+        "Tú siembras cacao en la tierra de tus padres. Cuando te preguntan tu nombre, ya no dices “Ceniza”."
+      ]
+    },
+    "el_hombre_del_estado": {
+      "name": "El Hombre del Estado",
+      "tone": "Autoritario, frío",
+      "color": "#3d6fb0",
+      "requirements": "Elegir al Estado en Bogotá con Fuerza Nacional ≥ 60 y Honor ≥ 45",
+      "text": [
+        "Entregas todo a la Capitana Restrepo. Vélez cae, pero el juicio es a puerta cerrada y la verdad completa nunca llega al público.",
+        "Te ofrecen un indulto a cambio de servir como informante. Aceptas. Con los años, Restrepo asciende a general y tú te vuelves su sombra.",
+        "Hay orden en las carreteras. También hay silencio. Lucía vive protegida bajo otro nombre, lejos de ti.",
+        "A veces, en las noches frías de Bogotá, te preguntas si cambiaste de bando... o solo de uniforme."
+      ]
+    },
+    "la_selva_lo_reclamo": {
+      "name": "La Selva lo Reclamó",
+      "tone": "Trágico, inevitable",
+      "color": "#4f8a34",
+      "requirements": "Elegir la justicia del Frente con Frente Amazónico ≥ 65 y Humanidad < 60",
+      "text": [
+        "Vélez muere en las escalinatas del Capitolio. El país entero lo ve. La mesa de paz se rompe esa misma noche.",
+        "El Comandante Araña cae meses después en un bombardeo. Los muchachos te miran a ti. Ahora el comandante eres tú.",
+        "Lucía no te habla. Inés tampoco. Marcos guarda un balón desinflado en su equipo, por si acaso.",
+        "La selva te recibe como a uno de los suyos. Y como a todos los suyos, algún día te va a tragar."
+      ]
+    },
+    "el_senor_del_norte": {
+      "name": "El Señor del Norte",
+      "tone": "Oscuro, corrupto",
+      "color": "#c43b3b",
+      "requirements": "Elegir a El Patrón con Cartel del Norte ≥ 55 y Honor < 45",
+      "text": [
+        "Con el libro contable en tus manos, Vélez se arrodilla. Y El Patrón sonríe: ahora el Senador trabaja para ustedes.",
+        "Las rutas del Pacífico, las dragas del Guainía, los puertos de Cartagena. Todo es tuyo cuando Don Aurelio muere “de un infarto”.",
+        "Tienes fincas, helicópteros y guardaespaldas. Lucía se fue al extranjero y no contesta tus llamadas.",
+        "En el espejo de tu mansión en Medellín ya no ves a un muchacho del Caquetá. Ves a El Patrón."
+      ]
+    },
+    "la_ceniza": {
+      "name": "La Ceniza",
+      "tone": "Nihilista, devastador",
+      "color": "#888888",
+      "requirements": "Cualquier elección final cuyos requisitos no se cumplan",
+      "text": [
+        "Nadie confía en ti. El Frente te llama traidor, el Estado te busca, El Patrón te puso precio.",
+        "Las pruebas desaparecen en un “incendio” en un archivo. Vélez da otro discurso sobre la paz.",
+        "Te encuentran en una trocha del Caquetá, cerca de la finca donde todo empezó. Solo. Sin bando. Sin causa.",
+        "Lucía sobrevive. Ella sí cuenta la historia. Y en su historia, tú no eres un villano: eres una víctima más de una guerra que se come a sus hijos."
+      ]
+    }
+  }
+}

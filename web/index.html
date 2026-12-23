@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e1418">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tierra en Llamas — Colombia: Selva, Ciudad y Conflicto</title>
+<style>
+:root { --fire:#ff7a20; --gold:#e0b52c; --ink:#0e1418; --panel:rgba(12,16,18,.86); --line:rgba(255,255,255,.12); --txt:#f1ece2; --dim:#a8a296; --green:#5fbf4a; --red:#e04a3a; --blue:#4a8ad0; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; height:100%; overflow:hidden; background:var(--ink); color:var(--txt); font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; user-select:none; -webkit-user-select:none; touch-action:none; }
+canvas#c { position:fixed; inset:0; width:100%; height:100%; display:block; }
+.screen { position:fixed; inset:0; display:none; z-index:10; }
+.screen.on { display:flex; }
+button { font:inherit; color:var(--txt); background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:10px; padding:12px 18px; cursor:pointer; transition:.15s; }
+button:hover, button:focus-visible { background:rgba(255,122,32,.18); border-color:var(--fire); outline:none; }
+button.primary { background:linear-gradient(180deg,#ff8a30,#d4561a); border-color:#ff9a50; color:#1a0d05; font-weight:700; }
+button.primary:hover { filter:brightness(1.1); }
+button:disabled { opacity:.35; pointer-events:none; }
+h1,h2,h3 { margin:0; }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; backdrop-filter: blur(6px); }
+.dim { color:var(--dim); }
+/* --------- título --------- */
+#title { flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(ellipse at 50% 120%, rgba(255,90,20,.35), transparent 60%), linear-gradient(180deg, rgba(14,20,24,.3), rgba(14,20,24,.85)); }
+#title .logo { font-size:clamp(40px, 9vw, 96px); font-weight:900; letter-spacing:.04em; text-transform:uppercase; line-height:.95; text-align:center;
+  background:linear-gradient(180deg,#ffe2a0 0%,#ff9a3a 45%,#c0300a 100%); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 4px 18px rgba(255,80,0,.45)); }
+#title .sub { margin:10px 0 28px; letter-spacing:.3em; text-transform:uppercase; font-size:clamp(11px, 2vw, 15px); color:#e8d8b8; text-align:center; }
+#title .menu { display:flex; flex-direction:column; gap:10px; width:min(340px, 86vw); }
+#title .menu button { font-size:17px; padding:14px; }
+#title .foot { position:absolute; bottom:12px; font-size:12px; color:var(--dim); text-align:center; padding:0 12px; }
+.embers { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.embers i { position:absolute; bottom:-10px; width:4px; height:4px; border-radius:50%; background:#ff9a3a; box-shadow:0 0 8px #ff6a10; animation: rise linear infinite; opacity:.8; }
+@keyframes rise { to { transform: translateY(-110vh) translateX(40px); opacity:0; } }
+/* --------- paneles genéricos --------- */
+.modal { align-items:center; justify-content:center; background:rgba(5,8,10,.72); }
+.modal .panel { width:min(760px, 94vw); max-height:92vh; overflow:auto; padding:22px; }
+.row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.chips button { padding:8px 12px; border-radius:20px; }
+.chips button.sel { border-color:var(--fire); background:rgba(255,122,32,.25); }
+.swatch { width:34px; height:34px; border-radius:50%; padding:0; border:2px solid transparent; }
+.swatch.sel { border-color:#fff; box-shadow:0 0 0 2px var(--fire); }
+label.f { display:block; margin:14px 0 6px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); }
+input[type=text] { font:inherit; width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:rgba(0,0,0,.35); color:var(--txt); user-select:text; -webkit-user-select:text; }
+input[type=range] { width:100%; accent-color: var(--fire); }
+.diffs { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }
+.diffs button { text-align:left; padding:10px 12px; }
+.diffs button b { display:block; }
+.diffs button small { color:var(--dim); font-size:12px; }
+.diffs button.sel { border-color:var(--fire); background:rgba(255,122,32,.2); }
+#creatorView { width:100%; height:240px; border-radius:12px; background:radial-gradient(circle at 50% 70%, #2a3a2a, #0e1418); }
+/* --------- mapa --------- */
+#mapui { pointer-events:none; flex-direction:column; }
+#mapui > * { pointer-events:auto; }
+#mapTop { display:flex; gap:10px; align-items:center; padding:10px 12px; background:linear-gradient(180deg, rgba(0,0,0,.75), transparent); flex-wrap:wrap; }
+#mapTop .t { font-weight:800; font-size:18px; letter-spacing:.06em; }
+#mapTop .sp { flex:1; }
+.meter { width:110px; height:8px; border-radius:4px; background:rgba(255,255,255,.12); overflow:hidden; }
+.meter i { display:block; height:100%; }
+.kv { font-size:12px; display:flex; flex-direction:column; gap:3px; }
+#deptCard { position:absolute; right:12px; bottom:12px; width:min(380px, calc(100vw - 24px)); padding:16px; display:none; }
+#deptCard.on { display:block; }
+#deptCard h3 { font-size:20px; }
+#deptCard .meta { font-size:13px; color:var(--dim); margin:4px 0 10px; }
+#deptCard .obj { font-size:14px; margin:8px 0; }
+#deptCard .stars { color:var(--gold); letter-spacing:2px; }
+#chapList { position:absolute; left:12px; bottom:12px; max-width:min(300px, 60vw); font-size:12px; padding:10px 12px; }
+#chapList div { display:flex; gap:8px; align-items:center; margin:3px 0; }
+#chapList span { width:12px; height:12px; border-radius:3px; display:inline-block; }
+/* --------- diálogo --------- */
+#dialog { align-items:flex-end; justify-content:center; background:linear-gradient(0deg, rgba(0,0,0,.85), rgba(0,0,0,.25) 55%, transparent); }
+#dialog .box { width:min(900px, 96vw); margin-bottom:max(14px, env(safe-area-inset-bottom)); padding:18px 20px; display:flex; gap:16px; align-items:flex-start; }
+#dialog img { width:84px; height:84px; border-radius:12px; border:2px solid var(--line); image-rendering:pixelated; flex:none; }
+#dialog .who { color:var(--fire); font-weight:800; letter-spacing:.05em; font-size:15px; margin-bottom:6px; text-transform:uppercase; }
+#dialog .txt { font-size:clamp(15px, 2.2vw, 19px); line-height:1.45; min-height:3em; }
+#dialog .opts { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+#dialog .opts button { text-align:left; font-size:15px; }
+#dialog .opts button small { display:block; color:var(--dim); font-size:12px; margin-top:3px; }
+#dialog .next { margin-top:10px; float:right; }
+#dialog .timer { height:4px; background:var(--fire); border-radius:2px; margin-top:10px; transition: width .1s linear; }
+#dialog .hdr { position:absolute; top:16px; left:0; right:0; text-align:center; text-shadow:0 2px 8px #000; }
+#dialog .hdr h2 { font-size:clamp(22px, 4vw, 38px); }
+#dialog .hdr .dim { letter-spacing:.2em; text-transform:uppercase; font-size:12px; }
+/* --------- HUD --------- */
+#hud { pointer-events:none; display:none; }
+#hud.on { display:block; }
+#cross { position:fixed; left:50%; top:50%; width:22px; height:22px; margin:-11px 0 0 -11px; }
+#cross:before, #cross:after { content:''; position:absolute; background:rgba(255,255,255,.9); box-shadow:0 0 2px #000; }
+#cross:before { left:10px; top:0; width:2px; height:22px; } #cross:after { top:10px; left:0; height:2px; width:22px; }
+#cross i { position:absolute; left:9px; top:9px; width:4px; height:4px; background:#fff; border-radius:50%; }
+#hit { position:fixed; left:50%; top:50%; width:30px; height:30px; margin:-15px; opacity:0; transition:opacity .15s; }
+#hit:before, #hit:after { content:''; position:absolute; left:14px; top:0; width:2px; height:30px; background:#fff; transform:rotate(45deg); }
+#hit:after { transform:rotate(-45deg); }
+#hit.head:before, #hit.head:after { background:#ff4a3a; }
+#hpbox { position:fixed; left:14px; bottom:14px; width:min(260px, 46vw); padding:10px 12px; }
+.bar { height:10px; border-radius:5px; background:rgba(255,255,255,.12); overflow:hidden; margin-top:4px; }
+.bar i { display:block; height:100%; transition:width .15s; }
+#hpbar i { background:linear-gradient(90deg,#c0301a,#e86a2a); }
+#stbar { height:4px; } #stbar i { background:#d8d0b0; }
+#items { font-size:13px; margin-top:6px; display:flex; gap:12px; }
+#wbox { position:fixed; right:14px; bottom:14px; padding:10px 14px; text-align:right; min-width:150px; }
+#wname { font-weight:800; letter-spacing:.05em; }
+#wammo { font-size:28px; font-weight:800; font-variant-numeric: tabular-nums; }
+#wammo small { font-size:15px; color:var(--dim); }
+#reloadTxt { color:var(--gold); font-size:12px; height:14px; }
+#objbox { position:fixed; left:14px; top:14px; max-width:min(420px, 60vw); padding:10px 14px; font-size:14px; }
+#objbox .lbl { color:var(--gold); font-size:11px; letter-spacing:.15em; text-transform:uppercase; }
+#objprog { color:var(--fire); font-weight:800; }
+#mini { position:fixed; right:14px; top:14px; width:140px; height:140px; border-radius:50%; border:2px solid var(--line); background:rgba(0,0,0,.45); }
+#bossbar { position:fixed; left:50%; top:16px; transform:translateX(-50%); width:min(440px, 50vw); text-align:center; font-size:13px; display:none; }
+#bossbar .bar i { background:#c0301a; }
+#toast { position:fixed; left:50%; top:22%; transform:translateX(-50%); text-align:center; font-size:clamp(14px, 2.4vw, 18px); text-shadow:0 2px 6px #000; pointer-events:none; z-index:30; max-width:90vw; transition:opacity .3s; }
+#ktoast { position:fixed; left:50%; top:30%; transform:translateX(-50%); padding:8px 14px; border-radius:10px; font-size:14px; opacity:0; transition:opacity .4s; z-index:30; pointer-events:none; text-align:center; }
+#prompt { position:fixed; left:50%; top:62%; transform:translateX(-50%); padding:8px 14px; font-size:15px; display:none; text-align:center; }
+#prompt .bar { width:180px; margin:6px auto 0; } #prompt .bar i { background:var(--gold); }
+#marker { position:fixed; width:26px; height:26px; margin:-13px; pointer-events:none; display:none; text-align:center; }
+#marker b { display:block; width:16px; height:16px; margin:0 auto; background:var(--gold); transform:rotate(45deg); box-shadow:0 0 8px rgba(0,0,0,.8); }
+#marker span { display:block; font-size:12px; margin-top:4px; text-shadow:0 1px 3px #000; white-space:nowrap; }
+#dmg { position:fixed; inset:0; pointer-events:none; box-shadow: inset 0 0 120px 40px rgba(200,0,0,.0); transition: box-shadow .25s; }
+#dmgdir { position:fixed; left:50%; top:50%; width:180px; height:180px; margin:-90px; border-radius:50%; border-top:6px solid rgba(255,40,20,.8); opacity:0; transition:opacity .5s; pointer-events:none; }
+#scope { position:fixed; inset:0; display:none; pointer-events:none; background: radial-gradient(circle at 50% 50%, transparent 0, transparent 34vmin, rgba(0,0,0,.96) 34.4vmin); }
+#scope:before, #scope:after { content:''; position:absolute; background:rgba(0,0,0,.85); }
+#scope:before { left:50%; top:16vh; bottom:16vh; width:1px; } #scope:after { top:50%; left:20vw; right:20vw; height:1px; }
+#objList { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); padding:18px; width:min(520px, 90vw); display:none; font-size:14px; pointer-events:auto; }
+/* --------- táctil --------- */
+#touch { position:fixed; inset:0; display:none; z-index:5; pointer-events:none; }
+#touch > * { pointer-events:auto; }
+#lookZone { position:absolute; right:0; top:0; width:58%; height:100%; }
+#joy { position:absolute; left:max(18px, env(safe-area-inset-left)); bottom:110px; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,.07); border:2px solid rgba(255,255,255,.2); }
+#joyKnob { position:absolute; left:45px; top:45px; width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,.35); }
+.tb { position:absolute; width:58px; height:58px; border-radius:50%; background:rgba(0,0,0,.4); border:2px solid rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center; font-size:22px; color:#fff; }
+.tb.on { background:rgba(255,122,32,.45); }
+.tb small { position:absolute; bottom:-15px; font-size:9px; letter-spacing:.05em; color:#ddd; text-shadow:0 1px 2px #000; white-space:nowrap; }
+.tb.big { width:84px; height:84px; font-size:32px; background:rgba(200,40,20,.45); }
+
+/* --------- disposición para celular (táctil) --------- */
+.tb { width:52px; height:52px; font-size:20px; }
+.tb.big { width:80px; height:80px; font-size:30px; }
+#joy { left:calc(18px + env(safe-area-inset-left)); bottom:18px; width:124px; height:124px; }
+#joyKnob { left:37px; top:37px; }
+body.touch #objbox { top:8px; left:calc(8px + env(safe-area-inset-left)); max-width:36vw; padding:6px 10px; font-size:12px; }
+body.touch #objbox .lbl { font-size:9px; }
+body.touch #hpbox { top:auto; bottom:auto; top:64px; left:calc(8px + env(safe-area-inset-left)); width:190px; padding:6px 10px; font-size:12px; }
+body.touch #hpbox .row { font-size:11px !important; }
+body.touch #items { font-size:11px; margin-top:3px; }
+body.touch #mini { top:8px; right:calc(8px + env(safe-area-inset-right)); width:92px; height:92px; }
+body.touch #wbox { top:8px; bottom:auto; right:calc(108px + env(safe-area-inset-right)); min-width:0; padding:5px 10px; }
+body.touch #wname { font-size:11px; } body.touch #wammo { font-size:18px; } body.touch #wammo small { font-size:11px; }
+body.touch #toast { top:26%; font-size:14px; }
+body.touch #prompt { top:auto; bottom:44%; font-size:13px; }
+body.touch #bossbar { top:58px; width:40vw; }
+body.touch #marker span { font-size:10px; }
+/* --------- resultados / final / códice --------- */
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; margin:14px 0; }
+.stats div { background:rgba(255,255,255,.05); border-radius:10px; padding:10px; }
+.stats b { display:block; font-size:20px; }
+.stats small { color:var(--dim); font-size:12px; }
+.bigstars { font-size:40px; color:var(--gold); letter-spacing:6px; text-align:center; }
+#ending { flex-direction:column; align-items:center; justify-content:center; background:#000; padding:24px; text-align:center; }
+#ending h1 { font-size:clamp(30px, 6vw, 60px); margin:8px 0; }
+#ending p { max-width:720px; font-size:clamp(15px, 2.2vw, 19px); line-height:1.6; opacity:0; transition:opacity 1.2s; }
+#ending p.on { opacity:1; }
+.tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+.tabs button.sel { border-color:var(--fire); background:rgba(255,122,32,.2); }
+.cgrid { display:grid; grid-template-columns: 1fr 1.2fr; gap:14px; }
+@media (max-width:640px) { .cgrid { grid-template-columns:1fr; } #objbox { max-width:58vw; font-size:12px; } #mini { width:100px; height:100px; } #hpbox { bottom:auto; top:auto; } }
+#codexView { width:100%; height:300px; border-radius:12px; background:radial-gradient(circle at 50% 70%, #2a2a22, #0e1418); }
+.clist { display:flex; flex-direction:column; gap:6px; max-height:300px; overflow:auto; }
+.clist button { text-align:left; padding:8px 10px; }
+.clist button.sel { border-color:var(--fire); }
+.statbar { display:grid; grid-template-columns: 90px 1fr; gap:6px; align-items:center; font-size:12px; margin:3px 0; }
+#loading { align-items:center; justify-content:center; flex-direction:column; background:#0e1418; font-size:18px; letter-spacing:.2em; text-transform:uppercase; z-index:40; }
+.keys { display:grid; grid-template-columns: max-content 1fr; gap:6px 14px; font-size:14px; }
+.keys kbd { background:#222; border:1px solid #444; border-bottom-width:3px; border-radius:6px; padding:2px 7px; font-family:inherit; font-size:12px; }
+.journal li { margin:6px 0; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- PANTALLA DE TÍTULO -->
+<div id="title" class="screen on">
+  <div class="embers" id="embers"></div>
+  <div class="logo">Tierra<br>en Llamas</div>
+  <div class="sub">Colombia · Selva, Ciudad y Conflicto</div>
+  <div class="menu">
+    <button class="primary" id="btnContinue">Continuar campaña</button>
+    <button id="btnNew">Nueva partida</button>
+    <button id="btnCodex">Códice: personajes, armas, facciones</button>
+    <button id="btnControls">Controles</button>
+    <button id="btnSettings">Ajustes</button>
+  </div>
+  <div class="foot">Obra de ficción. Las facciones y personajes son inventados. Dedicado a las víctimas del conflicto armado colombiano.</div>
+</div>
+
+<!-- CREACIÓN DE PERSONAJE -->
+<div id="creator" class="screen modal">
+  <div class="panel">
+    <h2>Tu personaje</h2>
+    <p class="dim" style="margin:6px 0 0">Un joven campesino del Caquetá. La guerra le quitó todo menos un nombre de guerra.</p>
+    <div class="cgrid" style="margin-top:12px">
+      <div><canvas id="creatorView"></canvas></div>
+      <div>
+        <label class="f">Nombre de guerra</label><input type="text" id="cName" maxlength="18" value="Ceniza">
+        <label class="f">Tono de piel</label><div class="row" id="cSkin"></div>
+        <label class="f">Ropa</label><div class="row" id="cTop"></div>
+        <label class="f">Cabeza</label><div class="row chips" id="cHat"></div>
+      </div>
+    </div>
+    <label class="f">Dificultad</label>
+    <div class="diffs" id="cDiff"></div>
+    <div class="row" style="justify-content:flex-end; margin-top:16px">
+      <button id="cBack">Volver</button><button class="primary" id="cGo">Comenzar la historia</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAPA DE CAMPAÑA -->
+<div id="mapui" class="screen">
+  <div id="mapTop">
+    <button id="mBack">☰ Menú</button>
+    <div class="t">Mapa de Colombia</div>
+    <div class="sp"></div>
+    <div class="kv"><span>Honor <b id="kHonor"></b></span><div class="meter"><i id="mHonor" style="background:#4a8ad0"></i></div></div>
+    <div class="kv"><span>Humanidad <b id="kHum"></b></span><div class="meter"><i id="mHum" style="background:#5fbf4a"></i></div></div>
+    <button id="mFactions">Facciones y diario</button>
+  </div>
+  <div id="chapList" class="panel"></div>
+  <div id="deptCard" class="panel">
+    <div class="dim" id="dcChap" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase"></div>
+    <h3 id="dcTitle"></h3>
+    <div class="meta" id="dcMeta"></div>
+    <div class="obj" id="dcObj"></div>
+    <div id="dcInfo" class="dim" style="font-size:13px"></div>
+    <div class="row" style="margin-top:12px; justify-content:space-between">
+      <span class="stars" id="dcStars"></span>
+      <div class="row"><button id="dcClose">Cerrar</button><button class="primary" id="dcPlay">Jugar</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- DIÁLOGO -->
+<div id="dialog" class="screen">
+  <div class="hdr"><div class="dim" id="dlgDept"></div><h2 id="dlgTitle"></h2></div>
+  <div class="box panel">
+    <img id="dlgImg" alt="">
+    <div style="flex:1">
+      <div class="who" id="dlgWho"></div>
+      <div class="txt" id="dlgTxt"></div>
+      <div class="opts" id="dlgOpts"></div>
+      <div class="timer" id="dlgTimer"></div>
+      <button class="next primary" id="dlgNext">Continuar ▸</button>
+    </div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div id="dmg"></div><div id="dmgdir"></div><div id="scope"></div>
+  <div id="cross"><i></i></div><div id="hit"></div>
+  <div id="objbox" class="panel"><div class="lbl">Objetivo</div><div><span id="objtxt"></span> <span id="objprog"></span></div></div>
+  <canvas id="mini" width="140" height="140"></canvas>
+  <div id="bossbar"><div id="bossname"></div><div class="bar"><i id="bossfill"></i></div></div>
+  <div id="hpbox" class="panel"><div class="row" style="justify-content:space-between;font-size:13px"><span>Salud</span><b id="hpnum"></b></div><div class="bar" id="hpbar"><i></i></div><div class="bar" id="stbar"><i></i></div><div id="items"><span>🩹 <b id="nmed"></b></span><span>💣 <b id="ngren"></b></span><span id="stance"></span></div></div>
+  <div id="wbox" class="panel"><div id="wname"></div><div id="wammo"></div><div id="reloadTxt"></div></div>
+  <div id="prompt" class="panel"><div id="promptTxt"></div><div class="bar"><i id="promptBar"></i></div></div>
+  <div id="marker"><b></b><span></span></div>
+  <div id="objList" class="panel"></div>
+</div>
+<div id="toast"></div>
+<div id="ktoast" class="panel"></div>
+
+<!-- CONTROLES TÁCTILES -->
+<div id="touch">
+  <div id="lookZone"></div>
+  <div id="joy"><div id="joyKnob"></div></div>
+  <div class="tb big" data-btn="fire" style="right:calc(16px + env(safe-area-inset-right));bottom:64px">🔥</div>
+  <div class="tb" data-btn="next" style="right:calc(26px + env(safe-area-inset-right));bottom:162px">⇄<small>ARMA</small></div>
+  <div class="tb" data-btn="aim" style="right:calc(112px + env(safe-area-inset-right));bottom:162px">🎯<small>MIRA</small></div>
+  <div class="tb" data-btn="melee" style="right:calc(184px + env(safe-area-inset-right));bottom:162px">🔪<small>MACHETE</small></div>
+  <div class="tb" data-btn="reload" style="right:calc(112px + env(safe-area-inset-right));bottom:88px">⟳<small>RECARGAR</small></div>
+  <div class="tb" data-btn="interact" style="right:calc(184px + env(safe-area-inset-right));bottom:88px">✋<small>USAR</small></div>
+  <div class="tb" data-btn="jump" style="right:calc(26px + env(safe-area-inset-right));bottom:12px">⤒<small>SALTAR</small></div>
+  <div class="tb" data-btn="crouch" style="right:calc(112px + env(safe-area-inset-right));bottom:16px">⤓<small>AGACHAR</small></div>
+  <div class="tb" data-btn="grenade" style="right:calc(184px + env(safe-area-inset-right));bottom:16px">💣<small>GRANADA</small></div>
+  <div class="tb" data-btn="medkit" style="left:calc(150px + env(safe-area-inset-left));bottom:16px">🩹<small>BOTIQUÍN</small></div>
+  <div class="tb" data-btn="pause" style="left:50%;top:8px;margin-left:-50px;width:42px;height:42px;font-size:15px">❚❚</div>
+  <div class="tb" data-btn="map" style="left:50%;top:8px;margin-left:8px;width:42px;height:42px;font-size:15px">📋</div>
+</div>
+
+<!-- PAUSA -->
+<div id="pause" class="screen modal"><div class="panel" style="width:min(380px,90vw)">
+  <h2>Pausa</h2><p class="dim" id="pauseInfo"></p>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+    <button class="primary" id="pResume">Continuar</button><button id="pRestart">Reiniciar misión</button><button id="pControls">Controles</button><button id="pSettings">Ajustes</button><button id="pQuit">Abandonar al mapa</button>
+  </div></div></div>
+
+<!-- RESULTADOS -->
+<div id="results" class="screen modal"><div class="panel" id="resPanel"></div></div>
+
+<!-- CÓDICE -->
+<div id="codex" class="screen modal"><div class="panel" style="width:min(940px,96vw)">
+  <div class="row" style="justify-content:space-between"><h2>Códice</h2><button id="cxClose">Cerrar</button></div>
+  <div class="tabs" id="cxTabs" style="margin-top:10px"></div>
+  <div class="cgrid"><div><canvas id="codexView"></canvas></div><div id="cxBody"></div></div>
+</div></div>
+
+<!-- AJUSTES / CONTROLES -->
+<div id="settings" class="screen modal"><div class="panel" style="width:min(480px,92vw)">
+  <h2>Ajustes</h2>
+  <label class="f">Sensibilidad de cámara <span id="sSensV"></span></label><input type="range" id="sSens" min="0.3" max="2.5" step="0.1">
+  <label class="f">Volumen efectos</label><input type="range" id="sVol" min="0" max="1" step="0.05">
+  <label class="f">Volumen música</label><input type="range" id="sMusic" min="0" max="1" step="0.05">
+  <label class="f">Calidad gráfica</label><div class="row chips" id="sQual"><button data-q="0">Baja (celular)</button><button data-q="1">Alta (sombras)</button></div>
+  <label class="f">Eje vertical</label><div class="row chips" id="sInv"><button data-i="0">Normal</button><button data-i="1">Invertido</button></div>
+  <label class="f">Dificultad</label><div class="diffs" id="sDiff"></div>
+  <div class="row" style="justify-content:space-between;margin-top:18px"><button id="sReset" style="border-color:#7a2a2a">Borrar progreso</button><button class="primary" id="sClose">Listo</button></div>
+</div></div>
+<div id="controls" class="screen modal"><div class="panel" style="width:min(640px,94vw)">
+  <h2>Controles</h2>
+  <div class="cgrid" style="margin-top:12px">
+    <div><h3 style="font-size:15px;color:var(--gold);margin-bottom:8px">Teclado y ratón</h3><div class="keys">
+      <kbd>W A S D</kbd><span>Moverse</span><kbd>Ratón</kbd><span>Mirar / apuntar</span><kbd>Clic izq.</kbd><span>Disparar</span><kbd>Clic der.</kbd><span>Mira (zoom / francotirador)</span>
+      <kbd>Shift</kbd><span>Correr</span><kbd>C</kbd><span>Agacharse (sigilo)</span><kbd>Espacio</kbd><span>Saltar</span><kbd>R</kbd><span>Recargar</span>
+      <kbd>E</kbd><span>USAR: liberar, recoger, perdonar, cargas (mantener)</span><kbd>F</kbd><span>Machetazo rápido</span><kbd>G</kbd><span>Lanzar granada</span><kbd>H</kbd><span>Botiquín</span>
+      <kbd>1–0 · Q · Rueda</kbd><span>Cambiar arma</span><kbd>V</kbd><span>Cambiar de hombro</span><kbd>Tab / M</kbd><span>Objetivos</span><kbd>Esc / P</kbd><span>Pausa</span></div></div>
+    <div><h3 style="font-size:15px;color:var(--gold);margin-bottom:8px">Táctil (Android)</h3><div class="keys">
+      <span>Joystick izq.</span><span>Moverse (empújalo al borde para correr)</span><span>Arrastrar derecha</span><span>Mirar</span><span>🔥</span><span>Disparar (puedes arrastrarlo para apuntar)</span><span>🎯</span><span>Activar mira</span>
+      <span>⟳ ⤒ ⤓</span><span>Recargar · Saltar · Agacharse</span><span>✋</span><span>Usar (mantener para cargas)</span><span>💣 🔪 🩹</span><span>Granada · Machete · Botiquín</span><span>⇄</span><span>Siguiente arma</span><span>❚❚ 📋</span><span>Pausa · Objetivos</span></div>
+      <p class="dim" style="font-size:13px">Consejo: gira el celular en horizontal. La asistencia de apuntado está activa en pantallas táctiles.</p></div>
+  </div>
+  <h3 style="font-size:15px;color:var(--gold);margin:14px 0 6px">Cómo se juega</h3>
+  <p class="dim" style="font-size:13px;line-height:1.5;margin:0">Cada departamento es una misión. Los enemigos patrullan; si te ven aparece <b style="color:#ffd23a">?</b> (sospecha) y luego <b style="color:#ff3a3a">!</b> (alerta). Agáchate para no ser visto. Algunos enemigos se rinden: puedes perdonarlos (más Humanidad) o no. Herir civiles baja tu Humanidad. Tus decisiones en los diálogos cambian tu Honor, tu Humanidad y tu relación con las facciones. Al final, en Bogotá, eso decide cuál de los 5 finales vives.</p>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="primary" id="ctClose">Entendido</button></div>
+</div></div>
+
+<!-- FINAL -->
+<div id="ending" class="screen"></div>
+<div id="loading" class="screen"><div>Cargando territorio…</div><div class="dim" id="loadTip" style="font-size:13px;letter-spacing:0;text-transform:none;margin-top:12px;max-width:80vw;text-align:center"></div></div>
+
+<script type="module" src="./game.js"></script>
+</body>
+</html>
