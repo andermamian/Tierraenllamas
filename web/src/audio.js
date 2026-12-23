@@ -237,10 +237,18 @@ export function stopMusic() { if (musicTimer) clearInterval(musicTimer); musicTi
 let VIDX = null, vidxP = null; const bufCache = new Map(); let curVoice = null;
 export const VOICE_BASE = 'assets/voz/';
 export function loadVoiceIndex() { if (!vidxP) vidxP = fetch(VOICE_BASE + 'index.json').then(r => r.ok ? r.json() : {}).then(j => (VIDX = j)).catch(() => (VIDX = {})); return vidxP; }
-async function getBuf(file) {
-  if (bufCache.has(file)) return bufCache.get(file);
-  const p = fetch(VOICE_BASE + file).then(r => { if (!r.ok) throw new Error('voz'); return r.arrayBuffer(); }).then(a => ctx.decodeAudioData(a));
-  bufCache.set(file, p); if (bufCache.size > 80) bufCache.delete(bufCache.keys().next().value);
+// Las voces vienen en paquetes (.bin): uint32 tamaño de cabecera + JSON {nombre:[offset,largo]} + mp3 concatenados
+const packs = new Map();
+function getPack(b) {
+  if (!packs.has(b)) packs.set(b, fetch(VOICE_BASE + b + '.bin').then(r => { if (!r.ok) throw new Error('voz'); return r.arrayBuffer(); }).then(ab => {
+    const n = new DataView(ab).getUint32(0, true); const head = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, n))); return { ab, head, base: 4 + n };
+  }).catch(e => { packs.delete(b); throw e; }));
+  return packs.get(b);
+}
+async function getBuf(name, b) {
+  if (bufCache.has(name)) return bufCache.get(name);
+  const p = getPack(b).then(P => { const e = P.head[name]; if (!e) throw new Error('voz'); return ctx.decodeAudioData(P.ab.slice(P.base + e[0], P.base + e[0] + e[1])); });
+  bufCache.set(name, p); p.catch(() => bufCache.delete(name)); if (bufCache.size > 80) bufCache.delete(bufCache.keys().next().value);
   return p;
 }
 // Efectos de voz: radio (banda estrecha y saturada), megáfono, televisión
@@ -259,14 +267,14 @@ export async function playLine(spk, text) {
   if (!VIDX) await loadVoiceIndex();
   const k = voiceKey(spk, text), e = VIDX && VIDX[k]; if (!e) return false;
   try {
-    const buf = await getBuf(k + '.mp3');
+    const buf = await getBuf(k, e.b);
     if (e.fx === 'radio') sfxRadio();
     const s = ctx.createBufferSource(); s.buffer = buf; s.connect(voiceChain(e.fx, voiceBus)); s.start(ctx.currentTime + (e.fx === 'radio' ? 0.12 : 0)); curVoice = s;
     return new Promise(res => { s.onended = () => { if (curVoice === s) curVoice = null; res(true); }; });
   } catch (err) { return false; }
 }
 // Precarga las voces de una lista de líneas [hablante, texto] (para que suenen sin demora)
-export function preloadLines(lines) { if (!ctx) return; loadVoiceIndex().then(() => { for (const [s, t] of lines) { const k = voiceKey(s, t); if (VIDX && VIDX[k]) getBuf(k + '.mp3').catch(() => {}); } }); }
+export function preloadLines(lines) { if (!ctx) return; loadVoiceIndex().then(() => { for (const [s, t] of lines) { const k = voiceKey(s, t); if (VIDX && VIDX[k]) getBuf(k, VIDX[k].b).catch(() => {}); } }); }
 // Grito de combate posicional: grupo de voces (ejercito, guerrilla, paramilitar, sicario, policia, civil, jugador_g/s), categoría
 const barkT = {};
 export async function playBark(group, cat, pos = null, who = 0) {
@@ -278,7 +286,7 @@ export async function playBark(group, cat, pos = null, who = 0) {
   const k = voiceKey('BARK_' + group, t), e = VIDX && VIDX[k]; if (!e) return;
   const v = (who >>> 0) % e.n;
   try {
-    const buf = await getBuf(`${k}_${v}.mp3`);
+    const buf = await getBuf(`${k}_${v}`, e.b);
     const sp = spatial(pos, voiceBus, 70); if (sp.att < 0.02) return;
     const g = ctx.createGain(); g.gain.value = 1.3 * sp.att; g.connect(sp.node);
     const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = rnd(0.97, 1.05); s.connect(g); s.start();

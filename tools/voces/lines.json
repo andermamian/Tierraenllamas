@@ -1,0 +1,4440 @@
+[
+ {
+  "key": "wnczkv",
+  "spk": "Comandante Araña",
+  "text": "Al fin despertaste, hermano. Tres días con fiebre... pensamos que la selva te iba a tragar.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1epbtl6",
+  "spk": "Comandante Araña",
+  "text": "Aquí no hay hospital ni mamá que te cuide. Aquí sobrevives o te pudres. Así de simple.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "za9n83",
+  "spk": "Marcos",
+  "text": "¡Comandante! ¡Paracos en la orilla! ¡Vienen hacia el campamento!",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "oea4t",
+  "spk": "Marcos",
+  "text": "¡Eso, Ceniza! Pensé que te habías olvidado de disparar.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "a65wyi",
+  "spk": "Comandante Araña",
+  "text": "No está mal para un muerto. Mañana salimos río abajo, hacia el Caquetá. Dicen que allá alguien pregunta por ti.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1xjntu2",
+  "spk": "Comandante Araña",
+  "text": "Te necesito operativo. ¿Estás listo?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "ue6dvo",
+  "spk": "JUGADOR_G",
+  "text": "Estoy listo, Comandante. Cuente conmigo.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "vir7kg",
+  "spk": "JUGADOR_G",
+  "text": "¿Qué pasó mientras estuve inconsciente?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "5x5ymo",
+  "spk": "JUGADOR_G",
+  "text": "No sé si esto es lo que quiero...",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1wh8crq",
+  "spk": "Narrador",
+  "text": "La finca de tu familia. O lo que queda de ella. Las vigas negras todavía huelen a humo.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "3hu5cd",
+  "spk": "Ceniza",
+  "text": "(interno) Aquí jugaba con Lucía... aquí nos escondíamos de los aguaceros.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "hsqrw4",
+  "spk": "Marcos",
+  "text": "Hay Halcones vigilando las ruinas. ¿Por qué cuidarían una casa quemada?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1evz2sz",
+  "spk": "Narrador",
+  "text": "Entre los papeles quemados aparece una foto: Lucía, viva, subida a un camión de Los Halcones. Al reverso, una firma: “B. Salcedo”.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "8fqg61",
+  "spk": "Ceniza",
+  "text": "Está viva. Lucía está viva.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "tjnata",
+  "spk": "Marcos",
+  "text": "Un campesino dice que vio todo esa noche. Está muerto del miedo.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "11qndju",
+  "spk": "JUGADOR_G",
+  "text": "Háblale con calma. Nadie le va a hacer daño.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "py3e4o",
+  "spk": "JUGADOR_G",
+  "text": "Que hable ya o que se atenga.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "rssykf",
+  "spk": "Comandante Araña",
+  "text": "Un convoy de la Fuerza Nacional sube por la trocha. Traen pertrechos y un oficial de inteligencia.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "18s436b",
+  "spk": "Comandante Araña",
+  "text": "Los emboscamos en la curva del caño. Nadie dispara antes de mi orden.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "2i03vl",
+  "spk": "Marcos",
+  "text": "Hermano... yo nunca he disparado contra soldados. ¿Tú sí?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "19brga8",
+  "spk": "Narrador",
+  "text": "Entre los documentos del convoy hay una lista: nombres de campesinos señalados como “colaboradores”. La firma un tal Coronel Vargas.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1woybrx",
+  "spk": "Comandante Araña",
+  "text": "Vargas... ese perro sigue vivo. Guarda esa lista, Ceniza.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "t5c81r",
+  "spk": "Comandante Araña",
+  "text": "Cuando caigan, ¿qué hacemos con los heridos?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "txenzt",
+  "spk": "JUGADOR_G",
+  "text": "Los heridos se respetan. Se les deja agua y se les deja ir.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "168krf3",
+  "spk": "JUGADOR_G",
+  "text": "Usted da las órdenes, Comandante.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "qnp83s",
+  "spk": "JUGADOR_G",
+  "text": "Ni uno debe quedar para contarlo.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "86tpaz",
+  "spk": "Taita Uriel",
+  "text": "Los del Norte se llevaron a tres de nuestros jóvenes para cargar su mercancía por el río.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "nmzm4v",
+  "spk": "Taita Uriel",
+  "text": "La selva no tiene bando, muchacho. Pero tú sí. Escoge bien.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "eh5pif",
+  "spk": "Ceniza",
+  "text": "Los traeré de vuelta, Taita.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "6uaqya",
+  "spk": "Taita Uriel",
+  "text": "Los muchachos están en casa. La selva te lo va a recordar.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "uag3fu",
+  "spk": "Taita Uriel",
+  "text": "Uno de ellos vio a una muchacha de Caquetá en una lancha gris. Iba hacia el norte... hacia el Vaupés.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "13p7tb9",
+  "spk": "Taita Uriel",
+  "text": "Te ofrezco medicina de la selva para el camino. ¿La aceptas?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1e1v18j",
+  "spk": "JUGADOR_G",
+  "text": "La acepto con respeto, Taita.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "mphpjg",
+  "spk": "JUGADOR_G",
+  "text": "No necesito rezos, necesito balas.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1vzgbv3",
+  "spk": "Narrador",
+  "text": "La aldea no ha respondido por radio en tres días. Ni un perro ladra.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "zt6l6z",
+  "spk": "Narrador",
+  "text": "Un anciano sale de entre las malocas con las manos arriba: “¡No dispare! Somos gente de paz.”",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "buzglh",
+  "spk": "Narrador",
+  "text": "“Vinieron los hombres de gris. Se llevaron a los jóvenes. Dijeron que volverían a quemar todo si hablábamos con la guerrilla.”",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1a7tnz",
+  "spk": "Narrador",
+  "text": "Los rehenes vuelven a sus malocas. Uno de los Halcones capturados habla antes de huir:",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "hh2cp1",
+  "spk": "Narrador",
+  "text": "“La muchacha de Caquetá... Salcedo la mandó al Guainía, a las dragas de oro. Allá trabajan para El Patrón.”",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "k3ahzx",
+  "spk": "Narrador",
+  "text": "El anciano tiembla. Sabe dónde están los Halcones.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1a0ozyy",
+  "spk": "JUGADOR_G",
+  "text": "No le vamos a hacer daño, abuelo. Ayúdenos a ayudarlos.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1wf183w",
+  "spk": "JUGADOR_G",
+  "text": "Necesito saber dónde están. Ahora.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "fqno31",
+  "spk": "JUGADOR_G",
+  "text": "¿Y cómo sé que ustedes no son informantes?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1qlb6yl",
+  "spk": "Comandante Araña",
+  "text": "Las dragas de oro del Cartel envenenan el río con mercurio. Quiero esas tres máquinas hundidas.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "ugamm9",
+  "spk": "Marcos",
+  "text": "Dicen que esos cerros tienen espíritus. Yo no les tengo miedo... casi.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "yox4j0",
+  "spk": "Comandante Araña",
+  "text": "Pon las cargas y sal de ahí. Sin heroísmos.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "14bqj1f",
+  "spk": "Narrador",
+  "text": "Las dragas arden bajo los cerros. En la cabina de una aparece un registro: “Carga especial — Lucía R. — trasladada a Nariño”.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "12tvhbq",
+  "spk": "Comandante Araña",
+  "text": "Se acabó la selva para ti, Ceniza. Te vas al sur, con la ONG. Y no me preguntes por qué.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1iot3xn",
+  "spk": "Marcos",
+  "text": "Hay mineros obligados a trabajar en las dragas. ¿Los sacamos primero?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "17t9u3r",
+  "spk": "JUGADOR_G",
+  "text": "Primero la gente. Después las máquinas.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "2hvnzi",
+  "spk": "JUGADOR_G",
+  "text": "No hay tiempo. Que corran cuando suene.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1e44y5x",
+  "spk": "Dra. Inés",
+  "text": "Soy Inés Caicedo, médica. Araña dice que eres de fiar. Yo no estoy tan segura.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1tpipz3",
+  "spk": "Dra. Inés",
+  "text": "El Cartel y Los Halcones se pelean esta frontera. Mi brigada quedó atrapada al otro lado del volcán.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "kuztnq",
+  "spk": "Dra. Inés",
+  "text": "Llega a la camioneta de la ONG. Si los dos bandos se matan entre ellos, mejor para nosotros.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "feszzj",
+  "spk": "Dra. Inés",
+  "text": "Llegamos. Gracias... Ceniza. Vi un nombre en los registros de mis pacientes: Lucía Ríos. Pasó por mi clínica en Popayán hace un mes.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "yeqnwf",
+  "spk": "Dra. Inés",
+  "text": "¿Por qué un guerrillero ayuda a una ONG?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "ovxfjp",
+  "spk": "JUGADOR_G",
+  "text": "Porque busco a mi hermana. Y porque usted cura a todos.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "12idoy0",
+  "spk": "JUGADOR_G",
+  "text": "Porque me lo ordenaron.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "b3yhla",
+  "spk": "Dra. Inés",
+  "text": "Los Halcones vienen por la clínica. Saben que guardamos las historias clínicas de las víctimas.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "sre6jx",
+  "spk": "Dra. Inés",
+  "text": "Ahí están las pruebas de lo que hicieron. Si las queman, nadie nos creerá nunca.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "o60uq5",
+  "spk": "Narrador",
+  "text": "A lo lejos, camionetas grises suben por la calle empedrada.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1hovnyq",
+  "spk": "Dra. Inés",
+  "text": "Las historias siguen a salvo. Y encontré la de Lucía: la trataron por una herida leve y la llevaron a Cali. Un tal Don Aurelio pagó la cuenta.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "r3fqwv",
+  "spk": "Ceniza",
+  "text": "El Patrón. ¿Qué quiere El Patrón con mi hermana?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "16ztvwr",
+  "spk": "Dra. Inés",
+  "text": "Mis enfermeros quieren ayudar a pelear. ¿Les das armas?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "4rjp4b",
+  "spk": "JUGADOR_G",
+  "text": "Sí. Que defiendan lo suyo.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "yl6h03",
+  "spk": "JUGADOR_G",
+  "text": "No. Ustedes curan, nosotros peleamos.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "iebaog",
+  "spk": "Narrador",
+  "text": "Cali de noche: salsa en cada esquina y bodegas del Cartel junto al río.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "bjgtu9",
+  "spk": "Dra. Inés",
+  "text": "Los contadores de El Patrón guardan memorias USB en tres bodegas. Ahí está el rastro del dinero.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "z3ft6a",
+  "spk": "Dra. Inés",
+  "text": "Hay rumba cerca. Cuidado con los civiles.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1d481l6",
+  "spk": "Narrador",
+  "text": "Las memorias muestran transferencias entre El Patrón, Los Halcones y una cuenta en Bogotá: “E. Vélez”.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1hqnepd",
+  "spk": "Dra. Inés",
+  "text": "Vélez... el senador que da discursos de paz en la televisión. Dios mío.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "16ktgcg",
+  "spk": "Narrador",
+  "text": "Un sicario joven te reconoce y baja el arma: “Yo no quiero morir por esto, parce.”",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "xl9mud",
+  "spk": "JUGADOR_G",
+  "text": "Vete. Y no vuelvas a esta vida.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "16fzd50",
+  "spk": "JUGADOR_G",
+  "text": "Dime dónde están las USB y vivirás.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "ow933g",
+  "spk": "JUGADOR_G",
+  "text": "Trabajas para El Patrón. Eso basta.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "vni1r6",
+  "spk": "Profe Yolanda",
+  "text": "Soy la profe Yolanda. Ayer vinieron en lancha a llevarse a mis muchachos para “trabajar”.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "h41see",
+  "spk": "Profe Yolanda",
+  "text": "Hoy vuelven. Y mis muchachos no se van. Primero me llevan a mí.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "tpw1k1",
+  "spk": "Ceniza",
+  "text": "Nadie se lleva a sus estudiantes, profe.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1ig8l9h",
+  "spk": "Profe Yolanda",
+  "text": "Ninguno se fue. Ninguno. Que Dios se lo pague, mijo.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1ulz5qe",
+  "spk": "Profe Yolanda",
+  "text": "Los lancheros hablaban de un francotirador de Los Halcones en la Tatacoa, “El Búho”. Dicen que él custodió a una muchacha de Caquetá.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1kubzoy",
+  "spk": "Profe Yolanda",
+  "text": "¿Me ayuda a esconder a los niños en la iglesia o se quedan en el salón?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1cx7ajr",
+  "spk": "JUGADOR_G",
+  "text": "A la iglesia. Que no vean nada de esto.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1nh16a",
+  "spk": "JUGADOR_G",
+  "text": "Que se queden. Así sé dónde están.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1746w7s",
+  "spk": "Narrador",
+  "text": "Laberintos de arcilla roja y gris. En algún lugar, una mira te observa.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1l6jrqp",
+  "spk": "Marcos",
+  "text": "Ceniza, me mandaron a cubrirte. Si ves un destello en las rocas... agáchate.",
+  "fx": "radio",
+  "ctx": "g"
+ },
+ {
+  "key": "chzgf6",
+  "spk": "Narrador",
+  "text": "Toma el rifle de un francotirador caído. Vas a necesitarlo.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "17j6qjw",
+  "spk": "Narrador",
+  "text": "El Búho, herido, escupe arena: “La muchacha está en el Tolima... con la gente de Salcedo. Pero ya no importa: el Senador va a firmar la paz encima de sus tumbas.”",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "jgv42i",
+  "spk": "Marcos",
+  "text": "¿Lo quieres vivo o muerto?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1xr1alv",
+  "spk": "JUGADOR_G",
+  "text": "Vivo. Sabe dónde está Lucía.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1j7h2r4",
+  "spk": "JUGADOR_G",
+  "text": "Muerto. Que pague.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1frzfaq",
+  "spk": "Marcos",
+  "text": "¡Ceniza! Araña me mandó contigo. Dice que no confía en que vuelvas solo.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1girmmg",
+  "spk": "Marcos",
+  "text": "Los Halcones tienen tres antenas en esas montañas. Así coordinan sus patrullas.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1xuldjg",
+  "spk": "Marcos",
+  "text": "Sin antenas, quedan sordos. Y los sordos se pierden.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1xzn885",
+  "spk": "Narrador",
+  "text": "Las antenas caen. En la radio muerta queda una última transmisión: “Paquete Ríos trasladado a Medellín. Lo recibe El Patrón.”",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "j6k5pu",
+  "spk": "Marcos",
+  "text": "Araña dice que estás cambiando, que la doctora te ablandó. ¿Es cierto?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1sg8aei",
+  "spk": "JUGADOR_G",
+  "text": "Estoy abriendo los ojos, Flaco. Esta guerra se come a los pobres.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1qwr1di",
+  "spk": "JUGADOR_G",
+  "text": "Sigo siendo del Frente. Hasta el final.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "a6umqk",
+  "spk": "Narrador",
+  "text": "Palmas de cera más altas que edificios entre la niebla. Hermoso... y lleno de soldados.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "15y6ah3",
+  "spk": "Coronel Vargas",
+  "text": "Todas las unidades: el guerrillero “Ceniza” cruza el valle. Lo quiero en una bolsa.",
+  "fx": "radio",
+  "ctx": "g"
+ },
+ {
+  "key": "gzgwnn",
+  "spk": "Ceniza",
+  "text": "Vargas me está cazando. Tengo que cruzar el valle hasta el puente.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1a42fr1",
+  "spk": "Capitana Restrepo",
+  "text": "(por el radio robado) Aquí Capitana Restrepo. Sé quién eres. Y sé que Vargas trabaja para alguien. Cuando quieras hablar, búscame en el Meta.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "jwur33",
+  "spk": "Narrador",
+  "text": "Un soldado joven se separó de su patrulla y está perdido en la niebla.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "ihe0kn",
+  "spk": "JUGADOR_G",
+  "text": "Esquivarlo. Él no es el enemigo.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1sfmonh",
+  "spk": "JUGADOR_G",
+  "text": "Quitarle el radio para escuchar a Vargas.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1abv5ge",
+  "spk": "Marcos",
+  "text": "Una célula del Cartel cobra “vacunas” a todo el barrio bajo el viaducto.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "irlxrm",
+  "spk": "Marcos",
+  "text": "Si los sacamos, El Patrón va a saber que vamos por él. Y nos va a llamar.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "io9mq5",
+  "spk": "Ceniza",
+  "text": "Que llame.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "21wvxy",
+  "spk": "Narrador",
+  "text": "Suena un celular en el bolsillo de un sicario caído. Una voz tranquila: “Muchacho, soy Aurelio. Ven a Medellín. Tu hermana te manda saludos.”",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "ghbde",
+  "spk": "Marcos",
+  "text": "Los comerciantes ofrecen pagarte por limpiar el barrio.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "gcaa2a",
+  "spk": "JUGADOR_G",
+  "text": "No cobramos por proteger a la gente.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1k6oy07",
+  "spk": "JUGADOR_G",
+  "text": "Acepto. La guerra no se paga sola.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1v1spmv",
+  "spk": "Comandante Araña",
+  "text": "Un avión nuestro cayó en el páramo del nevado. Lleva cuatro cajas: munición y medicinas.",
+  "fx": "radio",
+  "ctx": "g"
+ },
+ {
+  "key": "174myrm",
+  "spk": "Comandante Araña",
+  "text": "Recupéralas antes que el ejército. Y Ceniza... no vayas a Medellín. Es una trampa.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "135ka17",
+  "spk": "Ceniza",
+  "text": "(interno) Si es una trampa, ella está ahí.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1sxdkmu",
+  "spk": "Narrador",
+  "text": "El frío cala hasta los huesos. Entre las medicinas del avión hay vacunas con el sello de la ONG de la Dra. Inés. Robadas.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1dlighl",
+  "spk": "Comandante Araña",
+  "text": "¿Me vas a obedecer?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1djos08",
+  "spk": "JUGADOR_G",
+  "text": "Iré a Medellín, Comandante. Es mi hermana.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "x7og72",
+  "spk": "JUGADOR_G",
+  "text": "Haré lo que el Frente necesite.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "17jupql",
+  "spk": "Don Aurelio",
+  "text": "Bienvenido a Medellín, muchacho. Siéntate. ¿Aguardientico?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "q8ygmv",
+  "spk": "Don Aurelio",
+  "text": "Tu hermana está bien. Yo la saqué de las manos de Salcedo. Ese hombre es un animal.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "rjsvgk",
+  "spk": "Don Aurelio",
+  "text": "Te la devuelvo. Solo te pido una cosa: trabaja para mí. Con tu cabeza y mi plata, este país es nuestro.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "qj696k",
+  "spk": "Don Aurelio",
+  "text": "Eres terco como tu papá. Tu hermana ya no está aquí: Salcedo la recuperó anoche. Se la llevó a Córdoba.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1vpammh",
+  "spk": "Don Aurelio",
+  "text": "Si cambias de idea, ya sabes dónde encontrarme.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "ghrc6g",
+  "spk": "Don Aurelio",
+  "text": "¿Qué me dices, muchacho?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "18kp2el",
+  "spk": "JUGADOR_G",
+  "text": "Acepto, Don Aurelio. Por ahora.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "11v0ntu",
+  "spk": "JUGADOR_G",
+  "text": "Mi hermana no es mercancía. No hay trato.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1dn8nww",
+  "spk": "JUGADOR_G",
+  "text": "Déjeme pensarlo... (buscar una salida)",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "vyvxz4",
+  "spk": "Narrador",
+  "text": "La hacienda de Salcedo a orillas del Sinú. Ganado, palmas... y una casa donde encierran campesinos.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "nclsy4",
+  "spk": "Marcos",
+  "text": "No veo a Lucía, hermano. Pero hay cuatro personas amarradas en el corral.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1re0w3y",
+  "spk": "Ceniza",
+  "text": "Las sacamos a todas.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "20hqv6",
+  "spk": "Narrador",
+  "text": "Uno de los rescatados era capataz de Salcedo: “La muchacha se la llevaron a los Llanos. Al Meta. Allá Salcedo se reúne con un coronel del ejército.”",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "11ab62d",
+  "spk": "Marcos",
+  "text": "Podríamos quemar la hacienda para distraerlos.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "9b9sd0",
+  "spk": "JUGADOR_G",
+  "text": "No. Hay animales y peones que no tienen la culpa.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "5a9u0",
+  "spk": "JUGADOR_G",
+  "text": "Que arda. Es de Salcedo.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "jg8v2a",
+  "spk": "Capitana Restrepo",
+  "text": "Así que tú eres Ceniza. Más flaco de lo que pensaba.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "tae4jg",
+  "spk": "Capitana Restrepo",
+  "text": "Vargas y Salcedo se reúnen junto al Caño Cristales. Si los atrapamos juntos, tengo cómo probar la corrupción.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1ntx6p1",
+  "spk": "Capitana Restrepo",
+  "text": "No me caes bien. Pero hoy peleamos del mismo lado.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1nawgbb",
+  "spk": "Capitana Restrepo",
+  "text": "Vargas escapó. Pero encontramos esto: un contrato. Tierras de desplazados en Casanare y Arauca, a nombre de una empresa del Senador Vélez.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "174kupu",
+  "spk": "Capitana Restrepo",
+  "text": "Esto es más grande de lo que pensaba.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1dm1niy",
+  "spk": "Capitana Restrepo",
+  "text": "Mis superiores dicen que te arreste después. ¿Confías en mí?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "yttrx1",
+  "spk": "JUGADOR_G",
+  "text": "Confío en usted, Capitana. Hagámoslo bien.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "883d3h",
+  "spk": "JUGADOR_G",
+  "text": "Confío en mi fusil. Usted cubra el flanco.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1dsn8np",
+  "spk": "Capitana Restrepo",
+  "text": "El Cartel roba combustible de los oleoductos para procesar droga. Tres válvulas ilegales.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "x8ak73",
+  "spk": "Capitana Restrepo",
+  "text": "Ciérralas sin hacer volar todo el Llano, por favor.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "12ow1fy",
+  "spk": "Marcos",
+  "text": "Uy, qué olor a gasolina... nadie prenda un cigarrillo.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "7ez8we",
+  "spk": "Narrador",
+  "text": "Las válvulas cerradas. En la oficina del Cartel, un mapa marca un punto en Arauca, en la frontera: “Entrega Ríos”.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "izcb1r",
+  "spk": "Capitana Restrepo",
+  "text": "Los trabajadores de las válvulas son campesinos endeudados con el Cartel.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1ocic89",
+  "spk": "JUGADOR_G",
+  "text": "Avisémosles para que se vayan antes.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "17hk04u",
+  "spk": "JUGADOR_G",
+  "text": "Si están ahí, es su problema.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1jz0xfr",
+  "spk": "Narrador",
+  "text": "En la frontera, el Cartel y Los Halcones se disputan un cargamento. Y a una prisionera.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "q56h48",
+  "spk": "Marcos",
+  "text": "Se están matando entre ellos, hermano. Dejemos que se cansen.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1cw9ar5",
+  "spk": "Ceniza",
+  "text": "Y cuando se cansen, entramos.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "dsd8ib",
+  "spk": "Narrador",
+  "text": "Entre los cajones hay una ametralladora M60. Y una celda vacía con unas iniciales rayadas en la pared: “L.R. — mar”.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "d5946p",
+  "spk": "Ceniza",
+  "text": "El mar... se la llevan a la costa.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "kwltc3",
+  "spk": "Marcos",
+  "text": "¿Apoyamos a un bando para inclinar la pelea?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1uywxwl",
+  "spk": "JUGADOR_G",
+  "text": "Que se destruyan solos.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "llcoxh",
+  "spk": "JUGADOR_G",
+  "text": "Ayudemos al Cartel. El Patrón me debe una.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1b74nna",
+  "spk": "Capitana Restrepo",
+  "text": "Una avioneta de Vélez se estrelló en el Tuparro. Lleva documentos que lo hunden.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1jyjvo9",
+  "spk": "Capitana Restrepo",
+  "text": "Los Halcones ya están allá. Recupera las cuatro cajas.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "zsgi3m",
+  "spk": "Taita Uriel",
+  "text": "(por radio, desde lejos) Cuida las rocas sagradas, muchacho.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "v5j27l",
+  "spk": "Narrador",
+  "text": "Los papeles son claros: Vélez financia a Los Halcones para sabotear la paz y quedarse con millones de hectáreas.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "7vlbk",
+  "spk": "Capitana Restrepo",
+  "text": "Si los documentos son reales, ¿a quién se los damos?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1fxu4cc",
+  "spk": "JUGADOR_G",
+  "text": "A la Dra. Inés. Que lleguen a la mesa de paz.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1mm2kzk",
+  "spk": "JUGADOR_G",
+  "text": "A usted, Capitana. Que el Estado limpie su casa.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1ulfc7d",
+  "spk": "JUGADOR_G",
+  "text": "Me las quedo. Valen mucho.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1a5l4i4",
+  "spk": "Narrador",
+  "text": "Sabanas calientes, sombreros vueltiaos y el olor del mar cerca.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "11h0kl",
+  "spk": "Dra. Inés",
+  "text": "Los Halcones tienen a cuatro líderes sociales encerrados en una finca. Los van a “desaparecer” esta noche.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "dtm7du",
+  "spk": "Ceniza",
+  "text": "No esta noche.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1qyez2s",
+  "spk": "Narrador",
+  "text": "Los líderes llegan a salvo. Uno de ellos te da la mano: “Su hermana pasó por aquí. La embarcaron en Cartagena.”",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "o3vfoc",
+  "spk": "Dra. Inés",
+  "text": "Uno de los líderes es el que denunció a tu Frente por reclutamiento.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "15me6pr",
+  "spk": "JUGADOR_G",
+  "text": "No importa. Lo saco igual.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "c5c294",
+  "spk": "JUGADOR_G",
+  "text": "Que lo saque otro.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1a3ai7f",
+  "spk": "Narrador",
+  "text": "Murallas de piedra, balcones de colores y un puerto lleno de contenedores del Cartel.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1xzxf3j",
+  "spk": "Dra. Inés",
+  "text": "Los manifiestos de carga prueban el lavado de dinero. Están en tres oficinas del puerto.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1wfxfeo",
+  "spk": "Don Aurelio",
+  "text": "Muchacho... en Cartagena no te puedo proteger. Aquí mandan los de Vélez.",
+  "fx": "radio",
+  "ctx": "g"
+ },
+ {
+  "key": "674t82",
+  "spk": "Narrador",
+  "text": "Los manifiestos muestran un yate: “Esperanza”, rumbo a San Andrés. Pasajera: Lucía Ríos.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "128qblx",
+  "spk": "Don Aurelio",
+  "text": "Te ofrezco un lanzacohetes a cambio de que no toques mi contenedor.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "oftr1g",
+  "spk": "JUGADOR_G",
+  "text": "Trato hecho, Don Aurelio.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1mvvane",
+  "spk": "JUGADOR_G",
+  "text": "Sus contenedores se hunden con todo lo demás.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "10g8sqr",
+  "spk": "Narrador",
+  "text": "Barranquilla en Carnaval: marimondas, cumbia y miles de personas en la calle.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "8e7ssf",
+  "spk": "Capitana Restrepo",
+  "text": "Hay un comando de Halcones disfrazado entre la gente. Quieren matar a un fiscal que investiga a Vélez.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "17b2086",
+  "spk": "Capitana Restrepo",
+  "text": "Mucho cuidado: hay civiles por todas partes. Cada bala cuenta.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1gdo09t",
+  "spk": "Capitana Restrepo",
+  "text": "El fiscal está vivo. Y nos dio una pista: Vélez tiene una “casa de descanso” en la Sierra Nevada, donde guarda a los testigos.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "rm3ht8",
+  "spk": "Capitana Restrepo",
+  "text": "¿Evacuamos la calle o seguimos ocultos?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1ydwxhj",
+  "spk": "JUGADOR_G",
+  "text": "Evacuar. Las vidas primero.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "a9n0by",
+  "spk": "JUGADOR_G",
+  "text": "Ocultos. Si nos ven, el fiscal muere.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1agahgg",
+  "spk": "Narrador",
+  "text": "Terrazas de piedra antiguas, ríos fríos y bosque de niebla. La Sierra es el corazón del mundo, dicen sus pueblos.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "n81qrf",
+  "spk": "Narrador",
+  "text": "Un mamo te detiene en el camino: “Aquí no se derrama sangre sin pagar el precio.”",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "t7ixxb",
+  "spk": "Ceniza",
+  "text": "Vengo por tres testigos, abuelo. Solo eso.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1xvqsn6",
+  "spk": "Narrador",
+  "text": "Uno de los testigos rescatados era el piloto del yate “Esperanza”: “La muchacha no fue a San Andrés. Fue un señuelo. Pero en la isla está el libro contable de Vélez.”",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "6ji7v4",
+  "spk": "Narrador",
+  "text": "El mamo te pide dejar las armas pesadas fuera de la tierra sagrada.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "t86luz",
+  "spk": "JUGADOR_G",
+  "text": "Respeto su tierra. Entro solo con lo necesario.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "5quw9q",
+  "spk": "JUGADOR_G",
+  "text": "Lo siento, abuelo. No puedo.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "k06odq",
+  "spk": "Marcos",
+  "text": "¡Ceniza! Hay festival vallenato en el pueblo. Hasta la guerra se detiene por un acordeón.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "zpb5dd",
+  "spk": "Marcos",
+  "text": "Pero los Halcones no. Tienen tres camiones con armas para el golpe en Bogotá.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "ev8pf6",
+  "spk": "Ceniza",
+  "text": "Entonces esos camiones no llegan a Bogotá.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "10ym2zf",
+  "spk": "Narrador",
+  "text": "Los camiones arden. Marcos toca un acordeón abandonado, desafinado, y por un momento todos se ríen.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1mtvw3w",
+  "spk": "Marcos",
+  "text": "Hermano... cuando esto acabe, ¿me vas a ayudar a ser futbolista?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1vso1vk",
+  "spk": "JUGADOR_G",
+  "text": "Te voy a ver jugar en el Campín, Flaco. Te lo juro.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1ruar4w",
+  "spk": "JUGADOR_G",
+  "text": "Concéntrate. No hay “después” en la guerra.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1wmhizd",
+  "spk": "Narrador",
+  "text": "Dunas, molinos de viento y el mar más azul que has visto. Tierra wayuu.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "11yxk",
+  "spk": "Narrador",
+  "text": "Los contrabandistas del Cartel controlan las trochas al Cabo de la Vela. Ahí te espera una lancha a San Andrés.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1cuaysx",
+  "spk": "Narrador",
+  "text": "Una mujer wayuu teje a la sombra de una enramada: “El viento ve todo, alijuna. Cuídate de él.”",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "wswr",
+  "spk": "Narrador",
+  "text": "La lancha arranca hacia el norte. Atrás, el Cabo de la Vela se tiñe de naranja.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1g1getf",
+  "spk": "Narrador",
+  "text": "La mujer ofrece guiarte por un camino escondido si compartes tu agua.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1wuvxp1",
+  "spk": "JUGADOR_G",
+  "text": "Le doy mi agua. Gracias, señora.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1e9gnv6",
+  "spk": "JUGADOR_G",
+  "text": "Necesito mi agua. Iré por la trocha.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "mrb3ky",
+  "spk": "Narrador",
+  "text": "Agua de siete azules, música kriol y un yate de lujo atracado en el muelle.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "n7ht9n",
+  "spk": "Narrador",
+  "text": "El contador de Vélez y El Patrón guarda el libro contable en su villa. Él sabe a dónde llevaron a Lucía.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "12bpizx",
+  "spk": "Ceniza",
+  "text": "Después de esto, se acaba el escondite, Senador.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "i21hwz",
+  "spk": "Narrador",
+  "text": "El libro tiene todo: nombres, fechas, cuentas. Y una nota: “Testigo L. Ríos — base Guatavita. Eliminar tras la firma.”",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1yc7zi1",
+  "spk": "Ceniza",
+  "text": "Guatavita... Cundinamarca. Voy por ti, Lucía.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "sw9i35",
+  "spk": "Narrador",
+  "text": "El contador ofrece una fortuna en dólares por tu silencio.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1rqt8u3",
+  "spk": "JUGADOR_G",
+  "text": "Guárdese su plata.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1qq6a5k",
+  "spk": "JUGADOR_G",
+  "text": "Acepto la plata... y el libro también.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1r861g6",
+  "spk": "Comandante Araña",
+  "text": "Ceniza. Volví por ti. Los Halcones se reagrupan en Cúcuta antes de subir a Bogotá.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1wy3s8j",
+  "spk": "Comandante Araña",
+  "text": "Sé que hablas con la Capitana. Sé que la doctora te cambió. No importa: hoy peleamos juntos.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1pjxjry",
+  "spk": "Comandante Araña",
+  "text": "Después de esto... tendremos que hablar.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1pyoimx",
+  "spk": "Comandante Araña",
+  "text": "Peleaste bien. Mañana, Santander. El cañón es el único camino que Vargas no vigila.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1eip2xf",
+  "spk": "Comandante Araña",
+  "text": "¿Sigues siendo de los nuestros, Ceniza?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "qqah3t",
+  "spk": "JUGADOR_G",
+  "text": "Siempre fui del Frente, Comandante.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "137t9ih",
+  "spk": "JUGADOR_G",
+  "text": "Soy de mi gente, Comandante. No de un bando.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1p76qx5",
+  "spk": "Narrador",
+  "text": "El cañón: kilómetros de roca dorada cayendo hacia el río. Un error y no hay regreso.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "gx0134",
+  "spk": "Coronel Vargas",
+  "text": "Ceniza... sé que tienes el libro. Entrégamelo y te dejo vivir.",
+  "fx": "radio",
+  "ctx": "g"
+ },
+ {
+  "key": "hphwnv",
+  "spk": "Capitana Restrepo",
+  "text": "No le creas. Vargas ya no tiene nada que perder.",
+  "fx": "radio",
+  "ctx": "g"
+ },
+ {
+  "key": "vftbf6",
+  "spk": "Capitana Restrepo",
+  "text": "Lo lograste. Vargas se replegó a Boyacá, al puente histórico. Quiere cerrarte el paso a Bogotá.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1g8eb49",
+  "spk": "Coronel Vargas",
+  "text": "¿Qué me respondes, guerrillero?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "pxngus",
+  "spk": "JUGADOR_G",
+  "text": "Venga a buscarlo, Coronel.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1a1bkqc",
+  "spk": "Narrador",
+  "text": "Niebla sobre el páramo y un pequeño puente de piedra donde una vez se ganó la independencia.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1btq4t2",
+  "spk": "Coronel Vargas",
+  "text": "Aquí empezó este país, guerrillero. Y aquí se acaba tu historia.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "8y75i",
+  "spk": "Capitana Restrepo",
+  "text": "Ceniza, mis soldados no saben que Vargas es corrupto. No los mates si puedes evitarlo.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1i35xh3",
+  "spk": "Coronel Vargas",
+  "text": "Vélez... me va a matar de todas formas... La muchacha... está en Guatavita... con Salcedo. Corran.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1p5i2v0",
+  "spk": "Capitana Restrepo",
+  "text": "Si capturamos a Vargas vivo, puede declarar contra Vélez.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "147nyrh",
+  "spk": "JUGADOR_G",
+  "text": "Lo quiero vivo. Que hable en un juicio.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "b2rxg0",
+  "spk": "JUGADOR_G",
+  "text": "Vargas firmó la lista de mi pueblo. Se acaba hoy.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1xrw09x",
+  "spk": "Narrador",
+  "text": "La laguna de Guatavita, redonda como un espejo negro bajo la lluvia. En la orilla, una base de Los Halcones.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "ellg3l",
+  "spk": "Buitre Salcedo",
+  "text": "¡Ceniza! Tu hermana está aquí. Ven por ella... si te atreves.",
+  "fx": "megafono",
+  "ctx": "g"
+ },
+ {
+  "key": "lv2pun",
+  "spk": "Marcos",
+  "text": "Hermano, es una trampa. Lo sé. Pero voy contigo.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "itxyj1",
+  "spk": "Lucía",
+  "text": "¿...Hermano? ¡Hermano! Sabía que vendrías. Yo los vi, esa noche. Vi al Senador en la finca, dando la orden.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "cyxz3d",
+  "spk": "Ceniza",
+  "text": "Ya pasó, Lucía. Ya pasó. Ahora vamos a Bogotá. Todo el país lo va a saber.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1lizk4y",
+  "spk": "Marcos",
+  "text": "Si las cosas salen mal... ¿a quién salvo primero, a Lucía o a ti?",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "13autjk",
+  "spk": "JUGADOR_G",
+  "text": "A Lucía. Siempre a Lucía.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1rizhtj",
+  "spk": "JUGADOR_G",
+  "text": "Nadie se queda atrás. Ni tú, Flaco.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "15lv2c6",
+  "spk": "Narrador",
+  "text": "Bogotá. Lluvia fría, cerros envueltos en niebla y la mesa de paz instalada en el centro.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "vxrhoz",
+  "spk": "Dra. Inés",
+  "text": "Tenemos el libro, los documentos y a Lucía. Si llegamos a la mesa, Vélez cae.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "55yrdl",
+  "spk": "Senador Vélez",
+  "text": "“Colombia merece paz. Y yo, Esteban Vélez, la voy a firmar.”",
+  "fx": "tv",
+  "ctx": "g"
+ },
+ {
+  "key": "kbuujh",
+  "spk": "Capitana Restrepo",
+  "text": "Su guardia privada y un helicóptero de Los Halcones cubren el edificio. Es ahora o nunca.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1uhvuys",
+  "spk": "Narrador",
+  "text": "El helicóptero cae envuelto en humo sobre los cerros. Vélez, rodeado, ya no tiene a dónde huir.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "10orjh1",
+  "spk": "Narrador",
+  "text": "Antes de entrar, todos te miran: Araña, Inés, Restrepo, Lucía. Y tu teléfono suena: es El Patrón.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "19s5bxf",
+  "spk": "JUGADOR_G",
+  "text": "Llevar las pruebas a la mesa de paz, a la vista de todo el país.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1pcour8",
+  "spk": "JUGADOR_G",
+  "text": "Entregar todo a la Capitana Restrepo y a la justicia del Estado.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "i7areh",
+  "spk": "JUGADOR_G",
+  "text": "Hacer justicia a la manera del Frente: Vélez no sale vivo.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "1spqx0j",
+  "spk": "JUGADOR_G",
+  "text": "Contestar a El Patrón: con el libro, el país es nuestro.",
+  "fx": null,
+  "ctx": "g"
+ },
+ {
+  "key": "q2irnr",
+  "spk": "Sargento Ortega",
+  "text": "Bienvenido al Batallón de Selva, muchacho. Aquí no hay héroes: hay soldados vivos y soldados muertos.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "eug3bx",
+  "spk": "Pecas Rojas",
+  "text": "¡Mi sargento! Disparos en el caserío del río. Dicen que es el Frente Amazónico.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "jovuu9",
+  "spk": "Sargento Ortega",
+  "text": "Pues vamos. Usted va detrás de mí y no dispara a nada que no le dispare primero.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1vghg8r",
+  "spk": "Sargento Ortega",
+  "text": "Nada mal. Ahora escuche: el coronel Vargas nos manda al Caquetá a “verificar” una finca quemada. Raro que le interese.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "lprq7l",
+  "spk": "Sargento Ortega",
+  "text": "Antes de salir: ¿por qué se metió al Ejército?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "b82pv5",
+  "spk": "JUGADOR_S",
+  "text": "Para proteger a la gente, mi sargento.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "wqtga7",
+  "spk": "JUGADOR_S",
+  "text": "Por el sueldo. En mi pueblo no hay más.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1a5vj1d",
+  "spk": "JUGADOR_S",
+  "text": "Para acabar con la guerrilla.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1ag4t2v",
+  "spk": "Narrador",
+  "text": "Una finca quemada en el Caquetá. El informe oficial dice que fue la guerrilla.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "hb6e7d",
+  "spk": "Pecas Rojas",
+  "text": "Mi sargento... estos casquillos no son de fusiles de la guerrilla. Y hay hombres de gris vigilando.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "926ug6",
+  "spk": "Sargento Ortega",
+  "text": "Halcones. Recojan todo lo que encuentren. Y nadie habla de esto por radio.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1t3txqo",
+  "spk": "Narrador",
+  "text": "Entre las cenizas: una foto de una muchacha subida a un camión gris y una orden firmada “Cnel. Vargas”.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "oovn4m",
+  "spk": "Sargento Ortega",
+  "text": "Esto no lo vio nadie. Guárdelo. Si Vargas sabe que lo tenemos, estamos muertos.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1tsnhbq",
+  "spk": "Pecas Rojas",
+  "text": "Un niño del caserío dice que vio quién quemó la finca.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1xrdgsu",
+  "spk": "JUGADOR_S",
+  "text": "Que hable tranquilo. Nadie lo va a tocar.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "e7fda2",
+  "spk": "JUGADOR_S",
+  "text": "Que no hable. Es peligroso para él.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1lqxots",
+  "spk": "Sargento Ortega",
+  "text": "Escoltamos un convoy de víveres por la trocha. El Frente del Comandante Araña ronda la zona.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1kl3z4g",
+  "spk": "Pecas Rojas",
+  "text": "¿Y por qué el convoy lleva cajas selladas que dicen “medicinas” y pesan como plomo?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1c4swt3",
+  "spk": "Sargento Ortega",
+  "text": "Porque no es asunto suyo, soldado. Todavía.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1piamps",
+  "spk": "Narrador",
+  "text": "Las cajas selladas no tienen medicinas: tienen fusiles nuevos. Destino: “Halcones — Hacienda Montería”.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1lter1s",
+  "spk": "Sargento Ortega",
+  "text": "El Ejército armando paramilitares... Que Dios nos ampare.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "or2ozt",
+  "spk": "Sargento Ortega",
+  "text": "Capturamos a un guerrillero joven, herido. Dice llamarse Marcos.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "72nwnp",
+  "spk": "JUGADOR_S",
+  "text": "Atiéndanlo y entréguenlo a la justicia.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1fmp921",
+  "spk": "JUGADOR_S",
+  "text": "Interróguenlo aquí. Necesitamos saber dónde está Araña.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1p63buw",
+  "spk": "JUGADOR_S",
+  "text": "Que lo trate como él trata a los nuestros.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "h07o35",
+  "spk": "Taita Uriel",
+  "text": "Soldado. Los del Norte se llevaron a tres muchachos de mi comunidad para cargar su mercancía.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "ez6b8l",
+  "spk": "Taita Uriel",
+  "text": "Ustedes casi nunca vienen. Hoy vinieron. Demuestren que sirven para algo.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "3egmpe",
+  "spk": "Sargento Ortega",
+  "text": "Los traemos de vuelta, Taita. Palabra de soldado.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "mpxg0d",
+  "spk": "Taita Uriel",
+  "text": "Usted es distinto, muchacho. Un consejo: el que firma las órdenes en Bogotá no es el que se muere aquí.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1yphoxk",
+  "spk": "Taita Uriel",
+  "text": "¿Me permite guiarlos? Conozco la trocha.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "bf5m4e",
+  "spk": "JUGADOR_S",
+  "text": "Será un honor, Taita.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1r12slx",
+  "spk": "JUGADOR_S",
+  "text": "Es muy peligroso para usted. Quédese.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "18524us",
+  "spk": "Narrador",
+  "text": "Una aldea indígena del Vaupés sin señal desde hace tres días.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1nn4npr",
+  "spk": "Pecas Rojas",
+  "text": "Mi sargento, la orden del coronel dice “no intervenir”. ¿No intervenir en qué?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "17gdv03",
+  "spk": "Sargento Ortega",
+  "text": "En lo que sea que estén haciendo sus amigos de gris. Vamos a intervenir.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1s1ln5k",
+  "spk": "Narrador",
+  "text": "Un Halcón capturado confiesa: “Vargas nos paga. Llevamos a una muchacha de Caquetá a las dragas del Guainía. Es testigo de algo grande.”",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "136vl75",
+  "spk": "Sargento Ortega",
+  "text": "Esto es desobedecer una orden directa. ¿Está conmigo?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "10yinxl",
+  "spk": "JUGADOR_S",
+  "text": "Con usted, mi sargento. La gente primero.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "cgfe7c",
+  "spk": "JUGADOR_S",
+  "text": "Cumplo órdenes, pero no voy a dejar morir a nadie.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "19ahh7",
+  "spk": "Sargento Ortega",
+  "text": "Tres dragas ilegales del Cartel en el río Inírida. Envenenan el agua con mercurio.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "14ejq4e",
+  "spk": "Pecas Rojas",
+  "text": "Esos cerros parecen gigantes dormidos, mi sargento.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "mhmzx2",
+  "spk": "Sargento Ortega",
+  "text": "Pues no los despierte. Cargas en las dragas y salimos.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1ns1grt",
+  "spk": "Narrador",
+  "text": "En una draga: el registro de “carga especial — L. Ríos”, trasladada al sur. Y un sobre con dólares a nombre de Vargas.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "10tkz06",
+  "spk": "Sargento Ortega",
+  "text": "Me trasladaron a Bogotá, muchacho. Usted queda con una capitana nueva: Restrepo. Confíe en ella.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1ndne5w",
+  "spk": "Pecas Rojas",
+  "text": "Hay mineros esclavizados en las dragas.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "12m1f92",
+  "spk": "JUGADOR_S",
+  "text": "Los sacamos primero.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "12o8hss",
+  "spk": "JUGADOR_S",
+  "text": "Les avisamos y que corran. No hay tiempo.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "14ggvoj",
+  "spk": "Capitana Restrepo",
+  "text": "Capitana Sofía Restrepo. Usted es el que encontró la orden de Vargas. Bien: ahora es mi problema también.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "f4tjan",
+  "spk": "Capitana Restrepo",
+  "text": "Hay una médica de una ONG atrapada al otro lado del volcán. Tiene historias clínicas de víctimas de los Halcones.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1uvuaym",
+  "spk": "Capitana Restrepo",
+  "text": "La sacamos viva. Esas historias son pruebas.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1jlp2hx",
+  "spk": "Dra. Inés",
+  "text": "Inés Caicedo. Gracias, soldado. Atendí a una muchacha llamada Lucía Ríos en Popayán. Estaba asustada: decía haber visto a un senador en una finca quemada.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "qcxx8t",
+  "spk": "Capitana Restrepo",
+  "text": "¿Por qué le importa esto a un soldado raso?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1h2goc4",
+  "spk": "JUGADOR_S",
+  "text": "Porque el uniforme no es para tapar crímenes.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1dnlu9j",
+  "spk": "JUGADOR_S",
+  "text": "Porque si Vargas cae, yo quedo libre de sospecha.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "j2v0v3",
+  "spk": "Dra. Inés",
+  "text": "Los Halcones vienen por mi clínica. Quieren quemar los archivos de las víctimas.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "48mczx",
+  "spk": "Capitana Restrepo",
+  "text": "Defendemos la clínica. Sin permiso del coronel, claro.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "ytok51",
+  "spk": "Pecas Rojas",
+  "text": "Ya nos acostumbramos a desobedecer, mi capitana.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1k4xu3i",
+  "spk": "Dra. Inés",
+  "text": "Los archivos están a salvo. Lucía pasó por aquí y la sacaron hacia Cali. Pagó su cuenta un tal Don Aurelio.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "11yc242",
+  "spk": "Capitana Restrepo",
+  "text": "El Patrón. El dinero de Vargas viene de algún lado.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1h4xq6j",
+  "spk": "Dra. Inés",
+  "text": "Mis enfermeros quieren ayudar. ¿Les damos armas?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1pxzimf",
+  "spk": "JUGADOR_S",
+  "text": "No. Ustedes curan, nosotros peleamos.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "uaextm",
+  "spk": "JUGADOR_S",
+  "text": "Que se cubran detrás de nosotros y pasen munición.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "w2ez86",
+  "spk": "Capitana Restrepo",
+  "text": "Allanamiento a tres bodegas del Cartel junto al río Cali. Buscamos memorias USB de su contador.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1o2pl0h",
+  "spk": "Capitana Restrepo",
+  "text": "Hay rumba en el barrio. Un tiro mal puesto y salimos en las noticias por las razones equivocadas.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "7ysi1w",
+  "spk": "Pecas Rojas",
+  "text": "Uy, mi capitana, ¿y si después nos tomamos un champús?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "nurryn",
+  "spk": "Narrador",
+  "text": "Las USB muestran transferencias entre El Patrón, los Halcones, una cuenta de “Cnel. Vargas” y otra de “E. Vélez”.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1axvjyl",
+  "spk": "Capitana Restrepo",
+  "text": "El Senador Vélez. El de los discursos de paz. Si esto sale mal, nos fusilan a los dos.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "k98ir8",
+  "spk": "Narrador",
+  "text": "Un sicario adolescente tira el arma y llora: “No me mate, soldado”.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "3po5wd",
+  "spk": "JUGADOR_S",
+  "text": "Esposado y a Bienestar Familiar. Es un niño.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "cpcdju",
+  "spk": "JUGADOR_S",
+  "text": "¿Dónde están las USB? Hable y le va mejor.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "13q6a9s",
+  "spk": "Profe Yolanda",
+  "text": "Soy la profe Yolanda. Ustedes son los primeros soldados que vienen a cuidar y no a requisar.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "m6h9mb",
+  "spk": "Profe Yolanda",
+  "text": "Hoy vienen en lancha a llevarse a mis muchachos “a trabajar”. No se van.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1ttcxgt",
+  "spk": "Capitana Restrepo",
+  "text": "No se va nadie, profe.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1ebgizs",
+  "spk": "Profe Yolanda",
+  "text": "Ninguno se fue. Dios le pague, mijo. Unos lancheros hablan de un francotirador de los Halcones en la Tatacoa que cuidó a una muchacha de Caquetá.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "r3ys7n",
+  "spk": "Profe Yolanda",
+  "text": "¿Escondo a los niños en la iglesia o los dejo en el salón?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1sujpnq",
+  "spk": "JUGADOR_S",
+  "text": "A la iglesia, lejos del combate.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "7njicm",
+  "spk": "JUGADOR_S",
+  "text": "En el salón, donde los podamos ver.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "cq8xg8",
+  "spk": "Capitana Restrepo",
+  "text": "Un francotirador de los Halcones mató a dos soldados nuestros. Vargas dijo que fue la guerrilla.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "158yp8u",
+  "spk": "Pecas Rojas",
+  "text": "Mi capitana, en ese desierto hasta las piedras le apuntan a uno.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1h6i53z",
+  "spk": "Capitana Restrepo",
+  "text": "Atento a los destellos. Tome el Dragunov del primer francotirador que caiga.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "uhl9k9",
+  "spk": "Narrador",
+  "text": "El Búho, herido: “Vargas me paga... la muchacha está con Salcedo... en el Tolima... El senador va a firmar la paz sobre las tumbas”.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "bmurqt",
+  "spk": "Capitana Restrepo",
+  "text": "¿Vivo o muerto?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "222f6k",
+  "spk": "JUGADOR_S",
+  "text": "Vivo. Tiene que declarar contra Vargas.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "y81xsb",
+  "spk": "JUGADOR_S",
+  "text": "Mató a dos de los nuestros. Que caiga.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1lbyh3y",
+  "spk": "Capitana Restrepo",
+  "text": "Los Halcones tienen tres antenas en la cordillera, conectadas con la oficina de inteligencia de Vargas.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1skj9kp",
+  "spk": "Capitana Restrepo",
+  "text": "Si las tumbamos, Vargas queda sordo y nosotros ganamos tiempo.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1pmyz9n",
+  "spk": "Pecas Rojas",
+  "text": "Me encanta cuando la capitana dice “tumbar”.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1p2xr0g",
+  "spk": "Narrador",
+  "text": "Última transmisión interceptada: “Paquete Ríos a Medellín. Lo recibe El Patrón”.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "5akwi9",
+  "spk": "Pecas Rojas",
+  "text": "Mi cabo... ¿usted cree que nos van a meter presos por esto?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "wlocgy",
+  "spk": "JUGADOR_S",
+  "text": "Si hacemos lo correcto, que nos juzguen.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "pzwklq",
+  "spk": "JUGADOR_S",
+  "text": "No si nadie se entera. Cero fotos, cero radio.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "afqe63",
+  "spk": "Coronel Vargas",
+  "text": "Cabo, felicitaciones por su servicio. Lo espero en el valle de Cocora para condecorarlo.",
+  "fx": "radio",
+  "ctx": "s"
+ },
+ {
+  "key": "uqvsnj",
+  "spk": "Capitana Restrepo",
+  "text": "Es una trampa. Ese valle está lleno de Halcones con uniformes prestados.",
+  "fx": "radio",
+  "ctx": "s"
+ },
+ {
+  "key": "18bk3wh",
+  "spk": "Narrador",
+  "text": "Palmas de cera entre la niebla. Hermosas. Y llenas de miras.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1v5nw6y",
+  "spk": "Capitana Restrepo",
+  "text": "Si sigues vivo es porque Vargas tiene miedo. Desde hoy eres “desertor” en los papeles. Bienvenido a la clandestinidad, cabo.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "e5h3pk",
+  "spk": "Capitana Restrepo",
+  "text": "Vargas espera que usted llegue al puente. ¿Qué hace?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "qex7m5",
+  "spk": "JUGADOR_S",
+  "text": "Voy por el camino largo, sin pelear si puedo.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "hkt77e",
+  "spk": "JUGADOR_S",
+  "text": "Que vengan. Grabo todo con la cámara del casco.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "n883ti",
+  "spk": "Capitana Restrepo",
+  "text": "Una célula del Cartel cobra vacunas bajo el viaducto de Pereira. Sus celulares conectan con El Patrón.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1l4cygp",
+  "spk": "Capitana Restrepo",
+  "text": "Sin uniforme y sin apoyo oficial. Solo nosotros.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1yni4v8",
+  "spk": "Pecas Rojas",
+  "text": "Me fui con ustedes, mi capitana. Si me van a echar, que sea por algo bueno.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "prhzkl",
+  "spk": "Don Aurelio",
+  "text": "Soldadito... soy Aurelio. Usted me cae bien. Venga a Medellín, hablemos como gente decente.",
+  "fx": "radio",
+  "ctx": "s"
+ },
+ {
+  "key": "1y3xv5k",
+  "spk": "Pecas Rojas",
+  "text": "Los comerciantes ofrecen plata por limpiar el barrio.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "id6u1l",
+  "spk": "JUGADOR_S",
+  "text": "No cobramos por hacer nuestro trabajo.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1tgv9zg",
+  "spk": "JUGADOR_S",
+  "text": "Acepto. Estamos sin sueldo y sin apoyo.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "byxfz1",
+  "spk": "Capitana Restrepo",
+  "text": "Un avión con medicinas robadas a la ONG de Inés cayó en el páramo. El Frente Amazónico ya va por las cajas.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "socjia",
+  "spk": "Comandante Araña",
+  "text": "Muchachos: cajas primero, soldados después.",
+  "fx": "radio",
+  "ctx": "s"
+ },
+ {
+  "key": "1tn29p4",
+  "spk": "Pecas Rojas",
+  "text": "Mi capitana, aquí hace un frío que ni las culebras.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "ryernb",
+  "spk": "Comandante Araña",
+  "text": "Soldado... soy Araña. Usted tiene algo de mi gente: un muchacho, Marcos. Y yo sé dónde está la hermana del que usted busca. Hablemos en Medellín.",
+  "fx": "radio",
+  "ctx": "s"
+ },
+ {
+  "key": "1fayy0s",
+  "spk": "Capitana Restrepo",
+  "text": "Podemos negociar con el Frente: las medicinas son para todos.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "pacz73",
+  "spk": "JUGADOR_S",
+  "text": "Intentemos hablar antes de disparar.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "twb90",
+  "spk": "JUGADOR_S",
+  "text": "No se negocia con la guerrilla.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "fxi55m",
+  "spk": "Don Aurelio",
+  "text": "Siéntese, soldado. ¿Aguardientico? Usted y yo queremos lo mismo: ver caer a Vargas.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "49xedg",
+  "spk": "Don Aurelio",
+  "text": "Vargas me robó. Le doy todas las pruebas contra él... si usted olvida mi nombre en el informe.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1h2gyk8",
+  "spk": "Don Aurelio",
+  "text": "La muchacha Ríos ya no está aquí. Salcedo se la llevó a Córdoba.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "pu12bm",
+  "spk": "Don Aurelio",
+  "text": "Terco como todos los soldados honrados. Por eso los entierran jóvenes. Salga por la puerta de atrás... si puede.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1haafe4",
+  "spk": "Don Aurelio",
+  "text": "¿Trato hecho?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1bmruhz",
+  "spk": "JUGADOR_S",
+  "text": "Acepto las pruebas. Y su nombre también va al informe.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "ot1nnc",
+  "spk": "JUGADOR_S",
+  "text": "Trato hecho, Don Aurelio.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "f2iodw",
+  "spk": "Capitana Restrepo",
+  "text": "La hacienda de Salcedo a orillas del Sinú. Ahí llegaron los fusiles de aquel convoy.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1ovhdt2",
+  "spk": "Pecas Rojas",
+  "text": "Veo cuatro campesinos amarrados en el corral. A Lucía no la veo.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "13sm7mp",
+  "spk": "Capitana Restrepo",
+  "text": "Los sacamos a todos y nos llevamos las pruebas.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "6tq2z9",
+  "spk": "Narrador",
+  "text": "Un capataz liberado: “La muchacha la movieron a los Llanos, al Meta. Salcedo y un coronel se reúnen junto al río rojo”.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "16wb4kj",
+  "spk": "Capitana Restrepo",
+  "text": "Podríamos llamar a la Fiscalía y esperar. O entrar ya.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "zk24gr",
+  "spk": "JUGADOR_S",
+  "text": "Llamemos a la Fiscalía y entramos con ellos al terminar.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "11wf39n",
+  "spk": "JUGADOR_S",
+  "text": "Entramos ya. Esa gente no aguanta otra noche.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1n5n3px",
+  "spk": "Capitana Restrepo",
+  "text": "Vargas y Salcedo se reúnen junto a Caño Cristales. Fuerzas especiales leales a la Fiscalía nos apoyan.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "uuc4kp",
+  "spk": "Capitana Restrepo",
+  "text": "Si los capturamos juntos, el caso queda sellado.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1j6n2nc",
+  "spk": "Pecas Rojas",
+  "text": "Qué belleza de río, mi cabo. Lástima que hoy vamos a ensuciarlo.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1eqa9d4",
+  "spk": "Capitana Restrepo",
+  "text": "Vargas escapó otra vez. Pero tenemos el contrato: tierras de desplazados en Casanare y Arauca para una empresa de Vélez.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "vwfntc",
+  "spk": "Capitana Restrepo",
+  "text": "Hay guardias de Vargas que son soldados engañados. ¿Qué hacemos con ellos?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "88kyz0",
+  "spk": "JUGADOR_S",
+  "text": "Que se rindan. Son de los nuestros.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "xqmyrd",
+  "spk": "JUGADOR_S",
+  "text": "El que dispare contra nosotros es enemigo.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1n6fayg",
+  "spk": "Capitana Restrepo",
+  "text": "El Cartel roba combustible del oleoducto para sus laboratorios. Tres válvulas ilegales.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "gta6h",
+  "spk": "Pecas Rojas",
+  "text": "Huele a gasolina. Nadie fume, por favor, que quiero conocer el mar.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "l0kbl0",
+  "spk": "Capitana Restrepo",
+  "text": "Ciérrelas sin incendiar el Llano.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "16s4xdv",
+  "spk": "Narrador",
+  "text": "En la oficina del Cartel: un mapa con un punto en Arauca, en la frontera. “Entrega Ríos”.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "eiulzr",
+  "spk": "Capitana Restrepo",
+  "text": "Los trabajadores de las válvulas son campesinos endeudados.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "4pmtty",
+  "spk": "JUGADOR_S",
+  "text": "Avisémosles para que se vayan.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1pm2pwp",
+  "spk": "JUGADOR_S",
+  "text": "Los capturamos: pueden declarar.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "s6jukz",
+  "spk": "Narrador",
+  "text": "En la frontera, el Cartel y el Frente Amazónico se disputan un cargamento y una prisionera.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "96suut",
+  "spk": "Pecas Rojas",
+  "text": "Se están matando entre ellos, mi capitana.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "7obirx",
+  "spk": "Capitana Restrepo",
+  "text": "Y cuando se cansen, entramos nosotros.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1w86cuk",
+  "spk": "Narrador",
+  "text": "La celda está vacía. En la pared, rayado: “L.R. — mar”.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "121w0xu",
+  "spk": "Comandante Araña",
+  "text": "Se la llevaron a la costa, soldado. Esta vez no fui yo.",
+  "fx": "radio",
+  "ctx": "s"
+ },
+ {
+  "key": "j6qrcf",
+  "spk": "Capitana Restrepo",
+  "text": "Araña ofrece por radio una tregua de una hora para sacar a la prisionera.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "g3tuen",
+  "spk": "JUGADOR_S",
+  "text": "Aceptamos. Primero la vida de la muchacha.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "8v7h0t",
+  "spk": "JUGADOR_S",
+  "text": "No hay treguas con la guerrilla.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "lt0ei1",
+  "spk": "Capitana Restrepo",
+  "text": "Una avioneta de Vélez cayó en el Tuparro con documentos de la compra de tierras.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "oyrdtq",
+  "spk": "Capitana Restrepo",
+  "text": "Los Halcones ya están allá. Cuatro cajas.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "mhff2k",
+  "spk": "Taita Uriel",
+  "text": "Cuiden las piedras sagradas, muchachos.",
+  "fx": "radio",
+  "ctx": "s"
+ },
+ {
+  "key": "pawefl",
+  "spk": "Narrador",
+  "text": "Los papeles son claros: Vélez financia a los Halcones para sabotear la paz y quedarse con millones de hectáreas.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1pu3xqv",
+  "spk": "Capitana Restrepo",
+  "text": "Cuando las tengamos, ¿a quién se las damos?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1568gin",
+  "spk": "JUGADOR_S",
+  "text": "A la Fiscalía y a la Comisión de la Verdad.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1f0dw64",
+  "spk": "JUGADOR_S",
+  "text": "Al alto mando. Que el Ejército limpie su casa.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "131j6ky",
+  "spk": "Dra. Inés",
+  "text": "Los Halcones tienen a cuatro líderes sociales en una finca. Los van a desaparecer esta noche.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1qm4jgj",
+  "spk": "Capitana Restrepo",
+  "text": "No esta noche.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "h6vmko",
+  "spk": "Pecas Rojas",
+  "text": "Mi capitana, uno de ellos es el que denunció a nuestro batallón por un falso positivo.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "u12pzk",
+  "spk": "Narrador",
+  "text": "El líder te da la mano: “Usted no es como los otros”. Y agrega: “A la muchacha la embarcaron en Cartagena”.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1hz558w",
+  "spk": "Pecas Rojas",
+  "text": "¿Lo sacamos igual?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "8txdi5",
+  "spk": "JUGADOR_S",
+  "text": "Claro que sí. Y lo protegemos para que declare.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1cw8ki1",
+  "spk": "JUGADOR_S",
+  "text": "Lo sacamos, pero que no hable del batallón.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "zsfawf",
+  "spk": "Capitana Restrepo",
+  "text": "Manifiestos de carga del Cartel en tres oficinas del puerto. Ahí está el lavado de dinero.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "15vrtd2",
+  "spk": "Narrador",
+  "text": "Murallas color miel, balcones de colores y buganvilias. Y contenedores llenos de lo que no se ve.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "mi7103",
+  "spk": "Don Aurelio",
+  "text": "Soldadito, en Cartagena no lo puedo proteger. Aquí mandan los de Vélez.",
+  "fx": "radio",
+  "ctx": "s"
+ },
+ {
+  "key": "1ek7q24",
+  "spk": "Narrador",
+  "text": "Los manifiestos muestran un yate, “Esperanza”, rumbo a San Andrés. Pasajera: Lucía Ríos.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1vagfpv",
+  "spk": "Don Aurelio",
+  "text": "Le cambio un lanzacohetes por no tocar mi contenedor.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1pcpkl0",
+  "spk": "JUGADOR_S",
+  "text": "Su contenedor también va al informe.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1378fvs",
+  "spk": "JUGADOR_S",
+  "text": "Trato hecho.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "13vdnlr",
+  "spk": "Capitana Restrepo",
+  "text": "Un comando de Halcones disfrazado en el Carnaval quiere matar a un fiscal que investiga a Vélez.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "5pz691",
+  "spk": "Pecas Rojas",
+  "text": "¡Marimondas, mi capitana! Si salgo vivo me disfrazo de marimonda.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "sxzavq",
+  "spk": "Capitana Restrepo",
+  "text": "Cuidado: miles de civiles. Cada bala cuenta.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "p37ih0",
+  "spk": "Narrador",
+  "text": "El fiscal sobrevive y entrega una pista: Vélez guarda testigos en una casa de la Sierra Nevada.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "jqgeyq",
+  "spk": "Capitana Restrepo",
+  "text": "¿Evacuamos la calle o seguimos encubiertos?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "42usr7",
+  "spk": "JUGADOR_S",
+  "text": "Evacuar. Las vidas primero.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1nm86e8",
+  "spk": "JUGADOR_S",
+  "text": "Encubiertos. Si nos ven, el fiscal muere.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "qlo30b",
+  "spk": "Narrador",
+  "text": "Terrazas de piedra, ríos fríos y bosque de niebla. El corazón del mundo, dicen sus pueblos.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "85hsh4",
+  "spk": "Narrador",
+  "text": "Un mamo te detiene: “Aquí no se derrama sangre sin pagar el precio”.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "mn73kt",
+  "spk": "Capitana Restrepo",
+  "text": "Venimos por tres testigos, abuelo. Nada más.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1v3p5fq",
+  "spk": "Narrador",
+  "text": "Un testigo es el piloto del yate: “La muchacha no fue a San Andrés: fue un señuelo. Pero en la isla está el libro contable de Vélez”.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "70ox2b",
+  "spk": "Narrador",
+  "text": "El mamo pide dejar las armas pesadas fuera de la tierra sagrada.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "yw37rr",
+  "spk": "JUGADOR_S",
+  "text": "Respetamos su tierra.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1y0gq7y",
+  "spk": "JUGADOR_S",
+  "text": "Lo siento, abuelo. No podemos.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "8qkj1i",
+  "spk": "Pecas Rojas",
+  "text": "¡Festival vallenato, mi cabo! Hasta la guerra se detiene por un acordeón.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "l3drz4",
+  "spk": "Capitana Restrepo",
+  "text": "Los Halcones no. Tres camiones con armas para el golpe en Bogotá.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1mdszmr",
+  "spk": "Pecas Rojas",
+  "text": "Pues esos camiones no llegan a Bogotá.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1ml0yp8",
+  "spk": "Narrador",
+  "text": "Los camiones arden. Pecas toca un acordeón abandonado, desafinado, y por un momento todos se ríen.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1dk3bha",
+  "spk": "Pecas Rojas",
+  "text": "Mi cabo, cuando esto acabe, ¿me acompaña a ver a mi mamá en Boyacá?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1qfcp94",
+  "spk": "JUGADOR_S",
+  "text": "Hecho, Pecas. Le llevo almojábanas.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "abvfgz",
+  "spk": "JUGADOR_S",
+  "text": "Concéntrese. Primero sobrevivir.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "111zo49",
+  "spk": "Capitana Restrepo",
+  "text": "Una lancha de la Armada nos espera en el Cabo de la Vela para ir a San Andrés.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "vwiplu",
+  "spk": "Narrador",
+  "text": "Una tejedora wayuu: “El viento ve todo, alijuna. Cuídate de él”.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1wjg9w0",
+  "spk": "Narrador",
+  "text": "La lancha arranca hacia el norte. Atrás, el Pilón de Azúcar se tiñe de naranja.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "10z03b8",
+  "spk": "Narrador",
+  "text": "La tejedora ofrece un camino escondido si compartes tu agua.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "19y02x5",
+  "spk": "JUGADOR_S",
+  "text": "Le doy mi agua. Gracias, señora.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "ecdkg3",
+  "spk": "JUGADOR_S",
+  "text": "Necesito el agua. Vamos por la trocha.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "76n5xd",
+  "spk": "Narrador",
+  "text": "Agua de siete azules, música kriol y un yate de lujo en el muelle.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "q86fku",
+  "spk": "Capitana Restrepo",
+  "text": "El contador de Vélez guarda el libro contable en su villa. Sabe dónde está Lucía.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "cuau63",
+  "spk": "Pecas Rojas",
+  "text": "Mi capitana, ¿se puede ser soldado y turista al mismo tiempo?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1lb9538",
+  "spk": "Narrador",
+  "text": "El libro tiene todo. Y una nota: “Testigo L. Ríos — base Guatavita. Eliminar tras la firma”.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "11g1lb",
+  "spk": "JUGADOR_S",
+  "text": "Guárdese su plata.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "186dv8s",
+  "spk": "JUGADOR_S",
+  "text": "Acepto la plata... y el libro también.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "hsa4ho",
+  "spk": "Sargento Ortega",
+  "text": "¡Muchacho! Volví. Me sacaron de Bogotá por hacer preguntas. Los Halcones se reagrupan en Cúcuta.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "xg1cp5",
+  "spk": "Capitana Restrepo",
+  "text": "Sargento Ortega, bienvenido a la unidad de los “desertores”.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "12p6y7u",
+  "spk": "Sargento Ortega",
+  "text": "Es un honor desertar con gente decente.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "208f7d",
+  "spk": "Sargento Ortega",
+  "text": "Mañana, Santander. El cañón es el único camino que Vargas no vigila.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1oqbcps",
+  "spk": "Sargento Ortega",
+  "text": "Algunos soldados del batallón de Vargas quieren pasarse a nuestro lado.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "13yt4ok",
+  "spk": "JUGADOR_S",
+  "text": "Que vengan. Necesitamos a cada soldado honesto.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "10z2s22",
+  "spk": "JUGADOR_S",
+  "text": "No confío. Pueden ser espías.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "11xef2w",
+  "spk": "Narrador",
+  "text": "Kilómetros de roca dorada cayendo hacia el río. Un error y no hay regreso.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1jwy92s",
+  "spk": "Coronel Vargas",
+  "text": "Cabo, entrégueme el libro y le devuelvo su carrera.",
+  "fx": "radio",
+  "ctx": "s"
+ },
+ {
+  "key": "19gli9y",
+  "spk": "Capitana Restrepo",
+  "text": "No le crea. Vargas ya no tiene nada que perder.",
+  "fx": "radio",
+  "ctx": "s"
+ },
+ {
+  "key": "1kskrkt",
+  "spk": "Capitana Restrepo",
+  "text": "Vargas se atrincheró en el Puente de Boyacá. Quiere cerrarnos el paso a Bogotá.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1ysukk4",
+  "spk": "Coronel Vargas",
+  "text": "¿Qué me responde, soldado?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "14ridkr",
+  "spk": "JUGADOR_S",
+  "text": "Le respondo en el juicio, mi coronel.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1mfsrpb",
+  "spk": "Narrador",
+  "text": "Niebla sobre el páramo y un puente de piedra donde se ganó la independencia.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "omish7",
+  "spk": "Coronel Vargas",
+  "text": "Aquí nació la patria, cabo. Y aquí se muere su carrera.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "u8i9r0",
+  "spk": "Sargento Ortega",
+  "text": "No, mi coronel. Aquí se acaba la suya.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "10jxt2v",
+  "spk": "Coronel Vargas",
+  "text": "Vélez... me va a matar igual... La muchacha está en Guatavita... con Salcedo. Corran.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "14lfk8p",
+  "spk": "Capitana Restrepo",
+  "text": "Si capturamos a Vargas vivo, declara contra Vélez.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "ty8p1n",
+  "spk": "JUGADOR_S",
+  "text": "Vivo. Que lo juzgue un tribunal.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "13eofdh",
+  "spk": "JUGADOR_S",
+  "text": "Vargas mandó a matar soldados. Se acaba hoy.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "xuzrkx",
+  "spk": "Narrador",
+  "text": "La laguna de Guatavita, redonda como un espejo negro bajo la lluvia.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1j66va4",
+  "spk": "Buitre Salcedo",
+  "text": "¡Soldadito! La testigo está aquí. Venga por ella.",
+  "fx": "megafono",
+  "ctx": "s"
+ },
+ {
+  "key": "18ree57",
+  "spk": "Pecas Rojas",
+  "text": "Mi cabo... vamos juntos. Como siempre.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "ihqhan",
+  "spk": "Lucía",
+  "text": "¿Usted es el soldado que me buscaba? Yo vi al Senador en la finca, dando la orden de quemar todo.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1t4uoa7",
+  "spk": "Ceniza",
+  "text": "Ya pasó, Lucía. Ahora lo va a saber todo el país.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "t8300t",
+  "spk": "Pecas Rojas",
+  "text": "Si algo sale mal, ¿a quién salvo primero, a la muchacha o a usted?",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "dl4agp",
+  "spk": "JUGADOR_S",
+  "text": "A Lucía. Ella es la verdad de todo esto.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "g573w5",
+  "spk": "JUGADOR_S",
+  "text": "Nadie se queda atrás.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1rz0b0h",
+  "spk": "Narrador",
+  "text": "Bogotá. Lluvia fría y la mesa de paz instalada en el centro.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "14z2g7g",
+  "spk": "Capitana Restrepo",
+  "text": "Tenemos el libro, los documentos, a Lucía y a Vargas detenido.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "56rsxd",
+  "spk": "Senador Vélez",
+  "text": "“Colombia merece paz. Y yo la voy a firmar.”",
+  "fx": "tv",
+  "ctx": "s"
+ },
+ {
+  "key": "1v23f3u",
+  "spk": "Sargento Ortega",
+  "text": "Su guardia privada y un helicóptero de los Halcones cubren el edificio.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "bu211h",
+  "spk": "Narrador",
+  "text": "Antes de entrar, todos te miran: Ortega, Restrepo, Pecas, Lucía. Tu celular suena: es El Patrón.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1d7pdt3",
+  "spk": "JUGADOR_S",
+  "text": "Llevar a Lucía y las pruebas a la mesa de paz, ante el país.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "7w2kmi",
+  "spk": "JUGADOR_S",
+  "text": "Entregar todo al alto mando y a la Fiscalía, sin cámaras.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "b52rhh",
+  "spk": "JUGADOR_S",
+  "text": "Vélez mandó a matar a mis compañeros. Justicia propia.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "kvcv1y",
+  "spk": "JUGADOR_S",
+  "text": "Contestar a El Patrón: el libro vale una fortuna.",
+  "fx": null,
+  "ctx": "s"
+ },
+ {
+  "key": "1lmkbir",
+  "spk": "Narrador",
+  "text": "Las pruebas se leen en voz alta frente a las cámaras. El Senador Vélez sale esposado del recinto mientras la lluvia lava las escalinatas.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "yeo9fo",
+  "spk": "Narrador",
+  "text": "El acuerdo se firma meses después. No es perfecto: hay quienes no lo cumplen y la tierra tarda en volver a sus dueños. Pero hay pueblos donde por primera vez en décadas los niños duermen sin oír disparos.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "8cbu6u",
+  "spk": "Narrador",
+  "text": "Lucía declara ante la Comisión de la Verdad. La Dra. Inés abre una clínica en el Caquetá. La profe Yolanda te manda una foto: todos sus muchachos, graduados.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "jk5dib",
+  "spk": "Narrador",
+  "text": "Tú siembras cacao en la tierra de tus padres. Cuando te preguntan tu nombre, ya no dices “Ceniza”.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "9ne82y",
+  "spk": "Narrador",
+  "text": "Entregas todo a la Capitana Restrepo. Vélez cae, pero el juicio es a puerta cerrada y la verdad completa nunca llega al público.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "1w8r1ac",
+  "spk": "Narrador",
+  "text": "Te ofrecen un indulto a cambio de servir como informante. Aceptas. Con los años, Restrepo asciende a general y tú te vuelves su sombra.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "yba4a",
+  "spk": "Narrador",
+  "text": "Hay orden en las carreteras. También hay silencio. Lucía vive protegida bajo otro nombre, lejos de ti.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "94gzq8",
+  "spk": "Narrador",
+  "text": "A veces, en las noches frías de Bogotá, te preguntas si cambiaste de bando... o solo de uniforme.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "1kfttpk",
+  "spk": "Narrador",
+  "text": "Vélez muere en las escalinatas del Capitolio. El país entero lo ve. La mesa de paz se rompe esa misma noche.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "112hfwn",
+  "spk": "Narrador",
+  "text": "El Comandante Araña cae meses después en un bombardeo. Los muchachos te miran a ti. Ahora el comandante eres tú.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "qmf94j",
+  "spk": "Narrador",
+  "text": "Lucía no te habla. Inés tampoco. Marcos guarda un balón desinflado en su equipo, por si acaso.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "mfkua2",
+  "spk": "Narrador",
+  "text": "La selva te recibe como a uno de los suyos. Y como a todos los suyos, algún día te va a tragar.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "19yeofa",
+  "spk": "Narrador",
+  "text": "Con el libro contable en tus manos, Vélez se arrodilla. Y El Patrón sonríe: ahora el Senador trabaja para ustedes.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "tt7kuz",
+  "spk": "Narrador",
+  "text": "Las rutas del Pacífico, las dragas del Guainía, los puertos de Cartagena. Todo es tuyo cuando Don Aurelio muere “de un infarto”.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "1563uu",
+  "spk": "Narrador",
+  "text": "Tienes fincas, helicópteros y guardaespaldas. Lucía se fue al extranjero y no contesta tus llamadas.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "h6ozmg",
+  "spk": "Narrador",
+  "text": "En el espejo de tu mansión en Medellín ya no ves a un muchacho del Caquetá. Ves a El Patrón.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "1unjvl6",
+  "spk": "Narrador",
+  "text": "Nadie confía en ti. El Frente te llama traidor, el Estado te busca, El Patrón te puso precio.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "9azt0v",
+  "spk": "Narrador",
+  "text": "Las pruebas desaparecen en un “incendio” en un archivo. Vélez da otro discurso sobre la paz.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "uwzf7c",
+  "spk": "Narrador",
+  "text": "Te encuentran en una trocha del Caquetá, cerca de la finca donde todo empezó. Solo. Sin bando. Sin causa.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "bh65f8",
+  "spk": "Narrador",
+  "text": "Lucía sobrevive. Ella sí cuenta la historia. Y en su historia, tú no eres un villano: eres una víctima más de una guerra que se come a sus hijos.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "cnceck",
+  "spk": "Narrador",
+  "text": "Lucía declara frente a las cámaras. Detrás de ella, un soldado de uniforme sostiene el libro contable. Vélez sale esposado entre la lluvia.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "be8xx1",
+  "spk": "Narrador",
+  "text": "Te dan de baja por insubordinación. Una semana después, la Comisión de la Verdad te pide declarar. Cientos de soldados te escriben: “Gracias por recordarnos para qué juramos”.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "1hf1a2u",
+  "spk": "Narrador",
+  "text": "Pecas visita a su mamá en Boyacá, con almojábanas. El Sargento Ortega por fin recibe su ascenso, ya retirado.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "1j1v2s4",
+  "spk": "Narrador",
+  "text": "Tú vuelves al Caquetá, a la finca de Lucía, a ayudar a sembrar. Ya no llevas fusil. Sigues siendo soldado.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "1fmzijd",
+  "spk": "Narrador",
+  "text": "Entregas todo al alto mando. Vélez cae en un juicio a puerta cerrada; la mitad de la verdad nunca se publica.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "12borco",
+  "spk": "Narrador",
+  "text": "La Capitana Restrepo es ascendida a coronel y te nombra su segundo. El batallón de Vargas se disuelve en silencio.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "113ajko",
+  "spk": "Narrador",
+  "text": "Hay orden. También hay archivos clasificados por cincuenta años. Lucía vive protegida, lejos, con otro nombre.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "1h5zpvs",
+  "spk": "Narrador",
+  "text": "Cada noviembre recibes una carta sin remitente: “Gracias, soldado. Pero el país merecía saberlo todo”.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "tyn4ye",
+  "spk": "Narrador",
+  "text": "Vélez cae en las escalinatas del Capitolio, frente a las cámaras. El país entero lo ve. La mesa de paz se rompe esa misma noche.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "1d24eb",
+  "spk": "Narrador",
+  "text": "Te juzga un consejo de guerra. Restrepo declara a tu favor; no alcanza.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "awot8",
+  "spk": "Narrador",
+  "text": "Desde la cárcel ves en la televisión cómo los Halcones cambian de nombre y vuelven a los Llanos.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "1hy6l46",
+  "spk": "Narrador",
+  "text": "Pecas te visita cada mes. Nunca te reprocha nada. Eso es lo que más duele.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "1kogmdw",
+  "spk": "Narrador",
+  "text": "Con el libro en tus manos, Vélez se arrodilla. Y El Patrón sonríe: ahora el Senador trabaja para ustedes.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "3cawmi",
+  "spk": "Narrador",
+  "text": "Te ascienden rápido: alguien paga cada ascenso. Tienes escoltas, fincas y amigos que no te miran a los ojos.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "9gmxs3",
+  "spk": "Narrador",
+  "text": "Restrepo te arresta cinco años después. Ortega se niega a saludarte en el juicio.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "1rlf22b",
+  "spk": "Narrador",
+  "text": "En la celda, recuerdas al muchacho que se enlistó para proteger a la gente. No sabes en qué momento lo perdiste.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "iojqi8",
+  "spk": "Narrador",
+  "text": "Nadie te cree. El Ejército te llama desertor; el Cartel te pone precio; los Halcones te buscan.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "18vmjje",
+  "spk": "Narrador",
+  "text": "Las pruebas desaparecen en un incendio de un archivo. Vélez da otro discurso sobre la paz.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "ogsqae",
+  "spk": "Narrador",
+  "text": "Te encuentran en una trocha del Caquetá, cerca de la finca donde empezó todo.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "5s9n23",
+  "spk": "Narrador",
+  "text": "Lucía sobrevive y cuenta la historia. En su historia eres el soldado que la buscó cuando nadie más lo hizo.",
+  "fx": null,
+  "ctx": "fin"
+ },
+ {
+  "key": "574j52",
+  "spk": "Narrador",
+  "text": "Hacia las 7 de la noche, mientras la tropa estaba en formación, el Bloque Sur de las FARC atacó la base militar de Las Delicias. Muchos soldados llevaban apenas meses de servicio. Fue el primero de una serie de grandes ataques de esa guerrilla en los años noventa y el inicio del largo pulso por el “canje” de uniformados secuestrados.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "n4z354",
+  "spk": "Narrador",
+  "text": "El Batallón de Contraguerrillas n.° 52 de la Brigada Móvil n.° 3 fue atacado por varias estructuras de las FARC cerca de la quebrada El Billar. Es recordada como una de las mayores derrotas militares del Ejército. Los análisis posteriores señalaron falta de apoyo aéreo, de inteligencia y de material de guerra.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "i4wck",
+  "spk": "Narrador",
+  "text": "Tras infiltrar las comunicaciones de las FARC, el Ejército montó una falsa misión humanitaria: dos helicópteros pintados como de una ONG llegaron a recoger a los secuestrados como si fuera un traslado ordenado por la propia guerrilla. Un hombre y una mujer se hicieron pasar por médico y enfermera. El rescate duró 22 minutos y se hizo sin disparar.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "2ufwsf",
+  "spk": "Narrador",
+  "text": "Antes del amanecer, cerca de 1.500 guerrilleros de las FARC atacaron Mitú con fusiles y cilindros bomba. Unos 120 policías resistieron en su estación hasta quedarse sin munición. El Ejército retomó la ciudad días después en la llamada Operación Vuelo de Ángel.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "1ntlbgn",
+  "spk": "Narrador",
+  "text": "De madrugada, en un cerro frío y nublado, cerca de 300 guerrilleros de las FARC atacaron a los soldados que custodiaban la estación de comunicaciones del Ejército. Casi todos eran jóvenes que prestaban servicio militar.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "1vixotl",
+  "spk": "Narrador",
+  "text": "Ofensiva de más de 8.000 militares para recuperar municipios de Cundinamarca disputados entre las FARC y las AUC, y frenar el cerco que la guerrilla montaba alrededor de Bogotá. Los soldados avanzaron entre campos minados.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "ll3zb2",
+  "spk": "Narrador",
+  "text": "Tras meses de inteligencia de la Policía, la Fuerza Pública bombardeó durante unas dos horas el campamento del jefe militar de las FARC y luego desembarcó tropas en medio de varios combates. Fue el mayor despliegue de su tipo hasta entonces.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "1luw96t",
+  "spk": "Narrador",
+  "text": "Tras meses de persecución por Tolima, Huila, Valle y Cauca, Ejército, Fuerza Aérea y Policía cercaron al máximo jefe de las FARC en las montañas de Suárez. Las tropas descendieron de helicópteros en menos de un minuto y combatieron durante horas.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "1t5gfmq",
+  "spk": "Narrador",
+  "text": "Durante combates entre las FARC y paramilitares de las AUC dentro del pueblo, cientos de habitantes se refugiaron en la iglesia de San Pablo Apóstol. Un cilindro bomba lanzado por las FARC cayó dentro de la iglesia.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "n5gvhm",
+  "spk": "Narrador",
+  "text": "El Gobierno lanzó una gran ofensiva militar para recuperar la región de Marquetalia, donde se había asentado un núcleo de autodefensa campesina armada. El Ejército la presentó como una acción cívico-militar; los campesinos la denunciaron como una agresión. Sus combatientes escaparon.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "1w41t09",
+  "spk": "Narrador",
+  "text": "Un comando del M-19 tomó por la fuerza el Palacio de Justicia con más de cien personas adentro. El Ejército respondió con una retoma militar que duró unas 28 horas. El edificio ardió.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "1syj5h9",
+  "spk": "Narrador",
+  "text": "Más de 2.000 uniformados del Ejército y la Policía entraron a la Comuna 13 con el propósito declarado de expulsar a las milicias urbanas de las FARC y el ELN. Después vinieron capturas arbitrarias y desapariciones, y la JEP investiga la alianza con paramilitares.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "1l4336y",
+  "spk": "Narrador",
+  "text": "La Quinta Brigada del Ejército enfrentó a la columna móvil Arturo Ruiz de las FARC, que había salido de la zona de distensión hacia los Santanderes. Gran parte de esa columna eran niños reclutados.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "lrfw6s",
+  "spk": "Narrador",
+  "text": "Unos mil guerrilleros del Bloque Oriental de las FARC atacaron la base antinarcóticos de Miraflores, defendida por menos de 200 soldados y policías, usando cilindros bomba. Con la toma, las FARC consolidaron su control sobre el municipio.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "1gaow5",
+  "spk": "Narrador",
+  "text": "A unos 28 kilómetros del lugar de la Operación Jaque, la Fuerza Pública rescató a cuatro uniformados secuestrados por las FARC, entre ellos el oficial que comandaba la Policía en Mitú durante la toma de 1998.",
+  "fx": null,
+  "ctx": "op"
+ },
+ {
+  "key": "ysv6d7",
+  "spk": "BARK_ejercito",
+  "text": "¡Contacto al frente!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "72o3fa",
+  "spk": "BARK_ejercito",
+  "text": "¡Enemigo a la vista!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "6lvxhw",
+  "spk": "BARK_ejercito",
+  "text": "¡Allá están, allá!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "6plffd",
+  "spk": "BARK_ejercito",
+  "text": "¡Fuego, fuego!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "mxavax",
+  "spk": "BARK_ejercito",
+  "text": "¡Recargando!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1v26bw",
+  "spk": "BARK_ejercito",
+  "text": "¡Cúbranme, recargo!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1utt7sz",
+  "spk": "BARK_ejercito",
+  "text": "¡Granada!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "roy118",
+  "spk": "BARK_ejercito",
+  "text": "¡Al suelo, granada!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "fu9fh8",
+  "spk": "BARK_ejercito",
+  "text": "¡Me dieron!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1g0mxbi",
+  "spk": "BARK_ejercito",
+  "text": "¡Ay, mi pierna!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1u3qrck",
+  "spk": "BARK_ejercito",
+  "text": "¡Estoy herido!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "d7lmz8",
+  "spk": "BARK_ejercito",
+  "text": "¡No dispare, me rindo!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "gzwzo8",
+  "spk": "BARK_ejercito",
+  "text": "¡Está bien, me entrego!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "jfm3x7",
+  "spk": "BARK_ejercito",
+  "text": "¡Hombre abajo!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1apkmxh",
+  "spk": "BARK_ejercito",
+  "text": "¡Cayó uno!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "3gkpfv",
+  "spk": "BARK_ejercito",
+  "text": "Algo se movió por allá.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "17ighhw",
+  "spk": "BARK_ejercito",
+  "text": "Revisen ese sector.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "16d7lj2",
+  "spk": "BARK_guerrilla",
+  "text": "¡Ahí vienen los chulos!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "fgyyf",
+  "spk": "BARK_guerrilla",
+  "text": "¡Plomo, muchachos!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1mhge1l",
+  "spk": "BARK_guerrilla",
+  "text": "¡Contacto, contacto!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1qafzwf",
+  "spk": "BARK_guerrilla",
+  "text": "¡Por allá, camaradas!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "ctxucw",
+  "spk": "BARK_guerrilla",
+  "text": "¡Recargo, compa!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "kkcdax",
+  "spk": "BARK_guerrilla",
+  "text": "¡Cúbrame, que recargo!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "195pbpv",
+  "spk": "BARK_guerrilla",
+  "text": "¡Granada, abran!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "11cyfei",
+  "spk": "BARK_guerrilla",
+  "text": "¡Cuidado, granada!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "7cj049",
+  "spk": "BARK_guerrilla",
+  "text": "¡Me pegaron!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "199jngg",
+  "spk": "BARK_guerrilla",
+  "text": "¡Ay, Dios!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1gkbpow",
+  "spk": "BARK_guerrilla",
+  "text": "¡Estoy herido, camarada!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "mv7wgi",
+  "spk": "BARK_guerrilla",
+  "text": "¡No dispare! ¡Me rindo!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "zc991",
+  "spk": "BARK_guerrilla",
+  "text": "¡Me entrego, no me mate!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1v4eu7a",
+  "spk": "BARK_guerrilla",
+  "text": "¡Mataron a uno de los nuestros!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "gixdnt",
+  "spk": "BARK_guerrilla",
+  "text": "¡Cayó un compañero!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "19lobl3",
+  "spk": "BARK_guerrilla",
+  "text": "¿Quién anda ahí?",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1n0qrev",
+  "spk": "BARK_guerrilla",
+  "text": "Ojo, que algo se movió.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1my95d8",
+  "spk": "BARK_paramilitar",
+  "text": "¡Allá, allá, dele!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "9vw68q",
+  "spk": "BARK_paramilitar",
+  "text": "¡Quiubo, plomo con esos!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "xrga9e",
+  "spk": "BARK_paramilitar",
+  "text": "¡Ahí está el man!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1vud6qc",
+  "spk": "BARK_paramilitar",
+  "text": "¡Recargando, cúbrame!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "t3wpht",
+  "spk": "BARK_paramilitar",
+  "text": "¡Me quedé sin tiros!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "9kc9np",
+  "spk": "BARK_paramilitar",
+  "text": "¡Granada, pilas!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1gzby1v",
+  "spk": "BARK_paramilitar",
+  "text": "¡Agáchese, granada!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1jv4n1p",
+  "spk": "BARK_paramilitar",
+  "text": "¡Me dieron, hermano!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "fvz4ps",
+  "spk": "BARK_paramilitar",
+  "text": "¡Ay, jueputa!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "91mvyu",
+  "spk": "BARK_paramilitar",
+  "text": "¡Ya, ya, me rindo!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "190vm7c",
+  "spk": "BARK_paramilitar",
+  "text": "¡No me mate, patrón!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "o42alx",
+  "spk": "BARK_paramilitar",
+  "text": "¡Le dieron al compa!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1ryzyr8",
+  "spk": "BARK_paramilitar",
+  "text": "¡Cayó el Mono!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1pi2vm",
+  "spk": "BARK_paramilitar",
+  "text": "¿Quién es? ¡Salga!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1ie6v52",
+  "spk": "BARK_paramilitar",
+  "text": "Por aquí hay alguien.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1i4eru8",
+  "spk": "BARK_sicario",
+  "text": "¡Parce, ahí viene!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1xa3fmk",
+  "spk": "BARK_sicario",
+  "text": "¡Dele, dele!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "zbmrfp",
+  "spk": "BARK_sicario",
+  "text": "¡Llegó la ley, mijo!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1mcerkm",
+  "spk": "BARK_sicario",
+  "text": "¡Recargo, parce!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1wxzjt6",
+  "spk": "BARK_sicario",
+  "text": "¡Pásenme un proveedor!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1e6qkmm",
+  "spk": "BARK_sicario",
+  "text": "¡Uy, granada!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "8tadew",
+  "spk": "BARK_sicario",
+  "text": "¡Abran, abran!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "hvk66u",
+  "spk": "BARK_sicario",
+  "text": "¡Me dieron, parce!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "7o25ry",
+  "spk": "BARK_sicario",
+  "text": "¡Ay, mamá!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1w44m9c",
+  "spk": "BARK_sicario",
+  "text": "¡Tranquilo, tranquilo, me rindo!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "o3y9zd",
+  "spk": "BARK_sicario",
+  "text": "¡No me mate, pelao!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1vm2gxi",
+  "spk": "BARK_sicario",
+  "text": "¡Mataron al Flaco!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "7en7zn",
+  "spk": "BARK_sicario",
+  "text": "¡Cayó uno, parce!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1kwvff6",
+  "spk": "BARK_sicario",
+  "text": "¿Quién está ahí, parce?",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1ce0jh9",
+  "spk": "BARK_sicario",
+  "text": "Pilas, que algo suena.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "ouf5yr",
+  "spk": "BARK_policia",
+  "text": "¡Alto, Policía Nacional!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "197eg5q",
+  "spk": "BARK_policia",
+  "text": "¡Quieto ahí!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1tcdlnh",
+  "spk": "BARK_policia",
+  "text": "¡Recargando!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1acrlqn",
+  "spk": "BARK_policia",
+  "text": "¡Granada!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1k156lo",
+  "spk": "BARK_policia",
+  "text": "¡Agente herido!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "11frmx3",
+  "spk": "BARK_policia",
+  "text": "¡Me rindo!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1afkebm",
+  "spk": "BARK_policia",
+  "text": "¡Compañero caído!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "3xgt09",
+  "spk": "BARK_policia",
+  "text": "¿Quién está ahí? ¡Identifíquese!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "qbth8b",
+  "spk": "BARK_civil",
+  "text": "¡Ayuda! ¡Ayuda!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "86vcgx",
+  "spk": "BARK_civil",
+  "text": "¡No dispare, por favor!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1s72plv",
+  "spk": "BARK_civil",
+  "text": "¡Corran, corran!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "xtajp5",
+  "spk": "BARK_civil",
+  "text": "¡Dios mío!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "m6lq37",
+  "spk": "BARK_civil",
+  "text": "¡Mis hijos, mis hijos!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "coph17",
+  "spk": "BARK_civil",
+  "text": "¡No, por favor!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "11hghxn",
+  "spk": "BARK_civil",
+  "text": "¡Gracias, gracias!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1lc55sy",
+  "spk": "BARK_civil",
+  "text": "¡Dios le pague, mijo!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "13vdo38",
+  "spk": "BARK_civil",
+  "text": "Sáqueme de aquí, por favor.",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1qcjm4u",
+  "spk": "BARK_jugador_g",
+  "text": "¡Recargando!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "18w66xe",
+  "spk": "BARK_jugador_g",
+  "text": "¡Granada!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "ayyf71",
+  "spk": "BARK_jugador_g",
+  "text": "¡Ah!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "1bd15uq",
+  "spk": "BARK_jugador_s",
+  "text": "¡Recargando!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "13px1lz",
+  "spk": "BARK_jugador_s",
+  "text": "¡Granada va!",
+  "fx": null,
+  "ctx": "bark"
+ },
+ {
+  "key": "14le8yx",
+  "spk": "BARK_jugador_s",
+  "text": "¡Ah!",
+  "fx": null,
+  "ctx": "bark"
+ }
+]

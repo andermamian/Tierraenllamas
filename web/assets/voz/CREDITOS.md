@@ -1,6 +1,6 @@
 # Voces
 
-Los 797 audios de esta carpeta (diálogos de las dos campañas, fichas de operaciones, finales y gritos de combate) se generaron sin conexión con voces neuronales Piper ejecutadas con sherpa-onnx. Las escenas usan `tools/voces/` (`lines.mjs` extrae las líneas y `gen.py` las genera).
+Los 797 audios de los paquetes de esta carpeta (diálogos de las dos campañas, fichas de operaciones, finales y gritos de combate) se generaron sin conexión con voces neuronales Piper ejecutadas con sherpa-onnx. Las escenas usan `tools/voces/` (`lines.mjs` extrae las líneas y `gen.py` las genera).
 
 | Voz | Personajes | Licencia |
 |---|---|---|
@@ -12,4 +12,4 @@ Los 797 audios de esta carpeta (diálogos de las dos campañas, fichas de operac
 | es_ES-carlfm-x_low | Taita Uriel | Dominio público |
 
 Cada personaje tiene su tono y su velocidad (desplazamiento de tono con ffmpeg). Las líneas de radio, megáfono y televisión se filtran en el juego.
-Para regenerar: `node tools/voces/lines.mjs && python3 tools/voces/gen.py`. Requiere sherpa-onnx < 1.13 y los modelos `vits-piper-*` de las versiones de k2-fsa/sherpa-onnx.
+Para regenerar: `node tools/voces/lines.mjs && python3 tools/voces/gen.py && python3 tools/voces/bundle.py web/assets/voz /tmp/vozgen/lines.json`. Los audios se empaquetan en 4 archivos: guerrilla.bin, soldado.bin, combate.bin y memoria.bin. Requiere sherpa-onnx < 1.13 y los modelos `vits-piper-*` de las versiones de k2-fsa/sherpa-onnx.
