@@ -102,9 +102,9 @@ namespace TEL
             foreach (var r in Trafico.Rutas)
             {
                 float ancho = Mathf.Max(1.5f, (r.pav ? 7f : 4f) / tam * N * 0.5f); Color col = r.pav ? new Color(0.25f, 0.25f, 0.27f) : new Color(0.62f, 0.45f, 0.28f);
-                for (int i = 0; i < r.p.Count - 1; i++) for (float t = 0; t < 1; t += 0.2f)
+                for (int i = 0; i < r.p.Count - 1; i++) for (float f = 0; f < 1; f += 0.2f)
                 {
-                    var q = Vector3.Lerp(r.p[i], r.p[i + 1], t); float cx = (q.x - origen.x) / tam * N, cy = (q.z - origen.z) / tam * N; int ra = Mathf.CeilToInt(ancho);
+                    var q = Vector3.Lerp(r.p[i], r.p[i + 1], f); float cx = (q.x - origen.x) / tam * N, cy = (q.z - origen.z) / tam * N; int ra = Mathf.CeilToInt(ancho);
                     for (int y = (int)cy - ra; y <= (int)cy + ra; y++) for (int x = (int)cx - ra; x <= (int)cx + ra; x++)
                     { if (x < 0 || y < 0 || x >= N || y >= N) continue; float d = Vector2.Distance(new Vector2(x, y), new Vector2(cx, cy)); if (d <= ancho) px[y * N + x] = d > ancho - 0.8f && r.pav ? new Color(0.8f, 0.8f, 0.78f) : col; }
                 }
