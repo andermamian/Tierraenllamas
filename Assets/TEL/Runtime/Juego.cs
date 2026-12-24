@@ -68,6 +68,14 @@ namespace TEL
                 a.shadowCascadeCount = new[] { 1, 1, 2, 3 }[q];
                 bool integ = q <= 1 || GraficaIntegrada;
                 a.mainLightShadowmapResolution = integ ? 1024 : 2048; a.maxAdditionalLightsCount = integ ? 2 : 4; // sombras más livianas y menos luces por objeto
+                if (integ)
+                {
+                    // gráfica integrada: lo que más ancho de banda gasta (copias de la imagen y color HDR de 64 bits) se apaga;
+                    // las sombras del sol se acortan (las hojas de cientos de árboles se dibujan otra vez para la sombra)
+                    a.supportsCameraOpaqueTexture = false; a.supportsHDR = false;
+                    a.shadowDistance = Mathf.Min(a.shadowDistance, 30f); a.shadowCascadeCount = 1;
+                    a.renderScale = Rendimiento.escalaMax = Mathf.Min(a.renderScale, 0.7f);
+                }
                 // la oclusión ambiental (SSAO) es lo más caro en gráficas integradas: solo en Ultra
                 try
                 {
@@ -80,6 +88,8 @@ namespace TEL
             QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; // sin VSync: no cae de golpe de 60 a 30 cuadros
             Time.maximumDeltaTime = 0.1f; Physics.autoSyncTransforms = false; Physics.reuseCollisionCallbacks = true; // si un cuadro tarda, la física no se pone a recuperar de golpe (eso hacía caer más los FPS)
             bool liviano = q <= 1 || GraficaIntegrada;
+            foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional && l.shadows != LightShadows.None) l.shadows = liviano ? LightShadows.Hard : LightShadows.Soft; // sombra dura: la mitad de costo
+            if (liviano) QualitySettings.lodBias = Mathf.Min(QualitySettings.lodBias, 0.75f); // los árboles pasan antes a su versión simple
             // suavizado: TAA solo en gráficas dedicadas; en integradas y celular FXAA, que casi no cuesta
             foreach (var c in Camera.allCameras) { var ucd = c.GetUniversalAdditionalCameraData(); if (ucd) ucd.antialiasing = liviano ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.TemporalAntiAliasing; if (c.farClipPlane > 300) c.farClipPlane = liviano ? 600 : 900; } // la niebla tapa lo lejano igual
             // efectos de pantalla caros apagados en calidad baja y media (el resto del aspecto se mantiene)
@@ -187,7 +197,7 @@ namespace TEL
         {
             float k = 1 - 0.18f * nivelAhorro; // 0 → 100 %, 4 → 28 %
             if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a) { a.shadowDistance = Mathf.Max(18, sombra0 * k); if (nivelAhorro >= 2) a.shadowCascadeCount = 1; }
-            var t = Terrain.activeTerrain; if (t) { t.treeDistance = Mathf.Max(90, arboles0 * k); t.detailObjectDistance = Mathf.Max(18, pasto0 * k); t.treeMaximumFullLODCount = nivelAhorro >= 3 ? 30 : 80; t.heightmapPixelError = 5 + nivelAhorro * 2; }
+            var t = Terrain.activeTerrain; if (t) { t.treeDistance = Mathf.Max(70, arboles0 * k); t.detailObjectDistance = Mathf.Max(12, pasto0 * k); t.treeMaximumFullLODCount = nivelAhorro >= 3 ? 20 : 50; t.heightmapPixelError = 5 + nivelAhorro * 2; t.detailObjectDensity = Mathf.Max(0.3f, 1 - nivelAhorro * 0.15f); }
             QualitySettings.lodBias = Mathf.Max(0.5f, lod0 * k);
         }
         // luces de casas, tiendas e iglesias: solo se prenden las 2 más cercanas a la cámara (las luces son lo más caro en gráficas integradas)
@@ -221,7 +231,7 @@ namespace TEL
             fps = cuadros / acum; acum = 0; cuadros = 0;
             // siempre busca 60 FPS: primero baja la resolución interna (FSR la reescala), luego la escalera de ahorro
             if (Juego.I == null || !(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a) || Time.timeScale == 0) return;
-            float minimo = Juego.I.P.calidad >= 0 ? Mathf.Min(escalaMax, 0.75f) : 0.5f;
+            float minimo = fps < 30 ? 0.5f : Juego.I.P.calidad >= 0 ? Mathf.Min(escalaMax, 0.75f) : 0.5f; // si va muy lento, baja la resolución aunque la calidad esté puesta a mano
             if (fps < 50) { malos++; buenos = 0; } else if (fps > 58) { buenos++; malos = 0; } else { malos = 0; buenos = 0; }
             if (malos >= 2)
             {

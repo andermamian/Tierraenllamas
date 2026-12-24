@@ -89,9 +89,9 @@ namespace TEL.Editor
             var a = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(pa);
             if (!a) { a = UniversalRenderPipelineAsset.Create(rd); AssetDatabase.CreateAsset(a, pa); }
             var s = new SerializedObject(a);
-            Poner(s, "m_SupportsHDR", true); Poner(s, "m_HDRColorBufferPrecision", pc ? 1 : 0);
+            Poner(s, "m_SupportsHDR", true); Poner(s, "m_HDRColorBufferPrecision", 0); // 32 bits: igual de bonito y mucho menos peso para gráficas integradas
             Poner(s, "m_MSAA", pc ? 2 : 1); Poner(s, "m_RenderScale", pc ? 1f : 0.75f);
-            Poner(s, "m_RequireDepthTexture", true); Poner(s, "m_RequireOpaqueTexture", pc);
+            Poner(s, "m_RequireDepthTexture", true); Poner(s, "m_RequireOpaqueTexture", false);
             Poner(s, "m_MainLightShadowsSupported", true); Poner(s, "m_MainLightShadowmapResolution", pc ? 2048 : 1024);
             Poner(s, "m_ShadowDistance", pc ? 80f : 35f); Poner(s, "m_ShadowCascadeCount", pc ? 2 : 1); Poner(s, "m_SoftShadowsSupported", pc);
             Poner(s, "m_AdditionalLightsRenderingMode", 1); Poner(s, "m_AdditionalLightsPerObjectLimit", pc ? 6 : 2); Poner(s, "m_AdditionalLightShadowsSupported", false);
