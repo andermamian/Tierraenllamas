@@ -214,7 +214,7 @@ namespace TEL.Editor
         }
         static void AjustesJugador()
         {
-            PlayerSettings.colorSpace = ColorSpace.Linear;
+            PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.enableFrameTimingStats = true; // para medir CPU y GPU en el contador de FPS
             PlayerSettings.companyName = "TierraEnLlamas Studio"; PlayerSettings.productName = "Tierra en Llamas";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.tierraenllamas.juego");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);

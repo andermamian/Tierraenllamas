@@ -27,7 +27,7 @@ namespace TEL
 
         void Principal()
         {
-            var P = Juego.I.P; Limpiar(P.iniciada ? P.nombre + " · " + (P.rol == "soldado" ? "Soldado" : "Guerrillero") : "Elige tu camino");
+            var P = Juego.I.P; Limpiar(P.iniciada ? P.nombre + " · " + (string.IsNullOrEmpty(P.bando) ? (P.rol == "soldado" ? "Soldado" : "Guerrillero") : NombreBando(P.bando)) : "Elige tu camino");
             int f = 0;
             if (P.iniciada) B("Continuar campaña", Campana, f++);
             B("Nueva campaña", Nueva, f++);
@@ -38,29 +38,52 @@ namespace TEL
             if (!Application.isMobilePlatform) B("Salir", Application.Quit, f++);
             if (Datos.Guerrilla.Count == 0) UI.Texto(cuerpo, "No se encontraron los datos del juego.\nEn Unity abre el menú Tierra en Llamas → 1. Configurar proyecto.", 22, TextAnchor.LowerLeft, UI.Rojo, Vector2.zero, new Vector2(1, 0.25f));
         }
-        string rolNuevo = "guerrillero"; int difNueva = 1; string nombreNuevo;
+        string rolNuevo = "guerrillero", bandoNuevo = "FARC"; int difNueva = 1, tonoNuevo = 2; bool mujerNueva; string nombreNuevo;
+        // los 9 bandos que se pueden jugar: los del Estado van en la campaña de soldado, los demás en la de guerrillero
+        static readonly (string id, string nombre, string desc)[] BANDOS =
+        {
+            ("Ejercito", "Ejército", "Soldado del Ejército Nacional: camuflado, casco y fusil Galil."),
+            ("Policia", "Policía", "Policía Nacional: uniforme verde, chaleco y gorra; patrulla pueblos y carreteras."),
+            ("GOES", "GOES", "Grupo de Operaciones Especiales de la Policía: negro, casco táctico y gafas."),
+            ("FuerzaAerea", "Fuerza Aérea", "Fuerza Aérea Colombiana: overol de vuelo, casco de piloto; apoyo desde el aire."),
+            ("FARC", "FARC-EP", "Guerrillero de las FARC-EP: camuflado, botas de caucho, pañoleta y equipo de selva."),
+            ("ELN", "ELN", "Guerrillero del ELN: camuflado, pañoleta rojinegra y fusil; fuerte en Arauca y el Cesar."),
+            ("EPL", "EPL", "Guerrillero del EPL: uniforme verde oliva y pañoleta; frentes en el Catatumbo."),
+            ("AUC", "AUC", "Paramilitar de las AUC: camuflado, brazalete y chaleco con munición."),
+            ("Sicario", "Cartel del Norte", "Sicario del Cartel del Norte: ropa de civil, chaleco táctico, gorra y pasamontañas."),
+        };
+        static string NombreBando(string id) { foreach (var b in BANDOS) if (b.id == id) return b.nombre; return id; }
         void Nueva()
         {
             Limpiar("Crea tu personaje"); nombreNuevo ??= Juego.I.P.nombre;
-            foreach (var (rol, i) in new[] { ("guerrillero", 0), ("soldado", 1) })
+            UI.Texto(cuerpo, "Tu bando:", 20, TextAnchor.LowerLeft, UI.Claro, new Vector2(0, 0.955f), new Vector2(1, 1));
+            for (int i = 0; i < BANDOS.Length; i++)
             {
-                var r = Json.D(Json.G(Datos.Roles, rol)); string nom = Json.S(r, "name", rol), desc = Json.S(r, "desc", "");
-                var b = UI.Boton(cuerpo, (rolNuevo == rol ? "> " : "") + nom, () => { rolNuevo = rol; Nueva(); }, new Vector2(i * 0.51f, 0.82f), new Vector2(i * 0.51f + 0.49f, 1), default, default, 20);
-                if (rolNuevo == rol) { b.GetComponent<Image>().color = new Color(0.35f, 0.22f, 0.08f, 0.95f); UI.Texto(cuerpo, desc, 18, TextAnchor.UpperLeft, UI.Claro, new Vector2(0, 0.62f), new Vector2(1, 0.8f)); }
+                var bd = BANDOS[i]; int col = i % 3, fila = i / 3; float x0 = col * 0.335f, y1 = 0.95f - fila * 0.085f;
+                var b = UI.Boton(cuerpo, (bandoNuevo == bd.id ? "> " : "") + bd.nombre, () => { bandoNuevo = bd.id; Nueva(); }, new Vector2(x0, y1 - 0.075f), new Vector2(x0 + 0.325f, y1), default, default, 19);
+                if (bandoNuevo == bd.id) { b.GetComponent<Image>().color = new Color(0.35f, 0.22f, 0.08f, 0.95f); UI.Texto(cuerpo, bd.desc, 17, TextAnchor.UpperLeft, UI.Claro, new Vector2(0, 0.62f), new Vector2(1, 0.69f)); }
             }
-            UI.Texto(cuerpo, "Tu nombre (aparece en los diálogos):", 20, TextAnchor.LowerLeft, UI.Claro, new Vector2(0, 0.55f), new Vector2(1, 0.6f));
-            var campo = Campo(cuerpo, nombreNuevo, new Vector2(0, 0.45f), new Vector2(1, 0.54f)); campo.onValueChanged.AddListener(v => nombreNuevo = v);
-            UI.Texto(cuerpo, "Dificultad:", 20, TextAnchor.LowerLeft, UI.Claro, new Vector2(0, 0.37f), new Vector2(1, 0.42f));
+            bool legal = bandoNuevo == "Ejercito" || bandoNuevo == "Policia" || bandoNuevo == "GOES" || bandoNuevo == "FuerzaAerea"; rolNuevo = legal ? "soldado" : "guerrillero";
+            // hombre o mujer y tono de piel
+            var bh = UI.Boton(cuerpo, (mujerNueva ? "" : "> ") + "Hombre", () => { mujerNueva = false; Nueva(); }, new Vector2(0, 0.535f), new Vector2(0.16f, 0.605f), default, default, 19);
+            var bm = UI.Boton(cuerpo, (mujerNueva ? "> " : "") + "Mujer", () => { mujerNueva = true; Nueva(); }, new Vector2(0.17f, 0.535f), new Vector2(0.33f, 0.605f), default, default, 19);
+            (mujerNueva ? bm : bh).GetComponent<Image>().color = new Color(0.35f, 0.22f, 0.08f, 0.95f);
+            UI.Texto(cuerpo, "Piel:", 19, TextAnchor.MiddleRight, UI.Claro, new Vector2(0.34f, 0.535f), new Vector2(0.44f, 0.605f));
+            Color[] tonos = { new Color(0.86f, 0.7f, 0.58f), new Color(0.72f, 0.55f, 0.43f), new Color(0.56f, 0.41f, 0.31f), new Color(0.42f, 0.3f, 0.23f) };
+            for (int i = 0; i < 4; i++) { int k = i; var bt = UI.Boton(cuerpo, tonoNuevo == k ? "✔" : "", () => { tonoNuevo = k; Nueva(); }, new Vector2(0.46f + i * 0.13f, 0.535f), new Vector2(0.58f + i * 0.13f, 0.605f), default, default, 22); bt.GetComponent<Image>().color = tonos[i]; }
+            UI.Texto(cuerpo, "Tu nombre (aparece en los diálogos):", 20, TextAnchor.LowerLeft, UI.Claro, new Vector2(0, 0.47f), new Vector2(1, 0.52f));
+            var campo = Campo(cuerpo, nombreNuevo, new Vector2(0, 0.38f), new Vector2(1, 0.46f)); campo.onValueChanged.AddListener(v => nombreNuevo = v);
+            UI.Texto(cuerpo, "Dificultad:", 20, TextAnchor.LowerLeft, UI.Claro, new Vector2(0, 0.31f), new Vector2(1, 0.36f));
             string[] difs = { "Recluta", "Regular", "Veterano", "Infierno" };
-            for (int i = 0; i < 4; i++) { int k = i; var b = UI.Boton(cuerpo, difs[i], () => { difNueva = k; Nueva(); }, new Vector2(i * 0.25f, 0.27f), new Vector2(i * 0.25f + 0.24f, 0.36f), default, default, 20); if (k == difNueva) b.GetComponent<Image>().color = new Color(0.35f, 0.22f, 0.08f, 0.95f); }
+            for (int i = 0; i < 4; i++) { int k = i; var b = UI.Boton(cuerpo, difs[i], () => { difNueva = k; Nueva(); }, new Vector2(i * 0.25f, 0.215f), new Vector2(i * 0.25f + 0.24f, 0.3f), default, default, 20); if (k == difNueva) b.GetComponent<Image>().color = new Color(0.35f, 0.22f, 0.08f, 0.95f); }
             UI.Boton(cuerpo, "Comenzar", () =>
             {
-                var P = new Partida { iniciada = true, rol = rolNuevo, nombre = string.IsNullOrWhiteSpace(nombreNuevo) ? "Ceniza" : nombreNuevo.Trim(), dificultad = difNueva };
+                var P = new Partida { iniciada = true, rol = rolNuevo, bando = bandoNuevo, mujer = mujerNueva, tonoPiel = tonoNuevo, nombre = string.IsNullOrWhiteSpace(nombreNuevo) ? "Ceniza" : nombreNuevo.Trim(), dificultad = difNueva };
                 var viejo = Juego.I.P; P.volumen = viejo.volumen; P.volVoces = viejo.volVoces; P.sensibilidad = viejo.sensibilidad; P.calidad = viejo.calidad; P.primeraPersona = viejo.primeraPersona; P.municionInfinita = viejo.municionInfinita;
                 P.mostrarFps = viejo.mostrarFps; P.volMusica = viejo.volMusica; P.finales = viejo.finales;
                 Juego.I.P = P; Juego.I.IniciarFacciones(rolNuevo); Juego.I.Guardar(); Campana();
-            }, new Vector2(0, 0.1f), new Vector2(0.6f, 0.21f));
-            UI.Boton(cuerpo, "Volver", Principal, new Vector2(0.65f, 0.1f), new Vector2(1, 0.21f));
+            }, new Vector2(0, 0.06f), new Vector2(0.6f, 0.17f));
+            UI.Boton(cuerpo, "Volver", Principal, new Vector2(0.65f, 0.06f), new Vector2(1, 0.17f));
         }
         static InputField Campo(Transform p, string valor, Vector2 aMin, Vector2 aMax)
         {

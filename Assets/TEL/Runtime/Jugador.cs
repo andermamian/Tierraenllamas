@@ -24,7 +24,11 @@ namespace TEL
             var j = go.AddComponent<Jugador>(); j.yaw = rumbo;
             j.salud = go.AddComponent<Salud>(); j.salud.esJugador = true; j.salud.faccion = faccion; j.salud.equipo = faccion;
             j.arsenal = go.AddComponent<Arsenal>(); j.arsenal.dueno = j.salud; j.arsenal.infinita = Juego.I.P.municionInfinita;
-            j.cuerpo = Personaje.Crear(go.transform, faccion, false, null, true); j.salud.cuerpo = j.cuerpo; j.cuerpo.primeraPersona = true;
+            // el cuerpo es el del bando que eligió el jugador, si es del mismo lado de esta misión (en las operaciones históricas
+            // del otro lado se usa el uniforme de ese lado); mujer u hombre y el tono de piel elegidos
+            var P = Juego.I.P; string vb = P.bando; bool legal = vb == "Ejercito" || vb == "Policia" || vb == "GOES" || vb == "FuerzaAerea";
+            if (string.IsNullOrEmpty(vb) || legal != (faccion == "FuerzaNacional")) vb = null;
+            j.cuerpo = Personaje.Crear(go.transform, faccion, P.mujer, vb, true); j.salud.cuerpo = j.cuerpo; j.cuerpo.primeraPersona = true; j.cuerpo.PonerPiel(P.tonoPiel);
             j.primeraPersona = Juego.I.P.primeraPersona; return j;
         }
         void Awake() { I = this; cc = GetComponent<CharacterController>(); }
@@ -43,6 +47,20 @@ namespace TEL
             AplicarVista();
             if (!Entrada.Tactil) Cursor.lockState = CursorLockMode.Locked;
         }
+        // color de la manga según el bando que eligió el jugador, y su tono de piel
+        static Color ColorManga()
+        {
+            string b = Juego.I ? Juego.I.P.bando : "";
+            switch (b)
+            {
+                case "Policia": return new Color(0.22f, 0.3f, 0.22f); case "GOES": return new Color(0.12f, 0.12f, 0.13f); case "FuerzaAerea": return new Color(0.3f, 0.33f, 0.38f);
+                case "AUC": return new Color(0.25f, 0.28f, 0.2f); case "Sicario": return new Color(0.15f, 0.16f, 0.2f); case "ELN": return new Color(0.28f, 0.27f, 0.2f);
+                case "EPL": return new Color(0.26f, 0.29f, 0.19f); case "FARC": return new Color(0.27f, 0.3f, 0.2f);
+                default: return Juego.I && Juego.I.P.rol == "soldado" ? new Color(0.3f, 0.34f, 0.24f) : new Color(0.27f, 0.3f, 0.2f);
+            }
+        }
+        static Color TonoPiel() { int t = Juego.I ? Juego.I.P.tonoPiel : 2; Color[] c = { new Color(0.86f, 0.7f, 0.58f), new Color(0.72f, 0.55f, 0.43f), new Color(0.56f, 0.41f, 0.31f), new Color(0.42f, 0.3f, 0.23f) }; return c[Mathf.Clamp(t, 0, 3)]; }
+        float tSalto; // el salto se recuerda un instante: aunque los FPS bajen o el suelo sea disparejo, no se pierde
         public void AplicarVista()
         {
             cuerpo.primeraPersona = primeraPersona;
@@ -58,13 +76,31 @@ namespace TEL
             vista = new GameObject("ArmaEnPantalla"); vista.transform.SetParent(cam.transform, false);
             var m = ArmaModelo.Crear(vistaId); m.transform.SetParent(vista.transform, false); vistaBoca = m.transform.Find("Boca");
             foreach (var r in m.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            // antebrazos con la piel y la manga del uniforme
-            var piel = new Material(Sombreadores.Lit); piel.color = new Color(0.52f, 0.36f, 0.26f); piel.SetFloat("_Smoothness", 0.35f);
-            var manga = new Material(piel.shader); manga.color = salud.faccion == "FuerzaNacional" ? new Color(0.3f, 0.34f, 0.24f) : new Color(0.27f, 0.3f, 0.2f);
-            void Brazo(Vector3 mano, Vector3 codo) { var b = GameObject.CreatePrimitive(PrimitiveType.Capsule); Destroy(b.GetComponent<Collider>()); b.transform.SetParent(vista.transform, false); b.transform.localPosition = (mano + codo) / 2; b.transform.up = vista.transform.TransformDirection(mano - codo); b.transform.localScale = new Vector3(0.075f, Vector3.Distance(mano, codo) / 2, 0.075f); b.GetComponent<Renderer>().sharedMaterial = manga; b.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; var h = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(h.GetComponent<Collider>()); h.transform.SetParent(vista.transform, false); h.transform.localPosition = mano; h.transform.localScale = new Vector3(0.07f, 0.06f, 0.09f); h.GetComponent<Renderer>().sharedMaterial = piel; h.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+            // brazos completos en primera persona: manga del uniforme desde fuera de la pantalla hasta la muñeca, puño, guante o mano
+            // con dedos cerrados sobre la empuñadura y la otra mano sobre el guardamanos (antes parecía un arma flotando sola)
+            var piel = new Material(Sombreadores.Lit); piel.color = TonoPiel(); piel.SetFloat("_Smoothness", 0.35f);
+            var manga = new Material(piel.shader); manga.color = ColorManga(); manga.SetFloat("_Smoothness", 0.15f);
+            var guante = new Material(piel.shader); guante.color = new Color(0.1f, 0.1f, 0.09f); guante.SetFloat("_Smoothness", 0.25f);
+            bool conGuante = Juego.I && (Juego.I.P.bando == "GOES" || Juego.I.P.bando == "FuerzaAerea" || Juego.I.P.bando == "Sicario");
+            GameObject P(PrimitiveType t, Vector3 pos, Vector3 esc, Material mat, Vector3 arriba = default)
+            {
+                var g = GameObject.CreatePrimitive(t); Destroy(g.GetComponent<Collider>()); g.transform.SetParent(vista.transform, false); g.transform.localPosition = pos; g.transform.localScale = esc;
+                if (arriba != default) g.transform.up = vista.transform.TransformDirection(arriba); var r = g.GetComponent<Renderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; return g;
+            }
+            void Brazo(Vector3 mano, Vector3 codo, Vector3 hombro, bool derecha)
+            {
+                P(PrimitiveType.Capsule, (mano + codo) / 2, new Vector3(0.078f, Vector3.Distance(mano, codo) / 2 + 0.02f, 0.078f), manga, mano - codo);      // antebrazo
+                P(PrimitiveType.Capsule, (codo + hombro) / 2, new Vector3(0.095f, Vector3.Distance(codo, hombro) / 2 + 0.03f, 0.095f), manga, codo - hombro); // brazo (se va fuera de la pantalla)
+                var puno = mano + (codo - mano).normalized * 0.07f; P(PrimitiveType.Cylinder, puno, new Vector3(0.085f, 0.02f, 0.085f), manga, mano - codo); // puño de la manga
+                var mat = conGuante ? guante : piel;
+                P(PrimitiveType.Sphere, mano, new Vector3(0.07f, 0.06f, 0.095f), mat);                                                                     // palma
+                for (int k = 0; k < 4; k++) P(PrimitiveType.Capsule, mano + new Vector3((derecha ? -0.028f : 0.028f), -0.02f + k * 0.0f, 0.01f + k * 0.017f - 0.02f), new Vector3(0.022f, 0.03f, 0.022f), mat, new Vector3(derecha ? 1 : -1, 0.3f, 0)); // dedos cerrados
+                P(PrimitiveType.Capsule, mano + new Vector3(derecha ? 0.02f : -0.02f, 0.03f, 0.03f), new Vector3(0.022f, 0.028f, 0.022f), mat, new Vector3(0, 0.3f, 1)); // pulgar
+            }
             var gm = m.transform.Find("Guardamanos");
-            Brazo(new Vector3(0, -0.03f, 0), new Vector3(0.12f, -0.2f, -0.28f));
-            if (gm && vistaId != "machete" && vistaId != "beretta92") Brazo(gm.localPosition, new Vector3(-0.2f, -0.22f, gm.localPosition.z - 0.3f));
+            Brazo(new Vector3(0, -0.035f, 0), new Vector3(0.13f, -0.2f, -0.27f), new Vector3(0.3f, -0.42f, -0.55f), true);
+            if (gm && vistaId != "machete" && vistaId != "beretta92") Brazo(gm.localPosition + new Vector3(0, -0.02f, 0), new Vector3(-0.2f, -0.23f, gm.localPosition.z - 0.32f), new Vector3(-0.36f, -0.46f, gm.localPosition.z - 0.62f), false);
+            else if (vistaId == "beretta92") Brazo(new Vector3(-0.025f, -0.05f, 0.01f), new Vector3(-0.15f, -0.2f, -0.26f), new Vector3(-0.32f, -0.42f, -0.55f), false); // pistola a dos manos
             AplicarVista();
         }
 
@@ -94,7 +130,13 @@ namespace TEL
             // nadar: si el agua te tapa, flotas con la cabeza afuera, vas despacio y no puedes disparar
             nadando = transform.position.y < Ambiente.NivelAgua - 1.25f;
             if (nadando) { agachado = false; dir *= 0.5f; vy = Mathf.Clamp((Ambiente.NivelAgua - 1.3f - transform.position.y) * 4, -2, 3); if (velocidadActual > 0.5f && Time.time - ultimoPaso > 0.7f) { ultimoPaso = Time.time; Sfx.En(Sfx.Paso(), transform.position, 0.3f, 15, 0.6f); } }
-            else if (cc.isGrounded) { vy = -1; if (Entrada.Saltar && !agachado && !herido) vy = 4.8f; } else vy -= 18 * Time.deltaTime;
+            else
+            {
+                if (Entrada.Saltar) tSalto = 0.2f; else tSalto -= Time.deltaTime;
+                bool suelo = cc.isGrounded || Physics.Raycast(transform.position + Vector3.up * 0.15f, Vector3.down, 0.35f, ~0, QueryTriggerInteraction.Ignore);
+                if (suelo && vy <= 0) { vy = -1; if (tSalto > 0) { tSalto = 0; vy = herido || agachado ? 3.6f : 4.8f; agachado = false; } } // herido salta más bajo, pero salta
+                else vy -= 18 * Time.deltaTime;
+            }
             cc.Move((dir + Vector3.up * vy) * Time.deltaTime);
             velocidadActual = new Vector3(cc.velocity.x, 0, cc.velocity.z).magnitude;
             cc.height = Mathf.Lerp(cc.height, agachado ? 1.2f : 1.8f, Time.deltaTime * 10); cc.center = Vector3.up * cc.height / 2;

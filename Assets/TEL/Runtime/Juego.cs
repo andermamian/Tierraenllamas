@@ -14,6 +14,8 @@ namespace TEL
     public class Partida
     {
         public bool iniciada; public string rol = "guerrillero", nombre = "Ceniza"; public int dificultad = 1;
+        // bando y aspecto que eligió el jugador (Ejército, Policía, GOES, Fuerza Aérea, FARC, ELN, EPL, AUC, Cartel del Norte)
+        public string bando = ""; public bool mujer; public int tonoPiel = 2;
         public int honor = 50, hum = 50; public List<string> completadas = new List<string>(); public List<string> diario = new List<string>();
         public List<string> elecciones = new List<string>(); // "ID:indice"
         public List<ValorFaccion> fac = new List<ValorFaccion>(); public List<string> finales = new List<string>();
@@ -76,10 +78,10 @@ namespace TEL
             }
             QualitySettings.lodBias = new[] { 0.6f, 0.9f, 1.4f, 2f }[q];
             QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; // sin VSync: no cae de golpe de 60 a 30 cuadros
-            Time.maximumDeltaTime = 0.1f; // si un cuadro tarda, la física no se pone a recuperar de golpe (eso hacía caer más los FPS)
+            Time.maximumDeltaTime = 0.1f; Physics.autoSyncTransforms = false; Physics.reuseCollisionCallbacks = true; // si un cuadro tarda, la física no se pone a recuperar de golpe (eso hacía caer más los FPS)
             bool liviano = q <= 1 || GraficaIntegrada;
             // suavizado: TAA solo en gráficas dedicadas; en integradas y celular FXAA, que casi no cuesta
-            foreach (var c in Camera.allCameras) { var ucd = c.GetUniversalAdditionalCameraData(); if (ucd) ucd.antialiasing = liviano ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.TemporalAntiAliasing; }
+            foreach (var c in Camera.allCameras) { var ucd = c.GetUniversalAdditionalCameraData(); if (ucd) ucd.antialiasing = liviano ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.TemporalAntiAliasing; if (c.farClipPlane > 300) c.farClipPlane = liviano ? 600 : 900; } // la niebla tapa lo lejano igual
             // efectos de pantalla caros apagados en calidad baja y media (el resto del aspecto se mantiene)
             foreach (var v in Object.FindObjectsByType<Volume>(FindObjectsSortMode.None))
             {
@@ -204,12 +206,12 @@ namespace TEL
         public static void AjustarTerreno(Terrain t, int q)
         {
             bool m = Application.isMobilePlatform;
-            t.treeDistance = new[] { 100f, 160f, 280f, 400f }[q] * (m ? 0.8f : 1);
+            t.treeDistance = new[] { 100f, 140f, 280f, 400f }[q] * (m ? 0.8f : 1);
             t.detailObjectDistance = new[] { 20f, 35f, 60f, 90f }[q];
             t.detailObjectDensity = new[] { 0.3f, 0.6f, 1f, 1f }[q];
             t.heightmapPixelError = new[] { 12f, 8f, 5f, 3f }[q];
             t.basemapDistance = new[] { 50f, 80f, 150f, 250f }[q];
-            t.treeMaximumFullLODCount = new[] { 40, 80, 150, 300 }[q];
+            t.treeMaximumFullLODCount = new[] { 30, 50, 150, 300 }[q];
         }
         void Update()
         {
@@ -234,12 +236,16 @@ namespace TEL
                 else if (a.renderScale < escalaMax) a.renderScale = Mathf.Min(escalaMax, a.renderScale + 0.05f);
             }
         }
+        static readonly FrameTiming[] tiempos = new FrameTiming[1]; static float cpuMs, gpuMs;
         void OnGUI()
         {
             if (Juego.I == null || !Juego.I.P.mostrarFps) return;
             var est = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.height / 45) }; est.normal.textColor = fps >= 50 ? Color.green : fps >= 30 ? Color.yellow : Color.red;
             float esc = GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a ? a.renderScale : 1;
-            GUI.Label(new Rect(10, Screen.height - est.fontSize * 2.2f, 400, est.fontSize * 2), Mathf.RoundToInt(fps) + " FPS  ·  resolución " + Mathf.RoundToInt(esc * 100) + " %", est);
+            // tiempo de procesador y de gráfica por cuadro: dice qué es lo que frena (CPU = lógica/física, GPU = dibujo)
+            if (Time.frameCount % 15 == 0) { FrameTimingManager.CaptureFrameTimings(); if (FrameTimingManager.GetLatestTimings(1, tiempos) > 0) { cpuMs = (float)tiempos[0].cpuFrameTime; gpuMs = (float)tiempos[0].gpuFrameTime; } }
+            string extra = cpuMs > 0 ? "  ·  CPU " + cpuMs.ToString("0") + " ms" + (gpuMs > 0 ? "  GPU " + gpuMs.ToString("0") + " ms" : "") + "  ·  ahorro " + nivelAhorro : "";
+            GUI.Label(new Rect(10, Screen.height - est.fontSize * 2.2f, 900, est.fontSize * 2), Mathf.RoundToInt(fps) + " FPS  ·  resolución " + Mathf.RoundToInt(esc * 100) + " %" + extra, est);
         }
     }
 }

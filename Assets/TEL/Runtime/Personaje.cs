@@ -52,6 +52,13 @@ namespace TEL
         public static string Variante(string faccion, bool delJugador = false)
         {
             var n = Juego.I ? Juego.I.nivelActual : null; string dept = n != null ? Datos.Codigo(n.id) : ""; bool ciudad = n != null && n.bioma == "ciudad";
+            // los compañeros del jugador visten como el bando que él eligió (si es del mismo lado)
+            if (delJugador && Juego.I && !string.IsNullOrEmpty(Juego.I.P.bando))
+            {
+                string pb = Juego.I.P.bando; bool legal = pb == "Ejercito" || pb == "Policia" || pb == "GOES" || pb == "FuerzaAerea";
+                bool ladoLegal = faccion == "FuerzaNacional" || faccion == "Ejercito" || faccion == "Policia" || faccion == "FuerzaAerea";
+                if (legal == ladoLegal) return pb == "FuerzaAerea" && Random.value < 0.5f ? "Ejercito" : pb;
+            }
             switch (faccion)
             {
                 case "FuerzaNacional": case "Ejercito":
@@ -86,6 +93,12 @@ namespace TEL
         // Cada persona distinta: tono de piel, y en civiles el color de la camisa y el pantalón
         static readonly Color[] PIEL = { new Color(1f, 0.92f, 0.85f), new Color(0.86f, 0.7f, 0.58f), new Color(0.72f, 0.55f, 0.43f), new Color(0.56f, 0.41f, 0.31f), new Color(0.42f, 0.3f, 0.23f) };
         static readonly Color[] CAMISAS = { new Color(1, 1, 1), new Color(0.75f, 0.85f, 1f), new Color(1f, 0.75f, 0.7f), new Color(0.8f, 1f, 0.75f), new Color(1f, 0.95f, 0.6f), new Color(0.7f, 0.7f, 0.75f) };
+        // tono de piel fijo (el del jugador): 0 claro … 3 oscuro
+        public void PonerPiel(int tono)
+        {
+            var bloque = new MaterialPropertyBlock(); Color piel = PIEL[Mathf.Clamp(tono + 1, 0, PIEL.Length - 1)];
+            foreach (var r in GetComponentsInChildren<Renderer>()) { var n = r.gameObject.name; if (!n.StartsWith("Wolf3D_Body") && !n.StartsWith("Wolf3D_Head")) continue; r.GetPropertyBlock(bloque); bloque.SetColor("_BaseColor", piel); r.SetPropertyBlock(bloque); }
+        }
         void Variar()
         {
             var bloque = new MaterialPropertyBlock(); Color piel = PIEL[Random.Range(0, PIEL.Length)];
@@ -137,6 +150,8 @@ namespace TEL
                 mPiernaI = transform.Find("PiernaI"); mPiernaD = transform.Find("PiernaD"); mBrazoI = transform.Find("BrazoI"); mBrazoD = transform.Find("BrazoD");
             }
             foreach (var r in GetComponentsInChildren<Renderer>()) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; }
+            // los límites del cuerpo animado se agrandan: así la cámara no lo descarta por error mientras el arma sigue visible
+            foreach (var sm in GetComponentsInChildren<SkinnedMeshRenderer>()) { var bb = sm.localBounds; bb.Expand(new Vector3(1.2f, 1.2f, 1.2f)); sm.localBounds = bb; sm.updateWhenOffscreen = false; }
         }
         public Transform Cabeza => cabeza ? cabeza : transform;
         public float AlturaCabeza => cabeza ? cabeza.position.y - transform.position.y : 1.65f;

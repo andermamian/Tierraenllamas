@@ -116,7 +116,8 @@ namespace TEL
         Image Marca(Dictionary<object, Image> dic, RectTransform padre, object clave, Sprite s, Color c, float tam)
         {
             if (!dic.TryGetValue(clave, out var im) || !im) { im = new GameObject("marca", typeof(RectTransform)).AddComponent<Image>(); im.transform.SetParent(padre, false); im.raycastTarget = false; dic[clave] = im; }
-            im.sprite = s; im.color = c; im.rectTransform.sizeDelta = new Vector2(tam, tam); im.gameObject.SetActive(true); return im;
+            if (im.sprite != s) im.sprite = s; if (im.color != c) im.color = c; var sd = new Vector2(tam, tam); if (im.rectTransform.sizeDelta != sd) im.rectTransform.sizeDelta = sd;
+            if (!im.gameObject.activeSelf) im.gameObject.SetActive(true); usadas.Add(im); return im;
         }
         void Poner(Image im, Vector3 p, bool enMini, Vector3 centro)
         {
@@ -134,8 +135,9 @@ namespace TEL
             var j = Jugador.I; if (!j) return; Vector3 pj = j.transform.position;
             // el minimapa muestra un cuadro de 2×RADIO alrededor del jugador (norte arriba)
             float k = RADIO_MINI * 2 / tam; var uv = AUV(pj); imgMini.uvRect = new Rect(uv.x - k / 2, uv.y - k / 2, k, k);
-            foreach (var kv in marcasMini) if (kv.Value) kv.Value.gameObject.SetActive(false);
-            foreach (var kv in marcasGrande) if (kv.Value) kv.Value.gameObject.SetActive(false);
+            // las marcas se recalculan 20 veces por segundo (antes en cada cuadro) y solo se prende/apaga lo que cambia:
+            // así el lienzo de la interfaz no se reconstruye entero en cada cuadro
+            tMarcas -= Time.unscaledDeltaTime; if (tMarcas > 0) return; tMarcas = 0.05f; usadas.Clear();
             float giro = j.cam ? j.cam.transform.eulerAngles.y : j.transform.eulerAngles.y;
             void Ambos(object clave, Vector3 p, Sprite s, Color c, float t, float rot = 0)
             {
@@ -144,7 +146,8 @@ namespace TEL
             }
             var m = Mision.I;
             if (m != null && m.destino.HasValue) Ambos("objetivo", m.destino.Value, Punto(), new Color(1f, 0.82f, 0.2f), 16);
-            var ex = GameObject.Find("TEL_Marcadores/Extraccion"); if (ex) Ambos("extraccion", ex.transform.position, Punto(), new Color(0.3f, 1f, 0.48f), 14);
+            if (!exT && Time.time > tBuscarEx) { tBuscarEx = Time.time + 2; var exGo = GameObject.Find("TEL_Marcadores/Extraccion"); if (exGo) exT = exGo.transform; }
+            if (exT) Ambos("extraccion", exT.position, Punto(), new Color(0.3f, 1f, 0.48f), 14);
             foreach (var ia in IA.Todos)
             {
                 if (!ia || !ia.salud.vivo) continue; Vector3 p = ia.transform.position; float d = (p - pj).sqrMagnitude;
@@ -160,7 +163,10 @@ namespace TEL
             // vehículos libres (cuadros): verde los de tierra, celeste los aéreos; los de la ley con 5 estrellas en rojo
             foreach (var v in Vehiculo.Todos) { if (!v || v.destruido || v == j.vehiculo) continue; Ambos(v, v.transform.position, Cuadro(), v.enemigoIA ? new Color(1f, 0.25f, 0.2f) : v.Aereo ? new Color(0.55f, 0.85f, 1f) : new Color(0.6f, 0.95f, 0.5f), v.Aereo ? 12 : 9, v.transform.eulerAngles.y); }
             Ambos("jugador", pj, Flecha(), Color.white, 20, giro);
+            foreach (var kv in marcasMini) if (kv.Value && !usadas.Contains(kv.Value) && kv.Value.gameObject.activeSelf) kv.Value.gameObject.SetActive(false);
+            foreach (var kv in marcasGrande) if (kv.Value && !usadas.Contains(kv.Value) && kv.Value.gameObject.activeSelf) kv.Value.gameObject.SetActive(false);
         }
+        float tMarcas, tBuscarEx; Transform exT; readonly HashSet<Image> usadas = new HashSet<Image>();
         static bool Visible(Jugador j, IA ia)
         {
             if (!j.cam) return false; Vector3 a = j.cam.transform.position, b = ia.transform.position + Vector3.up * 1.4f;
