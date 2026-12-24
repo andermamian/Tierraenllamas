@@ -156,25 +156,35 @@ namespace TEL.Editor
             AssetDatabase.SaveAssets();
         }
         // Los shaders que el juego usa por código deben ir en la compilación: se dejan materiales en
-        // Resources/Sombreadores (eso los incluye siempre) y además se agregan a "Always Included Shaders".
+        // Resources/Sombreadores: eso los incluye siempre en la compilación, solo con las variantes que se usan.
         public static void IncluirSombreadores()
         {
             Carpeta(RES + "/Sombreadores");
-            var lista = new[] { ("Lit", "Universal Render Pipeline/Lit"), ("Unlit", "Universal Render Pipeline/Unlit"), ("Particulas", "Universal Render Pipeline/Particles/Unlit"), ("ParticulasLit", "Universal Render Pipeline/Particles/Lit"), ("Cielo", "Skybox/Panoramic") };
+            // (nombre, shader, transparente, aditivo): los transparentes obligan a incluir las variantes que usa el humo, la sangre, el fuego y la lluvia
+            var lista = new[] { ("Lit", "Universal Render Pipeline/Lit", false, false), ("Unlit", "Universal Render Pipeline/Unlit", false, false), ("UnlitTransparente", "Universal Render Pipeline/Unlit", true, true),
+                ("Particulas", "Universal Render Pipeline/Particles/Unlit", true, false), ("ParticulasAditivo", "Universal Render Pipeline/Particles/Unlit", true, true), ("ParticulasOpaco", "Universal Render Pipeline/Particles/Unlit", false, false), ("Cielo", "Skybox/Panoramic", false, false) };
             var shaders = new List<Shader>();
-            foreach (var (n, sh) in lista)
+            foreach (var (n, sh, transp, adit) in lista)
             {
-                var s = Shader.Find(sh); if (!s) { Debug.LogWarning("No encuentro el shader " + sh); continue; } shaders.Add(s);
-                string p = RES + "/Sombreadores/" + n + ".mat"; if (!AssetDatabase.LoadAssetAtPath<Material>(p)) AssetDatabase.CreateAsset(new Material(s), p);
+                var s = Shader.Find(sh); if (!s) { Debug.LogWarning("No encuentro el shader " + sh); continue; } if (!shaders.Contains(s)) shaders.Add(s);
+                string p = RES + "/Sombreadores/" + n + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (!m) { m = new Material(s); AssetDatabase.CreateAsset(m, p); }
+                if (transp)
+                {
+                    m.SetFloat("_Surface", 1); m.SetFloat("_Blend", adit ? 2 : 0); m.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha); m.SetInt("_DstBlend", (int)(adit ? BlendMode.One : BlendMode.OneMinusSrcAlpha)); m.SetInt("_ZWrite", 0);
+                    m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = 3000;
+                }
+                EditorUtility.SetDirty(m);
             }
+            // OJO: no se agregan a "Always Included Shaders" (URP/Lit tiene millones de variantes y Unity se niega a compilar).
+            // Si una versión anterior los agregó, se quitan de esa lista.
             var gs = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset").FirstOrDefault();
             if (gs)
             {
                 var so = new SerializedObject(gs); var arr = so.FindProperty("m_AlwaysIncludedShaders");
                 if (arr != null)
                 {
-                    var ya = new HashSet<Object>(); for (int i = 0; i < arr.arraySize; i++) ya.Add(arr.GetArrayElementAtIndex(i).objectReferenceValue);
-                    foreach (var s in shaders) if (!ya.Contains(s)) { arr.arraySize++; arr.GetArrayElementAtIndex(arr.arraySize - 1).objectReferenceValue = s; }
+                    for (int i = arr.arraySize - 1; i >= 0; i--) { var o = arr.GetArrayElementAtIndex(i).objectReferenceValue as Shader; if (o && shaders.Contains(o)) arr.DeleteArrayElementAtIndex(i); }
+                    for (int i = arr.arraySize - 1; i >= 0; i--) if (arr.GetArrayElementAtIndex(i).objectReferenceValue == null) arr.DeleteArrayElementAtIndex(i);
                     so.ApplyModifiedPropertiesWithoutUndo();
                 }
             }
