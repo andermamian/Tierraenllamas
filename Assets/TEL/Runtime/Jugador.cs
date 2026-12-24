@@ -11,8 +11,12 @@ namespace TEL
     {
         public static Jugador I;
         public Salud salud; public Arsenal arsenal; public Personaje cuerpo; public Camera cam;
-        public bool primeraPersona = true, agachado, sangrando, apuntando, bloqueado; public int botiquines = 3;
-        public float velocidadActual;
+        public bool primeraPersona = true, agachado, sangrando, apuntando; public int botiquines = 3;
+        // con el jugador bloqueado (presentación, controles, resultado) el arma de la pantalla se guarda: es solo el video
+        public bool bloqueado { get => bloq; set { if (bloq == value) return; bloq = value; if (value) { if (vista) vista.SetActive(false); } else if (!vehiculo) AplicarVista(); } } bool bloq;
+        // en la película de la presentación se ve el cuerpo completo del jugador (en primera persona solo dejaba su sombra)
+        public void EnEscena(bool si) { if (!si) { AplicarVista(); return; } if (vista) vista.SetActive(false); foreach (var r in cuerpo.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; if (cuerpo.arma) cuerpo.arma.SetActive(true); }
+        public float velocidadActual; float pared; // pared: qué tan cerca está algo del cañón (0 lejos, 1 pegado)
         CharacterController cc; Transform pivote; float yaw, pitch, vy, fovBase = 72, sacudida, supresion, retroceso, balanceo, curando, ultimoPaso;
         GameObject vista; Transform vistaBoca; string vistaId; Vector3 vistaRecoil; bool disparoAntes;
         public float Supresiones => supresion;
@@ -22,6 +26,7 @@ namespace TEL
             var go = new GameObject("Jugador"); go.transform.position = pos; go.transform.rotation = Quaternion.Euler(0, rumbo, 0);
             var cc = go.AddComponent<CharacterController>(); cc.height = 1.8f; cc.radius = 0.32f; cc.center = Vector3.up * 0.9f; cc.stepOffset = 0.45f; cc.slopeLimit = 50;
             var j = go.AddComponent<Jugador>(); j.yaw = rumbo;
+            var ob = go.AddComponent<UnityEngine.AI.NavMeshObstacle>(); ob.shape = UnityEngine.AI.NavMeshObstacleShape.Capsule; ob.radius = 0.4f; ob.height = 1.8f; ob.center = Vector3.up * 0.9f; ob.carving = false; // los demás lo rodean en vez de atravesarlo
             j.salud = go.AddComponent<Salud>(); j.salud.esJugador = true; j.salud.faccion = faccion; j.salud.equipo = faccion;
             j.arsenal = go.AddComponent<Arsenal>(); j.arsenal.dueno = j.salud; j.arsenal.infinita = Juego.I.P.municionInfinita;
             // el cuerpo es el del bando que eligió el jugador, si es del mismo lado de esta misión (en las operaciones históricas
@@ -66,7 +71,7 @@ namespace TEL
             cuerpo.primeraPersona = primeraPersona;
             foreach (var r in cuerpo.GetComponentsInChildren<Renderer>()) if (!cuerpo.arma || !r.transform.IsChildOf(cuerpo.arma.transform)) r.shadowCastingMode = primeraPersona ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : UnityEngine.Rendering.ShadowCastingMode.On;
             if (cuerpo.arma) cuerpo.arma.SetActive(!primeraPersona);
-            if (vista) vista.SetActive(primeraPersona);
+            if (vista) vista.SetActive(primeraPersona && !bloq);
         }
         void ArmarVista()
         {
@@ -106,7 +111,7 @@ namespace TEL
 
         void Update()
         {
-            if (!salud.vivo || bloqueado) { Entrada.Limpiar(); return; }
+            if (!salud.vivo || bloqueado) { if (vista && vista.activeSelf) vista.SetActive(false); Entrada.Limpiar(); return; }
             if (Time.timeScale == 0) return;
             ArmarVista();
             if (Entrada.Pausa) { HUD.I?.Pausa(); return; }
@@ -137,8 +142,10 @@ namespace TEL
                 if (suelo && vy <= 0) { vy = -1; if (tSalto > 0) { tSalto = 0; vy = herido || agachado ? 3.6f : 4.8f; agachado = false; } } // herido salta más bajo, pero salta
                 else vy -= 18 * Time.deltaTime;
             }
-            cc.Move((dir + Vector3.up * vy) * Time.deltaTime);
+            if ((cc.Move((dir + Vector3.up * vy) * Time.deltaTime) & CollisionFlags.Above) != 0 && vy > 0) vy = 0; // se golpeó con el techo
             velocidadActual = new Vector3(cc.velocity.x, 0, cc.velocity.z).magnitude;
+            // bajo una cama, una hamaca o un techo bajo no se puede parar (la cabeza lo atravesaba)
+            if (!agachado && cc.height < 1.75f && Physics.SphereCast(transform.position + Vector3.up * 0.6f, 0.26f, Vector3.up, out var tope, 0.95f, ~0, QueryTriggerInteraction.Ignore) && !tope.collider.transform.IsChildOf(transform)) agachado = true;
             cc.height = Mathf.Lerp(cc.height, agachado ? 1.2f : 1.8f, Time.deltaTime * 10); cc.center = Vector3.up * cc.height / 2;
             if (velocidadActual > 0.5f && cc.isGrounded && Time.time - ultimoPaso > (corre ? 0.3f : 0.48f)) { ultimoPaso = Time.time; Sfx.En(Sfx.Paso(Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, out var hp, 1.2f, ~0, QueryTriggerInteraction.Ignore) && !(hp.collider is TerrainCollider)), transform.position, agachado ? 0.15f : 0.35f, 25, Random.Range(0.85f, 1.15f)); }
             // cámara (cojera y balanceo al caminar)
@@ -152,6 +159,8 @@ namespace TEL
             else
             {
                 Vector3 hombro = pivote.position + rot * new Vector3(0.55f, 0.15f, 0); Vector3 atras = rot * new Vector3(0, 0, apuntando ? -1.4f : -2.8f);
+                // el hombro tampoco puede quedar metido en una pared
+                Vector3 lado = hombro - pivote.position; if (Physics.SphereCast(pivote.position, 0.18f, lado.normalized, out var hl, lado.magnitude, ~0, QueryTriggerInteraction.Ignore) && !hl.collider.transform.IsChildOf(transform)) hombro = pivote.position + lado.normalized * hl.distance;
                 float dist = atras.magnitude; if (Physics.SphereCast(hombro, 0.2f, atras.normalized, out var hc, dist, ~0, QueryTriggerInteraction.Ignore) && !hc.collider.transform.IsChildOf(transform)) dist = hc.distance;
                 cam.transform.SetPositionAndRotation(hombro + atras.normalized * dist, rot);
             }
@@ -171,8 +180,12 @@ namespace TEL
                 if (corre) cadera = new Vector3(0.12f, -0.24f, 0.26f);
                 Vector3 obj = (apuntando ? mira : cadera) + new Vector3(Mathf.Sin(balanceo) * 0.012f, Mathf.Abs(Mathf.Cos(balanceo)) * 0.01f, 0) * (apuntando ? 0.2f : 1) + vistaRecoil;
                 if (arsenal.recargando) obj += new Vector3(-0.05f, -0.12f, 0);
+                // cerca de una pared el arma se recoge contra el pecho con el cañón hacia arriba, en vez de atravesarla
+                float alc = pistola ? 0.75f : 1.15f; bool cerca = Physics.SphereCast(ojo - frente * 0.05f, 0.09f, frente, out var hp2, alc, ~0, QueryTriggerInteraction.Ignore) && !hp2.collider.transform.IsChildOf(transform);
+                pared = Mathf.MoveTowards(pared, cerca ? Mathf.Clamp01((alc - hp2.distance) / (alc * 0.55f)) : 0, Time.deltaTime * 6); obj += new Vector3(-0.04f, -0.06f, pistola ? -0.12f : -0.22f) * pared;
                 vista.transform.localPosition = Vector3.Lerp(vista.transform.localPosition, obj, Time.deltaTime * 18);
                 Quaternion vr = corre ? Quaternion.Euler(15, -35, 10) : arsenal.recargando ? Quaternion.Euler(30, 0, -25) : Quaternion.Euler(vistaRecoil.z * 60, -m.x * 0.6f, -m.x * 0.8f);
+                if (pared > 0.01f) vr = Quaternion.Slerp(vr, Quaternion.Euler(-62, -12, 8), pared);
                 vista.transform.localRotation = Quaternion.Slerp(vista.transform.localRotation, vr, Time.deltaTime * 12);
                 vistaRecoil = Vector3.Lerp(vistaRecoil, Vector3.zero, Time.deltaTime * 14);
                 if (def != null && def.mira) vista.SetActive(primeraPersona && !(apuntando && cam.fieldOfView < 30));
@@ -220,8 +233,15 @@ namespace TEL
         public void Bajar()
         {
             var v = vehiculo; if (!v) return; vehiculo = null; v.conductor = null; transform.SetParent(null, true);
-            Vector3 p = v.transform.position - v.transform.right * (v.Aereo ? 3f : 2.2f);
-            if (Physics.Raycast(p + Vector3.up * 30, Vector3.down, out var h, 80, ~0, QueryTriggerInteraction.Ignore)) p = h.point + Vector3.up * 0.1f;
+            // se baja por el primer lado libre: ni adentro de una pared ni encima de un techo
+            float al = v.Aereo ? 3f : 2.2f; Vector3 c0 = v.transform.position + Vector3.up * 1.2f, p = c0; bool libre = false;
+            foreach (var d in new[] { -v.transform.right * al, v.transform.right * al, -v.transform.forward * (al + 2), v.transform.forward * (al + 2) })
+            {
+                Vector3 q = v.transform.position + d; if (!Physics.Raycast(q + Vector3.up * 2.2f, Vector3.down, out var h, 80, ~0, QueryTriggerInteraction.Ignore)) continue; q = h.point + Vector3.up * 0.1f; if (p == c0) p = q;
+                bool tapa = false; foreach (var rh in Physics.RaycastAll(c0, q + Vector3.up - c0, (q + Vector3.up - c0).magnitude, ~0, QueryTriggerInteraction.Ignore)) if (!rh.collider.transform.IsChildOf(v.transform) && !rh.collider.transform.IsChildOf(transform)) { tapa = true; break; }
+                if (tapa || Physics.CheckCapsule(q + Vector3.up * 0.45f, q + Vector3.up * 1.4f, 0.3f, ~0, QueryTriggerInteraction.Ignore)) continue; p = q; libre = true; break;
+            }
+            if (!libre && p == c0) p = c0 + Vector3.up;
             transform.SetPositionAndRotation(p, Quaternion.Euler(0, v.transform.eulerAngles.y, 0)); yaw = v.transform.eulerAngles.y; pitch = 0;
             cc.enabled = true; cuerpo.sentado = false; AplicarVista(); if (vista) vista.SetActive(primeraPersona); HUD.I?.MostrarVehiculo(null);
         }

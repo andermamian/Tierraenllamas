@@ -129,14 +129,16 @@ namespace TEL
                 for (int y = Mathf.Max(0, y0); y <= Mathf.Min(N - 1, y1); y++) for (int x = Mathf.Max(0, x0); x <= Mathf.Min(N - 1, x1); x++) px[y * N + x] = new Color(0.9f, 0.78f, 0.6f);
             }
             // carreteras (gris con borde claro) y trochas (café), para guiarse como en un GPS
-            foreach (var r in Trafico.Rutas)
+            // dos pasadas: primero todos los bordes y luego el relleno (en una sola, cada tramo pintaba su borde encima del anterior)
+            for (int pasada = 0; pasada < 2; pasada++) foreach (var r in Trafico.Rutas)
             {
+                if (pasada == 0 && !r.pav) continue;
                 float ancho = Mathf.Max(1.5f, (r.pav ? 7f : 4f) / tam * N * 0.5f); Color col = r.pav ? new Color(0.25f, 0.25f, 0.27f) : new Color(0.62f, 0.45f, 0.28f);
                 for (int i = 0; i < r.p.Count - 1; i++) for (float f = 0; f < 1; f += 0.2f)
                 {
-                    var q = Vector3.Lerp(r.p[i], r.p[i + 1], f); float cx = (q.x - origen.x) / tam * N, cy = (q.z - origen.z) / tam * N; int ra = Mathf.CeilToInt(ancho);
+                    var q = Vector3.Lerp(r.p[i], r.p[i + 1], f); float cx = (q.x - origen.x) / tam * N, cy = (q.z - origen.z) / tam * N; int ra = Mathf.CeilToInt(ancho + 1);
                     for (int y = (int)cy - ra; y <= (int)cy + ra; y++) for (int x = (int)cx - ra; x <= (int)cx + ra; x++)
-                    { if (x < 0 || y < 0 || x >= N || y >= N) continue; float d = Vector2.Distance(new Vector2(x, y), new Vector2(cx, cy)); if (d <= ancho) px[y * N + x] = d > ancho - 0.8f && r.pav ? new Color(0.8f, 0.8f, 0.78f) : col; }
+                    { if (x < 0 || y < 0 || x >= N || y >= N) continue; float d = Vector2.Distance(new Vector2(x, y), new Vector2(cx, cy)); if (d <= (pasada == 0 ? ancho + 0.9f : ancho)) px[y * N + x] = pasada == 0 ? new Color(0.8f, 0.8f, 0.78f) : col; }
                 }
             }
             tex.SetPixels(px); tex.Apply();

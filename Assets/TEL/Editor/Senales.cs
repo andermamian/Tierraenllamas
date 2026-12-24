@@ -16,12 +16,17 @@ namespace TEL.Editor
         static GameObject Poligono(Transform p, int lados, float radio, float rotZ, Material m, Vector3 pos)
         {
             var g = new GameObject("placa"); g.transform.SetParent(p, false); g.transform.localPosition = pos;
-            string ruta = Configuracion.CONF + "/Basicos/poligono_" + lados + "_" + Mathf.RoundToInt(radio * 100) + "_" + Mathf.RoundToInt(rotZ) + ".asset"; var hecha = UnityEditor.AssetDatabase.LoadAssetAtPath<Mesh>(ruta);
+            string ruta = Configuracion.CONF + "/Basicos/poligono2_" + lados + "_" + Mathf.RoundToInt(radio * 100) + "_" + Mathf.RoundToInt(rotZ) + ".asset"; var hecha = UnityEditor.AssetDatabase.LoadAssetAtPath<Mesh>(ruta);
             if (hecha) { g.AddComponent<MeshFilter>().sharedMesh = hecha; g.AddComponent<MeshRenderer>().sharedMaterial = m; return g; }
-            var vs = new List<Vector3> { Vector3.zero }; var tr = new List<int>();
-            for (int i = 0; i < lados; i++) { float a = (rotZ + i * 360f / lados) * Mathf.Deg2Rad; vs.Add(new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * radio); }
-            for (int i = 0; i < lados; i++) { int a = 1 + i, b = 1 + (i + 1) % lados; tr.AddRange(new[] { 0, a, b, 0, b, a }); } // dos caras
-            var me = new Mesh(); me.SetVertices(vs); me.SetTriangles(tr, 0); me.RecalculateNormals(); me.RecalculateBounds(); Configuracion.Carpeta(Configuracion.CONF + "/Basicos"); UnityEditor.AssetDatabase.CreateAsset(me, ruta);
+            var vs = new List<Vector3>(); var ns = new List<Vector3>(); var tr = new List<int>();
+            // cada cara con sus propios vértices y su normal: con vértices compartidos las normales se anulaban y la señal salía negra
+            foreach (var lado in new[] { -1f, 1f })
+            {
+                int c0 = vs.Count; vs.Add(Vector3.zero); ns.Add(new Vector3(0, 0, lado));
+                for (int i = 0; i < lados; i++) { float a = (rotZ + i * 360f / lados) * Mathf.Deg2Rad; vs.Add(new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * radio); ns.Add(new Vector3(0, 0, lado)); }
+                for (int i = 0; i < lados; i++) { int a = c0 + 1 + i, b = c0 + 1 + (i + 1) % lados; if (lado < 0) tr.AddRange(new[] { c0, b, a }); else tr.AddRange(new[] { c0, a, b }); }
+            }
+            var me = new Mesh(); me.SetVertices(vs); me.SetNormals(ns); me.SetTriangles(tr, 0); me.RecalculateBounds(); Configuracion.Carpeta(Configuracion.CONF + "/Basicos"); UnityEditor.AssetDatabase.CreateAsset(me, ruta);
             g.AddComponent<MeshFilter>().sharedMesh = me; g.AddComponent<MeshRenderer>().sharedMaterial = m; return g;
         }
         // una señal: poste y placa; "cara" es hacia dónde mira la placa (hacia los carros que la deben leer)
@@ -51,7 +56,7 @@ namespace TEL.Editor
         static void Mojon(Transform p, Terrain T, Vector3 pos, Vector3 cara, int k)
         {
             pos.y = T.SampleHeight(pos) + T.transform.position.y; var g = new GameObject("Mojon").transform; g.SetParent(p, false); g.position = pos; g.rotation = Quaternion.LookRotation(-cara);
-            var c = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(c.GetComponent<Collider>()); c.transform.SetParent(g, false); c.transform.localPosition = new Vector3(0, 0.4f, 0); c.transform.localScale = new Vector3(0.25f, 0.8f, 0.12f); c.GetComponent<Renderer>().sharedMaterial = Blanco;
+            var c = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(c.GetComponent<Collider>()); c.transform.SetParent(g, false); c.transform.localPosition = new Vector3(0, 0.4f, 0); c.transform.localScale = new Vector3(0.25f, 0.8f, 0.12f); c.GetComponent<Renderer>().sharedMaterial = Blanco; Obra.Bloque(g, new Vector3(0, 0.4f, 0), new Vector3(0.25f, 0.8f, 0.12f));
             Obra.Texto(g, new Vector3(0, 0.55f, -0.065f), 0, "K" + k, 0.02f, Color.black);
             var f = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(f.GetComponent<Collider>()); f.transform.SetParent(g, false); f.transform.localPosition = new Vector3(0, 0.72f, -0.062f); f.transform.localScale = new Vector3(0.22f, 0.06f, 0.01f); f.GetComponent<Renderer>().sharedMaterial = Col("reflectivo", new Color(1f, 0.5f, 0.05f));
         }

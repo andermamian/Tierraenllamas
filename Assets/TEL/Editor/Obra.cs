@@ -94,13 +94,17 @@ namespace TEL.Editor
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cylinder); g.name = "cilindro"; g.transform.SetParent(p, false); g.transform.localRotation = Quaternion.Euler(rot);
             g.transform.localPosition = base_ + g.transform.localRotation * Vector3.up * alto / 2; g.transform.localScale = new Vector3(radio * 2, alto / 2, radio * 2);
-            g.GetComponent<Renderer>().sharedMaterial = m; if (!colision) Object.DestroyImmediate(g.GetComponent<Collider>()); GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.BatchingStatic); return g;
+            g.GetComponent<Renderer>().sharedMaterial = m; if (!colision) Object.DestroyImmediate(g.GetComponent<Collider>()); else if (alto < radio * 5) Convexo(g); GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.BatchingStatic); return g;
         }
         public static GameObject Esfera(Transform p, Vector3 c, Vector3 esc, Material m, bool colision = false)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Sphere); g.transform.SetParent(p, false); g.transform.localPosition = c; g.transform.localScale = esc; g.GetComponent<Renderer>().sharedMaterial = m;
-            if (!colision) Object.DestroyImmediate(g.GetComponent<Collider>()); return g;
+            if (!colision) Object.DestroyImmediate(g.GetComponent<Collider>()); else if (Mathf.Abs(esc.x - esc.y) > 0.01f || Mathf.Abs(esc.x - esc.z) > 0.01f) Convexo(g); return g;
         }
+        // choque con la forma real: la cápsula o la esfera que pone Unity no coincide con piezas achatadas (se atravesaban o
+        // había paredes invisibles)
+        public static void Convexo(GameObject g) { var mf = g.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) return; foreach (var c in g.GetComponents<Collider>()) Object.DestroyImmediate(c); var mc = g.AddComponent<MeshCollider>(); mc.sharedMesh = mf.sharedMesh; mc.convex = true; }
+        public static void Bloque(Transform t, Vector3 centro, Vector3 tam) { var b = t.gameObject.AddComponent<BoxCollider>(); b.center = centro; b.size = tam; }
         public static void Techo(Transform p, Vector3 centro, float ancho, float fondo, float alto, Material m, float vuelo = 0.5f)
         {
             float mitad = ancho / 2 + vuelo; float largo = Mathf.Sqrt(mitad * mitad + alto * alto); float ang = Mathf.Atan2(alto, mitad) * Mathf.Rad2Deg;
@@ -173,11 +177,11 @@ namespace TEL.Editor
             // muebles: mesa con sillas, cama, fogón o estufa, repisa
             var mesa = Grupo(g, "Mesa", new Vector3(-ancho * 0.18f, y0 + 0.1f, -fondo * 0.1f)); Caja(mesa, new Vector3(0, 0.74f, 0), new Vector3(1.2f, 0.05f, 0.75f), madera);
             foreach (var sx in new[] { -0.52f, 0.52f }) foreach (var sz in new[] { -0.3f, 0.3f }) Caja(mesa, new Vector3(sx, 0.36f, sz), new Vector3(0.05f, 0.72f, 0.05f), madera, 0, false);
-            for (int i = 0; i < 2; i++) { var silla = Grupo(mesa, "Silla", new Vector3(i == 0 ? -0.85f : 0.85f, 0, 0), i == 0 ? 90 : -90); Caja(silla, new Vector3(0, 0.45f, 0), new Vector3(0.42f, 0.05f, 0.42f), madera); Caja(silla, new Vector3(0, 0.75f, -0.2f), new Vector3(0.42f, 0.6f, 0.04f), madera, 0, false); }
-            var cama = Grupo(g, "Cama", new Vector3(ancho / 2 - 0.65f, y0 + 0.1f, -fondo / 2 + 1.15f)); Caja(cama, new Vector3(0, 0.25f, 0), new Vector3(1.0f, 0.3f, 1.95f), madera); Caja(cama, new Vector3(0, 0.47f, 0), new Vector3(0.95f, 0.14f, 1.9f), Basico("colchon", new Color(0.75f, 0.72f, 0.65f), 0.1f), 0, false);
+            for (int i = 0; i < 2; i++) { var silla = Grupo(mesa, "Silla", new Vector3(i == 0 ? -0.85f : 0.85f, 0, 0), i == 0 ? 90 : -90); Caja(silla, new Vector3(0, 0.45f, 0), new Vector3(0.42f, 0.05f, 0.42f), madera); Caja(silla, new Vector3(0, 0.75f, -0.2f), new Vector3(0.42f, 0.6f, 0.04f), madera); }
+            var cama = Grupo(g, "Cama", new Vector3(ancho / 2 - 0.65f, y0 + 0.1f, -fondo / 2 + 1.15f)); Caja(cama, new Vector3(0, 0.25f, 0), new Vector3(1.0f, 0.3f, 1.95f), madera); Caja(cama, new Vector3(0, 0.47f, 0), new Vector3(0.95f, 0.14f, 1.9f), Basico("colchon", new Color(0.75f, 0.72f, 0.65f), 0.1f));
             Caja(cama, new Vector3(0, 0.55f, 0.15f), new Vector3(0.93f, 0.04f, 1.2f), Basico("cobija_" + R.Next(3), Color.HSVToRGB((float)R.NextDouble(), 0.6f, 0.6f), 0.1f), 0, false);
             var fogon = Grupo(g, "Cocina", new Vector3(-ancho / 2 + 0.55f, y0 + 0.1f, -fondo / 2 + 0.55f)); Caja(fogon, new Vector3(0, 0.45f, 0), new Vector3(0.9f, 0.9f, 0.8f), Real("ladrillo", CLadrillo)); Cil(fogon, new Vector3(0.1f, 0.9f, 0), 0.16f, 0.2f, Basico("olla", new Color(0.15f, 0.15f, 0.15f), 0.6f, 0.9f), false);
-            Caja(g, new Vector3(-ancho / 2 + 0.2f, y0 + 1.5f, fondo * 0.15f), new Vector3(0.3f, 0.04f, 1.2f), madera, 0, false); // repisa
+            Caja(g, new Vector3(-ancho / 2 + 0.2f, y0 + 1.5f, fondo * 0.15f), new Vector3(0.3f, 0.04f, 1.2f), madera); // repisa
             var luz = new GameObject("luz_interior").AddComponent<Light>(); luz.transform.SetParent(g, false); luz.transform.localPosition = new Vector3(0, y0 + alto - 0.3f, 0); luz.type = LightType.Point; luz.range = 6; luz.intensity = 1.2f; luz.color = new Color(1f, 0.8f, 0.55f); luz.shadows = LightShadows.None;
         }
         // Choza de palma: horcones, media pared de guadua, techo de paja, hamaca y fogón (rural y campamentos)
@@ -197,7 +201,7 @@ namespace TEL.Editor
             }
             else
             {
-                var ham = Grupo(g, "Hamaca", new Vector3(0, 0, -fondo * 0.15f)); Caja(ham, new Vector3(0, 1.0f, 0), new Vector3(ancho * 0.85f, 0.04f, 0.8f), Basico("hamaca_" + R.Next(3), Color.HSVToRGB((float)R.NextDouble(), 0.7f, 0.6f), 0.1f), 0, false, 0, 0);
+                var ham = Grupo(g, "Hamaca", new Vector3(0, 0, -fondo * 0.15f)); Caja(ham, new Vector3(0, 1.0f, 0), new Vector3(ancho * 0.85f, 0.04f, 0.8f), Basico("hamaca_" + R.Next(3), Color.HSVToRGB((float)R.NextDouble(), 0.7f, 0.6f), 0.1f));
                 var fog = Grupo(g, "Fogon", new Vector3(ancho * 0.3f, 0, fondo * 0.25f)); for (int i = 0; i < 3; i++) Esfera(fog, new Vector3(Mathf.Cos(i * 2.1f) * 0.25f, 0.1f, Mathf.Sin(i * 2.1f) * 0.25f), Vector3.one * 0.22f, Real("roca", Color.gray), true);
                 Cil(fog, new Vector3(0, 0.2f, 0), 0.18f, 0.25f, Basico("olla", new Color(0.15f, 0.15f, 0.15f), 0.6f, 0.9f), false);
             }
@@ -272,7 +276,7 @@ namespace TEL.Editor
             for (int f = 0; f < 7; f++) foreach (var sx in new[] { -1, 1 })
             {
                 var b = Grupo(g, "Banca", new Vector3(sx * 2.3f, 0.1f, 5.6f - f * 1.45f)); Caja(b, new Vector3(0, 0.45f, 0), new Vector3(3.0f, 0.06f, 0.42f), oscura);
-                Caja(b, new Vector3(0, 0.8f, -0.2f), new Vector3(3.0f, 0.6f, 0.05f), oscura, 0, false); foreach (var lx in new[] { -1.45f, 1.45f }) Caja(b, new Vector3(lx, 0.45f, -0.02f), new Vector3(0.06f, 0.9f, 0.5f), oscura, 0, false);
+                Caja(b, new Vector3(0, 0.8f, -0.2f), new Vector3(3.0f, 0.6f, 0.05f), oscura); foreach (var lx in new[] { -1.45f, 1.45f }) Caja(b, new Vector3(lx, 0.45f, -0.02f), new Vector3(0.06f, 0.9f, 0.5f), oscura, 0, false);
                 Caja(b, new Vector3(0, 0.15f, 0.35f), new Vector3(3.0f, 0.06f, 0.2f), oscura, 0, false); // reclinatorio
             }
             // presbiterio: tarima, altar con mantel, velas, crucifijo e imágenes
@@ -291,14 +295,14 @@ namespace TEL.Editor
             {
                 // imágenes (la Virgen de manto azul y un santo de café) sobre pedestales
                 var im = Grupo(g, "Imagen", new Vector3(sx * 3.0f, 0.5f, -largo / 2 + 1.0f)); Caja(im, new Vector3(0, 0.5f, 0), new Vector3(0.6f, 1.0f, 0.6f), Basico("marmol", new Color(0.85f, 0.83f, 0.8f), 0.6f));
-                Cil(im, new Vector3(0, 1.0f, 0), 0.22f, 1.2f, sx < 0 ? Basico("manto_virgen", new Color(0.2f, 0.35f, 0.75f), 0.3f) : Basico("habito", new Color(0.35f, 0.22f, 0.12f), 0.2f), false);
+                Cil(im, new Vector3(0, 1.0f, 0), 0.22f, 1.2f, sx < 0 ? Basico("manto_virgen", new Color(0.2f, 0.35f, 0.75f), 0.3f) : Basico("habito", new Color(0.35f, 0.22f, 0.12f), 0.2f));
                 Esfera(im, new Vector3(0, 2.32f, 0), Vector3.one * 0.24f, Basico("cristo", new Color(0.85f, 0.7f, 0.58f), 0.3f));
                 for (int k = 0; k < 6; k++) { Cil(im, new Vector3(-0.25f + k * 0.1f, 1.0f, 0.38f), 0.02f, 0.12f, vela, false); Esfera(im, new Vector3(-0.25f + k * 0.1f, 1.15f, 0.38f), new Vector3(0.02f, 0.04f, 0.02f), llama); }
             }
             // pila de agua bendita, confesionario y atril
             Cil(g, new Vector3(1.2f, 0.1f, largo / 2 - 1.0f), 0.12f, 0.9f, Basico("marmol", new Color(0.85f, 0.83f, 0.8f), 0.6f)); Esfera(g, new Vector3(1.2f, 1.0f, largo / 2 - 1.0f), new Vector3(0.5f, 0.2f, 0.5f), Basico("marmol", new Color(0.85f, 0.83f, 0.8f), 0.6f));
             var conf = Grupo(g, "Confesionario", new Vector3(-ancho / 2 + 0.75f, 0.1f, -1.5f)); Caja(conf, new Vector3(0, 1.2f, 0), new Vector3(1.0f, 2.4f, 1.6f), oscura); Caja(conf, new Vector3(0.51f, 1.3f, 0), new Vector3(0.02f, 1.6f, 0.6f), Basico("cortina", new Color(0.45f, 0.08f, 0.1f), 0.1f), 0, false);
-            var atril = Grupo(g, "Atril", new Vector3(2.6f, 0.5f, -largo / 2 + 4.0f)); Cil(atril, Vector3.zero, 0.05f, 1.1f, madera, false); Caja(atril, new Vector3(0, 1.15f, 0), new Vector3(0.5f, 0.05f, 0.4f), madera, 0, false, -20);
+            var atril = Grupo(g, "Atril", new Vector3(2.6f, 0.5f, -largo / 2 + 4.0f)); Cil(atril, Vector3.zero, 0.05f, 1.1f, madera); Caja(atril, new Vector3(0, 1.15f, 0), new Vector3(0.5f, 0.05f, 0.4f), madera, 0, true, -20);
             foreach (var lz in new[] { 3.0f, -4.0f }) { var luz = new GameObject("luz_iglesia").AddComponent<Light>(); luz.transform.SetParent(g, false); luz.transform.localPosition = new Vector3(0, alto - 1, lz); luz.type = LightType.Point; luz.range = 10; luz.intensity = 1.3f; luz.color = new Color(1f, 0.85f, 0.65f); luz.shadows = LightShadows.None; }
             return g;
         }
@@ -323,7 +327,7 @@ namespace TEL.Editor
             Muro(lc, new Vector3(0, 0, -fondo / 2 + e / 2), 0, ancho, ap - 0.2f, e, muro);
             Muro(lc, new Vector3(ancho / 2 - e / 2, 0, 0), 90, fondo - e * 2, ap - 0.2f, e, muro); Muro(lc, new Vector3(-ancho / 2 + e / 2, 0, 0), 90, fondo - e * 2, ap - 0.2f, e, muro);
             Caja(lc, new Vector3(0, 0.05f, 0), new Vector3(ancho - 0.1f, 0.1f, fondo - 0.1f), Basico("baldosa_local", new Color(0.78f, 0.76f, 0.72f), 0.55f));
-            Caja(lc, new Vector3(ancho * 0.22f, 1.5f, fondo / 2 - e / 2), new Vector3(Mathf.Min(2.6f, ancho * 0.35f), 1.6f, 0.03f), Basico("vitrina", new Color(0.55f, 0.7f, 0.75f, 0.35f), 0.95f), 0, false); // vitrina (vidrio)
+            Caja(lc, new Vector3(ancho * 0.22f, 1.5f, fondo / 2 - e / 2), new Vector3(Mathf.Min(2.6f, ancho * 0.35f), 1.6f, 0.03f), Basico("vitrina", new Color(0.55f, 0.7f, 0.75f, 0.35f), 0.95f)).name = "vidrio"; // vitrina: no se atraviesa caminando, las balas sí pasan
             Interior2(lc, ancho, fondo, ap, R);
             return Fachada(g, ancho, fondo, h, pisos, R);
         }
@@ -338,7 +342,7 @@ namespace TEL.Editor
             // estantes con productos en la pared del fondo y en un lado
             for (int k = 0; k < 2; k++)
             {
-                var es = Grupo(g, "Estante", k == 0 ? new Vector3(0, 0.1f, -fondo / 2 + 0.45f) : new Vector3(-ancho / 2 + 0.45f, 0.1f, 0), k == 0 ? 0 : 90); float largo = k == 0 ? ancho - 1.2f : fondo - 2f;
+                var es = Grupo(g, "Estante", k == 0 ? new Vector3(0, 0.1f, -fondo / 2 + 0.45f) : new Vector3(-ancho / 2 + 0.45f, 0.1f, 0), k == 0 ? 0 : 90); float largo = k == 0 ? ancho - 1.2f : fondo - 2f; Bloque(es, new Vector3(0, 1.0f, 0), new Vector3(largo, 2.0f, 0.45f));
                 for (int n = 0; n < 4; n++)
                 {
                     float y = 0.3f + n * 0.5f; Caja(es, new Vector3(0, y, 0), new Vector3(largo, 0.04f, 0.45f), metal, 0, false);
@@ -352,7 +356,7 @@ namespace TEL.Editor
             for (int n = 0; n < 4; n++) for (int i = 0; i < 4; i++) Cil(nv, new Vector3(-0.22f + i * 0.15f, 0.35f + n * 0.36f, 0.25f), 0.03f, 0.22f, prod[(i + n) % 3], false);
             if (tipo == "PANADERÍA") { var vit = Grupo(g, "Vitrina", new Vector3(-ancho * 0.15f, 0.1f, fondo * 0.1f)); Caja(vit, new Vector3(0, 0.45f, 0), new Vector3(1.4f, 0.9f, 0.6f), madera); for (int i = 0; i < 10; i++) Esfera(vit, new Vector3(-0.55f + i * 0.12f, 0.95f, (float)R.NextDouble() * 0.3f - 0.15f), new Vector3(0.12f, 0.07f, 0.09f), Basico("pan", new Color(0.78f, 0.55f, 0.28f), 0.3f), false); }
             // mesas plásticas y sillas (como en las tiendas de barrio)
-            for (int i = 0; i < (ancho > 7 ? 2 : 1); i++) { var me = Grupo(g, "MesaPlastica", new Vector3(-ancho * 0.25f + i * 1.6f, 0.1f, fondo * 0.25f)); var pl = Basico("plastico_" + (i % 2), i % 2 == 0 ? new Color(0.9f, 0.9f, 0.88f) : new Color(0.85f, 0.15f, 0.1f), 0.5f); Caja(me, new Vector3(0, 0.72f, 0), new Vector3(0.8f, 0.04f, 0.8f), pl); Cil(me, new Vector3(0, 0, 0), 0.04f, 0.72f, pl, false); foreach (var sx in new[] { -0.6f, 0.6f }) { Caja(me, new Vector3(sx, 0.45f, 0), new Vector3(0.42f, 0.04f, 0.42f), pl, 0, false); Caja(me, new Vector3(sx * 1.4f, 0.7f, 0), new Vector3(0.04f, 0.5f, 0.42f), pl, 0, false); } }
+            for (int i = 0; i < (ancho > 7 ? 2 : 1); i++) { var me = Grupo(g, "MesaPlastica", new Vector3(-ancho * 0.25f + i * 1.6f, 0.1f, fondo * 0.25f)); var pl = Basico("plastico_" + (i % 2), i % 2 == 0 ? new Color(0.9f, 0.9f, 0.88f) : new Color(0.85f, 0.15f, 0.1f), 0.5f); Caja(me, new Vector3(0, 0.72f, 0), new Vector3(0.8f, 0.04f, 0.8f), pl); Cil(me, new Vector3(0, 0, 0), 0.04f, 0.72f, pl, false); foreach (var sx in new[] { -0.6f, 0.6f }) { Caja(me, new Vector3(sx, 0.45f, 0), new Vector3(0.42f, 0.04f, 0.42f), pl); Caja(me, new Vector3(sx * 1.4f, 0.7f, 0), new Vector3(0.04f, 0.5f, 0.42f), pl); } }
             Texto(g, new Vector3(-ancho * 0.18f, alto - 0.05f, fondo / 2 + 0.06f), 180, tipo, 0.06f, new Color(0.95f, 0.85f, 0.2f));
             var luz = new GameObject("luz_local").AddComponent<Light>(); luz.transform.SetParent(g, false); luz.transform.localPosition = new Vector3(0, alto - 0.5f, 0); luz.type = LightType.Point; luz.range = 8; luz.intensity = 1.4f; luz.color = new Color(0.95f, 0.97f, 1f); luz.shadows = LightShadows.None;
         }
@@ -371,7 +375,7 @@ namespace TEL.Editor
         {
             var g = Grupo(p, "Letrero_" + municipio, pos, rotY); var madera = Real("madera", CMadera);
             Cil(g, new Vector3(-1.6f, 0, 0), 0.08f, 2.6f, madera); Cil(g, new Vector3(1.6f, 0, 0), 0.08f, 2.6f, madera);
-            Caja(g, new Vector3(0, 2.1f, 0), new Vector3(3.6f, 1.0f, 0.08f), Basico("letrero_verde", new Color(0.1f, 0.35f, 0.18f)), 0, false);
+            Caja(g, new Vector3(0, 2.1f, 0), new Vector3(3.6f, 1.0f, 0.08f), Basico("letrero_verde", new Color(0.1f, 0.35f, 0.18f)));
             Texto(g, new Vector3(0, 2.25f, -0.06f), 0, municipio.ToUpper(), 0.055f, Color.white); Texto(g, new Vector3(0, 1.85f, -0.06f), 0, departamento, 0.03f, new Color(0.9f, 0.9f, 0.8f));
         }
         public static void Placa(Transform p, Vector3 pos, float rotY, string memoria)
@@ -403,14 +407,14 @@ namespace TEL.Editor
                 puntos.Add(g.TransformPoint(c * 0.6f));
             }
             // hamacas entre árboles/palos
-            for (int i = 0; i < 2; i++) { var hc = Grupo(g, "Hamaca", new Vector3(-4 + i * 8, 0, -14), 0); Cil(hc, new Vector3(-1.6f, 0, 0), 0.06f, 1.8f, palo); Cil(hc, new Vector3(1.6f, 0, 0), 0.06f, 1.8f, palo); Caja(hc, new Vector3(0, 1.05f, 0), new Vector3(2.6f, 0.05f, 0.8f), Basico("hamaca", new Color(0.55f, 0.18f, 0.12f)), 0, false); }
+            for (int i = 0; i < 2; i++) { var hc = Grupo(g, "Hamaca", new Vector3(-4 + i * 8, 0, -14), 0); Cil(hc, new Vector3(-1.6f, 0, 0), 0.06f, 1.8f, palo); Cil(hc, new Vector3(1.6f, 0, 0), 0.06f, 1.8f, palo); Caja(hc, new Vector3(0, 1.05f, 0), new Vector3(2.6f, 0.05f, 0.8f), Basico("hamaca", new Color(0.55f, 0.18f, 0.12f))); }
             // fogón con piedras y olla
             var fog = Grupo(g, "Fogon", Vector3.zero); for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4; Esfera(fog, new Vector3(Mathf.Cos(a) * 0.55f, 0.12f, Mathf.Sin(a) * 0.55f), Vector3.one * 0.28f, Real("roca", Color.gray), true); }
             Cil(fog, new Vector3(0, 0.25f, 0), 0.25f, 0.35f, Basico("olla", new Color(0.15f, 0.15f, 0.15f), 0.6f, 0.9f)); fog.gameObject.AddComponent<Fogata>();
             // mesa de mando con radio (aquí van documentos)
             var mesa = Grupo(g, "Mesa", new Vector3(0, 0, 4)); Caja(mesa, new Vector3(0, 0.75f, 0), new Vector3(1.8f, 0.06f, 0.9f), palo); foreach (var sx in new[] { -0.8f, 0.8f }) foreach (var sz in new[] { -0.35f, 0.35f }) Cil(mesa, new Vector3(sx, 0, sz), 0.04f, 0.75f, palo);
             Caja(mesa, new Vector3(0.5f, 0.88f, 0), new Vector3(0.3f, 0.2f, 0.18f), Basico("radio", new Color(0.12f, 0.14f, 0.1f), 0.3f, 0.3f), 0, false);
-            Cil(g, new Vector3(1.5f, 0, 5), 0.04f, 7, Basico("hierro", Color.black, 0.5f, 1), false); // antena
+            Cil(g, new Vector3(1.5f, 0, 5), 0.04f, 7, Basico("hierro", Color.black, 0.5f, 1)); // antena
             puntos.Add(g.TransformPoint(new Vector3(0, 0, 4)));
             // rancho (comedor techado) y una choza: se puede entrar
             if (guerrilla) { Choza(g, new Vector3(-6, 0, -9), 20, 6, 4, R, true); Choza(g, new Vector3(8, 0, -7), -30, 4, 3.5f, R); puntos.Add(g.TransformPoint(new Vector3(-6, 0, -9))); }
@@ -421,7 +425,7 @@ namespace TEL.Editor
                 var torre = Grupo(g, "Garita", new Vector3(12, 0, 12)); foreach (var sx in new[] { -1, 1 }) foreach (var sz in new[] { -1, 1 }) Cil(torre, new Vector3(sx, 0, sz), 0.1f, 5, palo);
                 Caja(torre, new Vector3(0, 5, 0), new Vector3(2.6f, 0.12f, 2.6f), palo); Caja(torre, new Vector3(0, 5.6f, 0), new Vector3(2.6f, 1.1f, 2.6f), costal); Techo(torre, new Vector3(0, 6.6f, 0), 2.6f, 2.6f, 0.6f, Real("zinc", CZinc, 0.5f), 0.2f);
                 // bandera
-                Cil(g, new Vector3(-3, 0, 0), 0.05f, 8, Basico("hierro", Color.black), false);
+                Cil(g, new Vector3(-3, 0, 0), 0.05f, 8, Basico("hierro", Color.black));
                 Caja(g, new Vector3(-2.1f, 7.35f, 0), new Vector3(1.8f, 0.6f, 0.02f), Basico("bandera_am", new Color(0.98f, 0.82f, 0.1f)), 0, false); Caja(g, new Vector3(-2.1f, 6.9f, 0), new Vector3(1.8f, 0.3f, 0.02f), Basico("bandera_az", new Color(0.1f, 0.2f, 0.6f)), 0, false); Caja(g, new Vector3(-2.1f, 6.6f, 0), new Vector3(1.8f, 0.3f, 0.02f), Basico("bandera_ro", new Color(0.8f, 0.1f, 0.12f)), 0, false);
             }
             return puntos;
@@ -429,8 +433,8 @@ namespace TEL.Editor
         public static void Cerca(Transform p, Vector3 a, Vector3 b)
         {
             var palo = Real("madera", CMadera); float d = Vector3.Distance(a, b); int n = Mathf.Max(2, (int)(d / 2.5f)); var alambre = Basico("alambre", new Color(0.3f, 0.3f, 0.3f), 0.5f, 1);
-            for (int i = 0; i <= n; i++) Cil(p, Vector3.Lerp(a, b, i / (float)n), 0.06f, 1.4f, palo, false);
-            Vector3 dir = (b - a); float ry = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg; foreach (var y in new[] { 0.5f, 0.9f, 1.25f }) Caja(p, (a + b) / 2 + Vector3.up * y, new Vector3(0.02f, 0.02f, d), alambre, ry, false);
+            for (int i = 0; i <= n; i++) Cil(p, Vector3.Lerp(a, b, i / (float)n), 0.06f, 1.4f, palo);
+            Vector3 dir = (b - a); float ry = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg; foreach (var y in new[] { 0.5f, 0.9f, 1.25f }) Caja(p, (a + b) / 2 + Vector3.up * y, new Vector3(0.02f, 0.02f, d), alambre, ry).GetComponent<BoxCollider>().size = new Vector3(0.08f, 0.08f, d); // el alambre ataja a la gente; las balas pasan entre los hilos
         }
 
         // ------------------------------------------------------------------ árboles y plantas propios (prefabs para el terreno)
@@ -489,7 +493,7 @@ namespace TEL.Editor
         {
             string fbx = ARBOLES + "/" + tipo + ".fbx"; var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbx); if (!src) return null;
             Configuracion.Carpeta(PREF); bool bajo = tipo == "helecho" || tipo == "heliconia" || tipo == "bromelia" || tipo == "flores" || tipo == "arbusto";
-            string p = PREF + "/arbolv6_" + tipo + ".prefab"; var ya = AssetDatabase.LoadAssetAtPath<GameObject>(p); if (ya) return ya;
+            string p = PREF + "/arbolv7_" + tipo + ".prefab"; var ya = AssetDatabase.LoadAssetAtPath<GameObject>(p); if (ya) return ya;
             var g = (GameObject)PrefabUtility.InstantiatePrefab(src); PrefabUtility.UnpackPrefabInstance(g, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); g.name = "arbol_" + tipo;
             Renderer lod0 = null, lod1 = null;
             foreach (var r in g.GetComponentsInChildren<Renderer>())
@@ -503,7 +507,9 @@ namespace TEL.Editor
             lg.SetLODs(lods.ToArray()); lg.fadeMode = LODFadeMode.None; lg.RecalculateBounds();
             foreach (var c in g.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
             float alto = lod0 ? lod0.bounds.size.y : 3;
-            if (alto > 3 && tipo != "guadua") { var cap = g.AddComponent<CapsuleCollider>(); cap.radius = tipo == "ceiba" ? 0.9f : tipo.StartsWith("palma") || tipo == "coco" || tipo == "moriche" ? 0.25f : 0.3f; cap.height = alto; cap.center = Vector3.up * alto / 2; }
+            // todo lo que tiene tronco ataja (también las matas de plátano, los cafetos y los frailejones, que antes se atravesaban)
+            bool blanda = bajo || tipo == "maiz" || tipo == "coca" || tipo == "papa";
+            if (!blanda && tipo != "guadua") { var cap = g.AddComponent<CapsuleCollider>(); cap.radius = tipo == "ceiba" ? 0.9f : tipo == "cafeto" ? 0.12f : alto < 5 ? 0.18f : tipo.StartsWith("palma") || tipo == "coco" || tipo == "moriche" ? 0.25f : 0.3f; cap.height = alto; cap.center = Vector3.up * alto / 2; }
             else if (tipo == "guadua") { var cap = g.AddComponent<CapsuleCollider>(); cap.radius = 0.9f; cap.height = alto; cap.center = Vector3.up * alto / 2; }
             var pref = PrefabUtility.SaveAsPrefabAsset(g, p); Object.DestroyImmediate(g); return pref;
         }

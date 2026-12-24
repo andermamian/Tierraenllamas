@@ -72,3 +72,4 @@ web/game.js.map
 /Assets/TEL/Configuracion/
 /Assets/TEL/Configuracion.meta
 Assets/TEL/Resources/VozCO/
+__pycache__/

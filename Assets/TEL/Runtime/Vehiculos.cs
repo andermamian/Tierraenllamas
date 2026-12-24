@@ -473,8 +473,19 @@ namespace TEL
             foreach (Transform h in root)
             {
                 if (saltar != null && saltar(h.name)) continue;
-                var mf = h.GetComponent<MeshFilter>(); if (!mf) continue; var m = h.GetComponent<Renderer>().sharedMaterial;
-                if (!grupos.TryGetValue(m, out var l)) grupos[m] = l = new List<CombineInstance>(); l.Add(new CombineInstance { mesh = mf.sharedMesh, transform = w2l * h.localToWorldMatrix }); quitar.Add(h.gameObject);
+                // cada pieza puede traer varios materiales (las carrocerías traen pintura, vidrio, cromo...): se junta submalla por submalla
+                bool puso = false;
+                foreach (var mf in h.GetComponentsInChildren<MeshFilter>())
+                {
+                    var rr = mf.GetComponent<Renderer>(); if (!rr || !mf.sharedMesh) continue; var ms = rr.sharedMaterials;
+                    for (int sm = 0; sm < mf.sharedMesh.subMeshCount; sm++)
+                    {
+                        var m = ms[Mathf.Min(sm, ms.Length - 1)]; if (!m) continue;
+                        if (!grupos.TryGetValue(m, out var l)) grupos[m] = l = new List<CombineInstance>();
+                        l.Add(new CombineInstance { mesh = mf.sharedMesh, subMeshIndex = sm, transform = w2l * mf.transform.localToWorldMatrix }); puso = true;
+                    }
+                }
+                if (puso) quitar.Add(h.gameObject);
             }
             foreach (var g in quitar) { g.SetActive(false); Object.Destroy(g); }
             foreach (var kv in grupos)

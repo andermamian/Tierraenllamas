@@ -79,7 +79,7 @@ namespace TEL
             {
                 if (!Physics.Raycast(o, dir, out h, alcance, ~0, QueryTriggerInteraction.Ignore)) return false;
                 var s = h.collider.GetComponentInParent<Salud>();
-                if (s && s == ignorar) { o = h.point + dir * 0.05f; alcance -= h.distance; continue; }
+                if (s && s == ignorar || h.collider.name == "vidrio") { o = h.point + dir * 0.05f; alcance -= h.distance; continue; }
                 return true;
             }
             h = default; return false;

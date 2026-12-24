@@ -244,13 +244,13 @@ namespace TEL.Editor
             for (float z = -L / 2 + 2; z <= L / 2 - 2; z += pav ? 7 : 4)
                 foreach (var sx in new[] { -1, 1 })
                 {
-                    var pil = GameObject.CreatePrimitive(pav ? PrimitiveType.Cube : PrimitiveType.Cylinder); Object.DestroyImmediate(pil.GetComponent<Collider>()); pil.transform.SetParent(p, false);
+                    var pil = GameObject.CreatePrimitive(pav ? PrimitiveType.Cube : PrimitiveType.Cylinder); // con choque: antes se nadaba a través pil.transform.SetParent(p, false);
                     float alto = (c.y - yAgua); pil.transform.localPosition = new Vector3(sx * (ancho / 2 - 0.3f), -alto / 2, z); pil.transform.localScale = pav ? new Vector3(0.6f, alto, 0.9f) : new Vector3(0.3f, alto / 2, 0.3f);
                     pil.GetComponent<Renderer>().sharedMaterial = pav ? mConcreto : mTablas;
                 }
             foreach (var sx in new[] { -1, 1 })
             {
-                var bar = GameObject.CreatePrimitive(PrimitiveType.Cube); bar.transform.SetParent(p, false); bar.transform.localPosition = new Vector3(sx * (ancho / 2 + 0.45f), 0.55f, 0); bar.transform.localScale = new Vector3(0.12f, 0.12f, L); bar.GetComponent<Renderer>().sharedMaterial = pav ? mBaranda : mTablas;
+                var bar = GameObject.CreatePrimitive(PrimitiveType.Cube); bar.transform.SetParent(p, false); bar.transform.localPosition = new Vector3(sx * (ancho / 2 + 0.45f), 0.55f, 0); bar.transform.localScale = new Vector3(0.12f, 0.12f, L); bar.GetComponent<BoxCollider>().size = new Vector3(1, 1.3f / 0.12f, 1); /* la baranda ataja entera, no solo el tubo */ bar.GetComponent<Renderer>().sharedMaterial = pav ? mBaranda : mTablas;
                 for (float z = -L / 2; z <= L / 2; z += 1.5f) { var po = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(po.GetComponent<Collider>()); po.transform.SetParent(p, false); po.transform.localPosition = new Vector3(sx * (ancho / 2 + 0.45f), 0.3f, z); po.transform.localScale = new Vector3(0.1f, 0.6f, 0.1f); po.GetComponent<Renderer>().sharedMaterial = pav ? mBaranda : mTablas; }
                 if (pav) { var bord = GameObject.CreatePrimitive(PrimitiveType.Cube); bord.transform.SetParent(p, false); bord.transform.localPosition = new Vector3(sx * (ancho / 2 + 0.2f), 0.1f, 0); bord.transform.localScale = new Vector3(0.5f, 0.2f, L); bord.GetComponent<Renderer>().sharedMaterial = mConcreto; }
             }

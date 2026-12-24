@@ -69,9 +69,9 @@ namespace TEL
             if (brief.Count > 0)
             {
                 // presentación tipo película: la cámara recorre la zona (campamentos, caseríos, el objetivo) mientras hablan
-                Jugador.I.bloqueado = true; HUD.I?.Cine(true); cine = true; var rec = StartCoroutine(Recorrido());
+                Jugador.I.bloqueado = true; HUD.I?.Cine(true); Jugador.I.EnEscena(true); cine = true; var rec = StartCoroutine(Recorrido());
                 yield return Dialogos.Mostrar(brief);
-                cine = false; StopCoroutine(rec); HUD.I?.Cine(false); Jugador.I.bloqueado = false;
+                cine = false; StopCoroutine(rec); HUD.I?.Cine(false); Jugador.I.EnEscena(false); Jugador.I.bloqueado = false;
             }
             enCurso = true; HUD.I.Aviso(nivel.titulo, 4);
         }

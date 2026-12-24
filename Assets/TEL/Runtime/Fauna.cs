@@ -12,7 +12,7 @@ namespace TEL
     public class Animal : MonoBehaviour
     {
         public static readonly List<Animal> Todos = new List<Animal>();
-        public Especie especie; Vector3 casa, destino; float radio, vel, tPensar, fase, tHuir, tLadrar, tVoz = 5; bool comiendo, muerto, dormido;
+        public Especie especie; Vector3 casa, destino; float radio, vel, tPensar, fase, tHuir, tLadrar, tVoz = 5, tMuro; bool comiendo, muerto, dormido;
         readonly List<Transform> patas = new List<Transform>(); Transform cabeza, cola; Salud salud;
 
         public static Animal Crear(Especie e, Vector3 pos, float radio)
@@ -66,6 +66,13 @@ namespace TEL
             if (camina)
             {
                 var paso = transform.position + dir.normalized * vel * rapido * dt;
+                // no atraviesan casas, cercas, carros ni troncos: si hay algo adelante, cambian de rumbo
+                tMuro -= dt; if (tMuro <= 0)
+                {
+                    tMuro = 0.2f; float alt = especie == Especie.Vaca || especie == Especie.Caballo ? 0.8f : 0.3f; bool topa = false;
+                    foreach (var hh in Physics.SphereCastAll(transform.position + Vector3.up * alt, alt * 0.35f, dir.normalized, alt * 1.6f + vel * rapido * 0.25f, ~0, QueryTriggerInteraction.Ignore)) if (hh.distance > 0 && !(hh.collider is TerrainCollider) && !hh.collider.transform.IsChildOf(transform)) { topa = true; break; }
+                    if (topa) { destino = transform.position + Quaternion.Euler(0, Random.Range(90f, 270f), 0) * dir.normalized * Random.Range(4f, 9f); return; }
+                }
                 if (paso.y > Ambiente.NivelAgua - 0.2f || especie == Especie.Garza)
                 {
                     var t = Terrain.activeTerrain; if (t) paso.y = t.SampleHeight(paso) + t.transform.position.y;

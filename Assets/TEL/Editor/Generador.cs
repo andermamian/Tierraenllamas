@@ -134,7 +134,11 @@ namespace TEL.Editor
             new GameObject("Mision").AddComponent<Mision>();
             // navegación para la IA
             var nav = new GameObject("Navegacion").AddComponent<NavMeshSurface>(); nav.collectObjects = CollectObjects.All; nav.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders; nav.overrideVoxelSize = true; nav.voxelSize = 0.3f; nav.overrideTileSize = true; nav.tileSize = 128;
-            nav.BuildNavMesh();
+            // la navegación de Unity no ve los árboles del terreno: los soldados caminaban a través de los troncos. Se pone un
+            // estorbo por tronco solo mientras se calcula
+            var troncos = new GameObject("TroncosNav").transform; { var td = T.terrainData; var pr = td.treePrototypes; var ori = T.transform.position;
+                foreach (var ti in td.treeInstances) { var pf = pr[ti.prototypeIndex].prefab; var cc = pf ? pf.GetComponent<CapsuleCollider>() : null; if (!cc) continue; float ra = Mathf.Max(0.05f, cc.radius * ti.widthScale - 0.2f); var q = new GameObject("t").transform; q.SetParent(troncos, false); q.position = ori + Vector3.Scale(ti.position, td.size) + Vector3.up; Obra.Bloque(q, Vector3.zero, new Vector3(ra * 2, 3, ra * 2)); } }
+            Physics.SyncTransforms(); nav.BuildNavMesh(); Object.DestroyImmediate(troncos.gameObject);
             string rutaNav = Configuracion.ESCENAS + "/" + n.id + "_Navegacion.asset"; AssetDatabase.DeleteAsset(rutaNav); if (nav.navMeshData) { AssetDatabase.CreateAsset(nav.navMeshData, rutaNav); }
             Configuracion.Carpeta(Configuracion.ESCENAS); EditorSceneManager.SaveScene(esc, Configuracion.ESCENAS + "/" + n.id + ".unity"); AssetDatabase.SaveAssets();
         }
@@ -427,7 +431,7 @@ namespace TEL.Editor
             {
                 var c = new Vector3((float)R.NextDouble() * 280 - 140, 0, (float)R.NextDouble() * 280 - 140); if (sitios.Any(s => Vector3.Distance(new Vector3(s.pos.x, 0, s.pos.z), c) < s.radio + 4)) continue; c = Suelo(T, c);
                 float e = 0.5f + (float)R.NextDouble() * 1.8f;
-                if (modelos.Count > 0 && reales++ < 12) { var r = (GameObject)PrefabUtility.InstantiatePrefab(modelos[R.Next(modelos.Count)], g); r.transform.position = c - Vector3.up * 0.2f * e; r.transform.rotation = Quaternion.Euler(0, (float)R.NextDouble() * 360, 0); r.transform.localScale = Vector3.one * e * 1.5f; var bb = new Bounds(c, Vector3.zero); foreach (var rr in r.GetComponentsInChildren<Renderer>()) bb.Encapsulate(rr.bounds); var bc = r.AddComponent<BoxCollider>(); bc.center = r.transform.InverseTransformPoint(bb.center); bc.size = r.transform.InverseTransformVector(bb.size); }
+                if (modelos.Count > 0 && reales++ < 12) { var r = (GameObject)PrefabUtility.InstantiatePrefab(modelos[R.Next(modelos.Count)], g); r.transform.position = c - Vector3.up * 0.2f * e; r.transform.rotation = Quaternion.Euler(0, (float)R.NextDouble() * 360, 0); r.transform.localScale = Vector3.one * e * 1.5f; var choca = r.GetComponentsInChildren<MeshFilter>(); Obra.Convexo(choca.Length > 0 ? choca[0].gameObject : r); /* la caja de antes, girada, quedaba hasta de grosor cero y la roca se atravesaba */ }
                 else Obra.Esfera(g, c, new Vector3(e * 1.6f, e, e * 1.3f), Obra.Real("roca", new Color(0.45f, 0.44f, 0.42f)), true);
             }
         }
