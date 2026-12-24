@@ -183,7 +183,7 @@ namespace TEL.Editor
                 var so = new SerializedObject(gs); var arr = so.FindProperty("m_AlwaysIncludedShaders");
                 if (arr != null)
                 {
-                    for (int i = arr.arraySize - 1; i >= 0; i--) { var o = arr.GetArrayElementAtIndex(i).objectReferenceValue as Shader; if (o && shaders.Contains(o)) arr.DeleteArrayElementAtIndex(i); }
+                    for (int i = arr.arraySize - 1; i >= 0; i--) { var o = arr.GetArrayElementAtIndex(i).objectReferenceValue as Shader; if (o && (shaders.Contains(o) || o.name.StartsWith("Universal Render Pipeline/"))) { Debug.Log("Quitando de Always Included: " + o.name); arr.DeleteArrayElementAtIndex(i); } }
                     for (int i = arr.arraySize - 1; i >= 0; i--) if (arr.GetArrayElementAtIndex(i).objectReferenceValue == null) arr.DeleteArrayElementAtIndex(i);
                     so.ApplyModifiedPropertiesWithoutUndo();
                 }
