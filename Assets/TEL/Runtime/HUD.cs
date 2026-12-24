@@ -12,7 +12,7 @@ namespace TEL
     {
         public static HUD I;
         Canvas lienzo; RectTransform raiz;
-        Image[] cruz = new Image[4]; Image punto, acierto, danio, flechaDanio, vida, vidaFondo, progreso, supresion, mira; Text tVida, tArma, tMunicion, tObjetivo, tDistancia, tAviso, tIndicacion, tJefe, tSubNombre, tSubTexto;
+        Image[] cruz = new Image[4]; Image punto, acierto, danio, flechaDanio, vida, vidaFondo, progreso, supresion, mira; Text tEtiqueta, tVida, tArma, tMunicion, tObjetivo, tDistancia, tAviso, tIndicacion, tJefe, tSubNombre, tSubTexto;
         RectTransform flechaObjetivo, panelSub, panelEleccion, panelPausa, panelResultado; Image barraJefe; GameObject grupoJefe, tactil;
         float tAcierto, tDanio, tAvisoFin; bool pausado;
 
@@ -39,6 +39,7 @@ namespace TEL
             tDistancia = UI.Texto(raiz, "", 20, TextAnchor.UpperCenter, UI.Acento, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-200, -70), new Vector2(200, -40));
             flechaObjetivo = UI.Panel(raiz, "FlechaObjetivo", new Vector2(0.5f, 1), new Vector2(0.5f, 1), UI.Acento).rectTransform; flechaObjetivo.sizeDelta = new Vector2(14, 22); flechaObjetivo.anchoredPosition = new Vector2(0, -24);
             tAviso = UI.Texto(raiz, "", 30, TextAnchor.MiddleCenter, Color.white, new Vector2(0.15f, 0.72f), new Vector2(0.85f, 0.84f), default, default, FontStyle.Bold);
+            tEtiqueta = UI.Texto(raiz, "", 20, TextAnchor.MiddleCenter, Color.white, new Vector2(0.35f, 0.44f), new Vector2(0.65f, 0.48f));
             tIndicacion = UI.Texto(raiz, "", 24, TextAnchor.MiddleCenter, UI.Claro, new Vector2(0.3f, 0.36f), new Vector2(0.7f, 0.42f));
             progreso = UI.Panel(raiz, "Progreso", new Vector2(0.4f, 0.33f), new Vector2(0.6f, 0.345f), UI.Acento); progreso.type = Image.Type.Filled; progreso.fillMethod = Image.FillMethod.Horizontal; progreso.sprite = Blanco(); progreso.gameObject.SetActive(false);
             grupoJefe = UI.Rect(raiz, "Jefe", new Vector2(0.3f, 0.9f), new Vector2(0.7f, 0.93f)).gameObject;
@@ -51,6 +52,7 @@ namespace TEL
             var saltar = panelSub.gameObject.AddComponent<Button>(); saltar.onClick.AddListener(() => Dialogos.saltar = true); panelSub.GetComponent<Image>().raycastTarget = true;
             UI.Texto(panelSub, Entrada.Tactil ? "Toca para seguir" : "Espacio para seguir", 16, TextAnchor.LowerRight, UI.Gris, Vector2.zero, Vector2.one, new Vector2(0, 8), new Vector2(-16, 0));
             panelSub.gameObject.SetActive(false);
+            Mapa.Crear(raiz);
             if (Entrada.Tactil) tactil = ControlesTactiles.Crear(raiz).gameObject;
         }
         void Update()
@@ -94,6 +96,7 @@ namespace TEL
         public void Disparo() { }
         public void Acierto(bool cabeza, bool mato) { tAcierto = 0.35f; acierto.color = mato ? new Color(1, 0.25f, 0.2f, 1) : cabeza ? new Color(1, 0.85f, 0.3f, 1) : Color.white; Sfx.Plano(Sfx.Clic("acierto", 2200, 0.03f, 0.3f), 0.35f); }
         public void Aviso(string t, float dur = 2.8f) { tAviso.text = t; tAvisoFin = Time.unscaledTime + dur; }
+        public void Etiqueta(string t, bool enemigo) { tEtiqueta.text = t ?? ""; tEtiqueta.color = enemigo ? new Color(1f, 0.45f, 0.4f) : new Color(0.6f, 0.9f, 1f); }
         public void Indicacion(string t) { tIndicacion.text = t ?? ""; }
         public void Progreso(float p) { progreso.gameObject.SetActive(p >= 0); if (p >= 0) progreso.fillAmount = p; }
         public void Mira(bool telescopio) { mira.gameObject.SetActive(telescopio); }
@@ -185,9 +188,10 @@ namespace TEL
             Boton(r, "GRANADA", new Vector2(-470, 200), 80, abajo: () => Entrada.Pulsar("granada"));
             Boton(r, "USAR", new Vector2(-480, 380), 90, abajo: () => Entrada.Pulsar("usar"));
             Boton(r, "ARMA", new Vector2(-240, 470), 80, abajo: () => Entrada.Pulsar("cambiar"));
-            Boton(r, "VISTA", new Vector2(-100, -80), 70, abajo: () => Entrada.Pulsar("vista"), arribaDerecha: true);
-            Boton(r, "VENDAR", new Vector2(-200, -80), 70, abajo: () => Entrada.Pulsar("botiquin"), arribaDerecha: true);
-            Boton(r, "II", new Vector2(-300, -80), 70, abajo: () => Entrada.Pulsar("pausa"), arribaDerecha: true);
+            Boton(r, "MAPA", new Vector2(-310, -60), 70, abajo: () => Entrada.Pulsar("mapa"), arribaDerecha: true);
+            Boton(r, "VISTA", new Vector2(-400, -60), 70, abajo: () => Entrada.Pulsar("vista"), arribaDerecha: true);
+            Boton(r, "VENDAR", new Vector2(-490, -60), 70, abajo: () => Entrada.Pulsar("botiquin"), arribaDerecha: true);
+            Boton(r, "II", new Vector2(-580, -60), 70, abajo: () => Entrada.Pulsar("pausa"), arribaDerecha: true);
             return ct;
         }
         static void Boton(RectTransform r, string t, Vector2 pos, float tam, System.Action abajo = null, System.Action arriba = null, bool conMirar = false, bool arribaDerecha = false)

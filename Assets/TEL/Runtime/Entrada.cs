@@ -8,10 +8,10 @@ namespace TEL
     {
         // valores que también llenan los controles táctiles
         public static Vector2 tMover, tMirar; public static bool tDisparo, tMira;
-        static bool tRecargar, tSaltar, tAgachar, tGranada, tUsar, tCambiar, tVista, tMachete, tBotiquin, tPausa;
+        static bool tRecargar, tSaltar, tAgachar, tGranada, tUsar, tCambiar, tVista, tMachete, tBotiquin, tPausa, tMapa;
         public static void Pulsar(string a)
         {
-            switch (a) { case "recargar": tRecargar = true; break; case "saltar": tSaltar = true; break; case "agachar": tAgachar = true; break; case "granada": tGranada = true; break; case "usar": tUsar = true; break; case "cambiar": tCambiar = true; break; case "vista": tVista = true; break; case "machete": tMachete = true; break; case "botiquin": tBotiquin = true; break; case "pausa": tPausa = true; break; }
+            switch (a) { case "recargar": tRecargar = true; break; case "saltar": tSaltar = true; break; case "agachar": tAgachar = true; break; case "granada": tGranada = true; break; case "usar": tUsar = true; break; case "cambiar": tCambiar = true; break; case "vista": tVista = true; break; case "machete": tMachete = true; break; case "botiquin": tBotiquin = true; break; case "pausa": tPausa = true; break; case "mapa": tMapa = true; break; }
         }
         static bool Tomar(ref bool b) { bool r = b; b = false; return r; }
         public static bool forzarTactil; public static bool Tactil => Application.isMobilePlatform || forzarTactil;
@@ -51,7 +51,8 @@ namespace TEL
         public static bool Machete => Tomar(ref tMachete) | K(Key.F);
         public static bool Botiquin => Tomar(ref tBotiquin) | K(Key.H) | Gp(g => g.dpad.down.wasPressedThisFrame);
         public static bool Pausa => Tomar(ref tPausa) | K(Key.Escape) | K(Key.P) | Gp(g => g.startButton.wasPressedThisFrame);
+        public static bool Mapa => Tomar(ref tMapa) | K(Key.M) | Gp(g => g.selectButton.wasPressedThisFrame);
         public static int Ranura { get { for (int i = 0; i < 6; i++) if (K(Key.Digit1 + i)) return i; return -1; } }
-        public static void Limpiar() { tMover = tMirar = Vector2.zero; tDisparo = tMira = false; tRecargar = tSaltar = tAgachar = tGranada = tUsar = tCambiar = tVista = tMachete = tBotiquin = tPausa = false; }
+        public static void Limpiar() { tMover = tMirar = Vector2.zero; tDisparo = tMira = false; tRecargar = tSaltar = tAgachar = tGranada = tUsar = tCambiar = tVista = tMachete = tBotiquin = tPausa = tMapa = false; }
     }
 }

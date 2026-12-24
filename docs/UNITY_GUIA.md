@@ -47,7 +47,7 @@ En Unity Hub, pulsa **Add → Add project from disk** y elige la carpeta `Tierra
 |---|---|---|
 | **1. Configurar proyecto** | Crea los gráficos URP: PC con sombras 4K, SSAO y Forward+; Android con menos carga. Crea el posprocesado (tonos ACES, bloom, viñeta, grano de película). También ajusta Android (ARM64, Vulkan, horizontal), copia los datos del juego, extrae las voces dobladas y crea el menú. | 1–3 min |
 | **2. Descargar texturas, cielos y plantas reales** | Descarga de **Poly Haven** (gratis, licencia CC0): 13 texturas escaneadas, 4 cielos HDRI (día, atardecer, noche, nublado), árboles, plantas y rocas escaneados. Con eso crea los materiales con relieve y las capas del terreno. | 10–30 min según tu internet (~400 MB) |
-| **4. Preparar personajes Mixamo** | Importa tus personajes y animaciones de Mixamo como humanoides. Crea el controlador de animación con cinemática inversa y los prefabs. | 1–2 min |
+| **4. Preparar personajes por bando** | Crea los personajes realistas que ya vienen incluidos, con el uniforme de cada bando: Ejército (camuflado pixelado y casco), Policía (chaleco "POLICÍA"), GOES (negro), Fuerza Aérea, FARC-EP, ELN, EPL, AUC, sicarios y campesinos. Si pusiste personajes de Mixamo, usa esos. | 1–2 min |
 | **3. Generar los 33 departamentos** | Crea una escena por departamento con su contenido (lista debajo de esta tabla). | 10–25 min |
 | **Hacer todo (pasos 1 a 4)** | Lo anterior en orden. | |
 
@@ -63,7 +63,9 @@ El paso 3 genera, en cada escena:
 
 Haz el paso 4 **antes** del 3 si ya tienes personajes. Si cambias algo, repite solo el paso que corresponda. También puedes usar **Regenerar un departamento...** para rehacer uno solo.
 
-## 4. Personajes realistas con Mixamo (gratis)
+## 4. Personajes: ya vienen incluidos (Mixamo es opcional)
+
+El proyecto trae un humano realista con el uniforme, el casco o la gorra, el brazalete y la insignia de cada bando. Así se distingue de lejos quién es quién; además, al apuntarle a alguien aparece su bando debajo de la mira. Si quieres otros cuerpos, sigue estos pasos con Mixamo.
 
 1. Entra a <https://www.mixamo.com> con una cuenta de Adobe (es gratis).
 2. En **Characters**, elige un personaje por facción. Pulsa **Download** con estas opciones:
@@ -73,11 +75,11 @@ Haz el paso 4 **antes** del 3 si ya tienes personajes. Si cambias algo, repite s
 
 | Carpeta en `Assets/TEL/Realista/Personajes/` | Qué buscar en Mixamo |
 |---|---|
-| `Ejercito` | "soldier", "military", "swat" |
-| `Guerrilla` | personajes con ropa de campo o camuflaje, con botas |
-| `Paramilitar` | "mercenary", "commando" |
+| `Ejercito`, `FuerzaAerea` | "soldier", "military", "pilot" |
+| `FARC`, `ELN`, `EPL` | personajes con ropa de campo o camuflaje, con botas |
+| `AUC` | "mercenary", "commando" |
+| `Policia`, `GOES` | "police", "swat" |
 | `Sicario` | ropa urbana: "casual", "hoodie" |
-| `Policia` | "police", "swat" |
 | `Civil` | campesinos y gente común: "casual", "farmer", "worker" |
 
    Si el nombre del archivo tiene la palabra `mujer`, el juego lo usa como la versión femenina de esa facción. Por ejemplo: `guerrillera_mujer.fbx`.
@@ -123,6 +125,8 @@ Abre `Assets/TEL/Escenas/Menu.unity` y pulsa **Play** (▶). En el menú:
 | Esc | pausa |
 
 El mando de Xbox o PlayStation también funciona.
+
+**Mapa:** minimapa arriba a la derecha y mapa grande con **M** (o el botón MAPA en el celular): muestra el objetivo, la extracción, los aliados, los civiles y los enemigos que ya viste.
 
 **En Android:** joystick a la izquierda y arrastre a la derecha para mirar. El botón DISPARAR también deja mirar mientras lo mantienes, como en los shooters de celular.
 

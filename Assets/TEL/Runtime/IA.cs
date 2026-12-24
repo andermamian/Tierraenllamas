@@ -18,7 +18,8 @@ namespace TEL
         CapsuleCollider capsula;
         static readonly float[] PRECISION = { 1.8f, 1.25f, 0.9f, 0.65f }, DANO = { 0.45f, 0.75f, 1.05f, 1.4f };
 
-        public static IA Crear(Vector3 pos, string faccion, RolIA rol, string tipoId = "fusilero", float multVida = 1, bool mujer = false)
+        public bool quieto; // aliados que se quedan en su puesto (p. ej. la tripulación de la Fuerza Aérea en la extracción)
+        public static IA Crear(Vector3 pos, string faccion, RolIA rol, string tipoId = "fusilero", float multVida = 1, bool mujer = false, string variante = null)
         {
             if (NavMesh.SamplePosition(pos, out var nh, 8, NavMesh.AllAreas)) pos = nh.position;
             var go = new GameObject(rol + "_" + faccion); go.transform.position = pos; go.transform.rotation = Quaternion.Euler(0, Random.Range(0, 360), 0);
@@ -26,7 +27,7 @@ namespace TEL
             ia.capsula = go.AddComponent<CapsuleCollider>(); ia.capsula.height = 1.8f; ia.capsula.radius = 0.3f; ia.capsula.center = Vector3.up * 0.9f;
             ia.ag = go.AddComponent<NavMeshAgent>(); ia.ag.radius = 0.35f; ia.ag.height = 1.8f; ia.ag.angularSpeed = 360; ia.ag.acceleration = 10; ia.ag.stoppingDistance = 0.6f; ia.ag.avoidancePriority = Random.Range(30, 70);
             ia.salud = go.AddComponent<Salud>(); ia.salud.faccion = faccion; ia.salud.equipo = rol == RolIA.Enemigo ? "enemigo" : rol == RolIA.Aliado ? "jugador" : "civil";
-            ia.cuerpo = Personaje.Crear(go.transform, rol == RolIA.Civil || rol == RolIA.Rehen ? "Civiles" : faccion, mujer || ((rol == RolIA.Civil || rol == RolIA.Rehen) && Random.value < 0.45f)); ia.salud.cuerpo = ia.cuerpo;
+            ia.cuerpo = Personaje.Crear(go.transform, rol == RolIA.Civil || rol == RolIA.Rehen ? "Civiles" : faccion, mujer || ((rol == RolIA.Civil || rol == RolIA.Rehen) && Random.value < 0.45f), variante, rol == RolIA.Aliado); ia.salud.cuerpo = ia.cuerpo;
             ia.arsenal = go.AddComponent<Arsenal>(); ia.arsenal.dueno = ia.salud; ia.arsenal.infinita = true;
             int dif = Mathf.Clamp(Juego.I.P.dificultad, 0, 3);
             if (rol == RolIA.Enemigo || rol == RolIA.Aliado)
@@ -128,7 +129,7 @@ namespace TEL
             else
             {
                 ag.updateRotation = true; cuerpo.apuntando = alerta; cuerpo.objetivoMirada = transform.position + transform.forward * 10 + Vector3.up * 1.5f;
-                if (rol == RolIA.Aliado) { Seguir(4); return; }
+                if (rol == RolIA.Aliado) { if (!quieto) Seguir(4); return; }
                 if (tieneUltima && alerta) { if (Llego()) tieneUltima = false; else if (!ag.hasPath || (ag.destination - ultimaPos).sqrMagnitude > 9) Ir(ultimaPos); return; }
                 if (Llego()) { tMover -= Time.deltaTime; if (tMover <= 0) { tMover = Random.Range(3f, 9f); Ir(casa + Random.insideUnitSphere * (alerta ? 25 : 12)); } }
                 cuerpo.agachado = false;

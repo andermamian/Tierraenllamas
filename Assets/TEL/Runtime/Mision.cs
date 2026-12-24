@@ -75,6 +75,8 @@ namespace TEL
                 for (int i = 0; i < n; i++) { var pu = puestos[i % puestos.Count]; var ia = IA.Crear(Suelo(pu.position + new Vector3(Random.Range(-7f, 7f), 0, Random.Range(-7f, 7f))), g.faccion, RolIA.Enemigo, g.tipos.Count > 0 ? g.tipos[i % g.tipos.Count] : "fusilero"); Registrar(ia); }
             }
             Grupo(nivel.e); Grupo(nivel.e2); faccionEnemiga = nivel.e != null ? nivel.e.faccion : "Halcones";
+            // tripulación de la Fuerza Aérea esperando en el punto de extracción (misiones de la Fuerza Pública)
+            if (miFaccion == "FuerzaNacional") for (int i = 0; i < 2; i++) { var fac = IA.Crear(Suelo(extraccion + new Vector3(i * 3 - 1.5f, 0, 4)), miFaccion, RolIA.Aliado, "fusilero", 1, false, "FuerzaAerea"); fac.quieto = true; }
             // aliados junto al jugador
             for (int i = 0; i < nivel.aliados; i++) IA.Crear(spawn + j.transform.right * (i % 2 == 0 ? 2.5f : -2.5f) - j.transform.forward * (2 + i), miFaccion, RolIA.Aliado);
             // civiles en el caserío

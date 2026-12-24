@@ -24,7 +24,7 @@ namespace TEL
             var j = go.AddComponent<Jugador>(); j.yaw = rumbo;
             j.salud = go.AddComponent<Salud>(); j.salud.esJugador = true; j.salud.faccion = faccion; j.salud.equipo = faccion;
             j.arsenal = go.AddComponent<Arsenal>(); j.arsenal.dueno = j.salud; j.arsenal.infinita = Juego.I.P.municionInfinita;
-            j.cuerpo = Personaje.Crear(go.transform, faccion); j.salud.cuerpo = j.cuerpo; j.cuerpo.primeraPersona = true;
+            j.cuerpo = Personaje.Crear(go.transform, faccion, false, null, true); j.salud.cuerpo = j.cuerpo; j.cuerpo.primeraPersona = true;
             j.primeraPersona = Juego.I.P.primeraPersona; return j;
         }
         void Awake() { I = this; cc = GetComponent<CharacterController>(); }
@@ -113,6 +113,8 @@ namespace TEL
             // lo que se apunta
             Vector3 ojo = cam.transform.position, frente = cam.transform.forward;
             Vector3 blanco = Physics.Raycast(ojo, frente, out var hb, 500, ~0, QueryTriggerInteraction.Ignore) && !hb.collider.transform.IsChildOf(transform) ? hb.point : ojo + frente * 200;
+            var apuntado = hb.collider ? hb.collider.GetComponentInParent<Salud>() : null;
+            HUD.I?.Etiqueta(apuntado && apuntado.cuerpo && apuntado != salud && hb.distance < 80 ? apuntado.cuerpo.NombreBando + (apuntado.vivo ? "" : " (caído)") : null, apuntado && apuntado.equipo == "enemigo");
             cuerpo.objetivoMirada = blanco; cuerpo.velocidad = velocidadActual; cuerpo.agachado = agachado; cuerpo.apuntando = apuntando || Entrada.Disparo; cuerpo.herido = false;
             // arma en pantalla: posición de cadera o de mira, balanceo y retroceso
             if (vista)

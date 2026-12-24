@@ -31,23 +31,71 @@ namespace TEL
         // maniquí
         Transform mPiernaI, mPiernaD, mBrazoI, mBrazoD; float mFase;
 
-        static readonly Dictionary<string, string> CLAVE = new Dictionary<string, string>
-        { ["FuerzaNacional"] = "Ejercito", ["Ejercito"] = "Ejercito", ["FrenteAmazonico"] = "Guerrilla", ["Guerrilla"] = "Guerrilla", ["Halcones"] = "Paramilitar", ["Paramilitares"] = "Paramilitar", ["CartelDelNorte"] = "Sicario", ["Policia"] = "Policia", ["Civiles"] = "Civil", ["Rescate"] = "Civil", ["Humanitaria"] = "Civil" };
-        static readonly Dictionary<string, Color> COLOR = new Dictionary<string, Color>
-        { ["Ejercito"] = new Color(0.33f, 0.38f, 0.26f), ["Guerrilla"] = new Color(0.32f, 0.35f, 0.22f), ["Paramilitar"] = new Color(0.36f, 0.36f, 0.34f), ["Sicario"] = new Color(0.25f, 0.3f, 0.45f), ["Policia"] = new Color(0.22f, 0.32f, 0.22f), ["Civil"] = new Color(0.75f, 0.7f, 0.6f) };
-
-        public static Personaje Crear(Transform padre, string faccion, bool mujer = false)
+        // Bandos con uniforme propio (Assets/TEL/Humanos → Resources/Personajes/<bando>.prefab, paso 4 del menú)
+        public static readonly Dictionary<string, string> NOMBRES = new Dictionary<string, string>
         {
-            string k = CLAVE.TryGetValue(faccion ?? "", out var c) ? c : "Civil";
+            ["Ejercito"] = "Soldado del Ejército Nacional", ["Policia"] = "Policía Nacional", ["GOES"] = "GOES (Policía)", ["FuerzaAerea"] = "Fuerza Aérea",
+            ["FARC"] = "Guerrillero de las FARC-EP", ["ELN"] = "Guerrillero del ELN", ["EPL"] = "Guerrillero del EPL", ["AUC"] = "Paramilitar (AUC)",
+            ["Sicario"] = "Sicario", ["Civil"] = "Civil"
+        };
+        static readonly Dictionary<string, Color> COLOR = new Dictionary<string, Color>
+        {
+            ["Ejercito"] = new Color(0.33f, 0.38f, 0.26f), ["Policia"] = new Color(0.29f, 0.36f, 0.23f), ["GOES"] = new Color(0.12f, 0.12f, 0.13f), ["FuerzaAerea"] = new Color(0.34f, 0.39f, 0.47f),
+            ["FARC"] = new Color(0.3f, 0.34f, 0.2f), ["ELN"] = new Color(0.35f, 0.33f, 0.22f), ["EPL"] = new Color(0.35f, 0.37f, 0.24f), ["AUC"] = new Color(0.3f, 0.3f, 0.24f),
+            ["Sicario"] = new Color(0.25f, 0.3f, 0.45f), ["Civil"] = new Color(0.75f, 0.7f, 0.6f)
+        };
+        public string bando = "Civil"; public string NombreBando => NOMBRES.TryGetValue(bando, out var n) ? n : bando;
+        // Qué uniforme lleva cada facción del juego. Las guerrillas cambian según la región (ELN en Arauca, Cesar, Chocó, sur de Bolívar;
+        // EPL en Córdoba y el Catatumbo); en las ciudades la Fuerza Pública es sobre todo Policía y GOES.
+        public static string Variante(string faccion, bool delJugador = false)
+        {
+            var n = Juego.I ? Juego.I.nivelActual : null; string dept = n != null ? Datos.Codigo(n.id) : ""; bool ciudad = n != null && n.bioma == "ciudad";
+            switch (faccion)
+            {
+                case "FuerzaNacional": case "Ejercito":
+                    if (delJugador || !ciudad) return Random.value < 0.15f && !delJugador ? "Policia" : "Ejercito";
+                    float r = Random.value; return r < 0.5f ? "Policia" : r < 0.8f ? "GOES" : "Ejercito";
+                case "Policia": return Random.value < 0.25f ? "GOES" : "Policia";
+                case "FuerzaAerea": return "FuerzaAerea";
+                case "FrenteAmazonico": case "Guerrilla":
+                    if (delJugador) return "FARC";
+                    if (dept == "ARA" || dept == "CES" || dept == "CHO" || dept == "BOL" || dept == "NAR") return Random.value < 0.8f ? "ELN" : "FARC";
+                    if (dept == "COR") return Random.value < 0.7f ? "EPL" : "FARC";
+                    if (dept == "NSA") { float g = Random.value; return g < 0.45f ? "ELN" : g < 0.8f ? "EPL" : "FARC"; }
+                    return Random.value < 0.9f ? "FARC" : "ELN";
+                case "Halcones": case "Paramilitares": case "AUC": return "AUC";
+                case "CartelDelNorte": return "Sicario";
+                default: return NOMBRES.ContainsKey(faccion ?? "") ? faccion : "Civil";
+            }
+        }
+
+        public static Personaje Crear(Transform padre, string faccion, bool mujer = false, string variante = null, bool delJugador = false)
+        {
+            string k = variante ?? Variante(faccion, delJugador);
             GameObject pf = null;
             if (mujer) pf = Resources.Load<GameObject>("Personajes/" + k + "_Mujer");
             if (!pf) pf = Resources.Load<GameObject>("Personajes/" + k);
-            if (!pf && k != "Civil") pf = Resources.Load<GameObject>("Personajes/Ejercito");
             GameObject go; bool real = pf != null;
             if (real) go = Instantiate(pf, padre);
             else go = Maniqui(k);
             go.transform.SetParent(padre, false); go.transform.localPosition = Vector3.zero; go.transform.localRotation = Quaternion.identity;
-            var p = go.GetComponent<Personaje>(); if (!p) p = go.AddComponent<Personaje>(); p.raiz = padre; p.Preparar(); return p;
+            var p = go.GetComponent<Personaje>(); if (!p) p = go.AddComponent<Personaje>(); p.raiz = padre; p.bando = k; p.Preparar(); if (real) p.Variar(); return p;
+        }
+        // Cada persona distinta: tono de piel, y en civiles el color de la camisa y el pantalón
+        static readonly Color[] PIEL = { new Color(1f, 0.92f, 0.85f), new Color(0.86f, 0.7f, 0.58f), new Color(0.72f, 0.55f, 0.43f), new Color(0.56f, 0.41f, 0.31f), new Color(0.42f, 0.3f, 0.23f) };
+        static readonly Color[] CAMISAS = { new Color(1, 1, 1), new Color(0.75f, 0.85f, 1f), new Color(1f, 0.75f, 0.7f), new Color(0.8f, 1f, 0.75f), new Color(1f, 0.95f, 0.6f), new Color(0.7f, 0.7f, 0.75f) };
+        void Variar()
+        {
+            var bloque = new MaterialPropertyBlock(); Color piel = PIEL[Random.Range(0, PIEL.Length)];
+            foreach (var r in GetComponentsInChildren<Renderer>())
+            {
+                string n = r.gameObject.name; Color? c = null;
+                if (n.StartsWith("Wolf3D_Body") || n.StartsWith("Wolf3D_Head")) c = piel;
+                else if (bando == "Civil" && n.StartsWith("Wolf3D_Outfit_Top")) c = CAMISAS[Random.Range(0, CAMISAS.Length)];
+                else if (bando == "Sicario" && n.StartsWith("Wolf3D_Outfit_Top")) c = Color.HSVToRGB(Random.value, 0.5f, 1f);
+                if (c == null) continue;
+                r.GetPropertyBlock(bloque); bloque.SetColor("_BaseColor", c.Value); r.SetPropertyBlock(bloque);
+            }
         }
         void Preparar()
         {

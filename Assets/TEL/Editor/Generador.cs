@@ -87,6 +87,8 @@ namespace TEL.Editor
             for (int i = 0; i < nPuestos; i++) { float a = i / (float)nPuestos * Mathf.PI * 2 + 0.6f; var c = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 85; puestos.Add(Poner("puesto", 17, c.x - 25, c.x + 25, c.z - 25, c.z + 25)); }
             var extr = Poner("extraccion", 10, mar ? 55 : 110, mar ? 75 : 135, -70, 70);
             if (n.landmark == "guatavita" || b.agua == "laguna") Poner("laguna", 26, -60, 60, -100, 100);
+            // cultivos alrededor del caserío y de la finca
+            if (!b.urbano) { for (int i = 0; i < 4; i++) { float a = i * 1.57f + 0.4f; var c = caserio.pos + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 62; Poner("cultivo", 15, c.x - 12, c.x + 12, c.z - 12, c.z + 12); } var fi = puestos[3].pos; Poner("cultivo", 13, fi.x - 30, fi.x + 30, fi.z - 30, fi.z + 30); }
             // terreno
             var terreno = Terreno(n, b, R, sitios, RioX, rio, anchoRio, mar);
             terreno.transform.SetParent(mundo, true); var T = terreno.GetComponent<Terrain>();
@@ -114,6 +116,8 @@ namespace TEL.Editor
             }
             Emblema(mundo, n, b, R, T, RioX, rio);
             Rocas(mundo, R, T, sitios, b);
+            foreach (var s in sitios) if (s.tipo == "cultivo") { var cg = Obra.Grupo(obras, "Cultivo", s.pos); Obra.Cerco(cg, Vector3.zero, s.radio + 0.5f); }
+            Montes(mundo, R, b, mar);
             foreach (var c in obras.GetComponentsInChildren<Transform>()) if (c.parent == obras) Asentar(c, T);
             foreach (Transform grupo in obras) if (grupo.name.StartsWith("Ciudad_") || grupo.name.StartsWith("Caserio_")) foreach (Transform c in grupo) Asentar(c, T);
             // luz, cielo, posprocesado y ambiente
@@ -171,6 +175,7 @@ namespace TEL.Editor
                 foreach (var s in sitios)
                 {
                     float d = Vector2.Distance(new Vector2(x, z), new Vector2(s.pos.x, s.pos.z)); float r = s.radio + 8;
+                    if (s.tipo == "cultivo") continue; // los cultivos siguen el terreno
                     if (s.tipo == "laguna") { if (d < r) { float bowl = s.altura - 3.5f * (1 - d * d / (s.radio * s.radio)); y = Mathf.Lerp(y, d < s.radio ? bowl : s.altura, 1 - Mathf.SmoothStep(0, 1, (d - s.radio) / 8)); } continue; }
                     if (d < r) y = Mathf.Lerp(s.altura, y, Mathf.SmoothStep(0, 1, (d - s.radio * 0.8f) / (r - s.radio * 0.8f)));
                 }
@@ -197,7 +202,7 @@ namespace TEL.Editor
                 if (mar) w[5] = Mathf.Clamp01((x - 60) / 15) * 3;
                 // caminos entre sitios (trochas o calles)
                 float camino = 0; for (int s = 1; s < sitios.Count; s++) camino = Mathf.Max(camino, Linea(x, z, sitios[0].pos, sitios[s].pos, b.urbano ? 5 : 1.8f));
-                foreach (var s in sitios) { float d = Vector2.Distance(new Vector2(x, z), new Vector2(s.pos.x, s.pos.z)); if (d < s.radio * 0.85f && s.tipo != "laguna") camino = Mathf.Max(camino, 0.7f * (1 - d / s.radio)); }
+                foreach (var s in sitios) { float d = Vector2.Distance(new Vector2(x, z), new Vector2(s.pos.x, s.pos.z)); if (s.tipo == "cultivo") { if (d < s.radio) w[3] = Mathf.Max(w[3], 2.5f * (0.6f + 0.4f * Mathf.Abs(Mathf.Sin(x * 2f)))); continue; } if (d < s.radio * 0.85f && s.tipo != "laguna") camino = Mathf.Max(camino, 0.7f * (1 - d / s.radio)); }
                 w[4] = camino * 4;
                 for (int k = 0; k < unicas.Count; k++) al[i, j, k] = 0;
                 float tot = 0; for (int k = 0; k < w.Length; k++) tot += w[k];
@@ -209,6 +214,8 @@ namespace TEL.Editor
             bool tropical = b.id == "selva" || b.id == "pacifico" || b.id == "cafetero" || b.id == "andes";
             // los árboles escaneados de Poly Haven tienen cientos de miles de polígonos: no sirven para miles de árboles del terreno
             int reales0 = protos.Count; foreach (var t in b.tipos.Distinct()) protos.Add(Obra.Arbol(t)); if (n.landmark == "cocora") protos.Add(Obra.Arbol("palma_cera"));
+            string[] cultivos = b.id == "selva" || b.id == "pacifico" ? new[] { "platano", "coca", "arbusto" } : b.id == "andes" || b.id == "cafetero" ? new[] { "cafeto", "platano", "maiz" } : b.id == "paramo" ? new[] { "papa", "papa", "maiz" } : b.id == "desierto" ? new[] { "maiz", "trupillo" } : new[] { "platano", "maiz", "arbusto" };
+            int cult0 = protos.Count; foreach (var c in cultivos.Distinct()) protos.Add(Obra.Arbol(c));
             td.treePrototypes = protos.Select(p => new TreePrototype { prefab = p }).ToArray();
             var arboles = new List<TreeInstance>(); int total = Mathf.RoundToInt(b.arboles * (b.urbano ? 1.5f : 3.5f));
             for (int k = 0; k < total * 3 && arboles.Count < total; k++)
@@ -219,9 +226,19 @@ namespace TEL.Editor
                 if (rio && Mathf.Abs(x - RioX(z)) < anchoRio / 2 + 1.5f) continue; if (mar && x > 85) continue;
                 float y = td.GetInterpolatedHeight((x + MITAD) / tam, (z + MITAD) / tam); if (y - BASE < 0.4f && (rio || mar)) continue;
                 bool caminoCerca = false; for (int s = 1; s < sitios.Count && !caminoCerca; s++) caminoCerca = Linea(x, z, sitios[0].pos, sitios[s].pos, 2.5f) > 0.3f; if (caminoCerca) continue;
-                int proto = protos.Count == reales0 ? 0 : (reales0 > 0 && R.NextDouble() < 0.3 ? R.Next(reales0) : reales0 + R.Next(protos.Count - reales0));
+                int proto = reales0 + R.Next(Mathf.Max(1, cult0 - reales0));
                 float esc = 0.75f + (float)R.NextDouble() * 0.6f;
                 arboles.Add(new TreeInstance { prototypeIndex = proto, position = new Vector3((x + MITAD) / tam, 0, (z + MITAD) / tam), widthScale = esc, heightScale = esc * (0.9f + (float)R.NextDouble() * 0.25f), rotation = (float)R.NextDouble() * 6.28f, color = Color.Lerp(Color.white, new Color(0.85f, 0.9f, 0.75f), (float)R.NextDouble()), lightmapColor = Color.white });
+            }
+            int nc = 0;
+            foreach (var s in sitios)
+            {
+                if (s.tipo != "cultivo") continue; string cul = cultivos[nc++ % cultivos.Length]; int idx = protos.IndexOf(Obra.Arbol(cul)); float paso = cul == "platano" ? 3.2f : cul == "cafeto" ? 1.8f : 1.3f;
+                for (float dx = -s.radio + 1; dx < s.radio - 1; dx += paso) for (float dz = -s.radio + 1; dz < s.radio - 1; dz += paso * 0.8f)
+                {
+                    float x = s.pos.x + dx + (float)R.NextDouble() * 0.3f, z = s.pos.z + dz + (float)R.NextDouble() * 0.3f; float e = 0.85f + (float)R.NextDouble() * 0.3f;
+                    arboles.Add(new TreeInstance { prototypeIndex = idx, position = new Vector3((x + MITAD) / tam, 0, (z + MITAD) / tam), widthScale = e, heightScale = e, rotation = (float)R.NextDouble() * 6.28f, color = Color.white, lightmapColor = Color.white });
+                }
             }
             td.SetTreeInstances(arboles.ToArray(), true);
             // pasto
@@ -293,6 +310,7 @@ namespace TEL.Editor
                 if (Mathf.Abs(c.x) < 8 && c.z > 10) continue; if (c.x < -12 && Mathf.Abs(c.z) < 9) continue;
                 float rot = -a * Mathf.Rad2Deg - 90;
                 if (maloca && i % 4 == 0) Obra.Maloca(g, c, 5);
+                else if (!b.palafitos && (b.id == "selva" || b.id == "llanos" || b.id == "caribe" || b.id == "pacifico") && i % 4 == 2) Obra.Choza(g, c, rot, 5, 4, R);
                 else Obra.Casa(g, c, rot, 6 + (float)R.NextDouble() * 3, 5 + (float)R.NextDouble() * 2, b.palafitos ? "palafito" : n.landmark == "finca_quemada" && i % 5 == 0 ? "quemada" : R.NextDouble() < 0.4 ? "ladrillo" : R.NextDouble() < 0.7 ? "pared" : "madera", R);
                 if (i % 3 == 0) Marca("Caserio_" + i, s.pos + c * 0.75f);
                 if (i % 5 == 1 && intel < 2) Marca("Intel_" + intel++, s.pos + c * 0.82f);
@@ -348,6 +366,31 @@ namespace TEL.Editor
                 case "hacienda": case "bodegas": case "aldea": case "campamento": case "trocha": case "sabana": case "tuparro": case "finca_quemada": default:
                     for (int i = 0; i < 3; i++) { var c = Suelo(T, new Vector3((float)R.NextDouble() * 200 - 100, 0, (float)R.NextDouble() * 60 - 140)); Obra.Casa(g, c, (float)R.NextDouble() * 360, 8, 6, n.landmark == "finca_quemada" ? "quemada" : "ladrillo", R); }
                     break;
+            }
+        }
+        // montañas lejanas alrededor del mapa: cordilleras nevadas en los Andes, lomas de selva, serranías secas
+        static void Montes(Transform p, System.Random R, Bioma b, bool mar)
+        {
+            var g = Obra.Grupo(p, "Horizonte", Vector3.zero);
+            float altoMin, altoMax; Material m; bool nieve = false;
+            switch (b.id)
+            {
+                case "andes": case "paramo": altoMin = 140; altoMax = 320; m = Obra.Real("roca", new Color(0.4f, 0.4f, 0.38f)); nieve = true; break;
+                case "cafetero": case "ciudad": altoMin = 90; altoMax = 220; m = Obra.Basico("monte_verde", new Color(0.2f, 0.32f, 0.16f), 0.1f); break;
+                case "selva": case "pacifico": altoMin = 40; altoMax = 110; m = Obra.Basico("monte_selva", new Color(0.12f, 0.24f, 0.1f), 0.1f); break;
+                case "desierto": altoMin = 30; altoMax = 80; m = Obra.Basico("monte_seco", new Color(0.55f, 0.42f, 0.28f), 0.05f); break;
+                case "llanos": altoMin = 8; altoMax = 25; m = Obra.Basico("monte_sabana", new Color(0.35f, 0.4f, 0.2f), 0.05f); break;
+                default: altoMin = 25; altoMax = 70; m = Obra.Basico("monte_costa", new Color(0.25f, 0.33f, 0.16f), 0.08f); break;
+            }
+            var blanco = Obra.Basico("nieve", new Color(0.95f, 0.96f, 1f), 0.35f);
+            int n = b.id == "llanos" ? 8 : 16;
+            for (int i = 0; i < n; i++)
+            {
+                float a = i / (float)n * Mathf.PI * 2 + (float)R.NextDouble() * 0.3f; float dist = 280 + (float)R.NextDouble() * 160; var c = new Vector3(Mathf.Cos(a) * dist, -12, Mathf.Sin(a) * dist);
+                if (mar && c.x > 60) continue;
+                float alto = Mathf.Lerp(altoMin, altoMax, (float)R.NextDouble()), radio = alto * (1.4f + (float)R.NextDouble());
+                Obra.Montana(g, c, radio, alto, m, i % 6);
+                if (nieve && alto > 220) Obra.Montana(g, c + Vector3.up * alto * 0.55f, radio * 0.32f, alto * 0.47f, blanco, (i + 3) % 6);
             }
         }
         static void Rocas(Transform p, System.Random R, Terrain T, List<Sitio> sitios, Bioma b)

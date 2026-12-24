@@ -1,0 +1,467 @@
+{
+ "nota": "Generado por tools/humanos/texturas.py",
+ "comun": {
+  "top_n": "Texturas/top_normal.png",
+  "bot_n": "Texturas/bot_normal.png",
+  "pie_n": "Texturas/pie_normal.png",
+  "top_m": "Texturas/top_mascara.png",
+  "bot_m": "Texturas/bot_mascara.png",
+  "pie_m": "Texturas/pie_mascara.png",
+  "pie_m_caucho": "Texturas/pie_mascara_caucho.png",
+  "piel": "Texturas/piel.jpg",
+  "piel_n": "Texturas/cuerpo_normal.png",
+  "barba_n": "Texturas/barba_normal.png",
+  "dientes": "Texturas/dientes.jpg",
+  "ojo": "Texturas/ojo.jpg",
+  "piel_color": [
+   0.605,
+   0.401,
+   0.371
+  ]
+ },
+ "variantes": {
+  "Ejercito": {
+   "nombre": "Soldado del Ejército Nacional",
+   "barba": false,
+   "materiales": {
+    "Wolf3D_Outfit_Top": {
+     "color": "Texturas/Ejercito_superior.jpg",
+     "normal": "Texturas/top_normal.png",
+     "mascara": "Texturas/top_mascara.png"
+    },
+    "Wolf3D_Outfit_Bottom": {
+     "color": "Texturas/Ejercito_inferior.jpg",
+     "normal": "Texturas/bot_normal.png",
+     "mascara": "Texturas/bot_mascara.png"
+    },
+    "Wolf3D_Outfit_Footwear": {
+     "color": "Texturas/Ejercito_botas.jpg",
+     "normal": "Texturas/pie_normal.png",
+     "mascara": "Texturas/pie_mascara.png"
+    }
+   },
+   "accesorios": {
+    "acc_casco": {
+     "color": "Texturas/camo_ejercito.jpg"
+    },
+    "acc_mochila": {
+     "color": "Texturas/camo_ejercito.jpg"
+    },
+    "acc_chaleco": {
+     "tinte": [
+      70,
+      78,
+      50
+     ]
+    },
+    "acc_parche": {
+     "color": "Texturas/parche_ejercito.png"
+    },
+    "acc_camiseta": {
+     "tinte": [
+      86,
+      94,
+      62
+     ]
+    }
+   }
+  },
+  "Policia": {
+   "nombre": "Policía Nacional",
+   "barba": false,
+   "materiales": {
+    "Wolf3D_Outfit_Top": {
+     "color": "Texturas/Policia_superior.jpg",
+     "normal": "Texturas/top_normal.png",
+     "mascara": "Texturas/top_mascara.png"
+    },
+    "Wolf3D_Outfit_Bottom": {
+     "color": "Texturas/Policia_inferior.jpg",
+     "normal": "Texturas/bot_normal.png",
+     "mascara": "Texturas/bot_mascara.png"
+    },
+    "Wolf3D_Outfit_Footwear": {
+     "color": "Texturas/Policia_botas.jpg",
+     "normal": "Texturas/pie_normal.png",
+     "mascara": "Texturas/pie_mascara.png"
+    }
+   },
+   "accesorios": {
+    "acc_gorra": {
+     "tinte": [
+      66,
+      82,
+      52
+     ]
+    },
+    "acc_chaleco": {
+     "color": "Texturas/chaleco_policia.png"
+    },
+    "acc_parche": {
+     "color": "Texturas/parche_policia.png"
+    },
+    "acc_camiseta": {
+     "tinte": [
+      86,
+      94,
+      62
+     ]
+    }
+   }
+  },
+  "GOES": {
+   "nombre": "GOES - Grupo de Operaciones Especiales de la Policía",
+   "barba": false,
+   "materiales": {
+    "Wolf3D_Outfit_Top": {
+     "color": "Texturas/GOES_superior.jpg",
+     "normal": "Texturas/top_normal.png",
+     "mascara": "Texturas/top_mascara.png"
+    },
+    "Wolf3D_Outfit_Bottom": {
+     "color": "Texturas/GOES_inferior.jpg",
+     "normal": "Texturas/bot_normal.png",
+     "mascara": "Texturas/bot_mascara.png"
+    },
+    "Wolf3D_Outfit_Footwear": {
+     "color": "Texturas/GOES_botas.jpg",
+     "normal": "Texturas/pie_normal.png",
+     "mascara": "Texturas/pie_mascara.png"
+    }
+   },
+   "accesorios": {
+    "acc_casco": {
+     "tinte": [
+      26,
+      27,
+      30
+     ]
+    },
+    "acc_chaleco": {
+     "color": "Texturas/chaleco_goes.png"
+    },
+    "acc_parche": {
+     "color": "Texturas/parche_goes.png"
+    },
+    "acc_camiseta": {
+     "tinte": [
+      22,
+      22,
+      24
+     ]
+    }
+   }
+  },
+  "FuerzaAerea": {
+   "nombre": "Fuerza Aeroespacial Colombiana",
+   "barba": false,
+   "materiales": {
+    "Wolf3D_Outfit_Top": {
+     "color": "Texturas/FuerzaAerea_superior.jpg",
+     "normal": "Texturas/top_normal.png",
+     "mascara": "Texturas/top_mascara.png"
+    },
+    "Wolf3D_Outfit_Bottom": {
+     "color": "Texturas/FuerzaAerea_inferior.jpg",
+     "normal": "Texturas/bot_normal.png",
+     "mascara": "Texturas/bot_mascara.png"
+    },
+    "Wolf3D_Outfit_Footwear": {
+     "color": "Texturas/FuerzaAerea_botas.jpg",
+     "normal": "Texturas/pie_normal.png",
+     "mascara": "Texturas/pie_mascara.png"
+    }
+   },
+   "accesorios": {
+    "acc_gorra": {
+     "tinte": [
+      52,
+      62,
+      88
+     ]
+    },
+    "acc_parche": {
+     "color": "Texturas/parche_fac.png"
+    },
+    "acc_camiseta": {
+     "tinte": [
+      40,
+      48,
+      70
+     ]
+    }
+   }
+  },
+  "FARC": {
+   "nombre": "Guerrillero de las FARC-EP",
+   "barba": true,
+   "materiales": {
+    "Wolf3D_Outfit_Top": {
+     "color": "Texturas/FARC_superior.jpg",
+     "normal": "Texturas/top_normal.png",
+     "mascara": "Texturas/top_mascara.png"
+    },
+    "Wolf3D_Outfit_Bottom": {
+     "color": "Texturas/FARC_inferior.jpg",
+     "normal": "Texturas/bot_normal.png",
+     "mascara": "Texturas/bot_mascara.png"
+    },
+    "Wolf3D_Outfit_Footwear": {
+     "color": "Texturas/FARC_botas.jpg",
+     "normal": "Texturas/pie_normal.png",
+     "mascara": "Texturas/pie_mascara_caucho.png"
+    }
+   },
+   "accesorios": {
+    "acc_boina": {
+     "tinte": [
+      28,
+      28,
+      26
+     ]
+    },
+    "acc_brazalete": {
+     "color": "Texturas/brazalete_farc.png"
+    },
+    "acc_portacargador": {
+     "tinte": [
+      72,
+      80,
+      52
+     ]
+    },
+    "acc_mochila": {
+     "tinte": [
+      62,
+      70,
+      44
+     ]
+    },
+    "acc_camiseta": {
+     "tinte": [
+      86,
+      94,
+      62
+     ]
+    }
+   }
+  },
+  "ELN": {
+   "nombre": "Guerrillero del ELN",
+   "barba": true,
+   "materiales": {
+    "Wolf3D_Outfit_Top": {
+     "color": "Texturas/ELN_superior.jpg",
+     "normal": "Texturas/top_normal.png",
+     "mascara": "Texturas/top_mascara.png"
+    },
+    "Wolf3D_Outfit_Bottom": {
+     "color": "Texturas/ELN_inferior.jpg",
+     "normal": "Texturas/bot_normal.png",
+     "mascara": "Texturas/bot_mascara.png"
+    },
+    "Wolf3D_Outfit_Footwear": {
+     "color": "Texturas/ELN_botas.jpg",
+     "normal": "Texturas/pie_normal.png",
+     "mascara": "Texturas/pie_mascara_caucho.png"
+    }
+   },
+   "accesorios": {
+    "acc_gorra": {
+     "color": "Texturas/camo_eln.jpg"
+    },
+    "acc_panoleta": {
+     "color": "Texturas/panoleta_eln.png"
+    },
+    "acc_brazalete": {
+     "color": "Texturas/brazalete_eln.png"
+    },
+    "acc_portacargador": {
+     "tinte": [
+      70,
+      72,
+      50
+     ]
+    },
+    "acc_mochila": {
+     "color": "Texturas/camo_eln.jpg"
+    },
+    "acc_camiseta": {
+     "tinte": [
+      86,
+      94,
+      62
+     ]
+    }
+   }
+  },
+  "EPL": {
+   "nombre": "Guerrillero del EPL",
+   "barba": true,
+   "materiales": {
+    "Wolf3D_Outfit_Top": {
+     "color": "Texturas/EPL_superior.jpg",
+     "normal": "Texturas/top_normal.png",
+     "mascara": "Texturas/top_mascara.png"
+    },
+    "Wolf3D_Outfit_Bottom": {
+     "color": "Texturas/EPL_inferior.jpg",
+     "normal": "Texturas/bot_normal.png",
+     "mascara": "Texturas/bot_mascara.png"
+    },
+    "Wolf3D_Outfit_Footwear": {
+     "color": "Texturas/EPL_botas.jpg",
+     "normal": "Texturas/pie_normal.png",
+     "mascara": "Texturas/pie_mascara_caucho.png"
+    }
+   },
+   "accesorios": {
+    "acc_gorra": {
+     "tinte": [
+      80,
+      88,
+      56
+     ]
+    },
+    "acc_brazalete": {
+     "color": "Texturas/brazalete_epl.png"
+    },
+    "acc_portacargador": {
+     "tinte": [
+      64,
+      70,
+      46
+     ]
+    },
+    "acc_camiseta": {
+     "tinte": [
+      86,
+      94,
+      62
+     ]
+    }
+   }
+  },
+  "AUC": {
+   "nombre": "Paramilitar de las AUC",
+   "barba": true,
+   "materiales": {
+    "Wolf3D_Outfit_Top": {
+     "color": "Texturas/AUC_superior.jpg",
+     "normal": "Texturas/top_normal.png",
+     "mascara": "Texturas/top_mascara.png"
+    },
+    "Wolf3D_Outfit_Bottom": {
+     "color": "Texturas/AUC_inferior.jpg",
+     "normal": "Texturas/bot_normal.png",
+     "mascara": "Texturas/bot_mascara.png"
+    },
+    "Wolf3D_Outfit_Footwear": {
+     "color": "Texturas/AUC_botas.jpg",
+     "normal": "Texturas/pie_normal.png",
+     "mascara": "Texturas/pie_mascara.png"
+    }
+   },
+   "accesorios": {
+    "acc_gorra": {
+     "tinte": [
+      24,
+      24,
+      24
+     ]
+    },
+    "acc_brazalete": {
+     "color": "Texturas/brazalete_auc.png"
+    },
+    "acc_portacargador": {
+     "tinte": [
+      40,
+      42,
+      34
+     ]
+    },
+    "acc_camiseta": {
+     "tinte": [
+      86,
+      94,
+      62
+     ]
+    }
+   }
+  },
+  "Sicario": {
+   "nombre": "Sicario",
+   "barba": false,
+   "materiales": {
+    "Wolf3D_Outfit_Top": {
+     "color": "Texturas/Sicario_superior.jpg",
+     "normal": "Texturas/top_normal.png",
+     "mascara": "Texturas/top_mascara.png"
+    },
+    "Wolf3D_Outfit_Bottom": {
+     "color": "Texturas/Sicario_inferior.jpg",
+     "normal": "Texturas/bot_normal.png",
+     "mascara": "Texturas/bot_mascara.png"
+    },
+    "Wolf3D_Outfit_Footwear": {
+     "color": "Texturas/Sicario_botas.jpg",
+     "normal": "Texturas/pie_normal.png",
+     "mascara": "Texturas/pie_mascara.png"
+    }
+   },
+   "accesorios": {
+    "acc_gorra": {
+     "tinte": [
+      150,
+      30,
+      30
+     ]
+    },
+    "acc_camiseta": {
+     "tinte": [
+      230,
+      230,
+      230
+     ]
+    }
+   }
+  },
+  "Civil": {
+   "nombre": "Campesino",
+   "barba": true,
+   "materiales": {
+    "Wolf3D_Outfit_Top": {
+     "color": "Texturas/Civil_superior.jpg",
+     "normal": "Texturas/top_normal.png",
+     "mascara": "Texturas/top_mascara.png"
+    },
+    "Wolf3D_Outfit_Bottom": {
+     "color": "Texturas/Civil_inferior.jpg",
+     "normal": "Texturas/bot_normal.png",
+     "mascara": "Texturas/bot_mascara.png"
+    },
+    "Wolf3D_Outfit_Footwear": {
+     "color": "Texturas/Civil_botas.jpg",
+     "normal": "Texturas/pie_normal.png",
+     "mascara": "Texturas/pie_mascara_caucho.png"
+    }
+   },
+   "accesorios": {
+    "acc_sombrero": {
+     "tinte": [
+      206,
+      186,
+      136
+     ]
+    },
+    "acc_camiseta": {
+     "tinte": [
+      200,
+      195,
+      180
+     ]
+    }
+   }
+  }
+ }
+}

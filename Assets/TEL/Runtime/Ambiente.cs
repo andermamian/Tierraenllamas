@@ -32,6 +32,8 @@ namespace TEL
             RenderSettings.fogDensity = dens;
             Color nc = niebla; if (hora == "noche") nc = new Color(0.07f, 0.08f, 0.11f); else if (hora != "dia") nc = Color.Lerp(niebla, new Color(0.8f, 0.55f, 0.4f), 0.35f); if (nub) nc = Color.Lerp(nc, new Color(0.5f, 0.53f, 0.55f), 0.5f);
             RenderSettings.fogColor = nc;
+            bool oscuro = hora == "noche" || hora == "atardecer" || hora == "amanecer" || clima == "tormenta";
+            foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.name == "luz_interior") l.enabled = oscuro;
             DynamicGI.UpdateEnvironment();
             if (sonda) { sonda.mode = ReflectionProbeMode.Realtime; sonda.refreshMode = ReflectionProbeRefreshMode.ViaScripting; sonda.RenderProbe(); }
             if (clima == "lluvia" || clima == "tormenta") Lluvia(clima == "tormenta");

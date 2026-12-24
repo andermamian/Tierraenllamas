@@ -174,6 +174,20 @@ namespace TEL.Editor
                 }
                 EditorUtility.SetDirty(m);
             }
+            // materiales de las armas (madera real si se descargó, acero pavonado, polímero...)
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            void Arma(string n, Color c, float met, float liso, string ranura = null)
+            {
+                string p = RES + "/Sombreadores/" + n + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (!m) { m = new Material(lit); AssetDatabase.CreateAsset(m, p); }
+                m.SetColor("_BaseColor", c); m.SetFloat("_Metallic", met); m.SetFloat("_Smoothness", liso);
+                var real = ranura != null ? Recursos.Mat(ranura) : null;
+                if (real) { m.SetTexture("_BaseMap", real.GetTexture("_BaseMap")); m.SetTextureScale("_BaseMap", Vector2.one * 0.6f); var nm = real.GetTexture("_BumpMap"); if (nm) { m.SetTexture("_BumpMap", nm); m.SetTextureScale("_BumpMap", Vector2.one * 0.6f); m.EnableKeyword("_NORMALMAP"); } }
+                EditorUtility.SetDirty(m);
+            }
+            Arma("ArmaMetal", new Color(0.12f, 0.12f, 0.13f), 0.85f, 0.55f); Arma("ArmaMadera", new Color(0.85f, 0.55f, 0.38f), 0, 0.5f, "madera");
+            Arma("ArmaPolimero", new Color(0.07f, 0.07f, 0.07f), 0, 0.25f); Arma("ArmaAcero", new Color(0.62f, 0.63f, 0.64f), 1, 0.72f);
+            Arma("ArmaBaquelita", new Color(0.32f, 0.12f, 0.06f), 0, 0.55f); Arma("ArmaOliva", new Color(0.32f, 0.36f, 0.24f), 0.2f, 0.4f);
+            Arma("ArmaLaton", new Color(0.78f, 0.6f, 0.26f), 1, 0.6f); Arma("ArmaLente", new Color(0.25f, 0.05f, 0.05f), 0.5f, 0.95f);
             // OJO: no se agregan a "Always Included Shaders" (URP/Lit tiene millones de variantes y Unity se niega a compilar).
             // Si una versión anterior los agregó, se quitan de esa lista.
             var gs = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset").FirstOrDefault();

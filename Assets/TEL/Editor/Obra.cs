@@ -130,15 +130,106 @@ namespace TEL.Editor
             Material muro = quemada ? Basico("quemado", new Color(0.12f, 0.1f, 0.09f), 0.05f) : estilo == "ladrillo" ? Real("ladrillo", CLadrillo) : estilo == "madera" || palafito ? Real("madera", CMadera) : Real("pared", CPared);
             if (estilo == "pared") { var colores = new[] { new Color(0.9f, 0.85f, 0.7f), new Color(0.55f, 0.75f, 0.8f), new Color(0.85f, 0.6f, 0.5f), new Color(0.7f, 0.82f, 0.6f), new Color(0.95f, 0.8f, 0.45f) }; var c = colores[R.Next(colores.Length)]; muro = Basico("pared_" + ColorUtility.ToHtmlStringRGB(c), c, 0.1f); var rp = Recursos.Mat("pared"); if (rp) { var mm = Basico("pared_tex_" + ColorUtility.ToHtmlStringRGB(c), c, 0.1f); mm.SetTexture("_BaseMap", rp.GetTexture("_BaseMap")); mm.SetTextureScale("_BaseMap", rp.GetTextureScale("_BaseMap")); if (rp.GetTexture("_BumpMap")) { mm.SetTexture("_BumpMap", rp.GetTexture("_BumpMap")); mm.EnableKeyword("_NORMALMAP"); } muro = mm; } }
             if (palafito) { foreach (var sx in new[] { -1, 1 }) foreach (var sz in new[] { -1, 0, 1 }) Cil(g, new Vector3(sx * (ancho / 2 - 0.2f), -0.5f, sz * (fondo / 2 - 0.2f)), 0.12f, y0 + 0.5f, Real("madera", CMadera)); Caja(g, new Vector3(0, y0 - 0.1f, 0), new Vector3(ancho + 1.6f, 0.15f, fondo + 1.6f), Real("madera", CMadera)); for (int i = 0; i < 6; i++) Caja(g, new Vector3(0, i * 0.3f + 0.1f, fondo / 2 + 1.4f + (5 - i) * 0.25f), new Vector3(1, 0.06f, 0.3f), Real("madera", CMadera)); }
-            Caja(g, new Vector3(0, y0 + alto / 2, 0), new Vector3(ancho, alto, fondo), muro);
-            var puerta = Basico("puerta", new Color(0.25f, 0.16f, 0.1f), 0.3f); var vidrio = Basico("ventana", new Color(0.06f, 0.07f, 0.08f), 0.85f);
-            Caja(g, new Vector3(0, y0 + 1.05f, fondo / 2 + 0.02f), new Vector3(1.0f, 2.1f, 0.06f), puerta, 0, false);
-            foreach (var sx in new[] { -1, 1 }) Caja(g, new Vector3(sx * ancho * 0.3f, y0 + 1.6f, fondo / 2 + 0.02f), new Vector3(1f, 0.9f, 0.05f), vidrio, 0, false);
+            // casa hueca: piso, cuatro muros con puerta y ventanas de verdad, y muebles adentro (se puede entrar)
+            Interior(g, y0, ancho, fondo, alto, muro, R, quemada);
             if (!quemada) Techo(g, new Vector3(0, y0 + alto, 0), ancho, fondo, 1.3f, R.NextDouble() < 0.6 ? Real("zinc", CZinc, 0.5f) : Real("teja", CTeja));
             else { Caja(g, new Vector3(0.6f, y0 + alto + 0.2f, 0), new Vector3(ancho * 0.6f, 0.08f, fondo * 0.8f), Basico("zinc_quemado", new Color(0.18f, 0.15f, 0.13f), 0.2f, 0.4f), 0, false, 0, 12); var humo = new GameObject("humo"); humo.transform.SetParent(g, false); humo.transform.localPosition = new Vector3(0, y0 + alto, 0); humo.AddComponent<Fogata>(); }
             if (!palafito && !quemada) { Caja(g, new Vector3(0, 0.08f, fondo / 2 + 1.1f), new Vector3(ancho, 0.16f, 2.2f), Real("pared", CPared)); foreach (var sx in new[] { -1, 1 }) Cil(g, new Vector3(sx * (ancho / 2 - 0.3f), 0, fondo / 2 + 2f), 0.08f, alto, Real("madera", CMadera)); Caja(g, new Vector3(0, alto + 0.05f, fondo / 2 + 1.2f), new Vector3(ancho, 0.06f, 2.6f), Real("zinc", CZinc, 0.5f), 0, false, -8); }
             return g;
         }
+        // ---- muros con huecos (puertas y ventanas): el muro va a lo largo del eje X local del grupo
+        public struct Hueco { public float x, ancho, y0, y1; public Hueco(float x, float ancho, float y0, float y1) { this.x = x; this.ancho = ancho; this.y0 = y0; this.y1 = y1; } }
+        public static void Muro(Transform p, Vector3 centro, float rotY, float largo, float alto, float grosor, Material m, params Hueco[] huecos)
+        {
+            var g = Grupo(p, "Muro", centro, rotY); var hs = new List<Hueco>(huecos); hs.Sort((a, b) => a.x.CompareTo(b.x));
+            float x = -largo / 2;
+            foreach (var h in hs)
+            {
+                float a0 = h.x - h.ancho / 2, a1 = h.x + h.ancho / 2;
+                if (a0 > x + 0.01f) Caja(g, new Vector3((x + a0) / 2, alto / 2, 0), new Vector3(a0 - x, alto, grosor), m);
+                if (h.y0 > 0.01f) Caja(g, new Vector3(h.x, h.y0 / 2, 0), new Vector3(h.ancho, h.y0, grosor), m);
+                if (h.y1 < alto - 0.01f) Caja(g, new Vector3(h.x, (h.y1 + alto) / 2, 0), new Vector3(h.ancho, alto - h.y1, grosor), m);
+                x = a1;
+            }
+            if (x < largo / 2 - 0.01f) Caja(g, new Vector3((x + largo / 2) / 2, alto / 2, 0), new Vector3(largo / 2 - x, alto, grosor), m);
+        }
+        static void Interior(Transform g, float y0, float ancho, float fondo, float alto, Material muro, System.Random R, bool quemada)
+        {
+            float e = 0.15f; var madera = Real("madera", CMadera);
+            var piso = Obra.Real("pared", new Color(0.55f, 0.5f, 0.45f)); var baldosa = Basico("baldosa", new Color(0.62f, 0.38f, 0.28f), 0.4f);
+            Caja(g, new Vector3(0, y0 + 0.05f, 0), new Vector3(ancho, 0.1f, fondo), R.NextDouble() < 0.5 ? baldosa : piso);
+            var c = Grupo(g, "Muros", new Vector3(0, y0 + 0.1f, 0)); float h = alto - 0.1f;
+            Muro(c, new Vector3(0, 0, fondo / 2 - e / 2), 0, ancho, h, e, muro, new Hueco(0, 1.2f, 0, 2.1f), new Hueco(-ancho * 0.3f, 0.9f, 0.9f, 1.8f), new Hueco(ancho * 0.3f, 0.9f, 0.9f, 1.8f));
+            Muro(c, new Vector3(0, 0, -fondo / 2 + e / 2), 0, ancho, h, e, muro, new Hueco(ancho * 0.25f, 0.9f, 0.9f, 1.8f));
+            Muro(c, new Vector3(ancho / 2 - e / 2, 0, 0), 90, fondo - e * 2, h, e, muro, new Hueco(0, 0.9f, 0.9f, 1.8f));
+            Muro(c, new Vector3(-ancho / 2 + e / 2, 0, 0), 90, fondo - e * 2, h, e, muro, new Hueco(fondo * 0.2f, 0.9f, 0.9f, 1.8f));
+            // puerta abierta y marcos
+            var puerta = Grupo(g, "Puerta", new Vector3(-0.6f, y0 + 0.1f, fondo / 2 - 0.05f), -100); Caja(puerta, new Vector3(0.58f, 1.05f, 0), new Vector3(1.15f, 2.1f, 0.05f), Basico("puerta", new Color(0.3f, 0.19f, 0.11f), 0.3f), 0, true);
+            if (quemada) return;
+            // rejas en las ventanas del frente
+            var reja = Basico("reja", new Color(0.12f, 0.12f, 0.12f), 0.4f, 0.8f);
+            foreach (var sx in new[] { -1, 1 }) for (int b = 0; b < 4; b++) Caja(g, new Vector3(sx * ancho * 0.3f - 0.3f + b * 0.2f, y0 + 1.45f, fondo / 2 - e / 2), new Vector3(0.025f, 0.9f, 0.025f), reja, 0, false);
+            // muebles: mesa con sillas, cama, fogón o estufa, repisa
+            var mesa = Grupo(g, "Mesa", new Vector3(-ancho * 0.18f, y0 + 0.1f, -fondo * 0.1f)); Caja(mesa, new Vector3(0, 0.74f, 0), new Vector3(1.2f, 0.05f, 0.75f), madera);
+            foreach (var sx in new[] { -0.52f, 0.52f }) foreach (var sz in new[] { -0.3f, 0.3f }) Caja(mesa, new Vector3(sx, 0.36f, sz), new Vector3(0.05f, 0.72f, 0.05f), madera, 0, false);
+            for (int i = 0; i < 2; i++) { var silla = Grupo(mesa, "Silla", new Vector3(i == 0 ? -0.85f : 0.85f, 0, 0), i == 0 ? 90 : -90); Caja(silla, new Vector3(0, 0.45f, 0), new Vector3(0.42f, 0.05f, 0.42f), madera); Caja(silla, new Vector3(0, 0.75f, -0.2f), new Vector3(0.42f, 0.6f, 0.04f), madera, 0, false); }
+            var cama = Grupo(g, "Cama", new Vector3(ancho / 2 - 0.65f, y0 + 0.1f, -fondo / 2 + 1.15f)); Caja(cama, new Vector3(0, 0.25f, 0), new Vector3(1.0f, 0.3f, 1.95f), madera); Caja(cama, new Vector3(0, 0.47f, 0), new Vector3(0.95f, 0.14f, 1.9f), Basico("colchon", new Color(0.75f, 0.72f, 0.65f), 0.1f), 0, false);
+            Caja(cama, new Vector3(0, 0.55f, 0.15f), new Vector3(0.93f, 0.04f, 1.2f), Basico("cobija_" + R.Next(3), Color.HSVToRGB((float)R.NextDouble(), 0.6f, 0.6f), 0.1f), 0, false);
+            var fogon = Grupo(g, "Cocina", new Vector3(-ancho / 2 + 0.55f, y0 + 0.1f, -fondo / 2 + 0.55f)); Caja(fogon, new Vector3(0, 0.45f, 0), new Vector3(0.9f, 0.9f, 0.8f), Real("ladrillo", CLadrillo)); Cil(fogon, new Vector3(0.1f, 0.9f, 0), 0.16f, 0.2f, Basico("olla", new Color(0.15f, 0.15f, 0.15f), 0.6f, 0.9f), false);
+            Caja(g, new Vector3(-ancho / 2 + 0.2f, y0 + 1.5f, fondo * 0.15f), new Vector3(0.3f, 0.04f, 1.2f), madera, 0, false); // repisa
+            var luz = new GameObject("luz_interior").AddComponent<Light>(); luz.transform.SetParent(g, false); luz.transform.localPosition = new Vector3(0, y0 + alto - 0.3f, 0); luz.type = LightType.Point; luz.range = 6; luz.intensity = 1.2f; luz.color = new Color(1f, 0.8f, 0.55f); luz.shadows = LightShadows.None;
+        }
+        // Choza de palma: horcones, media pared de guadua, techo de paja, hamaca y fogón (rural y campamentos)
+        public static Transform Choza(Transform p, Vector3 pos, float rotY, float ancho, float fondo, System.Random R, bool comedor = false)
+        {
+            var g = Grupo(p, comedor ? "Rancho" : "Choza", pos, rotY); var palo = Real("madera", CMadera); var guadua = Basico("guadua", new Color(0.55f, 0.6f, 0.3f), 0.45f); var paja = Basico("paja", new Color(0.62f, 0.52f, 0.32f), 0.05f);
+            float alto = 2.4f;
+            foreach (var sx in new[] { -1, 1 }) foreach (var sz in new[] { -1, 1 }) Cil(g, new Vector3(sx * ancho / 2, 0, sz * fondo / 2), 0.09f, alto, palo);
+            Cil(g, new Vector3(0, 0, 0), 0.1f, alto + 1.4f, palo);
+            Caja(g, new Vector3(0, 0.04f, 0), new Vector3(ancho, 0.08f, fondo), Basico("tierra_pisada", new Color(0.42f, 0.33f, 0.24f), 0.05f));
+            if (!comedor) { Muro(g, new Vector3(0, 0, -fondo / 2), 0, ancho, 1.1f, 0.08f, guadua); Muro(g, new Vector3(ancho / 2, 0, 0), 90, fondo, 1.1f, 0.08f, guadua); Muro(g, new Vector3(-ancho / 2, 0, 0), 90, fondo, 1.1f, 0.08f, guadua); }
+            Techo(g, new Vector3(0, alto, 0), ancho, fondo, 1.5f, paja, 0.7f);
+            if (comedor)
+            {
+                Caja(g, new Vector3(0, 0.75f, 0), new Vector3(ancho * 0.7f, 0.06f, 0.9f), palo); foreach (var sz in new[] { -0.75f, 0.75f }) Caja(g, new Vector3(0, 0.45f, sz), new Vector3(ancho * 0.7f, 0.06f, 0.3f), palo);
+                for (int i = -1; i <= 1; i++) Caja(g, new Vector3(i * ancho * 0.3f, 0.37f, 0), new Vector3(0.08f, 0.74f, 0.6f), palo, 0, false);
+            }
+            else
+            {
+                var ham = Grupo(g, "Hamaca", new Vector3(0, 0, -fondo * 0.15f)); Caja(ham, new Vector3(0, 1.0f, 0), new Vector3(ancho * 0.85f, 0.04f, 0.8f), Basico("hamaca_" + R.Next(3), Color.HSVToRGB((float)R.NextDouble(), 0.7f, 0.6f), 0.1f), 0, false, 0, 0);
+                var fog = Grupo(g, "Fogon", new Vector3(ancho * 0.3f, 0, fondo * 0.25f)); for (int i = 0; i < 3; i++) Esfera(fog, new Vector3(Mathf.Cos(i * 2.1f) * 0.25f, 0.1f, Mathf.Sin(i * 2.1f) * 0.25f), Vector3.one * 0.22f, Real("roca", Color.gray), true);
+                Cil(fog, new Vector3(0, 0.2f, 0), 0.18f, 0.25f, Basico("olla", new Color(0.15f, 0.15f, 0.15f), 0.6f, 0.9f), false);
+            }
+            return g;
+        }
+        // Cultivos en hileras: el tipo depende de la región (plátano, café, maíz, coca, papa)
+        public static void Cerco(Transform p, Vector3 centro, float lado) { var a = centro + new Vector3(-lado, 0, -lado); var b = centro + new Vector3(lado, 0, -lado); var c2 = centro + new Vector3(lado, 0, lado); var d = centro + new Vector3(-lado, 0, lado); Cerca(p, a, b); Cerca(p, b, c2); Cerca(p, c2, d); }
+        // Montaña lejana: malla de roca con ruido (cierra el horizonte); con nieve si es alta
+        static readonly Dictionary<string, Mesh> montes = new Dictionary<string, Mesh>();
+        public static GameObject Montana(Transform p, Vector3 pos, float radio, float alto, Material m, int semilla)
+        {
+            string k = "monte_" + semilla; Configuracion.Carpeta(BAS); string ruta = BAS + "/" + k + ".asset";
+            if (!montes.TryGetValue(k, out var mesh) || !mesh) mesh = AssetDatabase.LoadAssetAtPath<Mesh>(ruta);
+            if (!mesh)
+            {
+                int n = 48, anillos = 24; var v = new List<Vector3>(); var uv = new List<Vector2>(); var tr = new List<int>(); float off = semilla * 13.7f;
+                for (int r = 0; r <= anillos; r++) for (int i = 0; i <= n; i++)
+                {
+                    float t = r / (float)anillos, a = i / (float)n * Mathf.PI * 2; float rr = t; float x = Mathf.Cos(a) * rr, z = Mathf.Sin(a) * rr;
+                    float ruido = Mathf.PerlinNoise(x * 2.5f + off, z * 2.5f + off) * 0.35f + Mathf.PerlinNoise(x * 7 + off, z * 7 + off) * 0.12f;
+                    float y = Mathf.Pow(Mathf.Max(0, 1 - t), 1.6f) * (0.75f + ruido); if (r == anillos) y = -0.05f;
+                    v.Add(new Vector3(x, y, z)); uv.Add(new Vector2(x * 4, z * 4));
+                }
+                for (int r = 0; r < anillos; r++) for (int i = 0; i < n; i++) { int a0 = r * (n + 1) + i, b0 = a0 + n + 1; tr.AddRange(new[] { a0, a0 + 1, b0, a0 + 1, b0 + 1, b0 }); }
+                mesh = new Mesh { name = k }; mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(tr, 0); mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds();
+                AssetDatabase.CreateAsset(mesh, ruta);
+            }
+            montes[k] = mesh;
+            var g = new GameObject("Montana"); g.transform.SetParent(p, false); g.transform.position = pos; g.transform.localScale = new Vector3(radio, alto, radio); g.transform.rotation = Quaternion.Euler(0, semilla * 37, 0);
+            g.AddComponent<MeshFilter>().sharedMesh = mesh; var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = m; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.BatchingStatic); return g;
+        }
+
         public static Transform Maloca(Transform p, Vector3 pos, float radio)
         {
             var g = Grupo(p, "Maloca", pos); var paja = Basico("paja", new Color(0.62f, 0.52f, 0.32f), 0.05f);
@@ -218,6 +309,8 @@ namespace TEL.Editor
             Caja(mesa, new Vector3(0.5f, 0.88f, 0), new Vector3(0.3f, 0.2f, 0.18f), Basico("radio", new Color(0.12f, 0.14f, 0.1f), 0.3f, 0.3f), 0, false);
             Cil(g, new Vector3(1.5f, 0, 5), 0.04f, 7, Basico("hierro", Color.black, 0.5f, 1), false); // antena
             puntos.Add(g.TransformPoint(new Vector3(0, 0, 4)));
+            // rancho (comedor techado) y una choza: se puede entrar
+            if (guerrilla) { Choza(g, new Vector3(-6, 0, -9), 20, 6, 4, R, true); Choza(g, new Vector3(8, 0, -7), -30, 4, 3.5f, R); puntos.Add(g.TransformPoint(new Vector3(-6, 0, -9))); }
             // trinchera de costales hacia afuera
             for (int i = 0; i < 18; i++) { float a = i * Mathf.PI * 2 / 18; if (i % 6 == 0) continue; Caja(g, new Vector3(Mathf.Cos(a) * 15, 0.35f, Mathf.Sin(a) * 15), new Vector3(2.6f, 0.7f, 0.7f), costal, -a * Mathf.Rad2Deg + 90); }
             if (!guerrilla)
@@ -260,6 +353,9 @@ namespace TEL.Editor
                 case "guadua": alto = 14; for (int i = 0; i < 9; i++) Cil(t, new Vector3((float)R.NextDouble() * 2 - 1, 0, (float)R.NextDouble() * 2 - 1), 0.07f, alto * (0.7f + (float)R.NextDouble() * 0.3f), Basico("guadua", new Color(0.55f, 0.6f, 0.3f), 0.45f), i < 3, new Vector3((float)R.NextDouble() * 10 - 5, 0, (float)R.NextDouble() * 10 - 5)); Tarjetas(new Vector3(0, alto * 0.8f, 0), 3, 18, 1.5f); break;
                 case "frailejon": alto = 2.2f; Cil(t, Vector3.zero, 0.18f, alto, Basico("tronco_frailejon", new Color(0.3f, 0.26f, 0.2f)), true); Esfera(t, new Vector3(0, alto, 0), new Vector3(1.1f, 0.6f, 1.1f), Basico("frailejon", new Color(0.62f, 0.66f, 0.5f), 0.05f)); Fronda(new Vector3(0, alto, 0), 0.7f, 50, 12); break;
                 case "cactus": alto = 3.5f; var verde = Basico("cactus", new Color(0.3f, 0.45f, 0.25f), 0.2f); Cil(t, Vector3.zero, 0.22f, alto, verde); Cil(t, new Vector3(0.35f, 1.4f, 0), 0.14f, 1.3f, verde, false); Cil(t, new Vector3(-0.35f, 1.0f, 0), 0.14f, 1.1f, verde, false); break;
+                case "maiz": alto = 2.1f; for (int i = 0; i < 3; i++) { var x0 = new Vector3((float)R.NextDouble() * 0.3f - 0.15f, 0, (float)R.NextDouble() * 0.3f - 0.15f); Cil(t, x0, 0.025f, alto, Basico("tallo_maiz", new Color(0.45f, 0.55f, 0.25f)), false); Fronda(x0 + new Vector3(0, alto * 0.55f, 0), 0.9f, 55, 5); Esfera(t, x0 + new Vector3(0.05f, alto * 0.6f, 0), new Vector3(0.07f, 0.22f, 0.07f), Basico("mazorca", new Color(0.7f, 0.65f, 0.35f))); } break;
+                case "coca": alto = 1.3f; Cil(t, Vector3.zero, 0.03f, alto * 0.5f, corteza, false); Esfera(t, new Vector3(0, alto * 0.7f, 0), new Vector3(1.1f, 0.9f, 1.1f), Basico("copa_coca", new Color(0.36f, 0.55f, 0.22f), 0.2f)); Tarjetas(new Vector3(0, alto * 0.7f, 0), 1.1f, 12, 0.45f); break;
+                case "papa": alto = 0.6f; Esfera(t, new Vector3(0, 0.25f, 0), new Vector3(0.8f, 0.5f, 0.8f), Basico("copa_papa", new Color(0.3f, 0.45f, 0.22f), 0.15f)); Tarjetas(new Vector3(0, 0.3f, 0), 0.7f, 8, 0.35f); break;
                 default: alto = 10; Cil(t, Vector3.zero, 0.25f, alto, corteza); Fronda(new Vector3(0, alto, 0), 3.8f, 30, 9); break; // palma
             }
             // los árboles del terreno no deben tener colisionadores en los hijos: uno solo en la raíz

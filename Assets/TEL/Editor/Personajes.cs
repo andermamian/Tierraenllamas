@@ -1,8 +1,9 @@
-// Paso 4: personajes humanos realistas. Pon modelos de Mixamo (FBX, gratis en mixamo.com) en
-//   Assets/TEL/Realista/Personajes/<Ejercito|Guerrilla|Paramilitar|Sicario|Policia|Civil>/
-// y animaciones de Mixamo en Assets/TEL/Realista/Personajes/Animaciones/.
-// Este paso los importa como humanoides, crea el controlador de animación (caminar, correr, agacharse,
-// apuntar, herido) con cinemática inversa para las manos, y deja los prefabs en Resources/Personajes.
+// Paso 4: personajes humanos realistas por bando.
+// Ya vienen incluidos: Assets/TEL/Humanos/Humano.fbx (avatar realista con uniformes, cascos, gorras, boinas, sombrero,
+// pañoleta, brazaletes con insignia, chalecos, portacargadores y mochilas) y Humano_Animaciones.fbx (reposo, caminar, correr).
+// Este paso crea un prefab por bando en Resources/Personajes: Ejercito, Policia, GOES, FuerzaAerea, FARC, ELN, EPL, AUC, Sicario y Civil.
+// Si pones modelos FBX de Mixamo en Assets/TEL/Realista/Personajes/<bando>/ se usan esos en su lugar,
+// y las animaciones de Mixamo en Assets/TEL/Realista/Personajes/Animaciones/ se agregan (apuntar, agacharse, herido...).
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -14,72 +15,140 @@ namespace TEL.Editor
 {
     public class ImportadorPersonajes : AssetPostprocessor
     {
+        static bool Nuestro(string p) => p.StartsWith(Personajes.DIR) || p.StartsWith(Personajes.HUMANOS);
         void OnPreprocessModel()
         {
-            if (!assetPath.StartsWith(Personajes.DIR)) return;
+            if (!Nuestro(assetPath)) return;
             var mi = (ModelImporter)assetImporter;
             mi.animationType = ModelImporterAnimationType.Human; mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-            mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription; mi.materialLocation = ModelImporterMaterialLocation.External;
-            mi.importBlendShapes = true; mi.optimizeGameObjects = false;
-            if (assetPath.Contains("/Animaciones/")) mi.materialImportMode = ModelImporterMaterialImportMode.None;
+            mi.importBlendShapes = true; mi.optimizeGameObjects = false; mi.importCameras = false; mi.importLights = false;
+            if (assetPath.StartsWith(Personajes.HUMANOS)) mi.materialImportMode = ModelImporterMaterialImportMode.None; // los materiales los arma el paso 4
+            else { mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription; mi.materialLocation = ModelImporterMaterialLocation.External; }
+            if (assetPath.Contains("/Animaciones/") || assetPath.Contains("Animaciones.fbx")) mi.materialImportMode = ModelImporterMaterialImportMode.None;
         }
         void OnPreprocessAnimation()
         {
-            if (!assetPath.StartsWith(Personajes.DIR + "/Animaciones")) return;
+            if (!Nuestro(assetPath) || !(assetPath.Contains("/Animaciones/") || assetPath.Contains("Animaciones.fbx"))) return;
             var mi = (ModelImporter)assetImporter; var clips = mi.defaultClipAnimations; string n = Path.GetFileNameWithoutExtension(assetPath).ToLower();
-            bool bucle = !(n.Contains("death") || n.Contains("muerte") || n.Contains("hit") || n.Contains("reload") || n.Contains("jump"));
-            foreach (var c in clips) { c.loopTime = bucle; c.lockRootRotation = true; c.lockRootHeightY = true; c.lockRootPositionXZ = false; c.keepOriginalOrientation = true; c.keepOriginalPositionY = true; c.keepOriginalPositionXZ = true; c.name = Path.GetFileNameWithoutExtension(assetPath); }
+            foreach (var c in clips)
+            {
+                string cn = (clips.Length == 1 ? n : c.name).ToLower();
+                bool bucle = !(cn.Contains("death") || cn.Contains("muerte") || cn.Contains("hit") || cn.Contains("reload") || cn.Contains("jump"));
+                c.loopTime = bucle; c.lockRootRotation = true; c.lockRootHeightY = true; c.lockRootPositionXZ = true; c.keepOriginalOrientation = true; c.keepOriginalPositionY = true; c.keepOriginalPositionXZ = true;
+                if (clips.Length == 1) c.name = Path.GetFileNameWithoutExtension(assetPath); // un archivo = una animación de Mixamo
+                else if (c.name.Contains("|")) c.name = c.name.Substring(c.name.LastIndexOf('|') + 1);
+            }
             mi.clipAnimations = clips;
+        }
+        void OnPreprocessTexture()
+        {
+            if (!assetPath.StartsWith(Personajes.HUMANOS)) return;
+            var ti = (TextureImporter)assetImporter; string n = Path.GetFileNameWithoutExtension(assetPath);
+            if (n.EndsWith("_normal")) ti.textureType = TextureImporterType.NormalMap; else if (n.EndsWith("_mascara")) ti.sRGBTexture = false;
+            ti.mipmapEnabled = true; ti.anisoLevel = 4; ti.maxTextureSize = 1024;
+            var a = ti.GetPlatformTextureSettings("Android"); a.overridden = true; a.maxTextureSize = n.EndsWith("_normal") || n.EndsWith("_mascara") ? 512 : 1024; a.format = TextureImporterFormat.ASTC_6x6; ti.SetPlatformTextureSettings(a);
         }
     }
 
     public static class Personajes
     {
-        public const string DIR = Recursos.REAL + "/Personajes", SALIDA = Configuracion.RES + "/Personajes";
-        static readonly string[] FACCIONES = { "Ejercito", "Guerrilla", "Paramilitar", "Sicario", "Policia", "Civil" };
+        public const string DIR = Recursos.REAL + "/Personajes", HUMANOS = Configuracion.RAIZ + "/Humanos", SALIDA = Configuracion.RES + "/Personajes", MATS = SALIDA + "/Materiales";
+        public static readonly string[] BANDOS = { "Ejercito", "Policia", "GOES", "FuerzaAerea", "FARC", "ELN", "EPL", "AUC", "Sicario", "Civil" };
 
-        [MenuItem("Tierra en Llamas/4. Preparar personajes Mixamo", priority = 5)]
+        [MenuItem("Tierra en Llamas/4. Preparar personajes por bando", priority = 5)]
         public static void Menu()
         {
             Preparar();
-            EditorUtility.DisplayDialog("Tierra en Llamas", "Personajes preparados en Assets/TEL/Resources/Personajes.\nSi una facción no tiene modelo, el juego usa un maniquí temporal.\nLee docs/UNITY_GUIA.md para descargar personajes de Mixamo.", "Listo");
+            EditorUtility.DisplayDialog("Tierra en Llamas", "Personajes listos: un prefab por bando (Ejército, Policía, GOES, Fuerza Aérea, FARC, ELN, EPL, AUC, sicarios y civiles) en Assets/TEL/Resources/Personajes.", "Listo");
         }
         public static void Preparar()
         {
-            foreach (var f in FACCIONES) Configuracion.Carpeta(DIR + "/" + f); Configuracion.Carpeta(DIR + "/Animaciones"); Configuracion.Carpeta(SALIDA);
-            foreach (var f in FACCIONES) { var leeme = Path.Combine(Path.GetDirectoryName(Application.dataPath), DIR, f, "PON_AQUI_LOS_FBX.txt"); if (!File.Exists(leeme)) File.WriteAllText(leeme, "Pon aquí modelos FBX de Mixamo para la facción " + f + ". Si el nombre contiene 'mujer' se usa como variante femenina."); }
-            AssetDatabase.ImportAsset(DIR, ImportAssetOptions.ImportRecursive | ImportAssetOptions.ForceUpdate);
+            foreach (var f in BANDOS) Configuracion.Carpeta(DIR + "/" + f); Configuracion.Carpeta(DIR + "/Animaciones"); Configuracion.Carpeta(SALIDA); Configuracion.Carpeta(MATS);
+            AssetDatabase.ImportAsset(HUMANOS, ImportAssetOptions.ImportRecursive);
+            AssetDatabase.ImportAsset(DIR, ImportAssetOptions.ImportRecursive);
             var ctrl = Controlador();
+            var ta = AssetDatabase.LoadAssetAtPath<TextAsset>(HUMANOS + "/humanos.json"); var man = ta ? Json.D(Json.Parse(ta.text)) : null;
             int hechos = 0;
-            foreach (var f in FACCIONES)
+            foreach (var f in BANDOS)
             {
-                var modelos = AssetDatabase.FindAssets("t:Model", new[] { DIR + "/" + f }).Select(AssetDatabase.GUIDToAssetPath).ToList();
-                var hombre = modelos.FirstOrDefault(p => !EsMujer(p)); var mujer = modelos.FirstOrDefault(EsMujer);
-                if (hombre != null) { Prefab(hombre, SALIDA + "/" + f + ".prefab", ctrl, f); hechos++; }
-                if (mujer != null) { Prefab(mujer, SALIDA + "/" + f + "_Mujer.prefab", ctrl, f); if (hombre == null) Prefab(mujer, SALIDA + "/" + f + ".prefab", ctrl, f); hechos++; }
+                var propios = AssetDatabase.FindAssets("t:Model", new[] { DIR + "/" + f }).Select(AssetDatabase.GUIDToAssetPath).ToList();
+                var hombre = propios.FirstOrDefault(p => !EsMujer(p)); var mujer = propios.FirstOrDefault(EsMujer);
+                if (hombre != null) { Prefab(hombre, SALIDA + "/" + f + ".prefab", ctrl); hechos++; }
+                else if (man != null && Uniforme(f, man, ctrl)) hechos++;
+                if (mujer != null) Prefab(mujer, SALIDA + "/" + f + "_Mujer.prefab", ctrl);
             }
             AssetDatabase.SaveAssets(); Debug.Log("Personajes preparados: " + hechos);
         }
         static bool EsMujer(string p) { var n = Path.GetFileName(p).ToLower(); return n.Contains("mujer") || n.Contains("female") || n.Contains("woman") || n.Contains("girl"); }
 
+        // ------------------------------------------------------------------ uniformes incluidos
+        static Material Mat(string nombre, string color, string normal, string mascara, Color tinte, float suavidad = 0.35f)
+        {
+            string p = MATS + "/" + nombre + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(p);
+            if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
+            Texture2D T(string r) => string.IsNullOrEmpty(r) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(HUMANOS + "/" + r);
+            var c = T(color); m.SetTexture("_BaseMap", c); m.SetColor("_BaseColor", tinte);
+            var n = T(normal); if (n) { m.SetTexture("_BumpMap", n); m.SetFloat("_BumpScale", 1); m.EnableKeyword("_NORMALMAP"); } else { m.SetTexture("_BumpMap", null); m.DisableKeyword("_NORMALMAP"); }
+            var k = T(mascara);
+            if (k) { m.SetTexture("_MetallicGlossMap", k); m.EnableKeyword("_METALLICSPECGLOSSMAP"); m.SetFloat("_Smoothness", 0.9f); m.SetTexture("_OcclusionMap", k); m.EnableKeyword("_OCCLUSIONMAP"); }
+            else { m.SetTexture("_MetallicGlossMap", null); m.DisableKeyword("_METALLICSPECGLOSSMAP"); m.SetFloat("_Smoothness", suavidad); }
+            m.SetFloat("_Metallic", 0); m.enableInstancing = true; EditorUtility.SetDirty(m); return m;
+        }
+        static Color Tinte(object o) { var l = Json.L(o); return l.Count >= 3 ? new Color((float)(double)l[0] / 255f, (float)(double)l[1] / 255f, (float)(double)l[2] / 255f) : Color.white; }
+        static bool Uniforme(string bando, Dictionary<string, object> man, AnimatorController ctrl)
+        {
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(HUMANOS + "/Humano.fbx"); var v = Json.D(Json.G(Json.D(man["variantes"]), bando)); var com = Json.D(man["comun"]);
+            if (!src || v == null) { Debug.LogWarning("Falta Humano.fbx o el bando " + bando); return false; }
+            var mats = Json.D(v["materiales"]); var acc = Json.D(v["accesorios"]); bool barba = Json.B(v, "barba");
+            var pc = Json.L(Json.G(com, "piel_color")); var pielCol = pc.Count >= 3 ? new Color((float)(double)pc[0], (float)(double)pc[1], (float)(double)pc[2]) : new Color(0.75f, 0.55f, 0.45f);
+            var g = (GameObject)PrefabUtility.InstantiatePrefab(src); PrefabUtility.UnpackPrefabInstance(g, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); g.name = bando;
+            foreach (var r in g.GetComponentsInChildren<Renderer>(true))
+            {
+                string n = r.gameObject.name; Material m;
+                if (n.StartsWith("acc_"))
+                {
+                    var a = Json.D(Json.G(acc, n)); if (a == null) { Object.DestroyImmediate(r.gameObject); continue; }
+                    m = Mat(bando + "_" + n, Json.S(a, "color", null), null, null, a.ContainsKey("tinte") ? Tinte(a["tinte"]) : Color.white, n == "acc_casco" ? 0.3f : 0.2f);
+                }
+                else if (mats.ContainsKey(n)) { var d = Json.D(mats[n]); m = Mat(bando + "_" + n, Json.S(d, "color"), Json.S(d, "normal"), Json.S(d, "mascara"), Color.white); }
+                else if (n == "Wolf3D_Head") m = Mat("Piel_Cara", Json.S(com, "piel"), null, null, Color.white, 0.35f);
+                else if (n == "Wolf3D_Body") m = Mat("Piel_Cuerpo", null, Json.S(com, "piel_n"), null, pielCol, 0.35f);
+                else if (n == "Wolf3D_Beard") { if (!barba) { Object.DestroyImmediate(r.gameObject); continue; } m = Mat("Barba", null, Json.S(com, "barba_n"), null, new Color(0.09f, 0.07f, 0.06f), 0.15f); }
+                else if (n == "Wolf3D_Teeth") m = Mat("Dientes", Json.S(com, "dientes"), null, null, Color.white, 0.6f);
+                else if (n.StartsWith("Eye")) m = Mat("Ojos", Json.S(com, "ojo"), null, null, Color.white, 0.9f);
+                else continue;
+                r.sharedMaterials = Enumerable.Repeat(m, Mathf.Max(1, r.sharedMaterials.Length)).ToArray();
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                if (r is SkinnedMeshRenderer sk) { sk.updateWhenOffscreen = false; sk.quality = SkinQuality.Auto; }
+            }
+            var an = g.GetComponent<Animator>(); if (!an) an = g.AddComponent<Animator>();
+            if (!an.avatar) an.avatar = AssetDatabase.LoadAllAssetsAtPath(HUMANOS + "/Humano.fbx").OfType<Avatar>().FirstOrDefault();
+            an.runtimeAnimatorController = ctrl; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            string salida = SALIDA + "/" + bando + ".prefab"; AssetDatabase.DeleteAsset(salida); PrefabUtility.SaveAsPrefabAsset(g, salida); Object.DestroyImmediate(g); return true;
+        }
+
+        // ------------------------------------------------------------------ animaciones
+        static List<AnimationClip> todos;
         static AnimationClip Clip(params string[] palabras)
         {
-            var todos = AssetDatabase.FindAssets("t:AnimationClip", new[] { DIR + "/Animaciones" }).Select(AssetDatabase.GUIDToAssetPath).Distinct()
-                .SelectMany(p => AssetDatabase.LoadAllAssetsAtPath(p).OfType<AnimationClip>()).Where(c => !c.name.StartsWith("__preview")).ToList();
+            if (todos == null)
+                todos = AssetDatabase.FindAssets("t:AnimationClip", new[] { DIR + "/Animaciones", HUMANOS }).Select(AssetDatabase.GUIDToAssetPath).Distinct()
+                    .SelectMany(p => AssetDatabase.LoadAllAssetsAtPath(p).OfType<AnimationClip>()).Where(c => !c.name.StartsWith("__preview")).ToList();
             foreach (var pal in palabras) { var c = todos.FirstOrDefault(x => x.name.ToLower().Replace("_", " ").Contains(pal)); if (c) return c; }
             return null;
         }
         static AnimatorController Controlador()
         {
+            todos = null;
             string ruta = SALIDA + "/Humano.controller"; AssetDatabase.DeleteAsset(ruta);
             var ac = AnimatorController.CreateAnimatorControllerAtPath(ruta);
             ac.AddParameter("Velocidad", AnimatorControllerParameterType.Float); ac.AddParameter("Agachado", AnimatorControllerParameterType.Bool); ac.AddParameter("Armado", AnimatorControllerParameterType.Bool); ac.AddParameter("Herido", AnimatorControllerParameterType.Bool);
             var capas = ac.layers; capas[0].iKPass = true; ac.layers = capas; var sm = ac.layers[0].stateMachine;
-            AnimationClip quieto = Clip("idle", "breathing"), camina = Clip("walking", "walk"), corre = Clip("running", "run", "jog");
-            AnimationClip rQuieto = Clip("rifle idle", "rifle aiming idle", "idle aiming") ?? quieto, rCamina = Clip("rifle walk", "walking with rifle", "walk with rifle", "strafe") ?? camina, rCorre = Clip("rifle run", "run with rifle", "rifle jog") ?? corre;
+            AnimationClip quieto = Clip("rifle idle", "idle", "breathing"), camina = Clip("walking", "walk"), corre = Clip("running", "run", "jog");
+            AnimationClip rQuieto = Clip("rifle aiming idle", "rifle idle", "idle aiming") ?? quieto, rCamina = Clip("rifle walk", "walking with rifle", "walk with rifle", "strafe") ?? camina, rCorre = Clip("rifle run", "run with rifle", "rifle jog") ?? corre;
             AnimationClip aQuieto = Clip("crouch idle", "crouching idle", "crouch") ?? rQuieto, aCamina = Clip("crouch walk", "crouched walking", "crouching walk", "sneak") ?? rCamina;
             AnimationClip herido = Clip("injured", "wounded", "crawl", "dying", "sitting") ?? quieto;
-            if (!quieto) Debug.LogWarning("No hay animaciones de Mixamo en " + DIR + "/Animaciones. Los personajes quedarán quietos hasta que las agregues y repitas el paso 4.");
+            if (!quieto) Debug.LogWarning("No encontré animaciones: los personajes quedarán quietos.");
             AnimatorState Mezcla(string nombre, (AnimationClip c, float v)[] clips)
             {
                 var st = ac.CreateBlendTreeInController(nombre, out var bt, 0); bt.blendParameter = "Velocidad"; bt.blendType = BlendTreeType.Simple1D; bt.useAutomaticThresholds = false;
@@ -99,26 +168,21 @@ namespace TEL.Editor
             Ir(armado, ("Armado", true), ("Agachado", false), ("Herido", false)); Ir(desarmado, ("Armado", false), ("Agachado", false), ("Herido", false));
             AssetDatabase.SaveAssets(); return ac;
         }
-        static void Prefab(string modelo, string salida, AnimatorController ctrl, string faccion)
+        // modelos propios de Mixamo
+        static void Prefab(string modelo, string salida, AnimatorController ctrl)
         {
             var src = AssetDatabase.LoadAssetAtPath<GameObject>(modelo); if (!src) return;
-            var g = (GameObject)PrefabUtility.InstantiatePrefab(src); g.name = Path.GetFileNameWithoutExtension(salida);
+            var g = (GameObject)PrefabUtility.InstantiatePrefab(src); PrefabUtility.UnpackPrefabInstance(g, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); g.name = Path.GetFileNameWithoutExtension(salida);
             var an = g.GetComponent<Animator>(); if (!an) an = g.AddComponent<Animator>(); an.runtimeAnimatorController = ctrl; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
             foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>()) { r.updateWhenOffscreen = false; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; r.quality = SkinQuality.Auto; }
-            ArreglarMateriales(g);
-            AssetDatabase.DeleteAsset(salida); PrefabUtility.SaveAsPrefabAsset(g, salida); Object.DestroyImmediate(g);
-        }
-        // Mixamo trae materiales "Standard"; se pasan a URP Lit conservando textura y mapa normal
-        static void ArreglarMateriales(GameObject g)
-        {
             foreach (var r in g.GetComponentsInChildren<Renderer>()) foreach (var m in r.sharedMaterials)
             {
-                if (!m || m.shader.name.StartsWith("Universal Render Pipeline")) continue;
-                if (!AssetDatabase.Contains(m)) continue;
+                if (!m || m.shader.name.StartsWith("Universal Render Pipeline") || !AssetDatabase.Contains(m)) continue;
                 Texture tex = m.HasProperty("_MainTex") ? m.GetTexture("_MainTex") : null, nor = m.HasProperty("_BumpMap") ? m.GetTexture("_BumpMap") : null; Color c = m.HasProperty("_Color") ? m.GetColor("_Color") : Color.white;
                 m.shader = Shader.Find("Universal Render Pipeline/Lit"); m.SetTexture("_BaseMap", tex); m.SetColor("_BaseColor", c); if (nor) { m.SetTexture("_BumpMap", nor); m.EnableKeyword("_NORMALMAP"); }
-                m.SetFloat("_Smoothness", m.name.ToLower().Contains("eye") ? 0.85f : 0.3f); m.SetFloat("_Metallic", 0); EditorUtility.SetDirty(m);
+                m.SetFloat("_Smoothness", 0.3f); m.SetFloat("_Metallic", 0); EditorUtility.SetDirty(m);
             }
+            AssetDatabase.DeleteAsset(salida); PrefabUtility.SaveAsPrefabAsset(g, salida); Object.DestroyImmediate(g);
         }
     }
 }
