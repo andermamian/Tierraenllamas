@@ -32,4 +32,15 @@ guardar("chaleco", color, cv2.GaussianBlur(alto, (0, 0), 0.8), 3.0)
 color = 0.78 + (tejido(6) - 0.5) * 0.08 + (ruido(48) - 0.5) * 0.12 + (ruido(6) - 0.5) * 0.05
 alto = tejido(6) * 0.5 + ruido(12) * 0.2
 guardar("lona", color, alto, 2.0)
+# --- armas: pavonado con rayones finos y desgaste, y polímero granulado
+y, x = np.mgrid[0:N, 0:N].astype(np.float32)
+rayas = np.zeros((N, N), np.float32)
+for k in range(260):
+    x0, y0 = R.integers(0, N, 2); ang = R.uniform(0, np.pi); l = R.integers(10, 90)
+    cv2.line(rayas, (int(x0), int(y0)), (int(x0 + np.cos(ang) * l), int(y0 + np.sin(ang) * l)), float(R.uniform(0.3, 1.0)), 1, cv2.LINE_AA)
+desgaste = np.clip((ruido(24) - 0.62) * 3, 0, 1)
+color = 0.85 + (ruido(64) - 0.5) * 0.12 + rayas * 0.25 + desgaste * 0.35
+guardar("arma_metal", color, cv2.GaussianBlur(ruido(4) * 0.2 - rayas * 0.6, (0, 0), 0.6), 2.0)
+grano = (R.random((N, N)).astype(np.float32)); grano = cv2.GaussianBlur(grano, (0, 0), 1.1)
+guardar("arma_polimero", 0.85 + (grano - 0.5) * 0.15 + (ruido(48) - 0.5) * 0.06, grano, 4.0)
 print("texturas de equipo listas")

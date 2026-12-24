@@ -25,6 +25,7 @@ namespace TEL
         public Animator anim; public Transform raiz;
         public string armaId; public GameObject arma; public Transform boca, guardamanos;
         public Vector3 objetivoMirada; public bool apuntando = true, armado = true, primeraPersona, muerto;
+        public bool sentado; // manejando: quieto, agachado y sin fusil en las manos
         public float velocidad; public bool agachado, herido, mujer; // mujer: solo si se cargó un modelo de mujer (la voz va con el cuerpo)
         Vector3 posAnterior, velSuave;
         Transform manoD, manoI, hombroD, cabeza, pecho; bool humanoide; float flinch; Vector3 flinchDir;
@@ -133,6 +134,12 @@ namespace TEL
             if (muerto) return;
             if (humanoide)
             {
+                if (sentado)
+                {
+                    anim.SetFloat("Velocidad", 0); anim.SetBool("Agachado", true); anim.SetBool("Armado", false); anim.SetBool("Herido", false);
+                    transform.localRotation = Quaternion.identity; posAnterior = raiz ? raiz.position : transform.position; velSuave = Vector3.zero; velocidad = 0;
+                    flinch = 0; return;
+                }
                 // velocidad con signo: hacia atrás camina de espaldas; de lado, la cadera gira hacia donde va y el torso sigue apuntando
                 var b = raiz ? raiz : transform.parent; Vector3 pr = b ? b.position : transform.position;
                 if (Time.deltaTime > 0) { var v = (pr - posAnterior) / Time.deltaTime; v.y = 0; if (v.sqrMagnitude > 100) v = Vector3.zero; velSuave = Vector3.Lerp(velSuave, v, Time.deltaTime * 10); }
@@ -152,6 +159,7 @@ namespace TEL
         void OnAnimatorIK(int capa)
         {
             if (!humanoide || muerto) return;
+            if (sentado) { anim.SetIKPositionWeight(AvatarIKGoal.LeftHand, 0); anim.SetIKPositionWeight(AvatarIKGoal.RightHand, 0); anim.SetLookAtWeight(0.3f); return; }
             Vector3 dir = (objetivoMirada - (cabeza ? cabeza.position : transform.position + Vector3.up * 1.6f)); if (dir.sqrMagnitude < 0.01f) dir = transform.forward;
             dir.Normalize();
             anim.SetLookAtWeight(herido ? 0.3f : 1f, armado ? 0.75f : 0.25f, 0.9f, 1f, 0.6f); anim.SetLookAtPosition(objetivoMirada);

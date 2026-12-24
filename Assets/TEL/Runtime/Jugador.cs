@@ -164,8 +164,11 @@ namespace TEL
         public static Vehiculo Cercano(Vector3 p, float radio = 4.5f) { Vehiculo mejor = null; float md = radio * radio; foreach (var v in Vehiculo.Todos) { if (!v || v.destruido || v.enemigoIA || v.conductor) continue; var b = v.GetComponent<Collider>(); Vector3 q = b ? b.ClosestPoint(p) : v.transform.position; float d = (q - p).sqrMagnitude; if (d < md) { md = d; mejor = v; } } return mejor; }
         public void Subir(Vehiculo v)
         {
-            vehiculo = v; v.conductor = this; v.AlSubir(); cc.enabled = false; cuerpo.gameObject.SetActive(false); if (vista) vista.SetActive(false);
-            transform.SetParent(v.transform, true); transform.position = v.Asiento; camYaw = v.transform.eulerAngles.y; camPitch = 12; agachado = false;
+            vehiculo = v; v.conductor = this; v.AlSubir(); cc.enabled = false; if (vista) vista.SetActive(false);
+            // el conductor se ve sentado al volante (antes el cuerpo se escondía y el carro parecía andar solo)
+            cuerpo.sentado = true; if (cuerpo.arma) cuerpo.arma.SetActive(false);
+            foreach (var r in cuerpo.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            transform.SetParent(v.transform, true); transform.SetPositionAndRotation(v.Asiento, v.transform.rotation); camYaw = v.transform.eulerAngles.y; camPitch = 12; agachado = false;
             HUD.I?.Aviso(v.nombre + (v.Aereo ? (v.Helicoptero ? "  ·  SUBIR/BAJAR: altura · mover: avanzar · mirar: girar" : "  ·  SUBIR/BAJAR: acelerador · mover: alabeo y cabeceo") : "  ·  mover: acelerar y girar · SUBIR: freno de mano") + (v.Armado ? " · DISPARAR: ametralladora · GRANADA: cohetes" : "") + " · USAR: bajarse", 5);
         }
         public void Bajar()
@@ -174,12 +177,12 @@ namespace TEL
             Vector3 p = v.transform.position - v.transform.right * (v.Aereo ? 3f : 2.2f);
             if (Physics.Raycast(p + Vector3.up * 30, Vector3.down, out var h, 80, ~0, QueryTriggerInteraction.Ignore)) p = h.point + Vector3.up * 0.1f;
             transform.SetPositionAndRotation(p, Quaternion.Euler(0, v.transform.eulerAngles.y, 0)); yaw = v.transform.eulerAngles.y; pitch = 0;
-            cc.enabled = true; cuerpo.gameObject.SetActive(true); AplicarVista(); if (vista) vista.SetActive(primeraPersona); HUD.I?.MostrarVehiculo(null);
+            cc.enabled = true; cuerpo.sentado = false; AplicarVista(); if (vista) vista.SetActive(primeraPersona); HUD.I?.MostrarVehiculo(null);
         }
         void Manejar()
         {
             var v = vehiculo; if (!v) { vehiculo = null; return; }
-            transform.position = v.Asiento;
+            transform.SetPositionAndRotation(v.Asiento, v.transform.rotation);
             var m = Entrada.Mirar; camYaw += m.x; camPitch = Mathf.Clamp(camPitch - m.y, -20, 60);
             float subir = (Entrada.SubirSostenido ? 1 : 0) - (Entrada.BajarSostenido ? 1 : 0);
             v.Controlar(Entrada.Mover, subir, v.Helicoptero ? m.x : 0);

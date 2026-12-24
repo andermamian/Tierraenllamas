@@ -16,6 +16,7 @@ namespace TEL
         readonly Dictionary<IA, float> vistos = new Dictionary<IA, float>();
         static Sprite punto, flecha, aro;
 
+        public void Ocultar(bool si) { if (mini) mini.gameObject.SetActive(!si); if (si && grande) grande.gameObject.SetActive(false); var r = mini ? mini.parent : null; if (r) foreach (Transform h in r) if (h.name.StartsWith("Minimapa") || h.name == "BordeMini") h.gameObject.SetActive(!si); }
         public static void Crear(RectTransform raiz) { var go = new GameObject("Mapa"); I = go.AddComponent<Mapa>(); I.Construir(raiz); }
         void OnDestroy() { if (I == this) I = null; }
 

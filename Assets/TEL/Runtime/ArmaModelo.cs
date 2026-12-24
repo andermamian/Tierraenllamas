@@ -146,7 +146,16 @@ namespace TEL
                     Caja(0, -0.035f, 0.0f, 0.03f, 0.1f, 0.04f, B, -15);                                                         // empuñadura
                     Caja(0, -0.005f, 0.05f, 0.005f, 0.005f, 0.06f, M);                                                          // guardamonte
                     Caja(0, 0.005f, -0.18f, 0.04f, 0.065f, 0.26f, W, 6); Caja(0, -0.02f, -0.31f, 0.045f, 0.11f, 0.02f, M);     // culata
+                    for (int k = 0; k < 3; k++) foreach (var sx in new[] { -0.026f, 0.026f }) Pz(PrimitiveType.Cylinder, sx, 0.03f + (k % 2) * 0.02f, 0.0f + k * 0.07f, 0.008f, 0.002f, 0.008f, S, 0, 0, 90); // remaches
+                    Caja(0.027f, 0.06f, 0.02f, 0.004f, 0.012f, 0.07f, M, 0, 0, 0);                                               // selector
+                    Caja(0, 0.06f, 0.115f, 0.03f, 0.008f, 0.03f, M);                                                            // tapa con nervio
                     boca = new Vector3(0, 0.045f, 0.62f); mano = new Vector3(0, 0.02f, 0.32f); break;
+            }
+            // correa de lona de los fusiles: anillas adelante y en la culata, cinta colgando por debajo
+            if (id == "ak47" || id == "galil" || id == "m4a1" || id == "dragunov" || id == "m60" || id == "remington870")
+            {
+                Caja(0, -0.01f, 0.42f, 0.006f, 0.02f, 0.012f, M); Caja(0, -0.05f, -0.26f, 0.006f, 0.02f, 0.012f, M);
+                Caja(0.004f, -0.07f, 0.28f, 0.004f, 0.025f, 0.3f, O, -20); Caja(0.004f, -0.12f, 0.07f, 0.004f, 0.025f, 0.2f, O, 3); Caja(0.004f, -0.1f, -0.15f, 0.004f, 0.025f, 0.24f, O, 22);
             }
             Combinar(root);
             Asegurar(root.transform, "Boca", boca); Asegurar(root.transform, "Guardamanos", mano);

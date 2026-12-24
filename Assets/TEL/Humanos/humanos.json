@@ -41,21 +41,65 @@
     }
    },
    "accesorios": {
-    "acc_casco": {
+    "acc_pelo": {
+     "color": "Texturas/pelo.jpg"
+    },
+    "acc_casco_tactico": {
      "color": "Texturas/camo_ejercito.jpg"
     },
-    "acc_mochila": {
-     "color": "Texturas/camo_ejercito.jpg"
+    "acc_gafas_casco": {
+     "tinte": [
+      22,
+      24,
+      22
+     ]
     },
     "acc_chaleco": {
      "tinte": [
+      96,
+      100,
+      70
+     ]
+    },
+    "acc_letrero": {
+     "color": "Texturas/letrero_ejercito.png"
+    },
+    "acc_portacargador": {
+     "tinte": [
+      92,
+      96,
+      66
+     ]
+    },
+    "acc_radio": {
+     "tinte": [
+      28,
+      28,
+      28
+     ]
+    },
+    "acc_cinturon": {
+     "tinte": [
+      80,
+      84,
+      58
+     ]
+    },
+    "acc_guantes": {
+     "tinte": [
       70,
-      78,
-      50
+      72,
+      54
      ]
     },
     "acc_parche": {
      "color": "Texturas/parche_ejercito.png"
+    },
+    "acc_rodilleras_i": {
+     "color": "Texturas/camo_ejercito.jpg"
+    },
+    "acc_rodilleras_d": {
+     "color": "Texturas/camo_ejercito.jpg"
     },
     "acc_camiseta": {
      "tinte": [
@@ -87,6 +131,9 @@
     }
    },
    "accesorios": {
+    "acc_pelo": {
+     "color": "Texturas/pelo.jpg"
+    },
     "acc_gorra": {
      "tinte": [
       66,
@@ -96,6 +143,27 @@
     },
     "acc_chaleco": {
      "color": "Texturas/chaleco_policia.png"
+    },
+    "acc_radio": {
+     "tinte": [
+      25,
+      25,
+      25
+     ]
+    },
+    "acc_cinturon": {
+     "tinte": [
+      28,
+      28,
+      28
+     ]
+    },
+    "acc_pistolera": {
+     "tinte": [
+      24,
+      24,
+      24
+     ]
     },
     "acc_parche": {
      "color": "Texturas/parche_policia.png"
@@ -130,30 +198,100 @@
     }
    },
    "accesorios": {
-    "acc_casco": {
+    "acc_casco_goes": {
      "tinte": [
-      26,
-      27,
-      30
+      58,
+      62,
+      48
+     ]
+    },
+    "acc_pasamontanas": {
+     "tinte": [
+      44,
+      48,
+      38
+     ]
+    },
+    "acc_gafas": {
+     "tinte": [
+      18,
+      18,
+      20
      ]
     },
     "acc_chaleco": {
-     "color": "Texturas/chaleco_goes.png"
+     "tinte": [
+      34,
+      36,
+      32
+     ]
+    },
+    "acc_letrero": {
+     "color": "Texturas/letrero_goes.png"
+    },
+    "acc_portacargador": {
+     "tinte": [
+      34,
+      36,
+      32
+     ]
+    },
+    "acc_radio": {
+     "tinte": [
+      20,
+      20,
+      20
+     ]
+    },
+    "acc_cinturon": {
+     "tinte": [
+      30,
+      32,
+      28
+     ]
+    },
+    "acc_guantes": {
+     "tinte": [
+      30,
+      32,
+      28
+     ]
+    },
+    "acc_pistolera": {
+     "tinte": [
+      24,
+      24,
+      24
+     ]
     },
     "acc_parche": {
      "color": "Texturas/parche_goes.png"
     },
+    "acc_rodilleras_i": {
+     "tinte": [
+      40,
+      44,
+      36
+     ]
+    },
+    "acc_rodilleras_d": {
+     "tinte": [
+      40,
+      44,
+      36
+     ]
+    },
     "acc_camiseta": {
      "tinte": [
-      22,
-      22,
-      24
+      30,
+      32,
+      28
      ]
     }
    }
   },
   "FuerzaAerea": {
-   "nombre": "Fuerza Aeroespacial Colombiana",
+   "nombre": "Fuerza Aeroespacial Colombiana (piloto)",
    "barba": false,
    "materiales": {
     "Wolf3D_Outfit_Top": {
@@ -173,11 +311,53 @@
     }
    },
    "accesorios": {
-    "acc_gorra": {
+    "acc_casco_piloto": {
      "tinte": [
-      52,
-      62,
-      88
+      92,
+      100,
+      74
+     ]
+    },
+    "acc_visera_piloto": {
+     "tinte": [
+      16,
+      16,
+      18
+     ]
+    },
+    "acc_chaleco": {
+     "tinte": [
+      96,
+      102,
+      74
+     ]
+    },
+    "acc_arnes": {
+     "tinte": [
+      70,
+      72,
+      58
+     ]
+    },
+    "acc_cinturon": {
+     "tinte": [
+      70,
+      72,
+      58
+     ]
+    },
+    "acc_guantes": {
+     "tinte": [
+      60,
+      56,
+      44
+     ]
+    },
+    "acc_radio": {
+     "tinte": [
+      30,
+      30,
+      30
      ]
     },
     "acc_parche": {
@@ -185,9 +365,9 @@
     },
     "acc_camiseta": {
      "tinte": [
-      40,
-      48,
-      70
+      80,
+      86,
+      66
      ]
     }
    }
@@ -213,42 +393,69 @@
     }
    },
    "accesorios": {
-    "acc_boina": {
-     "tinte": [
-      28,
-      28,
-      26
-     ]
+    "acc_pelo": {
+     "color": "Texturas/pelo.jpg"
+    },
+    "acc_boonie": {
+     "color": "Texturas/camo_farc.jpg"
     },
     "acc_brazalete": {
      "color": "Texturas/brazalete_farc.png"
     },
     "acc_portacargador": {
      "tinte": [
-      72,
-      80,
-      52
+      84,
+      86,
+      58
      ]
     },
-    "acc_mochila": {
+    "acc_equipo": {
      "tinte": [
-      62,
+      92,
+      90,
+      62
+     ]
+    },
+    "acc_cobija": {
+     "tinte": [
+      30,
+      32,
+      30
+     ]
+    },
+    "acc_botas_caucho": {
+     "tinte": [
+      22,
+      22,
+      22
+     ]
+    },
+    "acc_machete": {
+     "tinte": [
+      110,
       70,
-      44
+      40
+     ]
+    },
+    "acc_cinturon": {
+     "tinte": [
+      70,
+      72,
+      50
      ]
     },
     "acc_camiseta": {
      "tinte": [
-      86,
-      94,
-      62
+      52,
+      56,
+      40
      ]
     }
    }
   },
   "ELN": {
    "nombre": "Guerrillero del ELN",
-   "barba": true,
+   "barba": false,
    "materiales": {
     "Wolf3D_Outfit_Top": {
      "color": "Texturas/ELN_superior.jpg",
@@ -267,8 +474,8 @@
     }
    },
    "accesorios": {
-    "acc_gorra": {
-     "color": "Texturas/camo_eln.jpg"
+    "acc_pelo": {
+     "color": "Texturas/pelo.jpg"
     },
     "acc_panoleta": {
      "color": "Texturas/panoleta_eln.png"
@@ -278,26 +485,58 @@
     },
     "acc_portacargador": {
      "tinte": [
+      80,
+      82,
+      56
+     ]
+    },
+    "acc_equipo": {
+     "tinte": [
+      86,
+      84,
+      58
+     ]
+    },
+    "acc_cobija": {
+     "tinte": [
+      28,
+      28,
+      28
+     ]
+    },
+    "acc_botas_caucho": {
+     "tinte": [
+      22,
+      22,
+      22
+     ]
+    },
+    "acc_machete": {
+     "tinte": [
+      110,
+      70,
+      40
+     ]
+    },
+    "acc_cinturon": {
+     "tinte": [
       70,
       72,
       50
      ]
     },
-    "acc_mochila": {
-     "color": "Texturas/camo_eln.jpg"
-    },
     "acc_camiseta": {
      "tinte": [
-      86,
-      94,
-      62
+      60,
+      62,
+      44
      ]
     }
    }
   },
   "EPL": {
    "nombre": "Guerrillero del EPL",
-   "barba": true,
+   "barba": false,
    "materiales": {
     "Wolf3D_Outfit_Top": {
      "color": "Texturas/EPL_superior.jpg",
@@ -316,21 +555,62 @@
     }
    },
    "accesorios": {
+    "acc_pelo": {
+     "color": "Texturas/pelo.jpg"
+    },
     "acc_gorra": {
      "tinte": [
-      80,
-      88,
-      56
+      70,
+      78,
+      50
      ]
     },
     "acc_brazalete": {
      "color": "Texturas/brazalete_epl.png"
     },
-    "acc_portacargador": {
+    "acc_chaleco": {
      "tinte": [
-      64,
+      34,
+      34,
+      34
+     ]
+    },
+    "acc_letrero": {
+     "color": "Texturas/letrero_epl.png"
+    },
+    "acc_equipo": {
+     "tinte": [
+      92,
+      90,
+      62
+     ]
+    },
+    "acc_cobija": {
+     "tinte": [
+      30,
+      30,
+      30
+     ]
+    },
+    "acc_botas_caucho": {
+     "tinte": [
+      22,
+      22,
+      22
+     ]
+    },
+    "acc_machete": {
+     "tinte": [
+      110,
       70,
-      46
+      40
+     ]
+    },
+    "acc_cinturon": {
+     "tinte": [
+      70,
+      72,
+      50
      ]
     },
     "acc_camiseta": {
@@ -363,34 +643,68 @@
     }
    },
    "accesorios": {
+    "acc_pelo": {
+     "color": "Texturas/pelo.jpg"
+    },
     "acc_gorra": {
      "tinte": [
-      24,
-      24,
-      24
+      30,
+      30,
+      30
      ]
     },
     "acc_brazalete": {
      "color": "Texturas/brazalete_auc.png"
     },
+    "acc_chaleco": {
+     "tinte": [
+      120,
+      112,
+      84
+     ]
+    },
+    "acc_letrero": {
+     "color": "Texturas/letrero_auc.png"
+    },
     "acc_portacargador": {
      "tinte": [
-      40,
-      42,
-      34
+      110,
+      104,
+      78
+     ]
+    },
+    "acc_radio": {
+     "tinte": [
+      25,
+      25,
+      25
+     ]
+    },
+    "acc_machete": {
+     "tinte": [
+      100,
+      66,
+      40
+     ]
+    },
+    "acc_cinturon": {
+     "tinte": [
+      60,
+      50,
+      36
      ]
     },
     "acc_camiseta": {
      "tinte": [
-      86,
-      94,
-      62
+      34,
+      34,
+      34
      ]
     }
    }
   },
   "Sicario": {
-   "nombre": "Sicario",
+   "nombre": "Sicario del Cartel del Norte",
    "barba": false,
    "materiales": {
     "Wolf3D_Outfit_Top": {
@@ -410,18 +724,52 @@
     }
    },
    "accesorios": {
-    "acc_gorra": {
+    "acc_pelo": {
+     "color": "Texturas/pelo.jpg"
+    },
+    "acc_chaleco": {
      "tinte": [
-      150,
-      30,
-      30
+      86,
+      90,
+      62
+     ]
+    },
+    "acc_letrero": {
+     "color": "Texturas/letrero_cartel.png"
+    },
+    "acc_portacargador": {
+     "tinte": [
+      86,
+      90,
+      62
+     ]
+    },
+    "acc_panoleta": {
+     "tinte": [
+      60,
+      60,
+      64
+     ]
+    },
+    "acc_guantes": {
+     "tinte": [
+      26,
+      26,
+      26
+     ]
+    },
+    "acc_pistolera": {
+     "tinte": [
+      60,
+      40,
+      26
      ]
     },
     "acc_camiseta": {
      "tinte": [
-      230,
-      230,
-      230
+      40,
+      42,
+      46
      ]
     }
    }
@@ -447,6 +795,9 @@
     }
    },
    "accesorios": {
+    "acc_pelo": {
+     "color": "Texturas/pelo.jpg"
+    },
     "acc_sombrero": {
      "tinte": [
       206,

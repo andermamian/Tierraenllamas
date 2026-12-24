@@ -116,32 +116,66 @@ auc = tigre(N, [(96, 104, 62), (32, 32, 26), (100, 82, 52)], 41)
 camo_ej = camo_tex('camo_ejercito', ejer[:512, :512]); camo_farc = camo_tex('camo_farc', farc[:512, :512]); camo_eln = camo_tex('camo_eln', eln[:512, :512]); camo_auc = camo_tex('camo_auc', auc[:512, :512])
 olivo = (88, 96, 62)
 
-variante('Ejercito', 'Soldado del Ejército Nacional', ejer, ejer, 'cuero', {
-    'acc_casco': {'color': camo_ej}, 'acc_mochila': {'color': camo_ej}, 'acc_chaleco': {'tinte': (70, 78, 50)},
-    'acc_parche': {'color': parche_bandera('parche_ejercito', 'EJÉRCITO')}}, False)
+def letrero(nombre, t, fondo, color_texto, aguila=False):
+    img = Image.new('RGB', (512, 160), fondo); d = ImageDraw.Draw(img)
+    for k in range(0, 512, 9): d.point([(k, 6), (k, 153)], fill=tuple(max(0, c - 40) for c in fondo))  # costura
+    if aguila:  # silueta sencilla de un águila en vuelo
+        cx, cy = 80, 80; d.polygon([(cx - 60, cy - 10), (cx - 10, cy + 5), (cx, cy - 25), (cx + 10, cy + 5), (cx + 60, cy - 10), (cx + 15, cy + 25), (cx, cy + 50), (cx - 15, cy + 25)], fill=color_texto)
+        texto(img, t, (320, 80), 70, color_texto)
+    else: texto(img, t, (256, 80), 64 if len(t) < 10 else 42, color_texto)
+    img = img.filter(ImageFilter.GaussianBlur(0.5)); img.save(os.path.join(OUT, nombre + '.png')); return 'Texturas/' + nombre + '.png'
+def pelo_tex():
+    n = 512; base = liso(n, (34, 26, 20), 21, 0.25); y, x = np.mgrid[0:n, 0:n]
+    hebras = (np.sin(x * 0.9 + ruido(n, 20, 22) * 30) * 0.5 + 0.5)[..., None] * 0.18
+    return guardar(np.clip(base * (0.85 + hebras), 0, 1), 'pelo')
+pelo = {'color': pelo_tex()}
+camo_wood = camo_tex('camo_woodland', selvatico(N, [(98, 98, 66), (60, 76, 44), (36, 32, 26), (118, 96, 64)], 61)[:512, :512])
+oliva_oscuro = (40, 44, 36)
+def dos(n, v): return {n + '_i': v, n + '_d': v}
+
+variante('Ejercito', 'Soldado del Ejército Nacional', ejer, ejer, 'cuero', dict({
+    'acc_pelo': pelo, 'acc_casco_tactico': {'color': camo_ej}, 'acc_gafas_casco': {'tinte': (22, 24, 22)},
+    'acc_chaleco': {'tinte': (96, 100, 70)}, 'acc_letrero': {'color': letrero('letrero_ejercito', 'EJÉRCITO', (150, 136, 100), (40, 34, 24))},
+    'acc_portacargador': {'tinte': (92, 96, 66)}, 'acc_radio': {'tinte': (28, 28, 28)}, 'acc_cinturon': {'tinte': (80, 84, 58)},
+    'acc_guantes': {'tinte': (70, 72, 54)}, 'acc_parche': {'color': parche_bandera('parche_ejercito', 'EJÉRCITO')}}, **dos('acc_rodilleras', {'color': camo_ej})), False)
 variante('Policia', 'Policía Nacional', liso(N, (74, 92, 58), 3), liso(N, (74, 92, 58), 4), 'cuero', {
-    'acc_gorra': {'tinte': (66, 82, 52)}, 'acc_chaleco': {'color': chaleco('chaleco_policia', (176, 214, 40), 'POLICÍA', (25, 40, 20), True)},
+    'acc_pelo': pelo, 'acc_gorra': {'tinte': (66, 82, 52)}, 'acc_chaleco': {'color': chaleco('chaleco_policia', (176, 214, 40), 'POLICÍA', (25, 40, 20), True)},
+    'acc_radio': {'tinte': (25, 25, 25)}, 'acc_cinturon': {'tinte': (28, 28, 28)}, 'acc_pistolera': {'tinte': (24, 24, 24)},
     'acc_parche': {'color': parche_bandera('parche_policia', 'POLICÍA')}}, False)
-variante('GOES', 'GOES - Grupo de Operaciones Especiales de la Policía', liso(N, (30, 31, 34), 5, 0.1), liso(N, (30, 31, 34), 6, 0.1), 'cuero', {
-    'acc_casco': {'tinte': (26, 27, 30)}, 'acc_chaleco': {'color': chaleco('chaleco_goes', (28, 29, 32), 'GOES', (225, 225, 225))},
-    'acc_parche': {'color': parche_bandera('parche_goes', 'GOES')}}, False, (22, 22, 24))
-variante('FuerzaAerea', 'Fuerza Aeroespacial Colombiana', liso(N, (86, 100, 120), 7), liso(N, (86, 100, 120), 8), 'cuero', {
-    'acc_gorra': {'tinte': (52, 62, 88)}, 'acc_parche': {'color': parche_bandera('parche_fac', 'FUERZA AÉREA')}}, False, (40, 48, 70))
+variante('GOES', 'GOES - Grupo de Operaciones Especiales de la Policía', liso(N, oliva_oscuro, 5, 0.1), liso(N, oliva_oscuro, 6, 0.1), 'cuero', dict({
+    'acc_casco_goes': {'tinte': (58, 62, 48)}, 'acc_pasamontanas': {'tinte': (44, 48, 38)}, 'acc_gafas': {'tinte': (18, 18, 20)},
+    'acc_chaleco': {'tinte': (34, 36, 32)}, 'acc_letrero': {'color': letrero('letrero_goes', 'POLICÍA GOES', (60, 66, 44), (220, 205, 120))},
+    'acc_portacargador': {'tinte': (34, 36, 32)}, 'acc_radio': {'tinte': (20, 20, 20)}, 'acc_cinturon': {'tinte': (30, 32, 28)},
+    'acc_guantes': {'tinte': (30, 32, 28)}, 'acc_pistolera': {'tinte': (24, 24, 24)}, 'acc_parche': {'color': parche_bandera('parche_goes', 'GOES')}},
+    **dos('acc_rodilleras', {'tinte': (40, 44, 36)})), False, (30, 32, 28))
+variante('FuerzaAerea', 'Fuerza Aeroespacial Colombiana (piloto)', liso(N, (98, 106, 80), 7), liso(N, (98, 106, 80), 8), 'cafe', {
+    'acc_casco_piloto': {'tinte': (92, 100, 74)}, 'acc_visera_piloto': {'tinte': (16, 16, 18)}, 'acc_chaleco': {'tinte': (96, 102, 74)},
+    'acc_arnes': {'tinte': (70, 72, 58)}, 'acc_cinturon': {'tinte': (70, 72, 58)}, 'acc_guantes': {'tinte': (60, 56, 44)}, 'acc_radio': {'tinte': (30, 30, 30)},
+    'acc_parche': {'color': parche_bandera('parche_fac', 'FUERZA AÉREA')}}, False, (80, 86, 66))
 variante('FARC', 'Guerrillero de las FARC-EP', farc, farc, 'caucho', {
-    'acc_boina': {'tinte': (28, 28, 26)}, 'acc_brazalete': {'color': brazalete('brazalete_farc', [(252, 209, 22), (0, 56, 147), (206, 17, 38)], 'FARC-EP', (255, 255, 255))},
-    'acc_portacargador': {'tinte': (72, 80, 52)}, 'acc_mochila': {'tinte': (62, 70, 44)}}, True)
+    'acc_pelo': pelo, 'acc_boonie': {'color': camo_farc}, 'acc_brazalete': {'color': brazalete('brazalete_farc', [(252, 209, 22), (0, 56, 147), (206, 17, 38)], 'FARC-EP', (255, 255, 255))},
+    'acc_portacargador': {'tinte': (84, 86, 58)}, 'acc_equipo': {'tinte': (92, 90, 62)}, 'acc_cobija': {'tinte': (30, 32, 30)},
+    'acc_botas_caucho': {'tinte': (22, 22, 22)}, 'acc_machete': {'tinte': (110, 70, 40)}, 'acc_cinturon': {'tinte': (70, 72, 50)}}, True, (52, 56, 40))
 variante('ELN', 'Guerrillero del ELN', eln, eln, 'caucho', {
-    'acc_gorra': {'color': camo_eln}, 'acc_panoleta': {'color': brazalete('panoleta_eln', [(170, 20, 22), (20, 20, 20)], 'ELN', (255, 255, 255))},
+    'acc_pelo': pelo, 'acc_panoleta': {'color': brazalete('panoleta_eln', [(170, 20, 22), (20, 20, 20)], 'ELN', (255, 255, 255))},
     'acc_brazalete': {'color': brazalete('brazalete_eln', [(170, 20, 22), (20, 20, 20)], 'ELN', (255, 255, 255))},
-    'acc_portacargador': {'tinte': (70, 72, 50)}, 'acc_mochila': {'color': camo_eln}}, True)
-variante('EPL', 'Guerrillero del EPL', liso(N, olivo, 9, 0.12), liso(N, olivo, 10, 0.12), 'caucho', {
-    'acc_gorra': {'tinte': (80, 88, 56)}, 'acc_brazalete': {'color': brazalete('brazalete_epl', [(190, 24, 24)], 'EPL', (255, 230, 60))},
-    'acc_portacargador': {'tinte': (64, 70, 46)}}, True)
-variante('AUC', 'Paramilitar de las AUC', auc, auc, 'cuero', {
-    'acc_gorra': {'tinte': (24, 24, 24)}, 'acc_brazalete': {'color': brazalete('brazalete_auc', [(20, 20, 20)], 'AUC', (240, 240, 240))},
-    'acc_portacargador': {'tinte': (40, 42, 34)}}, True)
-variante('Sicario', 'Sicario', liso(N, (40, 70, 150), 12, 0.1), jean(N, 13), 'tenis', {'acc_gorra': {'tinte': (150, 30, 30)}}, False, (230, 230, 230))
-variante('Civil', 'Campesino', liso(N, (215, 210, 195), 14, 0.08), liso(N, (104, 88, 66), 15), 'caucho', {'acc_sombrero': {'tinte': (206, 186, 136)}}, True, (200, 195, 180))
+    'acc_portacargador': {'tinte': (80, 82, 56)}, 'acc_equipo': {'tinte': (86, 84, 58)}, 'acc_cobija': {'tinte': (28, 28, 28)},
+    'acc_botas_caucho': {'tinte': (22, 22, 22)}, 'acc_machete': {'tinte': (110, 70, 40)}, 'acc_cinturon': {'tinte': (70, 72, 50)}}, False, (60, 62, 44))
+variante('EPL', 'Guerrillero del EPL', liso(N, olivo, 9, 0.12), farc, 'caucho', {
+    'acc_pelo': pelo, 'acc_gorra': {'tinte': (70, 78, 50)}, 'acc_brazalete': {'color': brazalete('brazalete_epl', [(190, 24, 24)], 'EPL', (255, 255, 255))},
+    'acc_chaleco': {'tinte': (34, 34, 34)}, 'acc_letrero': {'color': letrero('letrero_epl', 'EPL ★', (30, 30, 30), (235, 235, 235))},
+    'acc_equipo': {'tinte': (92, 90, 62)}, 'acc_cobija': {'tinte': (30, 30, 30)}, 'acc_botas_caucho': {'tinte': (22, 22, 22)},
+    'acc_machete': {'tinte': (110, 70, 40)}, 'acc_cinturon': {'tinte': (70, 72, 50)}}, False)
+variante('AUC', 'Paramilitar de las AUC', liso(N, (34, 34, 34), 11, 0.1), selvatico(N, [(98, 98, 66), (60, 76, 44), (36, 32, 26), (118, 96, 64)], 61), 'cuero', {
+    'acc_pelo': pelo, 'acc_gorra': {'tinte': (30, 30, 30)}, 'acc_brazalete': {'color': brazalete('brazalete_auc', [(64, 72, 44)], 'AUC', (240, 240, 240))},
+    'acc_chaleco': {'tinte': (120, 112, 84)}, 'acc_letrero': {'color': letrero('letrero_auc', 'AUC', (96, 90, 64), (35, 32, 24), aguila=True)},
+    'acc_portacargador': {'tinte': (110, 104, 78)}, 'acc_radio': {'tinte': (25, 25, 25)}, 'acc_machete': {'tinte': (100, 66, 40)},
+    'acc_cinturon': {'tinte': (60, 50, 36)}}, True, (34, 34, 34))
+variante('Sicario', 'Sicario del Cartel del Norte', liso(N, (30, 36, 54), 12, 0.1), liso(N, (44, 46, 52), 13, 0.12), 'tenis', {
+    'acc_pelo': pelo, 'acc_chaleco': {'tinte': (86, 90, 62)}, 'acc_letrero': {'color': letrero('letrero_cartel', 'CARTEL DEL NORTE', (74, 78, 54), (210, 200, 160))},
+    'acc_portacargador': {'tinte': (86, 90, 62)}, 'acc_panoleta': {'tinte': (60, 60, 64)}, 'acc_guantes': {'tinte': (26, 26, 26)},
+    'acc_pistolera': {'tinte': (60, 40, 26)}}, False, (40, 42, 46))
+variante('Civil', 'Campesino', liso(N, (215, 210, 195), 14, 0.08), liso(N, (104, 88, 66), 15), 'caucho', {'acc_pelo': pelo, 'acc_sombrero': {'tinte': (206, 186, 136)}}, True, (200, 195, 180))
 
 piel = np.asarray(Image.open(os.path.join(ORIG, 'baseColor.001.png')).convert('RGB')).astype(np.float32)[600:700, 400:600].reshape(-1, 3).mean(0)
 comun['piel_color'] = [round(float(x) / 255, 3) for x in piel]

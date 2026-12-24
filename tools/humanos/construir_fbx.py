@@ -161,6 +161,118 @@ for sx in (-1, 1):
         for t in range(4): bmc.faces.new((a[t], a[(t + 1) % 4], b[(t + 1) % 4], b[t]))
     me = bpy.data.meshes.new('correa'); bmc.to_mesh(me); bmc.free(); oc = bpy.data.objects.new('correa', me); bpy.context.scene.collection.objects.link(oc); mo.append(oc)
 mo = unir(mo, 'acc_mochila', 'Spine2')
+# ------------------------------------------------------------------ equipo propio de cada bando (lo que los distingue además del letrero)
+def copia_piel(fuente, nombre, conservar, inflar, grosor=0.0):
+    """copia una parte de la piel o la ropa (con sus pesos de esqueleto) y la infla: pelo, pasamontañas, guantes, botas"""
+    src = bpy.data.objects[fuente]; o = src.copy(); o.data = src.data.copy(); src.users_collection[0].objects.link(o); o.name = o.data.name = nombre
+    o.data.materials.clear(); o.data.materials.append(bpy.data.materials.new(nombre))
+    mw = o.matrix_world; mwi = mw.inverted(); m3 = mw.to_3x3(); nom = {g.index: g.name for g in o.vertex_groups}
+    bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update(); dl = bm.verts.layers.deform.active; fuera = []
+    for v in bm.verts:
+        p = mw @ v.co; pesos = {nom.get(gi, ''): w for gi, w in v[dl].items()} if dl else {}
+        if not conservar(p, pesos): fuera.append(v); continue
+        v.co = mwi @ (p + (m3 @ v.normal).normalized() * inflar)
+    bmesh.ops.delete(bm, geom=fuera, context='VERTS'); bm.to_mesh(o.data); bm.free()
+    if grosor:
+        bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+        so = o.modifiers.new('g', 'SOLIDIFY'); so.thickness = grosor; so.offset = 1
+        bpy.ops.object.modifier_move_to_index(modifier='g', index=0); bpy.ops.object.modifier_apply(modifier='g')
+    liso(o); return o
+def peso_de(pesos, *claves): return sum(w for n, w in pesos.items() if any(k in n for k in claves))
+# pelo corto (el avatar venía calvo): casquete sobre el cuero cabelludo; los cascos y gorras lo tapan
+copia_piel('Wolf3D_Head', 'acc_pelo', lambda p, w: p.z > 1.705 + max(0.0, -(p.y + 0.03)) * 0.95 or (p.y > 0.02 and p.z > 1.63), 0.005)
+# pasamontañas (GOES): toda la cabeza menos la ranura de los ojos
+copia_piel('Wolf3D_Head', 'acc_pasamontanas', lambda p, w: not (p.y < -0.065 and 1.698 < p.z < 1.758 and abs(p.x) < 0.078), 0.007)
+# guantes: las manos con 4 mm de tela encima
+copia_piel('Wolf3D_Body', 'acc_guantes', lambda p, w: peso_de(w, 'Hand') > 0.35, 0.004)
+# botas de caucho (pantaneras) hasta media pierna, por encima del pantalón
+copia_piel('Wolf3D_Outfit_Bottom', 'acc_botas_caucho', lambda p, w: p.z < 0.44, 0.01, 0.004)
+def hueso_pos(h, t=0.0): b = arm.data.bones[h]; return (arm.matrix_world @ b.head_local).lerp(arm.matrix_world @ b.tail_local, t)
+pantalon = [bpy.data.objects['Wolf3D_Outfit_Bottom'].matrix_world @ v.co for v in bpy.data.objects['Wolf3D_Outfit_Bottom'].data.vertices]
+def frente_de(lista, x, z, r=0.03): c = [p.y for p in lista if abs(p.x - x) < r and abs(p.z - z) < r]; return min(c) if c else -0.1
+# rodilleras
+for lado, hueso in ((1, 'LeftLeg'), (-1, 'RightLeg')):
+    k = hueso_pos(hueso); yf = frente_de(pantalon, k.x, k.z - 0.01)
+    r = [caja('rod', (k.x, yf - 0.018, k.z - 0.01), (0.1, 0.03, 0.13), 0.012, 3), caja('rod_b', (k.x, yf - 0.005, k.z - 0.01), (0.115, 0.012, 0.045), 0.004)]
+    unir(r, 'acc_rodilleras_' + ('i' if lado > 0 else 'd'), hueso)
+bpy.ops.object.select_all(action='DESELECT')
+for n in ('acc_rodilleras_i', 'acc_rodilleras_d'): bpy.data.objects[n].select_set(True)
+# (se mantienen como dos objetos: cada uno sigue su pierna; en Unity ambos se activan con "acc_rodilleras")
+# cinturón con dos bolsillos
+b = nuevo('acc_cinturon', bpy.ops.mesh.primitive_torus_add, major_radius=1, minor_radius=0.03, location=(0, -0.008, 1.0)); b.scale = (0.168, 0.135, 0.9); aplicar(b)
+cin = [b, caja('cb1', (0.15, -0.09, 0.97), (0.06, 0.04, 0.08), 0.008), caja('cb2', (-0.15, -0.09, 0.97), (0.06, 0.04, 0.08), 0.008), caja('cb3', (0.0, 0.14, 0.97), (0.09, 0.04, 0.07), 0.008)]
+unir(cin, 'acc_cinturon', 'Hips')
+# pistolera en el muslo derecho (con la cacha de la pistola)
+pm = hueso_pos('RightUpLeg', 0.35)
+unir([caja('pis', (pm.x - 0.055, pm.y - 0.01, pm.z), (0.04, 0.09, 0.19), 0.01), caja('pis_c', (pm.x - 0.06, pm.y + 0.01, pm.z + 0.12), (0.03, 0.035, 0.07), 0.006),
+      caja('pis_t', (pm.x - 0.02, pm.y, pm.z - 0.02), (0.03, 0.05, 0.03), 0.004)], 'acc_pistolera', 'RightUpLeg')
+# machete en su vaina de cuero, colgado a la izquierda
+mv = [caja('vaina', (0.2, 0.01, 0.73), (0.012, 0.07, 0.5), 0.006), caja('cacha', (0.2, 0.01, 1.03), (0.022, 0.03, 0.12), 0.008)]
+for o in mv: o.rotation_euler = (math.radians(-14), 0, 0); aplicar(o)
+unir(mv, 'acc_machete', 'Hips')
+# radio en el pecho izquierdo con antena
+yr = frente(0.1, 1.36) - 0.005
+unir([caja('radio', (0.1, yr - 0.018, 1.36), (0.055, 0.032, 0.11), 0.006), caja('antena', (0.12, yr - 0.018, 1.5), (0.008, 0.008, 0.2), 0.002)], 'acc_radio', 'Spine2')
+# letrero sobre el chaleco (EJÉRCITO, POLICÍA GOES, AUC, EPL, CARTEL DEL NORTE)
+yl = frente(0, 1.33) - 0.012 - 0.022   # delante del bolsillo de administración
+le = nuevo('acc_letrero', bpy.ops.mesh.primitive_plane_add, size=1, location=(0, yl, 1.335)); le.rotation_euler = (math.radians(90), 0, 0); le.scale = (0.17, 0.056, 1); aplicar(le)
+a_hueso(le, 'Spine2')
+# casco táctico del Ejército: carcasa, montura de visión nocturna y rieles laterales + gafas sobre el casco
+def carcasa(nombre, esc, bajo, frente_alto):
+    o = nuevo(nombre, bpy.ops.mesh.primitive_uv_sphere_add, segments=40, ring_count=20, radius=1, location=H + V((0, 0.012, 0.03))); o.scale = esc; aplicar(o)
+    bmh = bmesh.new(); bmh.from_mesh(o.data); mwh = o.matrix_world
+    bmesh.ops.delete(bmh, geom=[v for v in bmh.verts if (mwh @ v.co).z < H.z - bajo + max(0.0, -((mwh @ v.co).y - H.y)) * frente_alto], context='VERTS'); bmh.to_mesh(o.data); bmh.free()
+    so = o.modifiers.new('g', 'SOLIDIFY'); so.thickness = 0.012; so.offset = 1; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='g'); liso(o); return o
+ct = [carcasa('acc_casco_tactico', (0.128, 0.144, 0.12), 0.04, 0.6), caja('nvg', (0, H.y - 0.145, H.z + 0.075), (0.05, 0.015, 0.04), 0.004)]
+for sx in (-1, 1): ct.append(caja('riel', (sx * 0.13, H.y + 0.005, H.z + 0.03), (0.01, 0.1, 0.022), 0.002))
+unir(ct, 'acc_casco_tactico', 'Head')
+g = nuevo('acc_gafas_casco', bpy.ops.mesh.primitive_torus_add, major_radius=1, minor_radius=0.008, location=H + V((0, 0.0, 0.075))); g.scale = (0.133, 0.15, 0.6); g.rotation_euler = (math.radians(-12), 0, 0); aplicar(g)
+gl = [g] + [caja('lente', (sx * 0.042, H.y - 0.14, H.z + 0.1), (0.07, 0.03, 0.045), 0.01) for sx in (-1, 1)]
+for o in gl[1:]: o.rotation_euler = (math.radians(-25), 0, 0); aplicar(o)
+unir(gl, 'acc_gafas_casco', 'Head')
+# casco GOES con protectores de oído (headset) + gafas tácticas
+cg = [carcasa('acc_casco_goes', (0.128, 0.144, 0.12), 0.035, 0.6)]
+for sx in (-1, 1):
+    e = nuevo('oreja', bpy.ops.mesh.primitive_cylinder_add, vertices=20, radius=0.045, depth=0.04, location=(sx * 0.105, H.y + 0.01, H.z - 0.02)); e.rotation_euler = (0, math.radians(90), 0); aplicar(e); cg.append(e)
+cg.append(caja('microf', (-0.08, H.y - 0.09, H.z - 0.07), (0.008, 0.09, 0.008), 0.002))
+unir(cg, 'acc_casco_goes', 'Head')
+ga = nuevo('acc_gafas', bpy.ops.mesh.primitive_cylinder_add, vertices=32, radius=1, depth=1, location=(0, H.y + 0.01, H.z + 0.035), end_fill_type='NOTHING'); ga.scale = (0.1, 0.13, 0.035); aplicar(ga)
+bmg = bmesh.new(); bmg.from_mesh(ga.data); bmesh.ops.delete(bmg, geom=[v for v in bmg.verts if (ga.matrix_world @ v.co).y > H.y - 0.06], context='VERTS'); bmg.to_mesh(ga.data); bmg.free(); liso(ga); a_hueso(ga, 'Head')
+# casco de piloto de la Fuerza Aérea con micrófono, y su visor oscuro
+cp = [carcasa('acc_casco_piloto', (0.133, 0.15, 0.128), 0.1, 1.2), caja('boom', (0.07, H.y - 0.09, H.z - 0.075), (0.008, 0.1, 0.008), 0.002), caja('mic', (0.035, H.y - 0.14, H.z - 0.075), (0.03, 0.015, 0.015), 0.004)]
+unir(cp, 'acc_casco_piloto', 'Head')
+vi = nuevo('acc_visera_piloto', bpy.ops.mesh.primitive_cylinder_add, vertices=32, radius=1, depth=1, location=(0, H.y + 0.012, H.z + 0.045), end_fill_type='NOTHING'); vi.scale = (0.14, 0.158, 0.05); aplicar(vi)
+bmv = bmesh.new(); bmv.from_mesh(vi.data); bmesh.ops.delete(bmv, geom=[v for v in bmv.verts if (vi.matrix_world @ v.co).y > H.y - 0.03], context='VERTS'); bmv.to_mesh(vi.data); bmv.free(); liso(vi); a_hueso(vi, 'Head')
+# sombrero de selva (boonie) de las FARC
+bo = nuevo('acc_boonie', bpy.ops.mesh.primitive_cylinder_add, vertices=32, radius=1, depth=1, location=H + V((0, 0.005, 0.09))); bo.scale = (0.112, 0.124, 0.09); aplicar(bo)
+bmb = bmesh.new(); bmb.from_mesh(bo.data); [setattr(v, 'co', v.co * V((0.85, 0.85, 1)) if (bo.matrix_world @ v.co).z > H.z + 0.12 else v.co) for v in bmb.verts]; bmb.to_mesh(bo.data); bmb.free()
+al = nuevo('ala_boonie', bpy.ops.mesh.primitive_cone_add, vertices=32, radius1=0.2, radius2=0.115, depth=0.05, location=H + V((0, 0.005, 0.03)), end_fill_type='NOTHING'); al.scale = (1, 1.05, 1); aplicar(al)
+so = al.modifiers.new('g', 'SOLIDIFY'); so.thickness = 0.006; bpy.ops.object.select_all(action='DESELECT'); al.select_set(True); bpy.context.view_layer.objects.active = al; bpy.ops.object.modifier_apply(modifier='g')
+unir([bo, al], 'acc_boonie', 'Head')
+# equipo guerrillero: equipo (morral grande) con cantimplora, y la cobija/plástico enrollado encima
+yb2 = espalda(0, 1.25) + 0.004
+eq = [caja('eq', (0, yb2 + 0.1, 1.16), (0.34, 0.2, 0.46), 0.05, 3), caja('eq_b', (0, yb2 + 0.205, 1.1), (0.22, 0.04, 0.2), 0.015)]
+ca = nuevo('cantimplora', bpy.ops.mesh.primitive_cylinder_add, vertices=16, radius=0.045, depth=0.18, location=(0.2, yb2 + 0.1, 1.05)); eq.append(ca)
+for sx in (-1, 1):
+    pts = [(sx * 0.09, yb2 + 0.002, 1.34), (sx * 0.105, espalda(sx * 0.1, 1.44) + 0.004, 1.44), (sx * 0.11, 0.0, max(p.z for p in vs if abs(p.x - sx * 0.11) < 0.03) + 0.006),
+           (sx * 0.105, frente(sx * 0.1, 1.42) - 0.004, 1.42), (sx * 0.1, frente(sx * 0.1, 1.3) - 0.006, 1.3)]
+    bmc = bmesh.new(); anillos = []
+    for k, q in enumerate(pts):
+        q = V(q); d = (V(pts[min(k + 1, len(pts) - 1)]) - V(pts[max(k - 1, 0)])).normalized(); lado = V((1, 0, 0)); nrm = d.cross(lado).normalized()
+        anillos.append([bmc.verts.new(q + lado * a + nrm * b) for a, b in ((-0.028, -0.007), (0.028, -0.007), (0.028, 0.007), (-0.028, 0.007))])
+    for a, b in zip(anillos, anillos[1:]):
+        for t in range(4): bmc.faces.new((a[t], a[(t + 1) % 4], b[(t + 1) % 4], b[t]))
+    me = bpy.data.meshes.new('correa'); bmc.to_mesh(me); bmc.free(); oc = bpy.data.objects.new('correa', me); bpy.context.scene.collection.objects.link(oc); eq.append(oc)
+unir(eq, 'acc_equipo', 'Spine2')
+cb = nuevo('acc_cobija', bpy.ops.mesh.primitive_cylinder_add, vertices=20, radius=0.075, depth=0.46, location=(0, yb2 + 0.1, 1.45)); cb.rotation_euler = (0, math.radians(90), 0); aplicar(cb); liso(cb); a_hueso(cb, 'Spine2')
+# pañoleta: además del nudo al cuello, el triángulo que cae sobre el pecho
+tri = nuevo('triangulo', bpy.ops.mesh.primitive_cone_add, vertices=3, radius1=0.1, radius2=0, depth=0.006, location=(0, frente(0, 1.47) - 0.012, 1.47)); tri.rotation_euler = (math.radians(78), 0, math.radians(-90)); aplicar(tri)
+pan = bpy.data.objects['acc_panoleta']; mwp = pan.matrix_world.copy(); pan.parent = None; pan.matrix_world = mwp; bpy.ops.object.select_all(action='DESELECT'); tri.select_set(True); pan.select_set(True); bpy.context.view_layer.objects.active = pan; bpy.ops.object.join(); pan.name = 'acc_panoleta'; a_hueso(pan, 'Neck')
+# arnés de piloto (FAC): tirantes sobre el pecho
+ar = []
+for sx in (-1, 1): ar.append(caja('tir', (sx * 0.08, frente(sx * 0.08, 1.3) - 0.006, 1.3), (0.035, 0.008, 0.36), 0.002))
+ar.append(caja('pecho', (0, frente(0, 1.28) - 0.009, 1.28), (0.2, 0.008, 0.03), 0.002))
+unir(ar, 'acc_arnes', 'Spine2')
 # coordenadas de textura simples para los accesorios nuevos
 for o in bpy.data.objects:
     if o.name.startswith('acc_') and not o.data.uv_layers:

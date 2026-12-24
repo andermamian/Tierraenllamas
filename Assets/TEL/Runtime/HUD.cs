@@ -182,6 +182,23 @@ namespace TEL
             while (!listo) yield return null;
             Destroy(p.gameObject);
         }
+        // franjas negras de cine durante la presentación
+        GameObject franjas;
+        public void Cine(bool si)
+        {
+            if (si && !franjas)
+            {
+                franjas = UI.Rect(raiz, "Cine", Vector2.zero, Vector2.one).gameObject;
+                UI.Panel(franjas.transform, "arriba", new Vector2(0, 0.885f), Vector2.one, Color.black).raycastTarget = false;
+                UI.Panel(franjas.transform, "abajo", Vector2.zero, new Vector2(1, 0.115f), Color.black).raycastTarget = false;
+                franjas.transform.SetAsFirstSibling(); // detrás de los subtítulos
+            }
+            var cruzT = raiz.Find("Cruz"); if (cruzT) cruzT.gameObject.SetActive(!si);
+            if (Mapa.I) Mapa.I.Ocultar(si);
+            if (franjas) franjas.SetActive(si);
+            foreach (var x in new Component[] { tVida, tArma, tMunicion, tObjetivo, tDistancia, flechaObjetivo, vidaFondo }) if (x) x.gameObject.SetActive(!si);
+            if (tactil) tactil.SetActive(!si);
+        }
         public void Mira(bool telescopio) { mira.gameObject.SetActive(telescopio); }
         public void Subtitulo(string quien, string texto, bool mostrar) { panelSub.gameObject.SetActive(mostrar); if (tactil) tactil.SetActive(!mostrar && !pausado); tSubNombre.text = quien ?? ""; tSubTexto.text = texto ?? ""; }
         System.Action<int> alElegir;

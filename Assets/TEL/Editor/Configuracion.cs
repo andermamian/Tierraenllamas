@@ -187,6 +187,15 @@ namespace TEL.Editor
             Arma("ArmaMetal", new Color(0.12f, 0.12f, 0.13f), 0.85f, 0.55f); Arma("ArmaMadera", new Color(0.85f, 0.55f, 0.38f), 0, 0.5f, "madera");
             Arma("ArmaPolimero", new Color(0.07f, 0.07f, 0.07f), 0, 0.25f); Arma("ArmaAcero", new Color(0.62f, 0.63f, 0.64f), 1, 0.72f);
             Arma("ArmaBaquelita", new Color(0.32f, 0.12f, 0.06f), 0, 0.55f); Arma("ArmaOliva", new Color(0.32f, 0.36f, 0.24f), 0.2f, 0.4f);
+            // pavonado gastado y polímero con textura (tools/humanos/texturas_equipo.py genera arma_metal y arma_polimero)
+            foreach (var (n, t) in new[] { ("ArmaMetal", "arma_metal"), ("ArmaAcero", "arma_metal"), ("ArmaPolimero", "arma_polimero"), ("ArmaOliva", "arma_polimero") })
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>(RES + "/Sombreadores/" + n + ".mat"); if (!m) continue;
+                var tb = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/TEL/Humanos/Texturas/" + t + "_base.jpg"); var tn = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/TEL/Humanos/Texturas/" + t + "_normal.png");
+                if (tb) { m.SetTexture("_BaseMap", tb); m.SetTextureScale("_BaseMap", Vector2.one * 3); }
+                if (tn) { m.SetTexture("_BumpMap", tn); m.EnableKeyword("_NORMALMAP"); m.SetFloat("_BumpScale", 0.6f); }
+                EditorUtility.SetDirty(m);
+            }
             Arma("ArmaLaton", new Color(0.78f, 0.6f, 0.26f), 1, 0.6f); Arma("ArmaLente", new Color(0.25f, 0.05f, 0.05f), 0.5f, 0.95f);
             // OJO: no se agregan a "Always Included Shaders" (URP/Lit tiene millones de variantes y Unity se niega a compilar).
             // Si una versión anterior los agregó, se quitan de esa lista.

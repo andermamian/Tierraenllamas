@@ -21,7 +21,9 @@ namespace TEL
         public bool Helicoptero => tipo == TipoVehiculo.Helicoptero || tipo == TipoVehiculo.HelicopteroCivil;
         public bool Armado => tipo == TipoVehiculo.Helicoptero || tipo == TipoVehiculo.Avion;
         public float DistanciaCamara => Aereo ? (tipo == TipoVehiculo.Avioneta || tipo == TipoVehiculo.HelicopteroCivil ? 11 : 16) : tipo == TipoVehiculo.Moto ? 4.5f : 7;
-        public Vector3 Asiento => transform.TransformPoint(tipo == TipoVehiculo.Moto ? new Vector3(0, 1.0f, -0.2f) : Aereo ? new Vector3(0, 1.6f, 1.5f) : new Vector3(-0.4f, 1.1f, 0.3f));
+        // pies del conductor sentado (con el cuerpo agachado la cadera queda a ~0,55 m: en el asiento)
+        public Vector3 Asiento => transform.TransformPoint(tipo == TipoVehiculo.Moto ? new Vector3(0, 0.42f, -0.25f) : tipo == TipoVehiculo.Helicoptero ? new Vector3(-0.45f, 0.75f, 2.4f) : tipo == TipoVehiculo.HelicopteroCivil ? new Vector3(-0.3f, 0.5f, 1.3f)
+            : tipo == TipoVehiculo.Avion ? new Vector3(0, 1.55f, 1.2f) : tipo == TipoVehiculo.Avioneta ? new Vector3(-0.3f, 0.95f, 0.6f) : tipo == TipoVehiculo.Jeep ? new Vector3(-0.45f, 0.55f, 0.2f) : new Vector3(-0.42f, 0.5f, 0.45f));
         public float VelocidadKmh => rb ? rb.linearVelocity.magnitude * 3.6f : 0;
         public float Altura => Physics.Raycast(transform.position, Vector3.down, out var h, 2000, ~0, QueryTriggerInteraction.Ignore) ? h.distance : 999;
 
@@ -46,7 +48,8 @@ namespace TEL
         Vector2 mover; float subir;
         // el jugador pasa sus controles cada cuadro (mover: dirección/acelerador; subir: +1/-1; giro: grados de giro de la cámara)
         public void Controlar(Vector2 m, float s, float g) { if (destruido) { m = Vector2.zero; s = 0; g = 0; } mover = m; subir = s; if (Helicoptero && rpm > 0.5f) yaw += g; }
-        public void AlSubir() { yaw = transform.eulerAngles.y; }
+        public void AlSubir() { yaw = transform.eulerAngles.y; if (rb) rb.isKinematic = false; quieto = 0; }
+        float quieto; // segundos parado sin conductor: después se queda fijo (no rueda solo por las lomas)
         void Update()
         {
             if (!conductor && !enemigoIA) { mover = Vector2.zero; subir = 0; }
@@ -61,7 +64,14 @@ namespace TEL
         }
         void FixedUpdate()
         {
-            if (!rb || destruido || enemigoIA) return;
+            if (!rb || destruido || enemigoIA || rb.isKinematic) return;
+            if (!conductor)
+            {
+                // sin conductor: freno de mano y, cuando ya está quieto, se queda fijo
+                if (ruedasEnSuelo > 0) { var v = rb.linearVelocity; rb.linearVelocity = new Vector3(v.x * 0.85f, v.y, v.z * 0.85f); rb.angularVelocity *= 0.85f; }
+                quieto = rb.linearVelocity.sqrMagnitude < 0.04f && ruedasEnSuelo > 0 ? quieto + Time.fixedDeltaTime : 0;
+                if (quieto > 1.2f && Mathf.Abs(Vector3.Dot(transform.up, Vector3.up)) > 0.7f) { rb.isKinematic = true; return; }
+            }
             if (Aereo) { if (Helicoptero) FisicaHelicoptero(); else FisicaAvion(); RuedasSuspension(0.6f); }
             else FisicaTierra();
         }
@@ -217,7 +227,7 @@ namespace TEL
         }
         public void Explotar()
         {
-            if (destruido) return; destruido = true; rpm = 0;
+            if (destruido) return; destruido = true; rpm = 0; if (rb) rb.isKinematic = false;
             Efectos.Explosion(transform.position + Vector3.up, Aereo ? 12 : 8, 180, null);
             foreach (var r in GetComponentsInChildren<Renderer>()) { var mats = r.materials; foreach (var m in mats) m.color = new Color(0.08f, 0.07f, 0.06f); }
             var f = new GameObject("fuego"); f.transform.SetParent(transform, false); f.transform.localPosition = Vector3.up; f.AddComponent<Fogata>();
@@ -244,8 +254,27 @@ namespace TEL
         static Transform Rueda(Vehiculo v, float x, float y, float z, float r, float ancho, bool dir)
         {
             var piv = new GameObject("rueda").transform; piv.SetParent(raiz, false); piv.localPosition = new Vector3(x, y, z);
-            Pz(PrimitiveType.Cylinder, 0, 0, 0, r * 2, ancho / 2, r * 2, llanta, 0, 0, 90, piv); Pz(PrimitiveType.Cylinder, 0, 0, 0, r * 1.2f, ancho / 2 + 0.01f, r * 1.2f, cromo, 0, 0, 90, piv);
+            Pz(PrimitiveType.Cylinder, 0, 0, 0, r * 2, ancho / 2, r * 2, llanta, 0, 0, 90, piv);
+            float lado = Mathf.Sign(x == 0 ? 1 : x), cara = ancho / 2 + 0.005f;
+            Pz(PrimitiveType.Cylinder, lado * 0.004f, 0, 0, r * 1.25f, ancho / 2 + 0.002f, r * 1.25f, cromo, 0, 0, 90, piv);              // rin
+            Pz(PrimitiveType.Cylinder, lado * cara, 0, 0, r * 0.45f, 0.02f, r * 0.45f, negro, 0, 0, 90, piv);                            // tapa
+            for (int k = 0; k < 5; k++) Pz(PrimitiveType.Cube, lado * cara, 0, 0, 0.02f, r * 1.1f, r * 0.16f, cromo, k * 72, 0, 0, piv);  // radios
+            for (int k = 0; k < 12; k++) Pz(PrimitiveType.Cube, 0, 0, 0, ancho * 1.02f, r * 2.02f, r * 0.12f, llanta, k * 15, 0, 0, piv);  // labrado de la llanta
             v.RegistrarRueda(piv, new Vector3(x, y + 0.45f, z), dir, r); return piv;
+        }
+        static Material placa, stop;
+        static void Detalles(float ancho, float largo, float alturaVentana, float zParabrisas, float yParachoque, bool placas = true)
+        {
+            float x = ancho / 2;
+            foreach (var s in new[] { -1, 1 })
+            {
+                C(s * (x + 0.06f), alturaVentana - 0.1f, zParabrisas - 0.15f, 0.12f, 0.1f, 0.05f, negro);               // espejos
+                C(s * (x + 0.012f), alturaVentana - 0.32f, zParabrisas - 0.55f, 0.02f, 0.03f, 0.14f, cromo);            // manijas
+                C(s * (x + 0.006f), alturaVentana - 0.4f, zParabrisas - 0.95f, 0.008f, 0.6f, 0.01f, negro);             // junta de puertas
+                C(s * (x - 0.15f), yParachoque + 0.12f, -largo / 2 + 0.02f, 0.25f, 0.12f, 0.04f, stop);                  // stops
+            }
+            C(0.25f, alturaVentana - 0.12f, zParabrisas + 0.12f, 0.5f, 0.015f, 0.02f, negro, 30); C(-0.25f, alturaVentana - 0.12f, zParabrisas + 0.12f, 0.5f, 0.015f, 0.02f, negro, 30); // limpiabrisas
+            if (placas) { C(0, yParachoque, largo / 2 + 0.03f, 0.34f, 0.11f, 0.01f, placa); C(0, yParachoque + 0.1f, -largo / 2 - 0.03f, 0.34f, 0.11f, 0.01f, placa); }
         }
         public static void Armar(Vehiculo v, bool militar)
         {
@@ -254,7 +283,8 @@ namespace TEL
             Color oliva = new Color(0.28f, 0.32f, 0.2f), gris = new Color(0.42f, 0.45f, 0.47f);
             Color c = v.tipo == TipoVehiculo.Taxi ? new Color(0.95f, 0.78f, 0.1f) : v.tipo == TipoVehiculo.Jeep || militar && !v.Aereo ? oliva : v.tipo == TipoVehiculo.Helicoptero ? oliva : v.tipo == TipoVehiculo.Avion ? gris : colores[R.Next(colores.Length)];
             pintura = Mat("Pintura", c, 0.4f, 0.65f); vidrio = Mat("Vidrio", new Color(0.05f, 0.07f, 0.09f), 0.6f, 0.95f); llanta = Mat("Llanta", new Color(0.06f, 0.06f, 0.06f), 0, 0.15f);
-            cromo = Mat("Cromo", new Color(0.7f, 0.7f, 0.72f), 1, 0.85f); negro = Mat("Plastico", new Color(0.05f, 0.05f, 0.05f), 0, 0.3f); faro = Mat("Faro", new Color(1f, 0.95f, 0.8f), 0, 0.95f); faro.EnableKeyword("_EMISSION"); faro.SetColor("_EmissionColor", new Color(0.8f, 0.75f, 0.6f));
+            cromo = Mat("Cromo", new Color(0.7f, 0.7f, 0.72f), 1, 0.85f); placa = Mat("Placa", new Color(0.95f, 0.78f, 0.1f), 0, 0.5f);
+            stop = Mat("Stop", new Color(0.7f, 0.05f, 0.04f), 0, 0.9f); stop.EnableKeyword("_EMISSION"); stop.SetColor("_EmissionColor", new Color(0.35f, 0.01f, 0.01f)); negro = Mat("Plastico", new Color(0.05f, 0.05f, 0.05f), 0, 0.3f); faro = Mat("Faro", new Color(1f, 0.95f, 0.8f), 0, 0.95f); faro.EnableKeyword("_EMISSION"); faro.SetColor("_EmissionColor", new Color(0.8f, 0.75f, 0.6f));
             var col = v.gameObject.AddComponent<BoxCollider>();
             switch (v.tipo)
             {
@@ -263,12 +293,18 @@ namespace TEL
                     C(0, 1.05f, 0.62f, 0.62f, 0.04f, 0.04f, cromo); C(0, 0.8f, 0.68f, 0.05f, 0.5f, 0.05f, cromo, -20); C(0, 0.92f, 0.78f, 0.14f, 0.12f, 0.1f, faro);
                     C(0.12f, 0.45f, -0.35f, 0.06f, 0.06f, 0.7f, cromo); C(0, 0.5f, 0.0f, 0.24f, 0.26f, 0.32f, cromo);
                     Rueda(v, 0, 0.33f, 0.72f, 0.32f, 0.12f, true); Rueda(v, 0, 0.33f, -0.7f, 0.32f, 0.14f, false);
+                    C(0, 0.72f, 0.72f, 0.12f, 0.03f, 0.35f, pintura, 12); C(0, 0.68f, -0.62f, 0.12f, 0.03f, 0.45f, pintura, -10);     // guardabarros
+                    foreach (var sx in new[] { -1, 1 }) { C(sx * 0.3f, 1.12f, 0.62f, 0.02f, 0.14f, 0.02f, cromo); C(sx * 0.3f, 1.2f, 0.62f, 0.07f, 0.05f, 0.02f, negro); } // espejos
+                    C(0, 0.6f, -0.95f, 0.2f, 0.12f, 0.01f, placa); C(0, 0.78f, -0.9f, 0.08f, 0.04f, 0.04f, stop);                   // placa y stop
+                    C(0.1f, 0.32f, 0.1f, 0.06f, 0.04f, 0.25f, negro); C(-0.1f, 0.32f, 0.1f, 0.06f, 0.04f, 0.25f, negro);              // reposapiés
                     col.center = new Vector3(0, 0.8f, 0); col.size = new Vector3(0.5f, 0.9f, 2.0f); break;
                 case TipoVehiculo.Taxi:
                     v.nombre = "Taxi"; C(0, 0.65f, 0, 1.72f, 0.55f, 4.2f, pintura); C(0, 1.12f, -0.2f, 1.55f, 0.45f, 2.1f, pintura); C(0, 1.12f, 0.88f, 1.5f, 0.42f, 0.05f, vidrio, -35); C(0, 1.12f, -1.27f, 1.5f, 0.4f, 0.05f, vidrio, 30);
                     C(0.78f, 1.12f, -0.2f, 0.02f, 0.36f, 1.9f, vidrio); C(-0.78f, 1.12f, -0.2f, 0.02f, 0.36f, 1.9f, vidrio); C(0, 1.42f, -0.2f, 0.5f, 0.12f, 0.25f, Mat("Letrero", Color.white, 0, 0.5f));
                     C(0, 0.55f, 2.12f, 1.7f, 0.2f, 0.08f, cromo); C(0, 0.55f, -2.12f, 1.7f, 0.2f, 0.08f, cromo); C(0.6f, 0.72f, 2.11f, 0.3f, 0.12f, 0.04f, faro); C(-0.6f, 0.72f, 2.11f, 0.3f, 0.12f, 0.04f, faro);
                     for (int i = 0; i < 4; i++) Rueda(v, i < 2 ? 0.78f : -0.78f, 0.34f, i % 2 == 0 ? 1.35f : -1.35f, 0.33f, 0.22f, i % 2 == 0);
+                    Detalles(1.72f, 4.2f, 1.3f, 0.95f, 0.55f); C(0, 0.92f, 1.9f, 1.6f, 0.04f, 0.5f, pintura, 6); C(0, 0.7f, 2.11f, 0.9f, 0.14f, 0.03f, negro); // capó y rejilla
+                    C(0, 0.72f, 0.2f, 1.74f, 0.05f, 0.5f, Mat("FranjaTaxi", new Color(0.1f, 0.1f, 0.1f), 0, 0.4f)); // franja del taxi
                     col.center = new Vector3(0, 0.9f, 0); col.size = new Vector3(1.75f, 1.2f, 4.3f); break;
                 case TipoVehiculo.Jeep:
                     v.nombre = "Jeep militar"; C(0, 0.85f, 0, 2.0f, 0.7f, 4.6f, pintura); C(0, 1.25f, 1.2f, 1.95f, 0.15f, 1.4f, pintura); C(0, 1.55f, 0.45f, 1.85f, 0.6f, 0.06f, vidrio, -15);
@@ -277,6 +313,11 @@ namespace TEL
                     Pz(PrimitiveType.Cylinder, 0, 1.25f, -2.4f, 0.75f, 0.1f, 0.75f, llanta, 90); C(0.6f, 1.05f, 2.31f, 0.25f, 0.18f, 0.04f, faro); C(-0.6f, 1.05f, 2.31f, 0.25f, 0.18f, 0.04f, faro);
                     Pz(PrimitiveType.Cylinder, 0, 1.9f, -1.3f, 0.06f, 0.35f, 0.06f, negro); C(0, 2.25f, -1.1f, 0.1f, 0.12f, 0.9f, negro); // ametralladora montada
                     for (int i = 0; i < 4; i++) Rueda(v, i < 2 ? 0.95f : -0.95f, 0.42f, i % 2 == 0 ? 1.5f : -1.5f, 0.42f, 0.32f, i % 2 == 0);
+                    Detalles(2.0f, 4.6f, 1.75f, 0.45f, 0.75f, false);
+                    var bidon = Mat("Bidon", new Color(0.25f, 0.3f, 0.18f), 0.2f, 0.4f); C(0.75f, 1.05f, -2.38f, 0.35f, 0.45f, 0.15f, bidon);       // bidón de gasolina
+                    C(-0.8f, 1.6f, -1.9f, 0.02f, 1.4f, 0.02f, negro);                                                              // antena de radio
+                    foreach (var sx in new[] { -1, 1 }) C(sx * 0.98f, 0.95f, 1.5f, 0.12f, 0.08f, 0.95f, pintura);                 // guardabarros
+                    C(0, 0.95f, 2.4f, 0.35f, 0.1f, 0.01f, Mat("PlacaEjercito", new Color(0.9f, 0.9f, 0.88f), 0, 0.4f));            // placa militar
                     col.center = new Vector3(0, 1.0f, 0); col.size = new Vector3(2.0f, 1.4f, 4.7f); break;
                 case TipoVehiculo.Helicoptero:
                 case TipoVehiculo.HelicopteroCivil:
@@ -331,25 +372,35 @@ namespace TEL
                     C(0, 0.65f, 2.52f, 1.85f, 0.22f, 0.1f, cromo); C(0, 0.65f, -2.52f, 1.85f, 0.2f, 0.1f, cromo); C(0.65f, 0.95f, 2.51f, 0.32f, 0.14f, 0.04f, faro); C(-0.65f, 0.95f, 2.51f, 0.32f, 0.14f, 0.04f, faro);
                     C(0, 0.95f, 2.5f, 0.7f, 0.25f, 0.04f, negro);
                     for (int i = 0; i < 4; i++) Rueda(v, i < 2 ? 0.88f : -0.88f, 0.38f, i % 2 == 0 ? 1.6f : -1.55f, 0.38f, 0.28f, i % 2 == 0);
+                    Detalles(1.85f, 5.0f, 1.65f, 1.52f, 0.62f);
+                    for (int k = 0; k < 5; k++) C(0, 0.98f + k * 0.05f, 2.51f, 0.66f, 0.012f, 0.03f, cromo);                       // rejilla
+                    foreach (var sx in new[] { -1, 1 }) { C(sx * 0.93f, 0.55f, 1.6f, 0.1f, 0.25f, 0.95f, negro); C(sx * 0.93f, 0.55f, -1.55f, 0.1f, 0.25f, 0.95f, negro); } // guardabarros
+                    foreach (var sx in new[] { -1, 1 }) C(sx * 0.98f, 0.5f, 0.05f, 0.1f, 0.06f, 1.9f, negro);                     // estribos
+                    if (militar) { C(0, 1.75f, -1.45f, 1.85f, 0.06f, 0.06f, negro); foreach (var sx in new[] { -1, 1 }) C(sx * 0.9f, 1.5f, -1.45f, 0.06f, 0.5f, 0.06f, negro); } // barra antivuelco
                     col.center = new Vector3(0, 1.05f, 0); col.size = new Vector3(1.9f, 1.4f, 5.1f); break;
             }
             Combinar(v.transform);
         }
-        // une las piezas fijas en una malla por material; las ruedas, rotores y hélices quedan aparte para moverse
+        // une las piezas fijas en una malla por material; cada rueda, rotor y hélice se une aparte para poder girar
         static void Combinar(Transform root)
+        {
+            foreach (Transform h in root) if (h.name == "rueda" || h.name == "rotor" || h.name == "rotorCola" || h.name == "helice") Unir(h, null);
+            Unir(root, n => n == "rueda" || n == "rotor" || n == "rotorCola" || n == "helice" || n == "patin");
+        }
+        static void Unir(Transform root, System.Func<string, bool> saltar)
         {
             var grupos = new Dictionary<Material, List<CombineInstance>>(); var quitar = new List<GameObject>(); var w2l = root.worldToLocalMatrix;
             foreach (Transform h in root)
             {
-                if (h.name == "rueda" || h.name == "rotor" || h.name == "rotorCola" || h.name == "helice" || h.name == "patin") continue;
+                if (saltar != null && saltar(h.name)) continue;
                 var mf = h.GetComponent<MeshFilter>(); if (!mf) continue; var m = h.GetComponent<Renderer>().sharedMaterial;
                 if (!grupos.TryGetValue(m, out var l)) grupos[m] = l = new List<CombineInstance>(); l.Add(new CombineInstance { mesh = mf.sharedMesh, transform = w2l * h.localToWorldMatrix }); quitar.Add(h.gameObject);
             }
-            foreach (var g in quitar) Object.Destroy(g);
+            foreach (var g in quitar) { g.SetActive(false); Object.Destroy(g); }
             foreach (var kv in grupos)
             {
                 var malla = new Mesh(); malla.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32; malla.CombineMeshes(kv.Value.ToArray(), true, true);
-                var g = new GameObject("carroceria"); g.transform.SetParent(root, false); g.AddComponent<MeshFilter>().sharedMesh = malla; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = kv.Key;
+                var g = new GameObject("pieza"); g.transform.SetParent(root, false); g.AddComponent<MeshFilter>().sharedMesh = malla; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = kv.Key;
             }
         }
     }

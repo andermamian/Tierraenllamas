@@ -37,6 +37,8 @@ namespace TEL
             yield return null;
             Construir();
             try { SueloLejano(); } catch (System.Exception ex) { Debug.LogException(ex); }
+            // las montañas de relleno del horizonte se veían grises y cortadas: el cielo real (HDRI) ya trae las montañas
+            var hz = GameObject.Find("Horizonte"); if (hz) hz.SetActive(false);
             // el agua se ve también desde abajo (antes desaparecía al meterse al río) y se puede nadar
             Ambiente.NivelAgua = float.NegativeInfinity;
             foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
@@ -48,10 +50,48 @@ namespace TEL
             Juego.I.AplicarCalidad();
             var brief = new List<Linea>(nivel.brief);
             if (HUD.VerControles) { Jugador.I.bloqueado = true; yield return HUD.I.Controles(); Jugador.I.bloqueado = false; }
-            if (brief.Count > 0) { Jugador.I.bloqueado = true; yield return Dialogos.Mostrar(brief); Jugador.I.bloqueado = false; }
+            if (brief.Count > 0)
+            {
+                // presentación tipo película: la cámara recorre la zona (campamentos, caseríos, el objetivo) mientras hablan
+                Jugador.I.bloqueado = true; HUD.I?.Cine(true); cine = true; var rec = StartCoroutine(Recorrido());
+                yield return Dialogos.Mostrar(brief);
+                cine = false; StopCoroutine(rec); HUD.I?.Cine(false); Jugador.I.bloqueado = false;
+            }
             enCurso = true; HUD.I.Aviso(nivel.titulo, 4);
         }
         public static Vector3 SueloPublico(Vector3 p) => Suelo(p);
+        bool cine;
+        IEnumerator Recorrido()
+        {
+            var cam = Jugador.I.cam; if (!cam) yield break; var ter = Terrain.activeTerrain;
+            var focos = new List<Vector3>();
+            foreach (var t in Varios("Caserio")) focos.Add(t.position);
+            foreach (var t in Varios("Puesto")) focos.Add(t.position);
+            var jf = M("Jefe"); if (jf) focos.Add(jf.position); if (nivel.obj.tipo != "libre") focos.Add(extraccion);
+            var unicos = new List<Vector3>(); foreach (var f in focos) if (!unicos.Exists(u => (u - f).sqrMagnitude < 30 * 30)) unicos.Add(f);
+            if (unicos.Count > 4) unicos = unicos.GetRange(0, 4);
+            Vector3 jug = Jugador.I.transform.position; unicos.Add(jug);
+            float Altura(Vector3 p) => ter ? ter.SampleHeight(p) + ter.transform.position.y : p.y;
+            int k = 0;
+            while (cine)
+            {
+                var f = unicos[k % unicos.Count]; bool ultimo = k % unicos.Count == unicos.Count - 1; k++;
+                // toma: barrido lento alrededor del lugar, alto y lejos, que se acerca (o grúa hacia el jugador al final)
+                float a0 = Random.Range(0f, 360f), giro = Random.Range(35f, 60f) * (Random.value < 0.5f ? -1 : 1);
+                float d0 = ultimo ? 26 : Random.Range(30f, 45f), d1 = ultimo ? 6 : d0 * 0.7f, h0 = ultimo ? 16 : Random.Range(14f, 22f), h1 = ultimo ? 2.2f : h0 * 0.6f;
+                float dur = ultimo ? 6.5f : 5.5f, t = 0;
+                while (t < dur && cine)
+                {
+                    t += Time.deltaTime; float u = Mathf.SmoothStep(0, 1, t / dur);
+                    float a = (a0 + giro * u) * Mathf.Deg2Rad; float d = Mathf.Lerp(d0, d1, u);
+                    Vector3 p = f + new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * d; p.y = Mathf.Max(f.y, Altura(p)) + Mathf.Lerp(h0, h1, u);
+                    p.y = Mathf.Max(p.y, Altura(p) + 1.5f);
+                    cam.transform.SetPositionAndRotation(p, Quaternion.Slerp(cam.transform.rotation, Quaternion.LookRotation(f + Vector3.up * 1.8f - p), Mathf.Clamp01(t * 3)));
+                    cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 50, Time.deltaTime * 2);
+                    yield return null;
+                }
+            }
+        }
         public bool HayUsable(Vector3 p) => Cercano(p) != null;
         Transform M(string n) => marcas ? marcas.Find(n) : null;
         List<Transform> Varios(string prefijo) { var l = new List<Transform>(); if (marcas) foreach (Transform t in marcas) if (t.name.StartsWith(prefijo)) l.Add(t); return l; }
@@ -139,7 +179,7 @@ namespace TEL
             float medio = suma / N; Vector3 centro = o + new Vector3(tam.x / 2, 0, tam.z / 2);
             for (int i = 0; i < N; i++)
             {
-                var p = borde[i]; var d = p - centro; d.y = 0; var q = centro + d.normalized * LEJOS; q.y = p.y < agua + 0.3f ? agua - 4 : Mathf.Lerp(p.y, medio, 0.8f) - 1.5f;
+                var p = borde[i]; var d = p - centro; d.y = 0; var q = centro + d.normalized * LEJOS; q.y = p.y < agua + 0.3f ? agua - 4 : Mathf.Min(p.y, medio) - 6f; // siempre baja hacia afuera: nunca queda una pared sobre el terreno
                 ver.Add(p); ver.Add(q); uv.Add(new Vector2(p.x, p.z) / 8f); uv.Add(new Vector2(q.x, q.z) / 8f);
                 int k = i * 2, n2 = ((i + 1) % N) * 2; tri.AddRange(new[] { k, k + 1, n2, n2, k + 1, n2 + 1 });
             }

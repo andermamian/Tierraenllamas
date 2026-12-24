@@ -112,8 +112,10 @@ namespace TEL.Editor
                     // chaleco de cordura con cintas MOLLE y equipo de lona (texturas claras que se tiñen con el color del bando)
                     string col = Json.S(a, "color", null), nor = null; var esc = Vector2.one;
                     if (n == "acc_chaleco") { nor = col == null ? "Texturas/chaleco_normal.png" : "Texturas/lona_normal.png"; if (col == null) { col = "Texturas/chaleco_base.jpg"; esc = new Vector2(3, 1.3f); } }
-                    else if (n == "acc_mochila" || n == "acc_portacargador") { nor = "Texturas/lona_normal.png"; if (col == null) col = "Texturas/lona_base.jpg"; esc = new Vector2(2, 2); }
-                    m = Mat(bando + "_" + n, col, nor, null, a.ContainsKey("tinte") ? Tinte(a["tinte"]) : Color.white, n == "acc_casco" ? 0.3f : 0.2f);
+                    else if (n == "acc_mochila" || n == "acc_portacargador" || n == "acc_equipo" || n == "acc_cinturon" || n.StartsWith("acc_rodilleras") || n == "acc_arnes" || n == "acc_pistolera") { nor = "Texturas/lona_normal.png"; if (col == null) col = "Texturas/lona_base.jpg"; esc = new Vector2(2, 2); }
+                    // brillo de cada material: caucho de las botas, lentes y visores, cascos, cuero
+                    float brillo = n == "acc_gafas" || n == "acc_gafas_casco" || n == "acc_visera_piloto" ? 0.9f : n == "acc_botas_caucho" || n == "acc_cobija" ? 0.6f : n.StartsWith("acc_casco") ? 0.3f : n == "acc_pelo" ? 0.35f : 0.2f;
+                    m = Mat(bando + "_" + n, col, nor, null, a.ContainsKey("tinte") ? Tinte(a["tinte"]) : Color.white, brillo);
                     m.SetTextureScale("_BaseMap", esc);
                 }
                 else if (mats.ContainsKey(n)) { var d = Json.D(mats[n]); m = Mat(bando + "_" + n, Json.S(d, "color"), Json.S(d, "normal"), Json.S(d, "mascara"), Color.white); }
