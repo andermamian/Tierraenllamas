@@ -309,6 +309,25 @@ namespace TEL
             C(0.25f, alturaVentana - 0.12f, zParabrisas + 0.12f, 0.5f, 0.015f, 0.02f, negro, 30); C(-0.25f, alturaVentana - 0.12f, zParabrisas + 0.12f, 0.5f, 0.015f, 0.02f, negro, 30); // limpiabrisas
             if (placas) { C(0, yParachoque, largo / 2 + 0.03f, 0.34f, 0.11f, 0.01f, placa); C(0, yParachoque + 0.1f, -largo / 2 - 0.03f, 0.34f, 0.11f, 0.01f, placa); }
         }
+        // carrocería hecha en Blender (tools/vehiculos/construir_vehiculos.py): se le ponen los materiales del carro por nombre
+        static bool Cuerpo(string archivo)
+        {
+            var pf = Resources.Load<GameObject>("Vehiculos/" + archivo); if (!pf) return false;
+            var g = Object.Instantiate(pf, raiz, false); g.name = "carroceria";
+            foreach (var r in g.GetComponentsInChildren<Renderer>())
+            {
+                var ms = r.sharedMaterials;
+                for (int i = 0; i < ms.Length; i++)
+                {
+                    string n = ms[i] ? ms[i].name : "";
+                    ms[i] = n.StartsWith("Vidrio") ? vidrio : n.StartsWith("Plastico") ? negro : n.StartsWith("Cromo") ? cromo : n.StartsWith("Faro") ? faro : n.StartsWith("Stop") ? stop : n.StartsWith("Placa") ? placa
+                        : n.StartsWith("Llanta") ? llanta : n.StartsWith("Letrero") ? Mat("Letrero", Color.white, 0, 0.5f) : n.StartsWith("FranjaTaxi") ? Mat("FranjaTaxi", new Color(0.1f, 0.1f, 0.1f), 0, 0.4f)
+                        : n.StartsWith("Bidon") ? Mat("Bidon", new Color(0.25f, 0.3f, 0.18f), 0.2f, 0.4f) : pintura;
+                }
+                r.sharedMaterials = ms;
+            }
+            return true;
+        }
         public static void Armar(Vehiculo v, bool militar)
         {
             raiz = v.transform; var R = new System.Random(v.GetInstanceID());
@@ -332,7 +351,9 @@ namespace TEL
                     C(0.1f, 0.32f, 0.1f, 0.06f, 0.04f, 0.25f, negro); C(-0.1f, 0.32f, 0.1f, 0.06f, 0.04f, 0.25f, negro);              // reposapiés
                     col.center = new Vector3(0, 0.8f, 0); col.size = new Vector3(0.5f, 0.9f, 2.0f); break;
                 case TipoVehiculo.Taxi:
-                    v.nombre = "Taxi"; C(0, 0.65f, 0, 1.72f, 0.55f, 4.2f, pintura); C(0, 1.12f, -0.2f, 1.55f, 0.45f, 2.1f, pintura); C(0, 1.12f, 0.88f, 1.5f, 0.42f, 0.05f, vidrio, -35); C(0, 1.12f, -1.27f, 1.5f, 0.4f, 0.05f, vidrio, 30);
+                    v.nombre = "Taxi";
+                    if (Cuerpo("Taxi")) { for (int i = 0; i < 4; i++) Rueda(v, i < 2 ? 0.78f : -0.78f, 0.34f, i % 2 == 0 ? 1.35f : -1.35f, 0.33f, 0.22f, i % 2 == 0); col.center = new Vector3(0, 0.9f, 0); col.size = new Vector3(1.75f, 1.2f, 4.3f); break; }
+                    C(0, 0.65f, 0, 1.72f, 0.55f, 4.2f, pintura); C(0, 1.12f, -0.2f, 1.55f, 0.45f, 2.1f, pintura); C(0, 1.12f, 0.88f, 1.5f, 0.42f, 0.05f, vidrio, -35); C(0, 1.12f, -1.27f, 1.5f, 0.4f, 0.05f, vidrio, 30);
                     C(0.78f, 1.12f, -0.2f, 0.02f, 0.36f, 1.9f, vidrio); C(-0.78f, 1.12f, -0.2f, 0.02f, 0.36f, 1.9f, vidrio); C(0, 1.42f, -0.2f, 0.5f, 0.12f, 0.25f, Mat("Letrero", Color.white, 0, 0.5f));
                     C(0, 0.55f, 2.12f, 1.7f, 0.2f, 0.08f, cromo); C(0, 0.55f, -2.12f, 1.7f, 0.2f, 0.08f, cromo); C(0.6f, 0.72f, 2.11f, 0.3f, 0.12f, 0.04f, faro); C(-0.6f, 0.72f, 2.11f, 0.3f, 0.12f, 0.04f, faro);
                     for (int i = 0; i < 4; i++) Rueda(v, i < 2 ? 0.78f : -0.78f, 0.34f, i % 2 == 0 ? 1.35f : -1.35f, 0.33f, 0.22f, i % 2 == 0);
@@ -340,7 +361,15 @@ namespace TEL
                     C(0, 0.72f, 0.2f, 1.74f, 0.05f, 0.5f, Mat("FranjaTaxi", new Color(0.1f, 0.1f, 0.1f), 0, 0.4f)); // franja del taxi
                     col.center = new Vector3(0, 0.9f, 0); col.size = new Vector3(1.75f, 1.2f, 4.3f); break;
                 case TipoVehiculo.Jeep:
-                    v.nombre = "Jeep militar"; C(0, 0.85f, 0, 2.0f, 0.7f, 4.6f, pintura); C(0, 1.25f, 1.2f, 1.95f, 0.15f, 1.4f, pintura); C(0, 1.55f, 0.45f, 1.85f, 0.6f, 0.06f, vidrio, -15);
+                    v.nombre = "Jeep militar";
+                    if (Cuerpo("Jeep"))
+                    {
+                        for (int i = 0; i < 4; i++) Rueda(v, i < 2 ? 0.95f : -0.95f, 0.42f, i % 2 == 0 ? 1.5f : -1.5f, 0.42f, 0.32f, i % 2 == 0);
+                        Pz(PrimitiveType.Cylinder, 0, 1.9f, -1.3f, 0.06f, 0.35f, 0.06f, negro); C(0, 2.25f, -1.1f, 0.1f, 0.12f, 0.9f, negro); // ametralladora montada
+                        C(-0.8f, 1.6f, -1.9f, 0.02f, 1.4f, 0.02f, negro);                                                               // antena de radio
+                        col.center = new Vector3(0, 1.0f, 0); col.size = new Vector3(2.0f, 1.4f, 4.7f); break;
+                    }
+                    C(0, 0.85f, 0, 2.0f, 0.7f, 4.6f, pintura); C(0, 1.25f, 1.2f, 1.95f, 0.15f, 1.4f, pintura); C(0, 1.55f, 0.45f, 1.85f, 0.6f, 0.06f, vidrio, -15);
                     C(0.95f, 1.6f, -0.5f, 0.06f, 0.6f, 0.06f, negro); C(-0.95f, 1.6f, -0.5f, 0.06f, 0.6f, 0.06f, negro); C(0, 1.9f, -0.5f, 1.95f, 0.06f, 0.06f, negro); // barra antivuelco
                     C(0, 0.75f, 2.35f, 1.9f, 0.4f, 0.15f, negro); for (int i = 0; i < 6; i++) C(-0.5f + i * 0.2f, 0.95f, 2.33f, 0.05f, 0.3f, 0.04f, cromo);
                     Pz(PrimitiveType.Cylinder, 0, 1.25f, -2.4f, 0.75f, 0.1f, 0.75f, llanta, 90); C(0.6f, 1.05f, 2.31f, 0.25f, 0.18f, 0.04f, faro); C(-0.6f, 1.05f, 2.31f, 0.25f, 0.18f, 0.04f, faro);
@@ -399,6 +428,12 @@ namespace TEL
                 }
                 default: // camioneta (pick-up)
                     v.nombre = militar ? "Camioneta del Ejército" : "Camioneta";
+                    if (Cuerpo("Camioneta"))
+                    {
+                        for (int i = 0; i < 4; i++) Rueda(v, i < 2 ? 0.88f : -0.88f, 0.38f, i % 2 == 0 ? 1.6f : -1.55f, 0.38f, 0.28f, i % 2 == 0);
+                        if (militar) { C(0, 1.85f, -1.45f, 1.85f, 0.06f, 0.06f, negro); foreach (var sx in new[] { -1, 1 }) C(sx * 0.9f, 1.55f, -1.45f, 0.06f, 0.6f, 0.06f, negro); }
+                        col.center = new Vector3(0, 1.05f, 0); col.size = new Vector3(1.9f, 1.4f, 5.1f); break;
+                    }
                     C(0, 0.8f, 0, 1.85f, 0.6f, 5.0f, pintura); C(0, 1.4f, 0.55f, 1.8f, 0.7f, 1.9f, pintura); C(0, 1.42f, 1.52f, 1.7f, 0.6f, 0.05f, vidrio, -25); C(0, 1.42f, -0.42f, 1.6f, 0.5f, 0.05f, vidrio);
                     C(0.91f, 1.45f, 0.55f, 0.02f, 0.5f, 1.6f, vidrio); C(-0.91f, 1.45f, 0.55f, 0.02f, 0.5f, 1.6f, vidrio);
                     C(0.9f, 1.25f, -1.45f, 0.06f, 0.35f, 2.0f, pintura); C(-0.9f, 1.25f, -1.45f, 0.06f, 0.35f, 2.0f, pintura); C(0, 1.25f, -2.45f, 1.85f, 0.35f, 0.06f, pintura); // platón

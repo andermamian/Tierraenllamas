@@ -49,7 +49,7 @@ namespace TEL
         public static GameObject Crear(string id)
         {
             var pf = Resources.Load<GameObject>("Armas/" + id);
-            if (pf) { var g = Object.Instantiate(pf); g.name = id; Asegurar(g.transform, "Boca", new Vector3(0, 0.05f, 0.6f)); Asegurar(g.transform, "Guardamanos", new Vector3(0, -0.02f, 0.3f)); return g; }
+            if (pf) return DeArchivo(pf, id);
             var root = new GameObject(id); raiz = root.transform;
             Vector3 boca, mano;
             switch (id)
@@ -176,6 +176,35 @@ namespace TEL
                 var malla = new Mesh(); malla.CombineMeshes(kv.Value.ToArray(), true, true); var g = new GameObject("pieza"); g.transform.SetParent(root.transform, false);
                 g.AddComponent<MeshFilter>().sharedMesh = malla; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = kv.Key; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             }
+        }
+        // modelo hecho en Blender (tools/armas/construir_armas.py): se le ponen los materiales del juego por nombre, se suben los
+        // marcadores Boca y Guardamanos al nivel de la raíz y se corrige si quedó mirando hacia atrás o en otra escala
+        static GameObject DeArchivo(GameObject pf, string id)
+        {
+            var root = new GameObject(id); var g = Object.Instantiate(pf, root.transform, false); g.name = "modelo";
+            foreach (var r in g.GetComponentsInChildren<Renderer>())
+            {
+                var ms = r.sharedMaterials;
+                for (int i = 0; i < ms.Length; i++)
+                {
+                    string n = ms[i] ? ms[i].name : "";
+                    ms[i] = n.StartsWith("ArmaMadera") ? W : n.StartsWith("ArmaPolimero") ? P : n.StartsWith("ArmaAcero") ? S : n.StartsWith("ArmaBaquelita") ? B : n.StartsWith("ArmaOliva") ? O : n.StartsWith("ArmaLaton") ? L : n.StartsWith("ArmaLente") ? V : M;
+                }
+                r.sharedMaterials = ms; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            }
+            Transform Buscar(Transform t, string n) { if (t.name == n) return t; foreach (Transform c in t) { var x = Buscar(c, n); if (x) return x; } return null; }
+            var boca = Buscar(g.transform, "Boca"); var mano = Buscar(g.transform, "Guardamanos");
+            if (boca)
+            {
+                var lb = root.transform.InverseTransformPoint(boca.position); float largo = lb.magnitude;
+                if (largo > 5) { g.transform.localScale *= 0.01f; lb *= 0.01f; } else if (largo > 0 && largo < 0.05f) { g.transform.localScale *= 100; lb *= 100; }
+                if (Mathf.Abs(lb.z) < Mathf.Max(Mathf.Abs(lb.x), Mathf.Abs(lb.y))) { var q = Quaternion.FromToRotation(lb.normalized, Vector3.forward); g.transform.localRotation = q * g.transform.localRotation; lb = q * lb; } // ejes cruzados
+                if (lb.z < 0) { g.transform.localRotation = Quaternion.Euler(0, 180, 0) * g.transform.localRotation; lb = new Vector3(-lb.x, lb.y, -lb.z); } // quedó al revés
+                if (lb.y < -0.01f && id != "machete") g.transform.localRotation = Quaternion.Euler(0, 0, 180) * g.transform.localRotation;                   // quedó boca abajo
+                boca.SetParent(root.transform, true); if (mano) mano.SetParent(root.transform, true);
+            }
+            Asegurar(root.transform, "Boca", new Vector3(0, 0.05f, 0.6f)); Asegurar(root.transform, "Guardamanos", new Vector3(0, -0.02f, 0.3f));
+            return root;
         }
         static void Asegurar(Transform t, string n, Vector3 p) { if (t.Find(n)) return; var g = new GameObject(n).transform; g.SetParent(t, false); g.localPosition = p; }
     }

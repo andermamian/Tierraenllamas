@@ -489,7 +489,7 @@ namespace TEL.Editor
         {
             string fbx = ARBOLES + "/" + tipo + ".fbx"; var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbx); if (!src) return null;
             Configuracion.Carpeta(PREF); bool bajo = tipo == "helecho" || tipo == "heliconia" || tipo == "bromelia" || tipo == "flores" || tipo == "arbusto";
-            string p = PREF + "/arbolv5_" + tipo + ".prefab"; var ya = AssetDatabase.LoadAssetAtPath<GameObject>(p); if (ya) return ya;
+            string p = PREF + "/arbolv6_" + tipo + ".prefab"; var ya = AssetDatabase.LoadAssetAtPath<GameObject>(p); if (ya) return ya;
             var g = (GameObject)PrefabUtility.InstantiatePrefab(src); PrefabUtility.UnpackPrefabInstance(g, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); g.name = "arbol_" + tipo;
             Renderer lod0 = null, lod1 = null;
             foreach (var r in g.GetComponentsInChildren<Renderer>())
