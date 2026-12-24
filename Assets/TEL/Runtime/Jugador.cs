@@ -76,6 +76,7 @@ namespace TEL
             if (Entrada.Pausa) { HUD.I?.Pausa(); return; }
             if (!Entrada.Tactil && Cursor.lockState != CursorLockMode.Locked && UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame && (UnityEngine.EventSystems.EventSystem.current == null || !UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())) Cursor.lockState = CursorLockMode.Locked;
             if (vehiculo) { Manejar(); return; }
+            bool rec = arsenal.recargando; if (rec && !recargabaAntes) Habla.ApoyoRecarga(transform.position); recargabaAntes = rec;
 
             var def = arsenal.Def;
             apuntando = Entrada.Mira && !arsenal.EsMelee && curando <= 0;
@@ -94,7 +95,7 @@ namespace TEL
             cc.Move((dir + Vector3.up * vy) * Time.deltaTime);
             velocidadActual = new Vector3(cc.velocity.x, 0, cc.velocity.z).magnitude;
             cc.height = Mathf.Lerp(cc.height, agachado ? 1.2f : 1.8f, Time.deltaTime * 10); cc.center = Vector3.up * cc.height / 2;
-            if (velocidadActual > 0.5f && cc.isGrounded && Time.time - ultimoPaso > (corre ? 0.3f : 0.48f)) { ultimoPaso = Time.time; Sfx.En(Sfx.Paso(), transform.position, agachado ? 0.15f : 0.35f, 25, Random.Range(0.85f, 1.15f)); }
+            if (velocidadActual > 0.5f && cc.isGrounded && Time.time - ultimoPaso > (corre ? 0.3f : 0.48f)) { ultimoPaso = Time.time; Sfx.En(Sfx.Paso(Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, out var hp, 1.2f, ~0, QueryTriggerInteraction.Ignore) && !(hp.collider is TerrainCollider)), transform.position, agachado ? 0.15f : 0.35f, 25, Random.Range(0.85f, 1.15f)); }
             // cámara (cojera y balanceo al caminar)
             balanceo += Time.deltaTime * velocidadActual * (herido ? 1.5f : 2.2f);
             float cojera = herido ? Mathf.Abs(Mathf.Sin(balanceo * 0.5f)) * 0.06f : 0;
@@ -156,7 +157,7 @@ namespace TEL
         public void Sacudir(float s) => sacudida = Mathf.Max(sacudida, s);
 
         // ------------------------------------------------------------------ manejar carros, motos, helicópteros y aviones
-        public Vehiculo vehiculo; float camYaw, camPitch = 12;
+        public Vehiculo vehiculo; float camYaw, camPitch = 12; bool recargabaAntes;
         public static Vehiculo Cercano(Vector3 p, float radio = 4.5f) { Vehiculo mejor = null; float md = radio * radio; foreach (var v in Vehiculo.Todos) { if (!v || v.destruido || v.enemigoIA || v.conductor) continue; var b = v.GetComponent<Collider>(); Vector3 q = b ? b.ClosestPoint(p) : v.transform.position; float d = (q - p).sqrMagnitude; if (d < md) { md = d; mejor = v; } } return mejor; }
         public void Subir(Vehiculo v)
         {

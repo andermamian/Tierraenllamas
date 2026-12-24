@@ -17,7 +17,7 @@ namespace TEL
         public int honor = 50, hum = 50; public List<string> completadas = new List<string>(); public List<string> diario = new List<string>();
         public List<string> elecciones = new List<string>(); // "ID:indice"
         public List<ValorFaccion> fac = new List<ValorFaccion>(); public List<string> finales = new List<string>();
-        public bool primeraPersona = true, municionInfinita = true, disparoAuto = true, mostrarFps; public float volumen = 0.8f, volVoces = 1f, sensibilidad = 1f;
+        public bool primeraPersona = true, municionInfinita = true, disparoAuto = true, mostrarFps; public float volumen = 0.8f, volVoces = 1f, volMusica = 0.6f, sensibilidad = 1f;
         public int calidad = -1; // -1 automática; 0 baja, 1 media, 2 alta, 3 ultra
     }
 
@@ -33,7 +33,7 @@ namespace TEL
         {
             if (I) return I;
             var go = new GameObject("Juego"); DontDestroyOnLoad(go); I = go.AddComponent<Juego>(); I.Cargar(); Datos.Iniciar(); I.AplicarCalidad();
-            go.AddComponent<Rendimiento>();
+            go.AddComponent<Rendimiento>(); go.AddComponent<Musica>();
             return I;
         }
         void Cargar() { var s = PlayerPrefs.GetString(KEY, ""); if (!string.IsNullOrEmpty(s)) { try { P = JsonUtility.FromJson<Partida>(s); } catch { P = new Partida(); } } }

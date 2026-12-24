@@ -52,6 +52,8 @@ namespace TEL
             var saltar = panelSub.gameObject.AddComponent<Button>(); saltar.onClick.AddListener(() => Dialogos.saltar = true); panelSub.GetComponent<Image>().raycastTarget = true;
             UI.Texto(panelSub, Entrada.Tactil ? "Toca para seguir" : "Espacio para seguir", 16, TextAnchor.LowerRight, UI.Gris, Vector2.zero, Vector2.one, new Vector2(0, 8), new Vector2(-16, 0));
             panelSub.gameObject.SetActive(false);
+            tCharla = UI.Texto(raiz, "", 21, TextAnchor.LowerLeft, Color.white, new Vector2(0, 0.22f), new Vector2(0.5f, 0.42f), new Vector2(30, 0), new Vector2(0, 0)); tCharla.raycastTarget = false;
+            var sombra = tCharla.gameObject.AddComponent<Shadow>(); sombra.effectColor = new Color(0, 0, 0, 0.9f); sombra.effectDistance = new Vector2(1.5f, -1.5f);
             tEstrellas = UI.Texto(raiz, "", 34, TextAnchor.UpperRight, new Color(1f, 0.85f, 0.25f), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-420, -230), new Vector2(-30, -180), FontStyle.Bold);
             tVehiculo = UI.Texto(raiz, "", 24, TextAnchor.LowerRight, Color.white, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-620, 120), new Vector2(-30, 200), FontStyle.Bold);
             Mapa.Crear(raiz);
@@ -60,6 +62,7 @@ namespace TEL
         void Update()
         {
             var j = Jugador.I; if (!j) return; var a = j.arsenal; var d = a.Def;
+            if (charlas.Count > 0 && charlas[0].Item2 < Time.time) { charlas.RemoveAt(0); PintarCharlas(); }
             int est = ModoLibre.Estrellas; tEstrellas.text = est > 0 ? new string('★', est) + "<color=#ffffff40>" + new string('★', 5 - est) + "</color>" : "";
             float f = Mathf.Clamp01(j.salud.hp / j.salud.max); vida.fillAmount = f; vida.color = f > 0.5f ? UI.Verde : f > 0.25f ? new Color(0.85f, 0.65f, 0.2f) : UI.Rojo;
             tVida.text = (j.sangrando ? "<color=#e04030>SANGRANDO</color>   " : "") + "Botiquines: " + j.botiquines + "   Granadas: " + a.granadas;
@@ -102,7 +105,13 @@ namespace TEL
         public void Etiqueta(string t, bool enemigo) { tEtiqueta.text = t ?? ""; tEtiqueta.color = enemigo ? new Color(1f, 0.45f, 0.4f) : new Color(0.6f, 0.9f, 1f); }
         public void Indicacion(string t) { tIndicacion.text = t ?? ""; }
         public void Progreso(float p) { progreso.gameObject.SetActive(p >= 0); if (p >= 0) progreso.fillAmount = p; }
-        Text tEstrellas, tVehiculo;
+        Text tEstrellas, tVehiculo, tCharla; readonly List<(string, float)> charlas = new List<(string, float)>();
+        // subtítulos de lo que dicen los demás (órdenes, conversaciones, radio)
+        public void Charla(string quien, string texto)
+        {
+            if (!tCharla) return; charlas.Add(("<color=#e0a040>" + quien + ":</color> " + texto, Time.time + 4.5f)); if (charlas.Count > 3) charlas.RemoveAt(0); PintarCharlas();
+        }
+        void PintarCharlas() { var sb = new System.Text.StringBuilder(); foreach (var c in charlas) sb.AppendLine(c.Item1); tCharla.text = sb.ToString(); }
         // datos del vehículo que manejas: velocidad, altura, acelerador y estado
         public void MostrarVehiculo(Vehiculo v)
         {

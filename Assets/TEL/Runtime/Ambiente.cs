@@ -37,6 +37,17 @@ namespace TEL
             DynamicGI.UpdateEnvironment();
             if (sonda) { sonda.mode = ReflectionProbeMode.Realtime; sonda.refreshMode = ReflectionProbeRefreshMode.ViaScripting; sonda.RenderProbe(); }
             if (clima == "lluvia" || clima == "tormenta") Lluvia(clima == "tormenta");
+            SonidoAmbiente(hora, clima);
+        }
+        // fondo sonoro del lugar: selva, páramo, llano, costa, ciudad, desierto, de día o de noche
+        void SonidoAmbiente(string hora, string clima)
+        {
+            var n = Juego.I ? Juego.I.nivelActual : null; string b = n != null ? n.bioma : "selva"; bool noche = hora == "noche";
+            string pista = noche ? (b == "selva" || b == "pacifico" || b == "caribe" || b == "isla" || b == "llanos" ? "noche_selva" : "noche")
+                : b == "selva" || b == "pacifico" ? "selva" : b == "paramo" || b == "andes" ? "paramo" : b == "caribe" || b == "isla" ? "costa" : b == "ciudad" ? "ciudad" : b == "desierto" ? "viento" : "campo";
+            var clip = Sfx.Archivo("amb_" + pista); if (!clip) return;
+            var a = new GameObject("SonidoAmbiente").AddComponent<AudioSource>(); a.clip = clip; a.loop = true; a.spatialBlend = 0; a.priority = 10;
+            a.volume = (clima == "tormenta" ? 0.25f : 0.5f) * (Juego.I ? Juego.I.P.volumen : 1); a.time = Random.Range(0, clip.length * 0.9f); a.Play();
         }
         void Lluvia(bool fuerte)
         {
@@ -48,7 +59,7 @@ namespace TEL
             var mat = new Material(Sombreadores.Particulas); mat.SetFloat("_Surface", 1); mat.color = new Color(0.8f, 0.85f, 0.9f, 0.35f); mat.renderQueue = 3000; r.sharedMaterial = mat;
             var col = lluvia.collision; col.enabled = !Application.isMobilePlatform; col.type = ParticleSystemCollisionType.World; col.lifetimeLoss = 1; col.quality = ParticleSystemCollisionQuality.Low;
             lluvia.Play();
-            var a = new GameObject("SonidoLluvia").AddComponent<AudioSource>(); a.clip = RuidoLluvia(); a.loop = true; a.volume = fuerte ? 0.5f : 0.32f; a.spatialBlend = 0; a.Play();
+            var a = new GameObject("SonidoLluvia").AddComponent<AudioSource>(); var amb = Sfx.Archivo("amb_lluvia"); a.clip = amb ? amb : RuidoLluvia(); a.loop = true; a.volume = (fuerte ? 0.6f : 0.4f) * (Juego.I ? Juego.I.P.volumen : 1); a.spatialBlend = 0; a.Play();
         }
         static AudioClip RuidoLluvia()
         {
@@ -68,7 +79,7 @@ namespace TEL
         System.Collections.IEnumerator Rayo()
         {
             float b = sol.intensity; sol.intensity = 3; yield return new WaitForSeconds(0.08f); sol.intensity = b; yield return new WaitForSeconds(0.12f); sol.intensity = 2.2f; yield return new WaitForSeconds(0.06f); sol.intensity = b;
-            yield return new WaitForSeconds(Random.Range(0.6f, 2.5f)); if (Camera.main) Sfx.En(Sfx.Explosion(), Camera.main.transform.position + Random.onUnitSphere * 50, 0.6f, 500, 0.45f);
+            yield return new WaitForSeconds(Random.Range(0.6f, 2.5f)); if (Camera.main) Sfx.En(Sfx.Trueno(), Camera.main.transform.position + Random.onUnitSphere * 50, 0.9f, 500, Random.Range(0.85f, 1.05f));
         }
     }
 

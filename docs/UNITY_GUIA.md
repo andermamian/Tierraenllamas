@@ -139,6 +139,17 @@ El mando de Xbox o PlayStation también funciona.
 
 **Finales:** al ganar el capítulo final ves uno de los 10 finales según tus decisiones, honor, humanidad y facciones; los descubiertos quedan en el Diario.
 
+**Voces con acento colombiano:** los personajes ya no gritan frases de juego: se dan órdenes y reportes ("Primera escuadra avanza, segunda cubre"), conversan cuando están tranquilos (puedes oír a los enemigos antes de que te vean), la gente saluda con los modismos de su región y la radio de tu bando da novedades. Todo sale también como subtítulo. Para generar las voces (una sola vez, con internet, unos 10-15 minutos):
+
+```
+sudo apt install -y python3-venv
+python3 -m venv ~/venv_voces && ~/venv_voces/bin/pip install edge-tts
+cd ~/Descargas/tierraenllamas && ~/venv_voces/bin/python tools/voces/voces_colombia.py
+```
+Paisas, rolos, santandereanos, vallunos, opitas, caucanos y amazónicos usan voces colombianas; la costa, el Pacífico, los Llanos y Nariño usan el acento vecino más parecido (Panamá, República Dominicana, Venezuela y Ecuador). Después repite el paso 1 y crea el juego.
+
+**Música y sonidos:** bambuco en el menú, currulao con marimba al explorar, cumbia en el modo libre, 6/8 con tambora en combate y pasillo al final; cambia sola cuando empieza o termina la pelea. Disparos con eco del monte (se oyen apagados cuando son lejanos), y fondo de selva, páramo, llano, costa o ciudad según el lugar y la hora. Volumen de la música en Opciones.
+
 **Gráficos y FPS:** Opciones → Gráficos: Automático, Baja, Media, Alta o Ultra. En Automático el juego baja o sube la resolución interna para mantenerse fluido. También puedes mostrar el contador de FPS.
 
 **En Android:** joystick a la izquierda y arrastre a la derecha para mirar. El botón DISPARAR también deja mirar mientras lo mantienes, como en los shooters de celular.

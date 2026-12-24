@@ -55,6 +55,7 @@ namespace TEL
             }
         }
         public bool ley; // patrulla de la ley en el modo libre
+        public IA charlaCon; public bool mujer => cuerpo && cuerpo.mujer; float tCalma;
         bool Hostil(Salud s)
         {
             if (!s || !s.vivo || s == salud) return false;
@@ -79,7 +80,7 @@ namespace TEL
             void Probar(Salud s) { if (!Hostil(s)) return; float d = (s.transform.position - transform.position).sqrMagnitude; if (d < md && Ve(s, alcance)) { md = d; mejor = s; } }
             if (Jugador.I) Probar(Jugador.I.salud);
             foreach (var o in Todos) if (o != this) Probar(o.salud);
-            if (mejor && !blanco) { alerta = true; Gritos.Decir(salud.faccion, "contacto", transform.position, GetInstanceID()); }
+            if (mejor && !blanco) { alerta = true; Gritos.Decir(salud.faccion, "contacto", transform.position, GetInstanceID(), mujer); }
             blanco = mejor; if (blanco) { ultimaPos = blanco.transform.position; tieneUltima = true; }
         }
         void Update()
@@ -88,7 +89,13 @@ namespace TEL
             cuerpo.velocidad = ag.enabled ? ag.velocity.magnitude : 0;
             if (rol == RolIA.Rehen && !liberado) { cuerpo.agachado = true; return; }
             tPensar -= Time.deltaTime; if (tPensar <= 0) { tPensar = 0.25f + Random.value * 0.1f; Pensar(); }
-            if (herido) { if (ag.enabled && ag.isOnNavMesh) { ag.speed = 0.5f; if (!ag.hasPath) Ir(casa + Random.insideUnitSphere * 4); } cuerpo.herido = true; if (Time.time > tGrito) { tGrito = Time.time + Random.Range(4, 8); Gritos.Decir(salud.faccion, "herido", transform.position, GetInstanceID()); } return; }
+            if (herido) { if (ag.enabled && ag.isOnNavMesh) { ag.speed = 0.5f; if (!ag.hasPath) Ir(casa + Random.insideUnitSphere * 4); } cuerpo.herido = true; if (Time.time > tGrito) { tGrito = Time.time + Random.Range(4, 8); Gritos.Decir(salud.faccion, "herido", transform.position, GetInstanceID(), mujer); } return; }
+            if (charlaCon && !alerta && !blanco)
+            {
+                if (ag.enabled && ag.isOnNavMesh && ag.hasPath) ag.ResetPath(); cuerpo.velocidad = 0;
+                var mira = charlaCon.transform.position - transform.position; mira.y = 0; if (mira.sqrMagnitude > 0.1f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(mira), Time.deltaTime * 4);
+                cuerpo.objetivoMirada = charlaCon.transform.position + Vector3.up * 1.6f; cuerpo.apuntando = false; return;
+            }
             switch (rol)
             {
                 case RolIA.Civil: Civil(); break;
@@ -112,6 +119,7 @@ namespace TEL
                     float ideal = tipo != null && tipo.id == "francotirador" ? tipo.alcance * 0.9f : tipo != null && tipo.id == "escopetero" ? 10 : 22;
                     Vector3 p = dist > ideal ? transform.position + d.normalized * Mathf.Min(10, dist - ideal) : transform.position + Quaternion.Euler(0, Random.Range(-1, 2) * 90, 0) * plano.normalized * Random.Range(3, 7);
                     p = Cubierta(p, obj) ?? p; Ir(p); cuerpo.agachado = Random.value < 0.35f && dist > 10;
+                    if (Random.value < 0.3f) { float r = Random.value; Gritos.Decir(salud.faccion, r < 0.4f ? "avance" : r < 0.7f ? "flanqueo" : "cobertura", transform.position, GetInstanceID(), mujer); }
                 }
                 tRafaga -= Time.deltaTime;
                 if (tRafaga <= 0)
@@ -125,14 +133,15 @@ namespace TEL
                         rafaga--; Ruido(transform.position, 45, salud);
                         tRafaga = rafaga > 0 ? 60f / Mathf.Max(60, arsenal.Def.rpm) : (tipo != null ? tipo.cd : 1) * Random.Range(0.8f, 1.6f);
                     }
-                    else if (arsenal.recargando && Random.value < 0.02f) Gritos.Decir(salud.faccion, "recarga", transform.position, GetInstanceID());
+                    else if (arsenal.recargando && Random.value < 0.02f) Gritos.Decir(salud.faccion, "recarga", transform.position, GetInstanceID(), mujer);
                 }
             }
             else
             {
                 ag.updateRotation = true; cuerpo.apuntando = alerta; cuerpo.objetivoMirada = transform.position + transform.forward * 10 + Vector3.up * 1.5f;
                 if (rol == RolIA.Aliado) { if (!quieto) Seguir(4); return; }
-                if (tieneUltima && alerta) { if (Llego()) tieneUltima = false; else if (!ag.hasPath || (ag.destination - ultimaPos).sqrMagnitude > 9) Ir(ultimaPos); return; }
+                if (tieneUltima && alerta) { tCalma = 0; if (Llego()) { tieneUltima = false; Gritos.Decir(salud.faccion, "perdido", transform.position, GetInstanceID(), mujer); } else if (!ag.hasPath || (ag.destination - ultimaPos).sqrMagnitude > 9) Ir(ultimaPos); return; }
+                if (alerta && !ley) { tCalma += Time.deltaTime; if (tCalma > 30) { tCalma = 0; alerta = false; Gritos.Decir(salud.faccion, "despejado", transform.position, GetInstanceID(), mujer); } }
                 if (Llego()) { tMover -= Time.deltaTime; if (tMover <= 0) { tMover = Random.Range(3f, 9f); Ir(casa + Random.insideUnitSphere * (alerta ? 25 : 12)); } }
                 cuerpo.agachado = false;
             }
@@ -156,8 +165,9 @@ namespace TEL
         public void Huir(Vector3 desde)
         {
             if (rol != RolIA.Civil || !salud.vivo) return;
+            if (charlaCon) { charlaCon.charlaCon = null; charlaCon = null; }
             Vector3 lejos = transform.position + (transform.position - desde).normalized * 25; ag.speed = 5.2f; Ir(lejos); tMover = 6;
-            if (Time.time > tGrito) { tGrito = Time.time + Random.Range(3, 6); Gritos.Decir("Civiles", "miedo", transform.position, GetInstanceID()); }
+            if (Time.time > tGrito) { tGrito = Time.time + Random.Range(3, 6); Gritos.Decir("Civiles", "miedo", transform.position, GetInstanceID(), mujer); }
         }
         void Seguir(float dist)
         {
@@ -165,7 +175,7 @@ namespace TEL
             ag.speed = Vector3.Distance(transform.position, j.transform.position) > 10 ? 5.5f : 3.6f; cuerpo.agachado = j.agachado && rol != RolIA.Rehen;
             if ((transform.position - j.transform.position).sqrMagnitude > dist * dist * 1.4f) Ir(p);
         }
-        public void Liberar() { if (liberado) return; liberado = true; cuerpo.agachado = false; ag.speed = 3.6f; Gritos.Decir("Civiles", "rescate", transform.position, GetInstanceID()); }
+        public void Liberar() { if (liberado) return; liberado = true; cuerpo.agachado = false; ag.speed = 3.6f; Gritos.Decir("Civiles", "rescate", transform.position, GetInstanceID(), mujer); }
         void Ir(Vector3 p) { if (ag.enabled && ag.isOnNavMesh && NavMesh.SamplePosition(p, out var h, 6, NavMesh.AllAreas)) ag.SetDestination(h.position); }
         bool Llego() => !ag.enabled || !ag.isOnNavMesh || (!ag.pathPending && ag.remainingDistance <= ag.stoppingDistance + 0.3f);
 
@@ -173,13 +183,13 @@ namespace TEL
         {
             alerta = true; if (atacante) { ultimaPos = atacante.transform.position; tieneUltima = true; }
             if (rol == RolIA.Civil) Huir(desde);
-            if (salud.hp > 0 && salud.hp < salud.max * 0.3f && !herido && rol != RolIA.Rehen && Random.value < 0.4f) { herido = true; Gritos.Decir(salud.faccion, "herido", transform.position, GetInstanceID()); if (ag.isOnNavMesh) ag.ResetPath(); }
-            else if (Random.value < 0.3f) Gritos.Decir(salud.faccion, "herido", transform.position, GetInstanceID());
+            if (salud.hp > 0 && salud.hp < salud.max * 0.3f && !herido && rol != RolIA.Rehen && Random.value < 0.4f) { herido = true; Gritos.Decir(salud.faccion, "herido", transform.position, GetInstanceID(), mujer); if (ag.isOnNavMesh) ag.ResetPath(); }
+            else if (Random.value < 0.3f) Gritos.Decir(salud.faccion, "herido", transform.position, GetInstanceID(), mujer);
         }
         void AlMorir(Vector3 punto, Vector3 fuerza)
         {
             if (ag.isOnNavMesh) ag.ResetPath(); ag.enabled = false; capsula.enabled = false; cuerpo.Morir(punto, fuerza);
-            foreach (var o in Todos) if (o != this && o.salud.vivo && o.salud.equipo == salud.equipo && (o.transform.position - transform.position).sqrMagnitude < 400) { Gritos.Decir(salud.faccion, "baja", o.transform.position, o.GetInstanceID()); break; }
+            foreach (var o in Todos) if (o != this && o.salud.vivo && o.salud.equipo == salud.equipo && (o.transform.position - transform.position).sqrMagnitude < 400) { Gritos.Decir(salud.faccion, "baja", o.transform.position, o.GetInstanceID(), o.mujer); break; }
             Ruido(transform.position, 30, null);
             Destroy(this, 0.1f);
         }

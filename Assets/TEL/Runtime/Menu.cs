@@ -57,7 +57,7 @@ namespace TEL
             {
                 var P = new Partida { iniciada = true, rol = rolNuevo, nombre = string.IsNullOrWhiteSpace(nombreNuevo) ? "Ceniza" : nombreNuevo.Trim(), dificultad = difNueva };
                 var viejo = Juego.I.P; P.volumen = viejo.volumen; P.volVoces = viejo.volVoces; P.sensibilidad = viejo.sensibilidad; P.calidad = viejo.calidad; P.primeraPersona = viejo.primeraPersona; P.municionInfinita = viejo.municionInfinita;
-                P.mostrarFps = viejo.mostrarFps; P.finales = viejo.finales;
+                P.mostrarFps = viejo.mostrarFps; P.volMusica = viejo.volMusica; P.finales = viejo.finales;
                 Juego.I.P = P; Juego.I.IniciarFacciones(rolNuevo); Juego.I.Guardar(); Campana();
             }, new Vector2(0, 0.1f), new Vector2(0.6f, 0.21f));
             UI.Boton(cuerpo, "Volver", Principal, new Vector2(0.65f, 0.1f), new Vector2(1, 0.21f));
@@ -135,9 +135,10 @@ namespace TEL
             B("Munición de reserva: " + (P.municionInfinita ? "Infinita" : "Limitada"), () => { P.municionInfinita = !P.municionInfinita; Juego.I.Guardar(); Opciones(); }, 2);
             B("Contador de FPS: " + (P.mostrarFps ? "Sí" : "No"), () => { P.mostrarFps = !P.mostrarFps; Juego.I.Guardar(); Opciones(); }, 3);
             B("Controles táctiles en PC: " + (Entrada.forzarTactil ? "Sí" : "No"), () => { Entrada.forzarTactil = !Entrada.forzarTactil; Opciones(); }, 4, !Application.isMobilePlatform);
-            UI.Deslizador(cuerpo, "Sensibilidad", 0.2f, 3f, P.sensibilidad, v => { P.sensibilidad = v; Juego.I.Guardar(); }, new Vector2(0, 0.30f), new Vector2(1, 0.37f));
-            UI.Deslizador(cuerpo, "Volumen", 0, 1, P.volumen, v => { P.volumen = v; AudioListener.volume = v; Juego.I.Guardar(); }, new Vector2(0, 0.21f), new Vector2(1, 0.28f));
-            UI.Deslizador(cuerpo, "Voces", 0, 1, P.volVoces, v => { P.volVoces = v; Juego.I.Guardar(); }, new Vector2(0, 0.12f), new Vector2(1, 0.19f));
+            UI.Deslizador(cuerpo, "Sensibilidad", 0.2f, 3f, P.sensibilidad, v => { P.sensibilidad = v; Juego.I.Guardar(); }, new Vector2(0, 0.37f), new Vector2(1, 0.43f));
+            UI.Deslizador(cuerpo, "Volumen", 0, 1, P.volumen, v => { P.volumen = v; AudioListener.volume = v; Juego.I.Guardar(); }, new Vector2(0, 0.30f), new Vector2(1, 0.36f));
+            UI.Deslizador(cuerpo, "Música", 0, 1, P.volMusica, v => { P.volMusica = v; Juego.I.Guardar(); }, new Vector2(0, 0.23f), new Vector2(1, 0.29f));
+            UI.Deslizador(cuerpo, "Voces", 0, 1, P.volVoces, v => { P.volVoces = v; Juego.I.Guardar(); }, new Vector2(0, 0.16f), new Vector2(1, 0.22f));
             UI.Boton(cuerpo, "Volver", Principal, new Vector2(0, 0), new Vector2(0.4f, 0.1f));
         }
     }

@@ -161,7 +161,7 @@ namespace TEL
             if (cdArma > 0) return; cdArma = tipo == TipoVehiculo.Avion ? 0.06f : 0.07f;
             Vector3 o = transform.TransformPoint(tipo == TipoVehiculo.Avion ? new Vector3(Random.value < 0.5f ? -2.2f : 2.2f, 0.3f, 2.5f) : new Vector3(1.2f, 0.6f, 3.2f));
             Vector3 d = tipo == TipoVehiculo.Avion ? transform.forward : dir; d = (d + Random.insideUnitSphere * 0.015f).normalized;
-            Efectos.Fogonazo(null); Sfx.En(Sfx.Disparo("m60"), o, 0.9f, 400);
+            Efectos.Fogonazo(null); Sfx.Tiro("m60", o, 400);
             var quien = conductor ? conductor.salud : salud;
             if (Rayo(o, d, out var h))
             {

@@ -56,7 +56,7 @@ namespace TEL
             rb.linearVelocity = derecha * Random.Range(2.5f, 4f) + Vector3.up * Random.Range(1.5f, 2.5f); rb.angularVelocity = Random.insideUnitSphere * 25;
             vainasVivas++; g.AddComponent<Vaina>(); Object.Destroy(g, 2.5f);
         }
-        class Vaina : MonoBehaviour { bool sono; void OnDestroy() { vainasVivas--; } void OnCollisionEnter(Collision c) { if (sono) return; sono = true; Sfx.En(Sfx.Clic("vaina", 3400, 0.03f, 0.25f), transform.position, 0.25f, 12); } }
+        class Vaina : MonoBehaviour { bool sono; void OnDestroy() { vainasVivas--; } void OnCollisionEnter(Collision c) { if (sono) return; sono = true; Sfx.En(Sfx.Vaina(), transform.position, 0.3f, 12); } }
         public static void Trazadora(Vector3 a, Vector3 b)
         {
             var go = new GameObject("trazo"); var lr = go.AddComponent<LineRenderer>(); lr.sharedMaterial = M(ref matTrazo, new Color(1, 0.85f, 0.5f, 0.8f), true);

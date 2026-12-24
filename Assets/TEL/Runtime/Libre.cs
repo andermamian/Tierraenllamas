@@ -8,17 +8,8 @@ namespace TEL
     public class ModoLibre : MonoBehaviour
     {
         public static ModoLibre I; public static int Estrellas => I ? I.estrellas : 0;
-        int estrellas; bool altoDado; float calor, tSinVer, tRefuerzo, tRadio = 25, tCharla, tAlto; bool soldado; string bando;
+        int estrellas; bool altoDado; float calor, tSinVer, tRefuerzo, tAlto; bool soldado; string bando;
         readonly List<IA> ley = new List<IA>(); Vehiculo heli;
-        static readonly Dictionary<string, string[]> FRASES = new Dictionary<string, string[]>
-        {
-            ["civil_g"] = new[] { "Buenas, compa. Aquí no queremos problemas.", "Por aquí pasó el Ejército esta mañana. Tenga cuidado.", "Mi muchacho se fue para el monte hace dos años... ¿usted no lo ha visto?", "Aquí uno no ve, no oye y no habla, ¿me entiende?", "Lleve agua, que la trocha está larga." },
-            ["civil_s"] = new[] { "Buenos días, mi soldado.", "Anoche vimos gente armada por la vereda de arriba.", "Aquí la gente tiene miedo de hablar, ¿sabe?", "Que Dios los acompañe, muchachos.", "Ojalá esta vez sí se queden, que cuando se van vuelven los otros." },
-            ["patrulla_g"] = new[] { "¡Alto! ¡Suelte el arma y ponga las manos donde las vea!", "¡Quieto ahí! ¿Usted de dónde es? ¡Muestre la cédula!" },
-            ["patrulla_s"] = new[] { "¿Todo en orden, mi cabo?", "Sin novedad en el sector.", "Nos reportaron movimientos por el río.", "Cuídese, que por aquí ponen minas." },
-            ["radio_g"] = new[] { "(radio) Camaradas, el Ejército entró por la quebrada. Muévanse al punto dos.", "(radio) Atención: avión fantasma sobrevolando. Apaguen todo.", "(radio) El comandante pide que nadie baje al pueblo hoy.", "(radio) Hay retén en la carretera. No pasen por ahí." },
-            ["radio_s"] = new[] { "(radio) Atención unidades: posible presencia de grupo armado en el sector norte.", "(radio) Base a patrulla: reporten novedad cada treinta minutos.", "(radio) Cuidado con campo minado cerca de la escuela.", "(radio) Se escucharon disparos hacia el río. Verifiquen." },
-        };
 
         public static ModoLibre Iniciar(Transform padre, List<Vector3> puntos, bool esSoldado, bool ciudad)
         {
@@ -86,23 +77,10 @@ namespace TEL
             // guerrillero con fusil frente a una patrulla: "¡Alto!" y luego te buscan
             if (!soldado && estrellas == 0 && cercana && dc < 14 * 14 && !j.vehiculo && j.arsenal && !j.arsenal.EsMelee)
             {
-                if (!altoDado) { altoDado = true; tAlto = 3.5f; Decir("patrulla_g", cercana.transform.position, cercana.GetInstanceID()); }
+                if (!altoDado) { altoDado = true; tAlto = 3.5f; Habla.Decir(Gritos.Grupo(cercana.salud.faccion), "alto", cercana.transform.position, cercana.GetInstanceID(), cercana.mujer, true); }
                 else { tAlto -= Time.deltaTime; if (tAlto <= 0) Delito(2, "No obedeciste el ¡alto!"); }
             }
             else if (altoDado && (dc > 20 * 20 || estrellas > 0)) altoDado = false;
-            // charla de la gente y de las patrullas cuando no te buscan
-            tCharla -= Time.deltaTime;
-            if (estrellas == 0 && tCharla <= 0)
-            {
-                IA cerca = null; float md = 6 * 6; foreach (var ia in IA.Todos) { if (!ia || !ia.salud.vivo || ia == null) continue; float d = (ia.transform.position - pj).sqrMagnitude; if (d < md && (ia.rol == RolIA.Civil || ia.ley && soldado)) { md = d; cerca = ia; } }
-                if (cerca) { tCharla = 9; Decir((cerca.rol == RolIA.Civil ? "civil" : "patrulla") + bando, cerca.transform.position, cerca.GetInstanceID()); }
-            }
-            tRadio -= Time.deltaTime; if (tRadio <= 0) { tRadio = Random.Range(45f, 80f); Decir("radio" + bando, pj, Random.Range(0, 9)); }
-        }
-        static void Decir(string grupo, Vector3 pos, int variante)
-        {
-            if (!FRASES.TryGetValue(grupo, out var l)) return; string t = l[Mathf.Abs(variante) % l.Length];
-            var clip = Voces.Grito(grupo, t, variante); if (clip) Sfx.En(clip, pos, 1.2f, 40); HUD.I?.Aviso(t, 3.5f);
         }
     }
 }

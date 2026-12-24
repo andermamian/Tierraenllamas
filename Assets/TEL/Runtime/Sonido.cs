@@ -18,7 +18,7 @@ namespace TEL
         public static bool EsRadio(string quien, string texto) { if (idx == null) Cargar(); var e = Json.D(Json.G(idx, Clave(quien, texto))); return e != null && Json.S(e, "fx", "") == "radio"; }
         static void Cargar() { var ta = Resources.Load<TextAsset>("Datos/voz_index"); idx = ta ? Json.D(Json.Parse(ta.text)) : new Dictionary<string, object>(); }
         // Clip de una línea de diálogo (o null si no hay voz para esa línea)
-        public static AudioClip Linea(string quien, string texto) => Resources.Load<AudioClip>("Voz/" + Clave(quien, texto));
+        public static AudioClip Linea(string quien, string texto) { string k = Clave(quien, texto); var c = Resources.Load<AudioClip>("VozCO/" + k); return c ? c : Resources.Load<AudioClip>("Voz/" + k); }
         // Grito de combate: grupo (ejercito, guerrilla, paramilitar, sicario, policia, civil...), variante por personaje
         public static AudioClip Grito(string grupo, string texto, int variante)
         {
@@ -48,12 +48,11 @@ namespace TEL
             if (faccion.Contains("Civil")) return "civil";
             return "ejercito";
         }
-        static readonly Dictionary<string, float> ultimo = new Dictionary<string, float>();
-        public static void Decir(string faccion, string cat, Vector3 pos, int variante)
+        // las líneas ahora son órdenes, reportes y frases de la gente según la región (ver Habla y Datos/dialogos.json)
+        public static void Decir(string faccion, string cat, Vector3 pos, int variante, bool mujer = false)
         {
-            string g = Grupo(faccion); if (!G.TryGetValue(g, out var cats) || !cats.TryGetValue(cat, out var lista)) return;
-            string k = g + cat; if (ultimo.TryGetValue(k, out float t) && Time.time - t < 2.5f) return; ultimo[k] = Time.time;
-            var clip = Voces.Grito(g, lista[Random.Range(0, lista.Length)], variante); if (clip) Sfx.En(clip, pos, 1.2f, 45f);
+            string g = Grupo(faccion); if (g == "civil" && cat == "contacto") return;
+            Habla.Decir(g, cat, pos, variante, mujer);
         }
     }
 
@@ -69,9 +68,23 @@ namespace TEL
         }
         static readonly System.Random R = new System.Random(7);
         static float Ruido() => (float)(R.NextDouble() * 2 - 1);
+        // Sonidos grabados por síntesis física (tools/sonidos/sintetizar.py) en Resources/Sonidos; si faltan, los de código
+        static readonly Dictionary<string, AudioClip> archivos = new Dictionary<string, AudioClip>();
+        public static AudioClip Archivo(string nombre) { if (!archivos.TryGetValue(nombre, out var c)) archivos[nombre] = c = Resources.Load<AudioClip>("Sonidos/" + nombre); return c; }
+        static AudioClip Variante(string nombre, int n) => Archivo(nombre + "_" + Random.Range(0, n));
+        public static AudioClip DisparoLejos(string arma) { var c = Archivo("disparo_" + arma + "_lejos"); return c ? c : Disparo(arma); }
+        // tiro con su eco: si lo oyes de lejos suena apagado y con la cola del monte
+        public static void Tiro(string arma, Vector3 desde, float alcance)
+        {
+            var cam = Camera.main; bool lejos = cam && (cam.transform.position - desde).sqrMagnitude > 70 * 70;
+            En(lejos ? DisparoLejos(arma) : Disparo(arma), desde, lejos ? 1.4f : 1, lejos ? Mathf.Max(alcance, 600) : alcance);
+        }
+        public static AudioClip Trueno() { var c = Variante("trueno", 2); return c ? c : Explosion(); }
+        public static AudioClip Vaina() { var c = Variante("vaina", 3); return c ? c : Clic("vaina", 3400, 0.03f, 0.25f); }
         // Disparo: chasquido + cuerpo filtrado + golpe grave + cola
         public static AudioClip Disparo(string arma)
         {
+            var archivo = Variante("disparo_" + arma, 2); if (archivo) return archivo;
             float cuerpo = arma == "beretta92" || arma == "mini_uzi" ? 0.12f : arma == "remington870" || arma == "dragunov" ? 0.3f : 0.18f;
             float grave = arma == "remington870" ? 80 : arma == "dragunov" ? 90 : arma == "beretta92" ? 160 : 115;
             float lp = 0; return Crear("tiro_" + arma, 0.9f, t =>
@@ -83,14 +96,15 @@ namespace TEL
             });
         }
         public static AudioClip Clic(string id, float freq, float dur, float vol = 0.5f) => Crear("clic_" + id, dur, t => (Ruido() * 0.6f + Mathf.Sin(2 * Mathf.PI * freq * t) * 0.4f) * Mathf.Exp(-t / dur * 6) * vol);
-        public static AudioClip Explosion() { float lp = 0; return Crear("explosion", 2.2f, t => { lp += (Ruido() - lp) * 0.04f; return (lp * 3f + Mathf.Sin(2 * Mathf.PI * (60 - t * 20) * t) * 0.7f) * Mathf.Exp(-t * 1.6f); }); }
-        public static AudioClip Impacto() => Crear("impacto", 0.15f, t => Ruido() * Mathf.Exp(-t * 40) * 0.6f);
-        public static AudioClip Paso() { float lp = 0; return Crear("paso", 0.12f, t => { lp += (Ruido() - lp) * 0.08f; return lp * 2.5f * Mathf.Exp(-t * 40); }); }
+        public static AudioClip Explosion() { var a = Variante("explosion", 2); if (a) return a; float lp = 0; return Crear("explosion", 2.2f, t => { lp += (Ruido() - lp) * 0.04f; return (lp * 3f + Mathf.Sin(2 * Mathf.PI * (60 - t * 20) * t) * 0.7f) * Mathf.Exp(-t * 1.6f); }); }
+        public static AudioClip Impacto() => Variante("impacto", 3) ?? Crear("impacto", 0.15f, t => Ruido() * Mathf.Exp(-t * 40) * 0.6f);
+        public static AudioClip Paso(bool duro = false) { var a = Variante(duro ? "paso_duro" : "paso_blando", 4); if (a) return a; float lp = 0; return Crear("paso", 0.12f, t => { lp += (Ruido() - lp) * 0.08f; return lp * 2.5f * Mathf.Exp(-t * 40); }); }
         public static AudioClip Latido() => Crear("latido", 0.5f, t => Mathf.Sin(2 * Mathf.PI * 55 * t) * (Mathf.Exp(-t * 18) + (t > 0.18f ? Mathf.Exp(-(t - 0.18f) * 18) * 0.8f : 0)));
 
         // motores en bucle: carro, moto, rotor de helicóptero, hélice
         public static AudioClip Motor(string tipo)
         {
+            var a = Archivo("motor_" + tipo); if (a) return a;
             float f0 = tipo == "moto" ? 48 : tipo == "carro" ? 32 : tipo == "helice" ? 55 : 22; float lp = 0, fase = 0;
             return Crear("motor_" + tipo, 1f, t =>
             {

@@ -25,7 +25,7 @@ namespace TEL
         public Animator anim; public Transform raiz;
         public string armaId; public GameObject arma; public Transform boca, guardamanos;
         public Vector3 objetivoMirada; public bool apuntando = true, armado = true, primeraPersona, muerto;
-        public float velocidad; public bool agachado, herido;
+        public float velocidad; public bool agachado, herido, mujer; // mujer: solo si se cargó un modelo de mujer (la voz va con el cuerpo)
         Transform manoD, manoI, hombroD, cabeza, pecho; bool humanoide; float flinch; Vector3 flinchDir;
         readonly List<Rigidbody> huesos = new List<Rigidbody>();
         // maniquí
@@ -73,13 +73,13 @@ namespace TEL
         {
             string k = variante ?? Variante(faccion, delJugador);
             GameObject pf = null;
-            if (mujer) pf = Resources.Load<GameObject>("Personajes/" + k + "_Mujer");
+            if (mujer) pf = Resources.Load<GameObject>("Personajes/" + k + "_Mujer"); bool esMujer = pf != null;
             if (!pf) pf = Resources.Load<GameObject>("Personajes/" + k);
             GameObject go; bool real = pf != null;
             if (real) go = Instantiate(pf, padre);
             else go = Maniqui(k);
             go.transform.SetParent(padre, false); go.transform.localPosition = Vector3.zero; go.transform.localRotation = Quaternion.identity;
-            var p = go.GetComponent<Personaje>(); if (!p) p = go.AddComponent<Personaje>(); p.raiz = padre; p.bando = k; p.Preparar(); if (real) p.Variar(); return p;
+            var p = go.GetComponent<Personaje>(); if (!p) p = go.AddComponent<Personaje>(); p.raiz = padre; p.bando = k; p.mujer = esMujer; p.Preparar(); if (real) p.Variar(); return p;
         }
         // Cada persona distinta: tono de piel, y en civiles el color de la camisa y el pantalón
         static readonly Color[] PIEL = { new Color(1f, 0.92f, 0.85f), new Color(0.86f, 0.7f, 0.58f), new Color(0.72f, 0.55f, 0.43f), new Color(0.56f, 0.41f, 0.31f), new Color(0.42f, 0.3f, 0.23f) };

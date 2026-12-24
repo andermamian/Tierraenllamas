@@ -86,6 +86,7 @@ namespace TEL
             var caserios = Varios("Caserio"); if (caserios.Count == 0) caserios = puestos;
             bool libre = nivel.obj != null && nivel.obj.tipo == "libre";
             for (int i = 0; i < nivel.civiles; i++) { var c = IA.Crear(Suelo(caserios[i % caserios.Count].position + new Vector3(Random.Range(-10f, 10f), 0, Random.Range(-10f, 10f))), "Civiles", RolIA.Civil); c.salud.alMorir += (p, f) => { civilesMuertos++; if (libre) { ModoLibre.I?.Delito(2, "Mataste a un civil"); return; } Juego.I.P.hum = Mathf.Max(0, Juego.I.P.hum - 4); HUD.I?.Aviso("Murió un civil. La gente lo va a recordar."); }; }
+            Charlas.Crear(transform);
             // vehículos: los tuyos junto a ti, motos y camionetas en los caseríos, taxis en la ciudad, aeronaves
             PonerVehiculos(spawn, miFaccion, caserios, libre);
             if (libre)

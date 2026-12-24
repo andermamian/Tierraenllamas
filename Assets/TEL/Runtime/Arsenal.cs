@@ -53,7 +53,7 @@ namespace TEL
             if (Cargador <= 0) { Recargar(); if (!recargando) Sfx.En(Sfx.Clic("vacio", 2600, 0.04f), transform.position, 0.5f, 10); return false; }
             cd = 60f / Mathf.Max(30, d.rpm); cargador[d.id] = Cargador - 1;
             Vector3 desde = boca ? boca.position : origen;
-            Sfx.En(Sfx.Disparo(d.id), desde, 1, d.tipo == "SniperRifle" ? 400 : 250);
+            Sfx.Tiro(d.id, desde, d.tipo == "SniperRifle" ? 400 : 250);
             if (dueno && dueno.esJugador) IA.Ruido(desde, 75, dueno);
             Efectos.Fogonazo(boca);
             if (!d.proyectil && boca && d.tipo != "Shotgun") Efectos.Casquillo(boca.position - boca.forward * 0.25f, boca.right, dueno && dueno.esJugador);
