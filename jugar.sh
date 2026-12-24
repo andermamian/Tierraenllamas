@@ -1,15 +1,116 @@
 #!/usr/bin/env bash
 # Tierra en Llamas — lanzador para Linux (Linux Mint, Ubuntu…)
-# Uso: ./jugar.sh   (abre el juego en tu navegador)
-cd "$(dirname "$0")/web" || exit 1
-PUERTO=8080
-while ss -ltn 2>/dev/null | grep -q ":$PUERTO "; do PUERTO=$((PUERTO+1)); done
-python3 -m http.server "$PUERTO" --bind 127.0.0.1 >/dev/null 2>&1 &
-SERVIDOR=$!
-trap 'kill $SERVIDOR 2>/dev/null' EXIT INT TERM
-sleep 1
-URL="http://127.0.0.1:$PUERTO/index.html"
-xdg-open "$URL" >/dev/null 2>&1 || echo "Abre en tu navegador: $URL"
-echo "Tierra en Llamas está corriendo en $URL"
-echo "Deja esta ventana abierta mientras juegas. Para cerrar: Ctrl+C"
-wait $SERVIDOR
+#
+#   ./jugar.sh              abre el juego de Unity (si todavía no está creado, ofrece crearlo)
+#   ./jugar.sh actualizar   aplica el parche de ~/Descargas, prepara todo y crea el juego (pasos 1, 4, 3 y Linux)
+#   ./jugar.sh crear        crea el juego de Linux con lo que ya tiene el proyecto
+#   ./jugar.sh apk          crea el APK para Android
+#   ./jugar.sh voces        genera las voces con acento colombiano (necesita internet)
+#   ./jugar.sh web          abre la versión de navegador
+#   ./jugar.sh registro     muestra el final del registro del juego (para ver errores)
+set -u
+P="$(cd "$(dirname "$0")" && pwd)"
+JUEGO="$P/Builds/Linux/TierraEnLlamas.x86_64"
+APK="$P/Builds/Android/TierraEnLlamas.apk"
+PARCHE="${PARCHE:-$HOME/Descargas/parche_tierraenllamas.zip}"
+LOGS="$HOME/tierraenllamas_logs"; mkdir -p "$LOGS"
+
+verde() { printf '\033[1;32m%s\033[0m\n' "$*"; }
+rojo()  { printf '\033[1;31m%s\033[0m\n' "$*"; }
+info()  { printf '\033[1;33m%s\033[0m\n' "$*"; }
+
+buscar_unity() {
+  for u in "${UNITY:-}" "$HOME/Unity/Hub/Editor/6000.0.32f1/Editor/Unity" "$HOME"/Unity/Hub/Editor/6000*/Editor/Unity; do
+    [ -n "$u" ] && [ -x "$u" ] && { echo "$u"; return 0; }
+  done
+  return 1
+}
+
+# Corre un paso de Unity en modo consola, muestra el avance y se detiene si hay errores de código
+paso() {
+  local nombre="$1" metodo="$2" log="$LOGS/$3.log"; shift 3
+  local U; U="$(buscar_unity)" || { rojo "No encontré Unity 6000.0.32f1 en ~/Unity/Hub/Editor."; exit 1; }
+  pkill -9 -f "Editor/Unity" 2>/dev/null; sleep 2; rm -f "$P/Temp/UnityLockfile"
+  info "▶ $nombre…  (registro: $log)"
+  local inicio=$SECONDS
+  "$U" -batchmode -quit -projectPath "$P" -executeMethod "$metodo" -logFile "$log" "$@" &
+  local pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    printf '\r   %d min %02d s  ' $(((SECONDS-inicio)/60)) $(((SECONDS-inicio)%60)); sleep 5
+  done
+  wait "$pid"; echo
+  if grep -q "error CS" "$log"; then
+    rojo "Hay errores de código en este paso:"; grep "error CS" "$log" | sort -u | head -20
+    rojo "Pégale esto a Claude para corregirlo."; exit 1
+  fi
+  grep -E "Personajes preparados|JUEGO CREADO|APK CREADO|Voces nuevas" "$log" | tail -3
+  verde "✔ $nombre listo ($(((SECONDS-inicio)/60)) min)"
+}
+
+crear_linux() { paso "Crear el juego para Linux" TEL.Editor.Construir.Linux build; }
+
+actualizar() {
+  if [ -f "$PARCHE" ]; then
+    info "Aplicando el parche $PARCHE"; unzip -o -q "$PARCHE" -d "$P" && verde "✔ Parche aplicado"
+  else
+    info "No encontré $PARCHE; sigo con lo que tiene el proyecto."
+  fi
+  # caché de compilación limpio: Unity a veces no ve los archivos nuevos del parche
+  pkill -9 -f "Editor/Unity" 2>/dev/null; rm -rf "$P/Library/Bee" "$P/Library/ScriptAssemblies"
+  paso "Paso 1: configurar el proyecto" TEL.Editor.Configuracion.Configurar paso1
+  paso "Paso 4: preparar los personajes" TEL.Editor.Personajes.Preparar paso4
+  paso "Paso 3: generar los departamentos (es el más largo)" TEL.Editor.Generador.GenerarTodos paso3
+  crear_linux
+}
+
+jugar() {
+  if [ ! -x "$JUEGO" ]; then
+    info "El juego todavía no está creado."
+    read -r -p "¿Lo creo ahora? Tarda un buen rato. [s/N] " r
+    case "$r" in s|S|si|sí|SI) actualizar ;; *) echo "Puedes abrir la versión de navegador con: ./jugar.sh web"; exit 0 ;; esac
+  fi
+  verde "Abriendo Tierra en Llamas…"
+  "$JUEGO"; codigo=$?
+  if [ $codigo -ne 0 ]; then rojo "El juego se cerró con un error ($codigo). Final del registro:"; registro; fi
+}
+
+registro() {
+  local log; log="$(ls -t "$HOME"/.config/unity3d/*/*/Player.log 2>/dev/null | head -1)"
+  if [ -n "$log" ]; then tail -60 "$log"; echo; info "Registro completo: $log"; else echo "Todavía no hay registro del juego."; fi
+}
+
+voces() {
+  local VENV="$HOME/venv_voces"
+  if [ ! -x "$VENV/bin/python" ]; then
+    info "Instalando el generador de voces (edge-tts)…"; python3 -m venv "$VENV" && "$VENV/bin/pip" install -q edge-tts || { rojo "No pude instalar edge-tts. Prueba: sudo apt install -y python3-venv"; exit 1; }
+  fi
+  (cd "$P" && "$VENV/bin/python" tools/voces/voces_colombia.py)
+  info "Después de generar las voces, corre: ./jugar.sh crear  (o ./jugar.sh actualizar)"
+}
+
+web() {
+  cd "$P/web" || exit 1
+  local PUERTO=8080
+  while ss -ltn 2>/dev/null | grep -q ":$PUERTO "; do PUERTO=$((PUERTO+1)); done
+  python3 -m http.server "$PUERTO" --bind 127.0.0.1 >/dev/null 2>&1 &
+  local SERVIDOR=$!
+  trap 'kill $SERVIDOR 2>/dev/null' EXIT INT TERM
+  sleep 1
+  local URL="http://127.0.0.1:$PUERTO/index.html"
+  xdg-open "$URL" >/dev/null 2>&1 || echo "Abre en tu navegador: $URL"
+  echo "Tierra en Llamas (navegador) está corriendo en $URL"
+  echo "Deja esta ventana abierta mientras juegas. Para cerrar: Ctrl+C"
+  wait $SERVIDOR
+}
+
+case "${1:-jugar}" in
+  jugar|"")    jugar ;;
+  actualizar)  actualizar && jugar ;;
+  crear)       crear_linux && jugar ;;
+  apk)         paso "Crear el APK para Android (tarda bastante)" TEL.Editor.Construir.APK apk -buildTarget Android
+               [ -f "$APK" ] && verde "APK listo: $APK ($(du -h "$APK" | cut -f1)). Pásalo al celular e instálalo." ;;
+  voces)       voces ;;
+  web)         web ;;
+  registro)    registro ;;
+  *)           sed -n '3,10p' "$0" | sed 's/^# \{0,1\}//' ;;
+esac; exit $?  # exit en la misma línea: el parche puede reemplazar este archivo mientras corre
