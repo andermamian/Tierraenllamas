@@ -79,11 +79,19 @@ namespace TEL.Editor
                 if (mujer != null) Prefab(mujer, SALIDA + "/" + f + "_Mujer.prefab", ctrl);
                 else if (man != null && AssetDatabase.LoadAssetAtPath<GameObject>(HUMANOS + "/Humano_Mujer.fbx")) Uniforme(f, man, ctrl, true); // guerrilleras, policías, soldadas, campesinas…
             }
+            for (int c = 0; c < 3; c++) { Caras(false, c); Caras(true, c); }
             AssetDatabase.SaveAssets(); Debug.Log("Personajes preparados: " + hechos);
         }
         static bool EsMujer(string p) { var n = Path.GetFileName(p).ToLower(); return n.Contains("mujer") || n.Contains("female") || n.Contains("woman") || n.Contains("girl"); }
 
         // ------------------------------------------------------------------ uniformes incluidos
+        // caras de hombre (barba de tres días, bigote, afeitado) y de mujer (natural, delineado, labios rojos): tools/humanos/caras.py
+        // quedan en Resources/Personajes/Materiales/Cara_H0..2 y Cara_M0..2 y el juego reparte una distinta a cada persona
+        static Material Caras(bool mujer, int k)
+        {
+            string tx = "Texturas/cara_" + (mujer ? "m" : "h") + k + ".jpg"; if (!AssetDatabase.LoadAssetAtPath<Texture2D>(HUMANOS + "/" + tx)) return null;
+            return Mat("Cara_" + (mujer ? "M" : "H") + k, tx, null, null, Color.white, mujer ? 0.42f : 0.32f);
+        }
         static Material Mat(string nombre, string color, string normal, string mascara, Color tinte, float suavidad = 0.35f)
         {
             string p = MATS + "/" + nombre + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(p);
@@ -122,9 +130,9 @@ namespace TEL.Editor
                     m.SetTextureScale("_BaseMap", esc);
                 }
                 else if (mats.ContainsKey(n)) { var d = Json.D(mats[n]); m = Mat(bando + "_" + n, Json.S(d, "color"), Json.S(d, "normal"), Json.S(d, "mascara"), Color.white); }
-                else if (n == "Wolf3D_Head") m = Mat("Piel_Cara", Json.S(com, "piel"), null, null, Color.white, 0.35f);
+                else if (n == "Wolf3D_Head") m = Caras(mujer, 0) ?? Mat("Piel_Cara", Json.S(com, "piel"), null, null, Color.white, 0.35f);
                 else if (n == "Wolf3D_Body") m = Mat("Piel_Cuerpo", null, Json.S(com, "piel_n"), null, pielCol, 0.35f);
-                else if (n == "Wolf3D_Beard") { if (!barba) { Object.DestroyImmediate(r.gameObject); continue; } m = Mat("Barba", null, Json.S(com, "barba_n"), null, new Color(0.09f, 0.07f, 0.06f), 0.15f); }
+                else if (n == "Wolf3D_Beard") { if (!barba || mujer) { Object.DestroyImmediate(r.gameObject); continue; } m = Mat("Barba", null, Json.S(com, "barba_n"), null, new Color(0.09f, 0.07f, 0.06f), 0.15f); }
                 else if (n == "Wolf3D_Teeth") m = Mat("Dientes", Json.S(com, "dientes"), null, null, Color.white, 0.6f);
                 else if (n.StartsWith("Eye")) m = Mat("Ojos", Json.S(com, "ojo"), null, null, Color.white, 0.9f);
                 else continue;

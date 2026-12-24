@@ -139,7 +139,7 @@ namespace TEL
             PonerVehiculos(spawn, miFaccion, caserios, libre);
             // tráfico con conductor por los caminos y animales según la región
             var puntosRuta = new List<Vector3>(); foreach (var c in caserios) puntosRuta.Add(Suelo(c.position)); foreach (var pu in Varios("Puesto")) puntosRuta.Add(Suelo(pu.position));
-            Trafico.Crear(puntosRuta, libre ? 4 : 2);
+            Trafico.Cargar(Varios("Via_")); Trafico.Crear(puntosRuta, libre ? 5 : 3);
             var abiertos = new List<Vector3>(); foreach (var cu in Varios("Cultivo")) abiertos.Add(cu.position); if (abiertos.Count == 0) foreach (var c in caserios) abiertos.Add(c.position + new Vector3(35, 0, 25));
             var casPos = new List<Vector3>(); foreach (var c in caserios) casPos.Add(c.position);
             try { Fauna.Poblar(nivel.bioma, nivel.hora, casPos, abiertos); } catch (System.Exception ex) { Debug.LogWarning("Fauna: " + ex.Message); }

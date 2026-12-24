@@ -238,13 +238,69 @@ namespace TEL.Editor
             for (int i = 0; i < 6; i++) { float r = radio * (1.15f - i * 0.18f); Cil(g, new Vector3(0, 2.2f + i * 0.9f, 0), Mathf.Max(0.3f, r), 0.95f, paja, i == 0); }
             return g;
         }
+        // Iglesia de pueblo en la que se puede entrar: puerta abierta bajo el campanario, nave con bancas, pasillo central,
+        // presbiterio con altar, crucifijo, imágenes, velas, vitrales de colores, pila de agua bendita y confesionario
         public static Transform Iglesia(Transform p, Vector3 pos, float rotY)
         {
-            var g = Grupo(p, "Iglesia", pos, rotY); var blanco = Basico("cal", new Color(0.93f, 0.92f, 0.88f), 0.12f);
-            Caja(g, new Vector3(0, 3.5f, 0), new Vector3(9, 7, 16), blanco); Techo(g, new Vector3(0, 7, 0), 9, 16, 3, Real("teja", CTeja));
-            Caja(g, new Vector3(0, 6, 8.5f), new Vector3(3.6f, 12, 3.6f), blanco); Caja(g, new Vector3(0, 12.8f, 8.5f), new Vector3(2.4f, 1.6f, 2.4f), Real("teja", CTeja));
-            Caja(g, new Vector3(0, 14.4f, 8.5f), new Vector3(0.15f, 1.6f, 0.15f), Basico("hierro", new Color(0.1f, 0.1f, 0.1f), 0.5f, 1), 0, false); Caja(g, new Vector3(0, 14.7f, 8.5f), new Vector3(0.8f, 0.12f, 0.12f), Basico("hierro", Color.black), 0, false);
-            Caja(g, new Vector3(0, 1.6f, 10.33f), new Vector3(1.8f, 3.2f, 0.1f), Basico("puerta", Color.black), 0, false); return g;
+            var g = Grupo(p, "Iglesia", pos, rotY); var blanco = Basico("cal", new Color(0.93f, 0.92f, 0.88f), 0.12f); var teja = Real("teja", CTeja);
+            var madera = Real("madera", CMadera); var oscura = Basico("madera_banca", new Color(0.28f, 0.17f, 0.1f), 0.35f); float e = 0.3f, alto = 7, ancho = 9, largo = 16;
+            // piso de baldosa y techo
+            Caja(g, new Vector3(0, 0.05f, 0), new Vector3(ancho, 0.1f, largo), Basico("baldosa_iglesia", new Color(0.62f, 0.36f, 0.26f), 0.45f));
+            Techo(g, new Vector3(0, alto, 0), ancho, largo, 3, teja);
+            Caja(g, new Vector3(0, alto - 0.05f, 0), new Vector3(ancho - 0.2f, 0.1f, largo - 0.2f), Basico("cielo_raso", new Color(0.85f, 0.8f, 0.7f), 0.1f), 0, false); // cielo raso
+            // muros: frente con el arco de entrada, costados con ventanas de vitral, fondo macizo
+            Muro(g, new Vector3(0, 0, largo / 2 - e / 2), 0, ancho, alto, e, blanco, new Hueco(0, 2.0f, 0, 3.3f));
+            Muro(g, new Vector3(0, 0, -largo / 2 + e / 2), 0, ancho, alto, e, blanco);
+            var vit = new[] { Basico("vitral_azul", new Color(0.2f, 0.35f, 0.85f, 0.55f), 0.9f), Basico("vitral_rojo", new Color(0.85f, 0.15f, 0.12f, 0.55f), 0.9f), Basico("vitral_amarillo", new Color(0.95f, 0.8f, 0.2f, 0.55f), 0.9f) };
+            foreach (var sx in new[] { -1, 1 })
+            {
+                Muro(g, new Vector3(sx * (ancho / 2 - e / 2), 0, 0), 90, largo - e * 2, alto, e, blanco, new Hueco(-4.5f, 1.1f, 2.6f, 5.4f), new Hueco(0, 1.1f, 2.6f, 5.4f), new Hueco(4.5f, 1.1f, 2.6f, 5.4f));
+                for (int k = -1; k <= 1; k++) Caja(g, new Vector3(sx * (ancho / 2 - e / 2), 4.0f, k * 4.5f), new Vector3(0.04f, 2.8f, 1.1f), vit[(k + 1 + (sx > 0 ? 1 : 0)) % 3], 0, false);
+            }
+            // campanario: abajo es el atrio (hueco), arriba macizo con la campana
+            float tz = largo / 2 + 1.8f, ta = 3.6f;
+            Muro(g, new Vector3(0, 0, tz + ta / 2 - e / 2), 0, ta, 3.5f, e, blanco, new Hueco(0, 1.9f, 0, 3.2f));
+            foreach (var sx in new[] { -1, 1 }) Muro(g, new Vector3(sx * (ta / 2 - e / 2), 0, tz), 90, ta - e * 2, 3.5f, e, blanco);
+            Caja(g, new Vector3(0, 0.05f, tz), new Vector3(ta, 0.1f, ta), Basico("baldosa_iglesia", new Color(0.62f, 0.36f, 0.26f), 0.45f));
+            Caja(g, new Vector3(0, 3.5f + 4.25f, tz), new Vector3(ta, 8.5f, ta), blanco); Caja(g, new Vector3(0, 12.8f, tz), new Vector3(2.4f, 1.6f, 2.4f), teja);
+            foreach (var sx in new[] { -1, 1 }) Caja(g, new Vector3(sx * (ta / 2 + 0.01f), 10.4f, tz), new Vector3(0.02f, 1.6f, 0.9f), Basico("hueco_campana", new Color(0.05f, 0.05f, 0.05f)), 0, false);
+            Caja(g, new Vector3(0, 10.4f, tz + ta / 2 + 0.01f), new Vector3(0.9f, 1.6f, 0.02f), Basico("hueco_campana", new Color(0.05f, 0.05f, 0.05f)), 0, false);
+            Caja(g, new Vector3(0, 14.4f, tz), new Vector3(0.15f, 1.6f, 0.15f), Basico("hierro", new Color(0.1f, 0.1f, 0.1f), 0.5f, 1), 0, false); Caja(g, new Vector3(0, 14.7f, tz), new Vector3(0.8f, 0.12f, 0.12f), Basico("hierro", Color.black), 0, false);
+            // portones abiertos
+            foreach (var sx in new[] { -1, 1 }) { var hoja = Grupo(g, "Porton", new Vector3(sx * 0.95f, 0.1f, tz + ta / 2 - 0.05f), sx * 100); Caja(hoja, new Vector3(-sx * 0.47f, 1.55f, 0), new Vector3(0.95f, 3.1f, 0.08f), oscura, 0, true); }
+            // bancas a lado y lado del pasillo central
+            for (int f = 0; f < 7; f++) foreach (var sx in new[] { -1, 1 })
+            {
+                var b = Grupo(g, "Banca", new Vector3(sx * 2.3f, 0.1f, 5.6f - f * 1.45f)); Caja(b, new Vector3(0, 0.45f, 0), new Vector3(3.0f, 0.06f, 0.42f), oscura);
+                Caja(b, new Vector3(0, 0.8f, -0.2f), new Vector3(3.0f, 0.6f, 0.05f), oscura, 0, false); foreach (var lx in new[] { -1.45f, 1.45f }) Caja(b, new Vector3(lx, 0.45f, -0.02f), new Vector3(0.06f, 0.9f, 0.5f), oscura, 0, false);
+                Caja(b, new Vector3(0, 0.15f, 0.35f), new Vector3(3.0f, 0.06f, 0.2f), oscura, 0, false); // reclinatorio
+            }
+            // presbiterio: tarima, altar con mantel, velas, crucifijo e imágenes
+            Caja(g, new Vector3(0, 0.3f, -largo / 2 + 2.2f), new Vector3(ancho - e * 2, 0.4f, 4.0f), Basico("marmol", new Color(0.85f, 0.83f, 0.8f), 0.6f));
+            Caja(g, new Vector3(0, 0.15f, -largo / 2 + 4.35f), new Vector3(3.0f, 0.2f, 0.4f), Basico("marmol", new Color(0.85f, 0.83f, 0.8f), 0.6f)); // escalón
+            var altar = Grupo(g, "Altar", new Vector3(0, 0.5f, -largo / 2 + 2.4f)); Caja(altar, new Vector3(0, 0.5f, 0), new Vector3(2.4f, 1.0f, 0.9f), madera);
+            Caja(altar, new Vector3(0, 1.02f, 0), new Vector3(2.5f, 0.04f, 1.0f), Basico("mantel", new Color(0.97f, 0.97f, 0.95f), 0.1f), 0, false);
+            Caja(altar, new Vector3(0, 0.75f, 0.47f), new Vector3(1.0f, 0.5f, 0.02f), Basico("mantel_rojo", new Color(0.6f, 0.08f, 0.08f), 0.2f), 0, false);
+            var vela = Basico("vela", new Color(0.95f, 0.93f, 0.85f)); var llama = Basico("llama", new Color(1f, 0.75f, 0.3f)); llama.EnableKeyword("_EMISSION"); llama.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.2f) * 2);
+            foreach (var vx in new[] { -1.0f, -0.6f, 0.6f, 1.0f }) { Cil(altar, new Vector3(vx, 1.04f, -0.2f), 0.035f, 0.35f, vela, false); Esfera(altar, new Vector3(vx, 1.43f, -0.2f), new Vector3(0.03f, 0.06f, 0.03f), llama); }
+            var cruz = Basico("cruz", new Color(0.32f, 0.2f, 0.12f), 0.4f); float zf = -largo / 2 + e + 0.08f;
+            Caja(g, new Vector3(0, 4.2f, zf), new Vector3(0.18f, 3.0f, 0.1f), cruz, 0, false); Caja(g, new Vector3(0, 5.0f, zf), new Vector3(1.7f, 0.18f, 0.1f), cruz, 0, false);
+            Caja(g, new Vector3(0, 4.6f, zf + 0.1f), new Vector3(0.22f, 1.1f, 0.1f), Basico("cristo", new Color(0.85f, 0.7f, 0.58f), 0.3f), 0, false);
+            Caja(g, new Vector3(0, 3.8f, zf - 0.02f), new Vector3(3.4f, 4.6f, 0.04f), Basico("retablo", new Color(0.7f, 0.55f, 0.2f), 0.7f, 0.8f), 0, false); // retablo dorado
+            foreach (var sx in new[] { -1, 1 })
+            {
+                // imágenes (la Virgen de manto azul y un santo de café) sobre pedestales
+                var im = Grupo(g, "Imagen", new Vector3(sx * 3.0f, 0.5f, -largo / 2 + 1.0f)); Caja(im, new Vector3(0, 0.5f, 0), new Vector3(0.6f, 1.0f, 0.6f), Basico("marmol", new Color(0.85f, 0.83f, 0.8f), 0.6f));
+                Cil(im, new Vector3(0, 1.0f, 0), 0.22f, 1.2f, sx < 0 ? Basico("manto_virgen", new Color(0.2f, 0.35f, 0.75f), 0.3f) : Basico("habito", new Color(0.35f, 0.22f, 0.12f), 0.2f), false);
+                Esfera(im, new Vector3(0, 2.32f, 0), Vector3.one * 0.24f, Basico("cristo", new Color(0.85f, 0.7f, 0.58f), 0.3f));
+                for (int k = 0; k < 6; k++) { Cil(im, new Vector3(-0.25f + k * 0.1f, 1.0f, 0.38f), 0.02f, 0.12f, vela, false); Esfera(im, new Vector3(-0.25f + k * 0.1f, 1.15f, 0.38f), new Vector3(0.02f, 0.04f, 0.02f), llama); }
+            }
+            // pila de agua bendita, confesionario y atril
+            Cil(g, new Vector3(1.2f, 0.1f, largo / 2 - 1.0f), 0.12f, 0.9f, Basico("marmol", new Color(0.85f, 0.83f, 0.8f), 0.6f)); Esfera(g, new Vector3(1.2f, 1.0f, largo / 2 - 1.0f), new Vector3(0.5f, 0.2f, 0.5f), Basico("marmol", new Color(0.85f, 0.83f, 0.8f), 0.6f));
+            var conf = Grupo(g, "Confesionario", new Vector3(-ancho / 2 + 0.75f, 0.1f, -1.5f)); Caja(conf, new Vector3(0, 1.2f, 0), new Vector3(1.0f, 2.4f, 1.6f), oscura); Caja(conf, new Vector3(0.51f, 1.3f, 0), new Vector3(0.02f, 1.6f, 0.6f), Basico("cortina", new Color(0.45f, 0.08f, 0.1f), 0.1f), 0, false);
+            var atril = Grupo(g, "Atril", new Vector3(2.6f, 0.5f, -largo / 2 + 4.0f)); Cil(atril, Vector3.zero, 0.05f, 1.1f, madera, false); Caja(atril, new Vector3(0, 1.15f, 0), new Vector3(0.5f, 0.05f, 0.4f), madera, 0, false, -20);
+            foreach (var lz in new[] { 3.0f, -4.0f }) { var luz = new GameObject("luz_iglesia").AddComponent<Light>(); luz.transform.SetParent(g, false); luz.transform.localPosition = new Vector3(0, alto - 1, lz); luz.type = LightType.Point; luz.range = 10; luz.intensity = 1.3f; luz.color = new Color(1f, 0.85f, 0.65f); luz.shadows = LightShadows.None; }
+            return g;
         }
         public static Transform Escuela(Transform p, Vector3 pos, float rotY, string nombre)
         {

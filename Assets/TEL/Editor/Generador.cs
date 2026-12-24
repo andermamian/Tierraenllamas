@@ -89,6 +89,8 @@ namespace TEL.Editor
             if (n.landmark == "guatavita" || b.agua == "laguna") Poner("laguna", 26, -60, 60, -100, 100);
             // cultivos alrededor del caserío y de la finca
             if (!b.urbano) { for (int i = 0; i < 4; i++) { float a = i * 1.57f + 0.4f; var c = caserio.pos + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 62; Poner("cultivo", 15, c.x - 12, c.x + 12, c.z - 12, c.z + 12); } var fi = puestos[3].pos; Poner("cultivo", 13, fi.x - 30, fi.x + 30, fi.z - 30, fi.z + 30); }
+            // carreteras pavimentadas y trochas (se trazan antes del terreno para aplanarlo debajo)
+            Vias.EscenaActual = n.id; Vias.Trazar(spawn.pos, caserio.pos, puestos.Select(q => q.pos).ToList(), 17, extr.pos, b.urbano, mar, R, MITAD);
             // terreno
             var terreno = Terreno(n, b, R, sitios, RioX, rio, anchoRio, mar);
             terreno.transform.SetParent(mundo, true); var T = terreno.GetComponent<Terrain>();
@@ -118,6 +120,7 @@ namespace TEL.Editor
             Rocas(mundo, R, T, sitios, b);
             { int kc = 0; foreach (var s in sitios) if (s.tipo == "cultivo") { var cg = Obra.Grupo(obras, "Cultivo", s.pos); Obra.Cerco(cg, Vector3.zero, s.radio + 0.5f); Marca("Cultivo_" + kc++, s.pos); } }
             Montes(mundo, R, b, mar);
+            Vias.Construir(mundo, T, (nm, q) => Marca(nm, q), -0.9f);
             foreach (var c in obras.GetComponentsInChildren<Transform>()) if (c.parent == obras) Asentar(c, T);
             foreach (Transform grupo in obras) if (grupo.name.StartsWith("Ciudad_") || grupo.name.StartsWith("Caserio_")) foreach (Transform c in grupo) Asentar(c, T);
             // luz, cielo, posprocesado y ambiente
@@ -182,11 +185,12 @@ namespace TEL.Editor
                 return y;
             }
             for (int i = 0; i < res; i++) for (int j = 0; j < res; j++) { float x = j / (float)(res - 1) * tam - MITAD, z = i / (float)(res - 1) * tam - MITAD; h[i, j] = Mathf.Clamp01((H(x, z) + BASE) / altoMax); }
+            Vias.Aplanar(h, res, tam, altoMax, BASE, H, (x, z) => rio && Mathf.Abs(x - RioX(z)) < anchoRio / 2 + 4);
             td.SetHeights(0, 0, h);
             // capas de suelo
             string baseC = b.id == "selva" || b.id == "pacifico" ? "suelo_selva" : b.id == "caribe" || b.id == "isla" ? "arena" : b.id == "desierto" ? (tatacoa ? "tierra_roja" : "arena") : "pasto";
             string segunda = b.id == "llanos" || b.id == "desierto" ? "tierra_roja" : b.id == "selva" || b.id == "pacifico" ? "barro" : b.id == "paramo" ? "roca" : "suelo_selva";
-            var nombres = new[] { baseC, segunda, "roca", "barro", b.urbano ? "asfalto" : "tierra_roja", mar ? "arena" : "barro" };
+            var nombres = new[] { baseC, segunda, "roca", "barro", b.urbano ? "asfalto" : "tierra_roja", mar ? "arena" : "barro", "asfalto" };
             var capas = new TerrainLayer[nombres.Length]; for (int k = 0; k < nombres.Length; k++) { var cr = Recursos.Capa(nombres[k]); capas[k] = cr ? cr : CapaRespaldo(nombres[k], b, k); }
             // quitar repetidas
             var unicas = capas.Distinct().ToList(); td.terrainLayers = unicas.ToArray(); int Idx(int k) => unicas.IndexOf(capas[k]);
@@ -200,8 +204,10 @@ namespace TEL.Editor
                 w[2] = Mathf.SmoothStep(0, 1, (pend - 24) / 14) * 3; if (b.id == "paramo" || b.colinas > 15) w[2] += Mathf.SmoothStep(0, 1, (alt - amp * 0.9f) / 10);
                 if (rio) { float d = Mathf.Abs(x - RioX(z)); w[3] = Mathf.Clamp01(1 - (d - anchoRio / 2) / 6) * 3; }
                 if (mar) w[5] = Mathf.Clamp01((x - 60) / 15) * 3;
-                // caminos entre sitios (trochas o calles)
-                float camino = 0; for (int s = 1; s < sitios.Count; s++) camino = Mathf.Max(camino, Linea(x, z, sitios[0].pos, sitios[s].pos, b.urbano ? 5 : 1.8f));
+                // carreteras (asfalto con berma de tierra) y trochas
+                float camino = 0; byte tv = Vias.En(x, z, out float dv, out float av);
+                if (tv == 2) { if (dv < av / 2 + 0.4f) w[6] = 40; else camino = Mathf.Clamp01(1 - (dv - av / 2 - 0.4f) / 1.6f) * (b.urbano ? 0 : 1); }
+                else if (tv == 1) camino = Mathf.Clamp01(1 - (dv - av / 2) / 1.8f) * 2.5f;
                 foreach (var s in sitios) { float d = Vector2.Distance(new Vector2(x, z), new Vector2(s.pos.x, s.pos.z)); if (s.tipo == "cultivo") { if (d < s.radio) w[3] = Mathf.Max(w[3], 2.5f * (0.6f + 0.4f * Mathf.Abs(Mathf.Sin(x * 2f)))); continue; } if (d < s.radio * 0.85f && s.tipo != "laguna") camino = Mathf.Max(camino, 0.7f * (1 - d / s.radio)); }
                 w[4] = camino * 4;
                 for (int k = 0; k < unicas.Count; k++) al[i, j, k] = 0;
@@ -229,7 +235,7 @@ namespace TEL.Editor
                 if (sitios.Any(s => Vector2.Distance(new Vector2(x, z), new Vector2(s.pos.x, s.pos.z)) < s.radio + 3)) continue;
                 if (rio && Mathf.Abs(x - RioX(z)) < anchoRio / 2 + 1.5f) continue; if (mar && x > 85) continue;
                 float y = td.GetInterpolatedHeight((x + MITAD) / tam, (z + MITAD) / tam); if (y - BASE < 0.4f && (rio || mar)) continue;
-                bool caminoCerca = false; for (int s = 1; s < sitios.Count && !caminoCerca; s++) caminoCerca = Linea(x, z, sitios[0].pos, sitios[s].pos, 2.5f) > 0.3f; if (caminoCerca) continue;
+                if (!Vias.Libre(x, z, 2.5f)) continue;
                 int proto = reales0 + R.Next(Mathf.Max(1, cult0 - reales0));
                 float esc = 0.75f + (float)R.NextDouble() * 0.6f;
                 arboles.Add(new TreeInstance { prototypeIndex = proto, position = new Vector3((x + MITAD) / tam, 0, (z + MITAD) / tam), widthScale = esc, heightScale = esc * (0.9f + (float)R.NextDouble() * 0.25f), rotation = (float)R.NextDouble() * 6.28f, color = Color.Lerp(Color.white, new Color(0.85f, 0.9f, 0.75f), (float)R.NextDouble()), lightmapColor = Color.white });
@@ -253,7 +259,7 @@ namespace TEL.Editor
                 if (sitios.Any(s => Vector2.Distance(new Vector2(x, z), new Vector2(s.pos.x, s.pos.z)) < s.radio + (b.urbano ? 0.5f : 2))) continue;
                 if (rio && Mathf.Abs(x - RioX(z)) < anchoRio / 2 + 0.5f) continue; if (mar && x > 86) continue;
                 float y = td.GetInterpolatedHeight((x + MITAD) / tam, (z + MITAD) / tam); if (y - BASE < 0.3f && (rio || mar)) continue;
-                bool caminoCerca = false; for (int s = 1; s < sitios.Count && !caminoCerca; s++) caminoCerca = Linea(x, z, sitios[0].pos, sitios[s].pos, 2.5f) > 0.3f; if (caminoCerca) continue;
+                if (!Vias.Libre(x, z, 2.5f)) continue;
                 int cual = R.Next(soto.Length); if (soto[cual] == "helecho_arbol" && R.NextDouble() < 0.6) cual = 0; // pocos helechos arborescentes
                 float esc = 0.7f + (float)R.NextDouble() * 0.6f; puestos2++;
                 arboles.Add(new TreeInstance { prototypeIndex = soto0 + cual, position = new Vector3((x + MITAD) / tam, 0, (z + MITAD) / tam), widthScale = esc, heightScale = esc, rotation = (float)R.NextDouble() * 6.28f, color = Color.Lerp(Color.white, new Color(0.85f, 0.92f, 0.8f), (float)R.NextDouble()), lightmapColor = Color.white });
@@ -318,14 +324,16 @@ namespace TEL.Editor
             bool maloca = n.id == "AMA" || n.id == "VAU" || n.id == "GUA" || n.id == "CAQ";
             // plaza con kiosco, placa de memoria y la iglesia
             if (!b.palafitos) { Obra.Caja(g, new Vector3(0, 0.05f, 0), new Vector3(18, 0.1f, 18), Obra.Real("pared", new Color(0.7f, 0.68f, 0.62f)), 0, true); }
-            Obra.Placa(g, new Vector3(0, 0, -3), 0, muni.Length > 1 ? muni[1] : null);
+            var placa = new Vector3(0, 0, -3); foreach (var esq in new[] { new Vector3(6, 0, -6), new Vector3(-6, 0, -6), new Vector3(6, 0, 6), new Vector3(-6, 0, 6) }) if (Vias.Cerca(s.pos + placa, 2.5f)) placa = esq;
+            Obra.Placa(g, placa, 0, muni.Length > 1 ? muni[1] : null);
             if (!b.palafitos) Obra.Iglesia(g, new Vector3(0, 0, 18), 180);
-            if (n.landmark == "escuela_palafito" || R.NextDouble() < 0.7) Obra.Escuela(g, new Vector3(-17, 0, 0), 90, muni[0]);
-            Obra.Letrero(p, s.pos + new Vector3(0, 0, -s.radio - 4), 0, muni[0], n.dept);
+            if ((n.landmark == "escuela_palafito" || R.NextDouble() < 0.7) && !Vias.Cerca(s.pos + new Vector3(-17, 0, 0), 5)) Obra.Escuela(g, new Vector3(-17, 0, 0), 90, muni[0]);
+            var lp = s.pos + new Vector3(0, 0, -s.radio - 4); for (int k = 0; k < 6 && Vias.Cerca(lp, 2.5f); k++) lp += Vector3.right * 6;
+            Obra.Letrero(p, lp, 0, muni[0], n.dept);
             int casas = 14; for (int i = 0; i < casas; i++)
             {
                 float a = i / (float)casas * Mathf.PI * 2 + (float)R.NextDouble() * 0.2f; float r = 15 + (float)R.NextDouble() * 9; var c = new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r);
-                if (Mathf.Abs(c.x) < 8 && c.z > 10) continue; if (c.x < -12 && Mathf.Abs(c.z) < 9) continue;
+                if (Mathf.Abs(c.x) < 8 && c.z > 10) continue; if (c.x < -12 && Mathf.Abs(c.z) < 9) continue; if (Vias.Cerca(s.pos + c, 4.5f)) continue;
                 float rot = -a * Mathf.Rad2Deg - 90;
                 if (maloca && i % 4 == 0) Obra.Maloca(g, c, 5);
                 else if (!b.palafitos && (b.id == "selva" || b.id == "llanos" || b.id == "caribe" || b.id == "pacifico") && i % 4 == 2) Obra.Choza(g, c, rot, 5, 4, R);
@@ -348,7 +356,7 @@ namespace TEL.Editor
                     var off = new Vector3((k % 2 == 0 ? -1 : 1) * 6.5f, 0, (k < 2 ? -1 : 1) * 6.5f); int pisos = 1 + R.Next(n.id == "DC" || n.id == "ANT" ? 7 : 4);
                     Obra.Edificio(g, c + off, k < 2 ? 180 : 0, 11, 11, pisos, R);
                 }
-                if (R.NextDouble() < 0.3) { var auto = Obra.Caja(g, c + new Vector3(14, 0.75f, (float)R.NextDouble() * 20 - 10), new Vector3(1.8f, 1.5f, 4.2f), Obra.Basico("carro_" + R.Next(4), Color.HSVToRGB((float)R.NextDouble(), 0.5f, 0.6f), 0.7f, 0.4f)); }
+                // (los carros de verdad andan por las calles: Trafico.cs)
                 if (R.NextDouble() < 0.35) { var poste = Obra.Cil(g, c + new Vector3(13.5f, 0, 13.5f), 0.08f, 6, Obra.Basico("hierro", Color.black, 0.5f, 1)); var l = new GameObject("farol").AddComponent<Light>(); l.transform.SetParent(g, false); l.transform.position = c + new Vector3(13.5f, 5.8f, 13.5f); l.type = LightType.Point; l.range = 14; l.intensity = 1.3f; l.color = new Color(1, 0.78f, 0.5f); l.shadows = LightShadows.None; }
                 if (intel < 2 && R.NextDouble() < 0.2) Marca("Intel_" + intel++, c + new Vector3(0, 0, 13));
             }

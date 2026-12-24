@@ -89,9 +89,13 @@ namespace TEL
         void Variar()
         {
             var bloque = new MaterialPropertyBlock(); Color piel = PIEL[Random.Range(0, PIEL.Length)];
+            // cara propia: los hombres con barba de tres días, bigote o afeitados; las mujeres con o sin maquillaje
+            var cara = Resources.Load<Material>("Personajes/Materiales/Cara_" + (mujer ? "M" : "H") + Random.Range(0, 3)); bool sinBarba = Random.value < 0.4f;
             foreach (var r in GetComponentsInChildren<Renderer>())
             {
                 string n = r.gameObject.name; Color? c = null;
+                if (n.StartsWith("Wolf3D_Head") && cara) r.sharedMaterial = cara;
+                if (n.StartsWith("Wolf3D_Beard") && (mujer || sinBarba)) { r.enabled = false; continue; }
                 if (n.StartsWith("Wolf3D_Body") || n.StartsWith("Wolf3D_Head")) c = piel;
                 else if (bando == "Civil" && n.StartsWith("Wolf3D_Outfit_Top")) c = CAMISAS[Random.Range(0, CAMISAS.Length)];
                 else if (bando == "Sicario" && n.StartsWith("Wolf3D_Outfit_Top")) c = Color.HSVToRGB(Random.value, 0.5f, 1f);
