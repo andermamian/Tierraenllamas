@@ -24,7 +24,7 @@ namespace TEL.Editor
             {
                 EditorUtility.DisplayProgressBar("Tierra en Llamas", "Copiando datos del juego...", 0.1f); CopiarDatos();
                 EditorUtility.DisplayProgressBar("Tierra en Llamas", "Extrayendo voces dobladas...", 0.3f); DesempacarVoces();
-                EditorUtility.DisplayProgressBar("Tierra en Llamas", "Creando gráficos URP...", 0.6f); CrearGraficos();
+                EditorUtility.DisplayProgressBar("Tierra en Llamas", "Creando gráficos URP...", 0.6f); CrearGraficos(); IncluirSombreadores();
                 EditorUtility.DisplayProgressBar("Tierra en Llamas", "Ajustes de PC y Android...", 0.8f); AjustesJugador();
                 EditorUtility.DisplayProgressBar("Tierra en Llamas", "Escena del menú...", 0.9f); CrearMenu(); ActualizarBuild();
             }
@@ -153,6 +153,31 @@ namespace TEL.Editor
             QualitySettings.SetQualityLevel(Mathf.Clamp(actual, 0, nombres.Length - 1), false);
             // el último nivel (Alta) se usa en PC y el del medio en Android
             QualitySettings.SetQualityLevel(nombres.Length - 1, false);
+            AssetDatabase.SaveAssets();
+        }
+        // Los shaders que el juego usa por código deben ir en la compilación: se dejan materiales en
+        // Resources/Sombreadores (eso los incluye siempre) y además se agregan a "Always Included Shaders".
+        public static void IncluirSombreadores()
+        {
+            Carpeta(RES + "/Sombreadores");
+            var lista = new[] { ("Lit", "Universal Render Pipeline/Lit"), ("Unlit", "Universal Render Pipeline/Unlit"), ("Particulas", "Universal Render Pipeline/Particles/Unlit"), ("ParticulasLit", "Universal Render Pipeline/Particles/Lit"), ("Cielo", "Skybox/Panoramic") };
+            var shaders = new List<Shader>();
+            foreach (var (n, sh) in lista)
+            {
+                var s = Shader.Find(sh); if (!s) { Debug.LogWarning("No encuentro el shader " + sh); continue; } shaders.Add(s);
+                string p = RES + "/Sombreadores/" + n + ".mat"; if (!AssetDatabase.LoadAssetAtPath<Material>(p)) AssetDatabase.CreateAsset(new Material(s), p);
+            }
+            var gs = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset").FirstOrDefault();
+            if (gs)
+            {
+                var so = new SerializedObject(gs); var arr = so.FindProperty("m_AlwaysIncludedShaders");
+                if (arr != null)
+                {
+                    var ya = new HashSet<Object>(); for (int i = 0; i < arr.arraySize; i++) ya.Add(arr.GetArrayElementAtIndex(i).objectReferenceValue);
+                    foreach (var s in shaders) if (!ya.Contains(s)) { arr.arraySize++; arr.GetArrayElementAtIndex(arr.arraySize - 1).objectReferenceValue = s; }
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+            }
             AssetDatabase.SaveAssets();
         }
         static void AjustesJugador()

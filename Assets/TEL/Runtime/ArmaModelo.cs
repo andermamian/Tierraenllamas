@@ -9,7 +9,7 @@ namespace TEL
         static Material metal, madera, polimero, acero;
         static Material Mat(ref Material m, Color c, float metalico, float liso)
         {
-            if (m) return m; var sh = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            if (m) return m; var sh = Sombreadores.Lit;
             m = new Material(sh); m.color = c; m.SetFloat("_Metallic", metalico); m.SetFloat("_Smoothness", liso); return m;
         }
         static GameObject Pieza(Transform p, PrimitiveType t, Vector3 pos, Vector3 esc, Material m, Vector3 rot = default)

@@ -43,7 +43,7 @@ namespace TEL
             var e = lluvia.emission; e.rateOverTime = (fuerte ? 1.6f : 1f) * (Application.isMobilePlatform ? 1200 : 4500);
             var s = lluvia.shape; s.shapeType = ParticleSystemShapeType.Box; s.scale = new Vector3(40, 1, 40); go.transform.rotation = Quaternion.Euler(90, 0, 0);
             var r = go.GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.04f; r.lengthScale = 1;
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")); mat.SetFloat("_Surface", 1); mat.color = new Color(0.8f, 0.85f, 0.9f, 0.35f); mat.renderQueue = 3000; r.sharedMaterial = mat;
+            var mat = new Material(Sombreadores.Particulas); mat.SetFloat("_Surface", 1); mat.color = new Color(0.8f, 0.85f, 0.9f, 0.35f); mat.renderQueue = 3000; r.sharedMaterial = mat;
             var col = lluvia.collision; col.enabled = !Application.isMobilePlatform; col.type = ParticleSystemCollisionType.World; col.lifetimeLoss = 1; col.quality = ParticleSystemCollisionQuality.Low;
             lluvia.Play();
             var a = new GameObject("SonidoLluvia").AddComponent<AudioSource>(); a.clip = RuidoLluvia(); a.loop = true; a.volume = fuerte ? 0.5f : 0.32f; a.spatialBlend = 0; a.Play();
@@ -79,7 +79,7 @@ namespace TEL
             var ps = gameObject.AddComponent<ParticleSystem>(); ps.Stop(); var m = ps.main; m.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 1f); m.startSpeed = new ParticleSystem.MinMaxCurve(0.6f, 1.4f); m.startSize = new ParticleSystem.MinMaxCurve(0.25f, 0.6f); m.startColor = new Color(1, 0.55f, 0.2f, 0.9f); m.simulationSpace = ParticleSystemSimulationSpace.World;
             var e = ps.emission; e.rateOverTime = 26; var s = ps.shape; s.shapeType = ParticleSystemShapeType.Circle; s.radius = 0.3f; s.rotation = new Vector3(-90, 0, 0);
             var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0, 1, 1, 0));
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")); mat.SetFloat("_Surface", 1); mat.SetFloat("_Blend", 2); mat.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha); mat.SetInt("_DstBlend", (int)BlendMode.One); mat.SetInt("_ZWrite", 0); mat.renderQueue = 3000; mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mat.color = new Color(1, 0.6f, 0.25f, 1);
+            var mat = new Material(Sombreadores.Particulas); mat.SetFloat("_Surface", 1); mat.SetFloat("_Blend", 2); mat.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha); mat.SetInt("_DstBlend", (int)BlendMode.One); mat.SetInt("_ZWrite", 0); mat.renderQueue = 3000; mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mat.color = new Color(1, 0.6f, 0.25f, 1);
             GetComponent<ParticleSystemRenderer>().sharedMaterial = mat; ps.Play();
         }
         void Update() { if (luz) luz.intensity = b * (0.8f + Mathf.PerlinNoise(Time.time * 6, 0) * 0.4f); }

@@ -31,7 +31,7 @@ namespace TEL
             if (nivel == null) { Debug.LogError("No hay datos de niveles. Ejecuta Tierra en Llamas → 1. Configurar proyecto."); yield break; }
             marcas = GameObject.Find("TEL_Marcadores")?.transform;
             foreach (var s in FindObjectsByType<NavMeshSurface>(FindObjectsSortMode.None)) if (s.navMeshData == null) s.BuildNavMesh();
-            var amb = FindAnyObjectByType<Ambiente>(); if (amb) amb.Aplicar(nivel.hora, nivel.clima);
+            var amb = FindAnyObjectByType<Ambiente>(); if (amb) { try { amb.Aplicar(nivel.hora, nivel.clima); } catch (System.Exception ex) { Debug.LogException(ex); } }
             yield return null;
             Construir();
             HUD.Crear();
@@ -122,14 +122,14 @@ namespace TEL
         static GameObject Caja(Vector3 p, Vector3 esc, Color c)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.transform.position = p + Vector3.up * esc.y * 0.5f * (esc.y > 0.5f ? 1 : 0); g.transform.localScale = esc;
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")); m.color = c; m.SetFloat("_Smoothness", 0.2f); g.GetComponent<Renderer>().sharedMaterial = m; return g;
+            var m = new Material(Sombreadores.Lit); m.color = c; m.SetFloat("_Smoothness", 0.2f); g.GetComponent<Renderer>().sharedMaterial = m; return g;
         }
         GameObject haz;
         void MarcadorExtraccion(bool visible)
         {
             if (haz) Destroy(haz);
             haz = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(haz.GetComponent<Collider>()); haz.name = "Extraccion"; haz.transform.position = extraccion + Vector3.up * 20; haz.transform.localScale = new Vector3(3, 20, 3);
-            var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")); m.SetFloat("_Surface", 1); m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One); m.SetInt("_ZWrite", 0); m.renderQueue = 3000; m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.color = new Color(0.4f, 1f, 0.5f, 0.12f);
+            var m = new Material(Sombreadores.Unlit); m.SetFloat("_Surface", 1); m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One); m.SetInt("_ZWrite", 0); m.renderQueue = 3000; m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.color = new Color(0.4f, 1f, 0.5f, 0.12f);
             haz.GetComponent<Renderer>().sharedMaterial = m; haz.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; haz.SetActive(visible);
         }
         void Actualizar()

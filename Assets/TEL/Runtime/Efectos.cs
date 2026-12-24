@@ -11,7 +11,7 @@ namespace TEL
         static Material M(ref Material m, Color c, bool aditivo)
         {
             if (m) return m;
-            var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Particles/Standard Unlit");
+            var sh = Sombreadores.Particulas;
             m = new Material(sh); m.color = c;
             m.SetFloat("_Surface", 1); m.SetFloat("_Blend", aditivo ? 2 : 0);
             m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetInt("_DstBlend", (int)(aditivo ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha));

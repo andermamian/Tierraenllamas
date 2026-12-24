@@ -166,7 +166,7 @@ namespace TEL
             }
         }
         // ------------------------------------------------------------------ maniquí (sin personajes importados)
-        static Material MatColor(Color c) { var m = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard")); m.color = c; m.SetFloat("_Smoothness", 0.25f); return m; }
+        static Material MatColor(Color c) { var m = new Material(Sombreadores.Lit); m.color = c; m.SetFloat("_Smoothness", 0.25f); return m; }
         static GameObject Maniqui(string k)
         {
             var root = new GameObject("Maniqui_" + k); var ropa = MatColor(COLOR.TryGetValue(k, out var c) ? c : Color.gray); var piel = MatColor(new Color(0.55f, 0.38f, 0.27f)); var bota = MatColor(new Color(0.1f, 0.08f, 0.06f));
