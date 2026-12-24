@@ -102,10 +102,29 @@ namespace TEL
                 for (int k = 0; k < 4; k++) P(PrimitiveType.Capsule, mano + new Vector3((derecha ? -0.028f : 0.028f), -0.02f + k * 0.0f, 0.01f + k * 0.017f - 0.02f), new Vector3(0.022f, 0.03f, 0.022f), mat, new Vector3(derecha ? 1 : -1, 0.3f, 0)); // dedos cerrados
                 P(PrimitiveType.Capsule, mano + new Vector3(derecha ? 0.02f : -0.02f, 0.03f, 0.03f), new Vector3(0.022f, 0.028f, 0.022f), mat, new Vector3(0, 0.3f, 1)); // pulgar
             }
-            var gm = m.transform.Find("Guardamanos");
-            Brazo(new Vector3(0, -0.035f, 0), new Vector3(0.13f, -0.2f, -0.27f), new Vector3(0.3f, -0.42f, -0.55f), true);
-            if (gm && vistaId != "machete" && vistaId != "beretta92") Brazo(gm.localPosition + new Vector3(0, -0.02f, 0), new Vector3(-0.2f, -0.23f, gm.localPosition.z - 0.32f), new Vector3(-0.36f, -0.46f, gm.localPosition.z - 0.62f), false);
-            else if (vistaId == "beretta92") Brazo(new Vector3(-0.025f, -0.05f, 0.01f), new Vector3(-0.15f, -0.2f, -0.26f), new Vector3(-0.32f, -0.42f, -0.55f), false); // pistola a dos manos
+            var gm = m.transform.Find("Guardamanos"); Vector3 mI = gm ? gm.localPosition + new Vector3(0, -0.02f, 0) : new Vector3(0, -0.02f, 0.3f); bool pist = vistaId == "beretta92";
+            var pfB = Resources.Load<GameObject>("Armas/Brazos");
+            if (pfB)
+            {
+                // las manos y mangas de los soldados (tools/humanos/brazos.py) con la tela del bando del jugador y su tono de piel
+                string bd = cuerpo.bando; var tela = Resources.Load<Material>("Personajes/Materiales/" + bd + "_Wolf3D_Outfit_Top"); if (!tela) tela = manga;
+                var mp = Resources.Load<Material>("Personajes/Materiales/Piel_Cuerpo"); if (mp) { mp = new Material(mp); mp.color = Personaje.ColorPiel(Juego.I ? Juego.I.P.tonoPiel : 1); } else mp = piel;
+                var mg = Resources.Load<Material>("Personajes/Materiales/" + bd + "_acc_guantes"); if (mg) mp = mg; else if (conGuante) mp = guante;
+                foreach (var mfB in pfB.GetComponentsInChildren<MeshFilter>())
+                {
+                    string nb = mfB.name; bool der = nb.StartsWith("BrazoD"); if (!der && (vistaId == "machete" || !gm && !pist)) continue;
+                    var g = new GameObject(nb); g.transform.SetParent(vista.transform, false); g.AddComponent<MeshFilter>().sharedMesh = mfB.sharedMesh; var r = g.AddComponent<MeshRenderer>();
+                    r.sharedMaterial = nb.EndsWith("_mano") ? mp : tela; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    var bb = mfB.sharedMesh.bounds; g.transform.localScale = Vector3.one * (bb.size.magnitude > 8 ? 0.01f : 1); if (nb.EndsWith("_manga") && bb.center.z > 0) g.transform.localRotation = Quaternion.Euler(0, 180, 0); // por si el archivo llegó al revés
+                    g.transform.localPosition = der ? new Vector3(0, -0.035f, 0) : pist ? new Vector3(-0.012f, -0.075f, 0.03f) : mI; if (!der && pist) g.transform.localRotation *= Quaternion.Euler(0, 0, -35);
+                }
+            }
+            else
+            {
+                Brazo(new Vector3(0, -0.035f, 0), new Vector3(0.13f, -0.2f, -0.27f), new Vector3(0.3f, -0.42f, -0.55f), true);
+                if (gm && vistaId != "machete" && !pist) Brazo(mI, new Vector3(-0.2f, -0.23f, gm.localPosition.z - 0.32f), new Vector3(-0.36f, -0.46f, gm.localPosition.z - 0.62f), false);
+                else if (pist) Brazo(new Vector3(-0.025f, -0.05f, 0.01f), new Vector3(-0.15f, -0.2f, -0.26f), new Vector3(-0.32f, -0.42f, -0.55f), false);
+            }
             AplicarVista();
         }
 

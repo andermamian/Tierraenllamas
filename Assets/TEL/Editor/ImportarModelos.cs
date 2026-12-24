@@ -13,7 +13,7 @@ namespace TEL.Editor
             if (!Nuestro) return; var mi = (ModelImporter)assetImporter;
             mi.importAnimation = false; mi.importCameras = false; mi.importLights = false; mi.animationType = ModelImporterAnimationType.None;
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportStandard; mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
-            mi.meshCompression = ModelImporterMeshCompression.Low; mi.isReadable = true; // los carros se juntan en una malla al aparecer mi.importNormals = ModelImporterNormals.Import; mi.addCollider = false;
+            mi.meshCompression = ModelImporterMeshCompression.Low; mi.isReadable = true; /* los carros se juntan en una malla al aparecer */ mi.importNormals = ModelImporterNormals.Import; mi.addCollider = false;
             mi.globalScale = 1; mi.useFileScale = true; mi.importBlendShapes = false;
         }
     }

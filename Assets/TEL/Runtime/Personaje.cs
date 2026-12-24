@@ -93,6 +93,7 @@ namespace TEL
         // Cada persona distinta: tono de piel, y en civiles el color de la camisa y el pantalón
         static readonly Color[] PIEL = { new Color(1f, 0.95f, 0.9f), new Color(0.9f, 0.78f, 0.68f), new Color(0.8f, 0.64f, 0.53f), new Color(0.62f, 0.47f, 0.38f), new Color(0.46f, 0.34f, 0.28f) };
         static readonly Color[] CAMISAS = { new Color(1, 1, 1), new Color(0.75f, 0.85f, 1f), new Color(1f, 0.75f, 0.7f), new Color(0.8f, 1f, 0.75f), new Color(1f, 0.95f, 0.6f), new Color(0.7f, 0.7f, 0.75f) };
+        public static Color ColorPiel(int tono) => PIEL[Mathf.Clamp(tono + 1, 0, PIEL.Length - 1)];
         // tono de piel fijo (el del jugador): 0 claro … 3 oscuro
         public void PonerPiel(int tono)
         {
