@@ -90,10 +90,27 @@ namespace TEL
         {
             var bloque = new MaterialPropertyBlock(); Color piel = PIEL[Random.Range(0, PIEL.Length)];
             // cara propia: los hombres con barba de tres días, bigote o afeitados; las mujeres con o sin maquillaje
-            var cara = Resources.Load<Material>("Personajes/Materiales/Cara_" + (mujer ? "M" : "H") + Random.Range(0, 3)); bool sinBarba = Random.value < 0.4f;
+            // 6 caras por género: H 0 barba de tres días, 1 bigote, 2 afeitado, 3 barba cerrada, 4 candado y cicatriz, 5 mayor con canas
+            //                     M 0 natural, 1 delineado, 2 labios rojos, 3 pecas, 4 mayor, 5 lunar y labios vino
+            int ic = Random.Range(0, 6); bool mayor = mujer ? ic == 4 : ic == 5;
+            var cara = Resources.Load<Material>("Personajes/Materiales/Cara_" + (mujer ? "M" : "H") + ic);
+            if (!cara) cara = Resources.Load<Material>("Personajes/Materiales/Cara_" + (mujer ? "M" : "H") + (ic % 3));
+            bool sinBarba = ic == 2 || ic == 3 || ic == 4 || Random.value < 0.25f; // el bigote de malla solo en algunos
+            // color del pelo (negro, castaño, castaño claro, rojizo teñido; canoso si es mayor)
+            Color[] pelos = { new Color(0.55f, 0.55f, 0.55f), new Color(0.85f, 0.7f, 0.6f), new Color(1.1f, 0.9f, 0.75f), new Color(1.1f, 0.65f, 0.5f) };
+            Color pelo = mayor ? new Color(1.6f, 1.6f, 1.6f) : pelos[Random.Range(0, mujer ? 4 : 2)];
+            // peinado de cada mujer: trenza, cola de caballo, moño o melena (con casco o sombrero no hay moño)
+            bool cubierta = false; foreach (var r in GetComponentsInChildren<Renderer>()) { var nn = r.gameObject.name; if (r.enabled && (nn.StartsWith("acc_casco") || nn.StartsWith("acc_boonie") || nn.StartsWith("acc_sombrero") || nn.StartsWith("acc_gorra"))) cubierta = true; }
+            string[] peinados = cubierta ? new[] { "acc_trenza", "acc_peinado_cola", "acc_peinado_melena" } : new[] { "acc_trenza", "acc_peinado_cola", "acc_peinado_mono", "acc_peinado_melena" };
+            string peinado = peinados[Random.Range(0, peinados.Length)];
+            bool hayPeinados = false; foreach (var r in GetComponentsInChildren<Renderer>()) if (r.gameObject.name.StartsWith("acc_peinado_")) hayPeinados = true; if (!hayPeinados) peinado = "acc_trenza";
+            // estatura y tamaño de cabeza un poco distintos en cada persona
+            transform.localScale *= Random.Range(0.96f, 1.05f); if (cabeza) { escalaCabeza = Random.Range(0.96f, 1.04f); cabeza.localScale = Vector3.one * escalaCabeza; }
             foreach (var r in GetComponentsInChildren<Renderer>())
             {
                 string n = r.gameObject.name; Color? c = null;
+                if (n == "acc_trenza" || n.StartsWith("acc_peinado_")) { if (n != peinado) { r.enabled = false; continue; } c = pelo; }
+                else if (n.StartsWith("acc_pelo")) c = pelo;
                 if (n.StartsWith("Wolf3D_Head") && cara) r.sharedMaterial = cara;
                 if (n.StartsWith("Wolf3D_Beard") && (mujer || sinBarba)) { r.enabled = false; continue; }
                 if (n.StartsWith("Wolf3D_Body") || n.StartsWith("Wolf3D_Head")) c = piel;
@@ -255,6 +272,7 @@ namespace TEL
             float brazo = armado ? -75 : 0; mBrazoI.localEulerAngles = new Vector3(brazo - (armado ? 0 : a), armado ? 25 : 0, 0); mBrazoD.localEulerAngles = new Vector3(brazo + (armado ? 0 : a), armado ? -10 : 0, 0);
             transform.localPosition = new Vector3(0, agachado ? -0.35f : herido ? -0.7f : 0, 0);
         }
-        public void OcultarCabeza(bool ocultar) { if (cabeza) cabeza.localScale = ocultar ? Vector3.one * 0.001f : Vector3.one; }
+        float escalaCabeza = 1;
+        public void OcultarCabeza(bool ocultar) { if (cabeza) cabeza.localScale = ocultar ? Vector3.one * 0.001f : Vector3.one * escalaCabeza; }
     }
 }

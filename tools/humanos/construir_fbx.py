@@ -329,9 +329,37 @@ for k in range(8):
     b = nuevo('tr%d' % k, bpy.ops.mesh.primitive_uv_sphere_add, segments=12, ring_count=8, radius=r, location=c); b.scale = (1, 0.85, 1.35); aplicar(b); tr.append(b)
 lazo = nuevo('lazo', bpy.ops.mesh.primitive_torus_add, major_radius=0.02, minor_radius=0.007, location=(0, 0.11, 1.37)); tr.append(lazo)
 unir(tr, 'acc_trenza', 'Head')
+# otros peinados (el juego elige uno por mujer): cola de caballo, moño y melena suelta
+co = []
+for k in range(9):
+    t = k / 8; c = V((0, 0.088 + 0.045 * math.sin(t * 2.2) + 0.03 * t, 1.735 - t * 0.27)); r = 0.03 + 0.012 * math.sin(t * math.pi) - 0.016 * t
+    b = nuevo('co%d' % k, bpy.ops.mesh.primitive_uv_sphere_add, segments=12, ring_count=8, radius=r, location=c); b.scale = (1.15, 0.9, 1.5); aplicar(b); co.append(b)
+co.append(nuevo('liga', bpy.ops.mesh.primitive_torus_add, major_radius=0.022, minor_radius=0.007, location=(0, 0.092, 1.73), rotation=(math.radians(70), 0, 0)))
+unir(co, 'acc_peinado_cola', 'Head')
+mo = [nuevo('mono', bpy.ops.mesh.primitive_uv_sphere_add, segments=16, ring_count=10, radius=0.05, location=(0, 0.098, 1.725))]; mo[0].scale = (1.1, 0.8, 0.9); aplicar(mo[0])
+mo.append(nuevo('ligam', bpy.ops.mesh.primitive_torus_add, major_radius=0.04, minor_radius=0.006, location=(0, 0.072, 1.725), rotation=(math.radians(90), 0, 0)))
+unir(mo, 'acc_peinado_mono', 'Head')
+# melena: una capa de pelo que cubre la coronilla y cae por detrás y a los lados, dejando la cara libre
+me = bpy.data.meshes.new('acc_peinado_melena'); bm = bmesh.new(); filas, cols = 16, 18; grid = []
+for i in range(filas):
+    z = 1.815 - i * (1.815 - 1.40) / (filas - 1); fila = []
+    for j in range(cols):
+        u = j / (cols - 1); tmax = math.radians(118 if z > 1.66 else 96); th = (u * 2 - 1) * tmax
+        if z > 1.67: r = 0.096 * math.sqrt(max(0.0, 1 - ((z - 1.67) / 0.142) ** 2)) + 0.01
+        else: r = 0.104 - (1.67 - z) * 0.05 + 0.03 * max(0.0, 1.5 - z) * 4  # se pega al cuello y se abre un poco en las puntas
+        fondo = 1.45 + 0.05 * (abs(th) / tmax) ** 2 + 0.018 * math.sin(j * 2.7)  # puntas desiguales, más corto a los lados
+        zb = max(z, fondo)
+        fila.append(bm.verts.new((r * math.sin(th) * 1.02, r * math.cos(th) + 0.016, zb)))
+    grid.append(fila)
+for i in range(filas - 1):
+    for j in range(cols - 1): bm.faces.new((grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j]))
+bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002); bm.to_mesh(me); bm.free()
+mel = bpy.data.objects.new('acc_peinado_melena', me); bpy.context.scene.collection.objects.link(mel)
+bpy.ops.object.select_all(action='DESELECT'); mel.select_set(True); bpy.context.view_layer.objects.active = mel
+so = mel.modifiers.new('g', 'SOLIDIFY'); so.thickness = 0.012; bpy.ops.object.modifier_apply(modifier='g'); liso(mel); a_hueso(mel, 'Head')
 if 'Wolf3D_Beard' in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects['Wolf3D_Beard'], do_unlink=True)
 for o in bpy.data.objects:
-    if o.name == 'acc_trenza' and not o.data.uv_layers:
+    if (o.name == 'acc_trenza' or o.name.startswith('acc_peinado_')) and not o.data.uv_layers:
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
         bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(); bpy.ops.object.mode_set(mode='OBJECT')
 bpy.ops.export_scene.fbx(filepath=OUT + '/Humano_Mujer.fbx', object_types={'ARMATURE', 'MESH'}, add_leaf_bones=False, apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL',

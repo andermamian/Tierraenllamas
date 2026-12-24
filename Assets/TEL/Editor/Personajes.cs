@@ -79,7 +79,7 @@ namespace TEL.Editor
                 if (mujer != null) Prefab(mujer, SALIDA + "/" + f + "_Mujer.prefab", ctrl);
                 else if (man != null && AssetDatabase.LoadAssetAtPath<GameObject>(HUMANOS + "/Humano_Mujer.fbx")) Uniforme(f, man, ctrl, true); // guerrilleras, policías, soldadas, campesinas…
             }
-            for (int c = 0; c < 3; c++) { Caras(false, c); Caras(true, c); }
+            for (int c = 0; c < 6; c++) { Caras(false, c); Caras(true, c); }
             AssetDatabase.SaveAssets(); Debug.Log("Personajes preparados: " + hechos);
         }
         static bool EsMujer(string p) { var n = Path.GetFileName(p).ToLower(); return n.Contains("mujer") || n.Contains("female") || n.Contains("woman") || n.Contains("girl"); }
@@ -116,7 +116,7 @@ namespace TEL.Editor
             foreach (var r in g.GetComponentsInChildren<Renderer>(true))
             {
                 string n = r.gameObject.name; Material m;
-                if (n == "acc_trenza") m = Mat("Pelo_Trenza", "Texturas/pelo.jpg", null, null, Color.white, 0.35f);
+                if (n == "acc_trenza" || n.StartsWith("acc_peinado_")) m = Mat("Pelo_Trenza", "Texturas/pelo.jpg", null, null, Color.white, 0.35f);
                 else if (n.StartsWith("acc_"))
                 {
                     var a = Json.D(Json.G(acc, n)); if (a == null) { Object.DestroyImmediate(r.gameObject); continue; }

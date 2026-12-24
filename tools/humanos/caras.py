@@ -68,8 +68,8 @@ def ojos_mujer(img, delineado, sombra_col, sombra_a):
         pts = [(cx - 36 * s * -1 if False else cx + s * x, cy - 12 + 0.012 * x * x) for x in range(-38, 39, 2)]
         pts = [(cx + x, cy - 13 + 0.009 * x * x) for x in range(-36, 37, 2)]
         p = np.array([(int(a * 4), int(b * 4)) for a, b in pts], np.int32)
-        cv2.polylines(capa, [p], False, 1.0, int(4 * delineado), cv2.LINE_AA, 2)
-        ex = cx + 37 * s; cv2.line(capa, (int(ex * 4), int((cy - 2) * 4)), (int((ex + 9 * s) * 4), int((cy - 9) * 4)), 1.0, int(3 * delineado), cv2.LINE_AA, 2)  # rabito
+        cv2.polylines(capa, [p], False, 1.0, max(1, int(4 * delineado)), cv2.LINE_AA, 2)
+        ex = cx + 37 * s; cv2.line(capa, (int(ex * 4), int((cy - 2) * 4)), (int((ex + 9 * s) * 4), int((cy - 9) * 4)), 1.0, max(1, int(3 * delineado)), cv2.LINE_AA, 2)  # rabito
         for x in range(-30, 31, 6):                                                    # pestañas
             y = cy - 13 + 0.009 * x * x; l = 6 + 3 * (1 - abs(x) / 32)
             cv2.line(capa, (int((cx + x) * 4), int(y * 4)), (int((cx + x * 1.12) * 4), int((y - l * 0.8) * 4)), 0.8, 2, cv2.LINE_AA, 2)
@@ -103,6 +103,48 @@ def sombra_ceja(img, a):
     for (x0, y0), (x1, y1) in CEJA: cv2.ellipse(z, ((x0 + x1) // 2, y1 + 6), ((x1 - x0) // 2 + 8, 10), 0, 0, 360, 1, -1)
     return mezclar(img, (60, 70, 95), cv2.GaussianBlur(z, (0, 0), 8) * a)
 
+def arrugas(img, a):
+    """frente, patas de gallo, surcos de la nariz a la boca y ojeras (gente mayor)"""
+    capa = np.zeros((H, W), np.float32)
+    for k in range(3):  # frente
+        y = 252 - k * 11; pts = np.array([(int((x) * 4), int((y + 4 * np.sin((x - 380) / 40) + R.normal(0, 1)) * 4)) for x in range(390, 632, 6)], np.int32); cv2.polylines(capa, [pts], False, 0.45, 3, cv2.LINE_AA, 2)
+    for lado, (cx, cy) in enumerate(OJO):  # patas de gallo
+        s = -1 if lado == 0 else 1
+        for k in range(3): cv2.line(capa, (int((cx + s * 48) * 4), int((cy - 6 + k * 7) * 4)), (int((cx + s * 66) * 4), int((cy - 12 + k * 12) * 4)), 0.5, 2, cv2.LINE_AA, 2)
+        cv2.ellipse(capa, (cx, cy + 18), (26, 7), 0, 10, 170, 0.5, 3, cv2.LINE_AA)  # ojeras
+    surco = np.zeros((H, W), np.float32)
+    for s in (-1, 1): cv2.line(surco, (LABIOS[0] + s * 38, 438), (LABIOS[0] + s * 62, 500), 1.0, 6, cv2.LINE_AA)  # surcos nasogenianos
+    capa = cv2.GaussianBlur(capa, (0, 0), 1.6) * a + cv2.GaussianBlur(surco, (0, 0), 5) * a * 0.5
+    return mezclar(img, (60, 75, 110), np.clip(capa, 0, 1))
+def canas(img, zona_cejas=True):
+    """cejas y barba con canas: aclara los pelos oscuros"""
+    g = img.astype(np.float32); osc = np.clip((110 - g.mean(2)) / 70, 0, 1); z = np.zeros((H, W), np.float32)
+    for (x0, y0), (x1, y1) in CEJA: z[y0:y1 + 6, x0:x1] = 1
+    cv2.ellipse(z, (510, 575), (175, 110), 0, 0, 180, 1, -1); cv2.ellipse(z, (510, 470), (90, 24), 0, 0, 360, 1, -1); cv2.ellipse(z, (510, 432), (60, 22), 0, 0, 360, 0, -1); cv2.ellipse(z, LABIOS, (88, 26), 0, 0, 360, 0, -1)
+    if not zona_cejas: z[:] = 0
+    for (x0, y0), (x1, y1) in CEJA: z[y0:y1 + 6, x0:x1] = 1
+    z = cv2.GaussianBlur(z, (0, 0), 3) * osc * 0.55
+    return mezclar(img, (165, 165, 160), z)
+def pecas(img, n, a):
+    capa = np.zeros((H, W), np.float32)
+    for _ in range(n):
+        x = R.normal(510, 70); y = R.normal(400, 28)
+        if abs(x - 510) < 18 and y > 430: continue
+        cv2.circle(capa, (int(x * 4), int(y * 4)), int(R.uniform(1.2, 2.6) * 4), float(R.uniform(0.5, 1)), -1, cv2.LINE_AA, 2)
+    return mezclar(img, (60, 95, 150), cv2.GaussianBlur(capa, (0, 0), 0.8) * a)
+def lunar(img, x, y, r=4):
+    capa = np.zeros((H, W), np.float32); cv2.circle(capa, (x * 4, y * 4), r * 4, 1, -1, cv2.LINE_AA, 2); return mezclar(img, (35, 45, 70), cv2.GaussianBlur(capa, (0, 0), 1) * 0.9)
+def cicatriz(img, x0, y0, x1, y1):
+    capa = np.zeros((H, W), np.float32); cv2.line(capa, (x0 * 4, y0 * 4), (x1 * 4, y1 * 4), 1, 16, cv2.LINE_AA, 2); capa = cv2.GaussianBlur(capa, (0, 0), 1.5)
+    img = mezclar(img, (150, 165, 205), capa * 0.6)
+    borde = cv2.GaussianBlur(capa, (0, 0), 3) - capa; return mezclar(img, (70, 80, 120), np.clip(borde * 2, 0, 1) * 0.5)
+def chivera(img, d):
+    """candado: bigote y barba solo alrededor de la boca y el mentón"""
+    zona = np.zeros((H, W), np.float32); cv2.ellipse(zona, (510, 470), (80, 24), 0, 0, 360, 1, -1); cv2.ellipse(zona, (510, 560), (55, 60), 0, 0, 360, 1, -1)
+    cv2.ellipse(zona, LABIOS, (86, 26), 0, 0, 360, 0, -1); zona = cv2.GaussianBlur(zona, (0, 0), 6)
+    puntos = cv2.GaussianBlur((R.random((H, W)) < 0.55).astype(np.float32), (0, 0), 0.8)
+    return mezclar(img, (32, 36, 42), np.clip(zona * d * (0.5 + 0.5 * puntos), 0, 1))
+
 PELO = (30, 36, 44)  # castaño oscuro (BGR)
 os.makedirs(OUT, exist_ok=True)
 # hombres: 0 barba de tres días, 1 bigote y barba, 2 afeitado
@@ -112,6 +154,14 @@ for k, (dens, big, grueso, arco) in enumerate([(0.6, 1.0, 13, 6), (0.75, 1.4, 15
     img = barba(img, dens, big)
     img = labios(img, (95, 105, 150), 0.25)  # labios naturales, menos rojos
     cv2.imwrite(os.path.join(OUT, 'cara_h%d.jpg' % k), img, [cv2.IMWRITE_JPEG_QUALITY, 92])
+# más hombres: 3 barba cerrada, 4 candado con cicatriz en la ceja, 5 señor mayor con canas y arrugas
+def hombre(k, f):
+    img = sombra_ceja(limpia, 0.35)
+    for lado in (0, 1): img = ceja(img, lado, 14, 5, PELO, 0.9)
+    img = labios(f(img), (95, 105, 150), 0.25); cv2.imwrite(os.path.join(OUT, 'cara_h%d.jpg' % k), img, [cv2.IMWRITE_JPEG_QUALITY, 92])
+hombre(3, lambda im: barba(barba(im, 0.95, 1.5), 0.5, 1.2, (25, 28, 32)))
+hombre(4, lambda im: cicatriz(chivera(barba(im, 0.18, 0.3), 1.0), 586, 262, 606, 312))
+hombre(5, lambda im: canas(arrugas(barba(im, 0.45, 0.9), 0.75)))
 # mujeres: 0 natural, 1 delineado y labios rosados, 2 labios rojos
 for k, (deli, somb, lab, labf, rub) in enumerate([(0.55, 0.18, (115, 100, 205), 0.75, 0.22), (0.85, 0.3, (130, 80, 220), 0.9, 0.28), (0.7, 0.22, (45, 35, 185), 0.85, 0.22)]):
     img = limpia.copy()
@@ -123,4 +173,15 @@ for k, (deli, somb, lab, labf, rub) in enumerate([(0.55, 0.18, (115, 100, 205), 
     lisa = cv2.bilateralFilter(img, 9, 25, 9); z = np.zeros((H, W), np.float32); cv2.ellipse(z, (510, 540), (200, 140), 0, 0, 360, 1, -1); z = cv2.GaussianBlur(z, (0, 0), 20)
     img = mezclar(img, (0, 0, 0), z * 0) if False else (img * (1 - z[..., None]) + lisa * z[..., None]).astype(np.uint8)
     cv2.imwrite(os.path.join(OUT, 'cara_m%d.jpg' % k), img, [cv2.IMWRITE_JPEG_QUALITY, 92])
+# más mujeres: 3 con pecas, 4 señora mayor, 5 con lunar y labios color vino
+def mujer(k, deli, somb, lab, labf, rub, extra):
+    img = limpia.copy()
+    for lado in (0, 1): img = ceja(img, lado, 5, 17, PELO, 0.8, cola=0.95, densidad=0.9, trazo=2)
+    if deli > 0: img = ojos_mujer(img, deli, (70, 80, 120), somb)
+    img = rubor(labios(img, lab, labf), (110, 110, 215), rub); img = extra(img)
+    lisa = cv2.bilateralFilter(img, 9, 25, 9); z = np.zeros((H, W), np.float32); cv2.ellipse(z, (510, 540), (200, 140), 0, 0, 360, 1, -1); z = cv2.GaussianBlur(z, (0, 0), 20)
+    img = (img * (1 - z[..., None]) + lisa * z[..., None]).astype(np.uint8); cv2.imwrite(os.path.join(OUT, 'cara_m%d.jpg' % k), img, [cv2.IMWRITE_JPEG_QUALITY, 92])
+mujer(3, 0.4, 0.1, (115, 110, 195), 0.5, 0.2, lambda im: pecas(im, 160, 0.55))
+mujer(4, 0.3, 0.12, (110, 100, 170), 0.45, 0.12, lambda im: canas(arrugas(im, 0.6)))
+mujer(5, 0.9, 0.28, (60, 40, 120), 0.9, 0.2, lambda im: lunar(im, 575, 470))
 print('caras listas en', OUT)

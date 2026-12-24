@@ -70,6 +70,17 @@ namespace TEL.Editor
                 var d = (pu - caserio).normalized; var c = new List<Vector3> { caserio }; var a = Acceso(caserio, pu); c.Add(a);
                 var finP = pu - d * radioPuesto * 0.8f; Tramo(c, a, finP, 9, R); c.Add(finP); Agregar(c, false, 4f, 1);
             }
+            // trochas entre campamentos: cada uno se une con el más cercano (sin repetir parejas), de borde a borde
+            var hechas = new HashSet<(int, int)>();
+            for (int i = 0; i < puestos.Count; i++)
+            {
+                int mejor = -1; float md = 1e9f;
+                for (int j = 0; j < puestos.Count; j++) { if (i == j) continue; float d = Vector3.Distance(puestos[i], puestos[j]); if (d < md) { md = d; mejor = j; } }
+                if (mejor < 0 || md > 190) continue; var par = (Mathf.Min(i, mejor), Mathf.Max(i, mejor)); if (!hechas.Add(par)) continue;
+                var A = puestos[par.Item1]; var B = puestos[par.Item2]; var dir = (B - A).normalized;
+                var ini = A + dir * radioPuesto * 0.8f; var fin2 = B - dir * radioPuesto * 0.8f; var c = new List<Vector3> { ini };
+                Tramo(c, ini, fin2, 10, R); c.Add(fin2); if (Vector3.Distance(ini, fin2) > 20) Agregar(c, false, 3.6f, 1);
+            }
         }
         static void Agregar(List<Vector3> control, bool pav, float ancho, int _)
         {
@@ -186,9 +197,10 @@ namespace TEL.Editor
             mBaranda = Obra.Basico("baranda", new Color(0.75f, 0.75f, 0.72f), 0.3f, 0.2f);
         }
 
-        public static void Construir(Transform padre, Terrain T, System.Action<string, Vector3> Marca, float aguaY)
+        public static void Construir(Transform padre, Terrain T, System.Action<string, Vector3> Marca, float aguaY, Vector3 caserio, bool urbano, string municipio)
         {
             Materiales(); var g = new GameObject("Vias").transform; g.SetParent(padre, false);
+            try { Senales.Poner(g, T, caserio, urbano, municipio); } catch (System.Exception e) { Debug.LogWarning("Señales: " + e.Message); }
             for (int k = 0; k < Lista.Count; k++)
             {
                 var v = Lista[k]; int n = v.p.Count; if (n < 2) continue;

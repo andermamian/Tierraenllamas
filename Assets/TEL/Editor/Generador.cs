@@ -120,7 +120,7 @@ namespace TEL.Editor
             Rocas(mundo, R, T, sitios, b);
             { int kc = 0; foreach (var s in sitios) if (s.tipo == "cultivo") { var cg = Obra.Grupo(obras, "Cultivo", s.pos); Obra.Cerco(cg, Vector3.zero, s.radio + 0.5f); Marca("Cultivo_" + kc++, s.pos); } }
             Montes(mundo, R, b, mar);
-            Vias.Construir(mundo, T, (nm, q) => Marca(nm, q), -0.9f);
+            Vias.Construir(mundo, T, (nm, q) => Marca(nm, q), -0.9f, caserio.pos, b.urbano, muni[0]);
             foreach (var c in obras.GetComponentsInChildren<Transform>()) if (c.parent == obras) Asentar(c, T);
             foreach (Transform grupo in obras) if (grupo.name.StartsWith("Ciudad_") || grupo.name.StartsWith("Caserio_")) foreach (Transform c in grupo) Asentar(c, T);
             // luz, cielo, posprocesado y ambiente

@@ -10,7 +10,7 @@ namespace TEL
     public partial class Conductor : MonoBehaviour
     {
         public static readonly List<Conductor> Todos = new List<Conductor>();
-        Vehiculo v; Personaje cuerpo; bool mujer; Ruta r; int i, dir = 1; float tAtascado, tReversa, tPito, tPanico, tRayo; float giroEvita;
+        Vehiculo v; Personaje cuerpo; bool mujer; Ruta r; int i, dir = 1; float tAtascado, tReversa, tPito, tPanico, tRayo, tPare; float giroEvita; Pare pareHecho;
 
         public static Conductor Crear(Vehiculo v, Ruta ruta, int indice, int sentido)
         {
@@ -63,6 +63,17 @@ namespace TEL
                 }
             }
             if (giroEvita != 0) giro = giroEvita;
+            // semáforos (ciudad) y PARE (donde las trochas salen a la carretera)
+            if (!lejos && tPanico <= 0)
+            {
+                foreach (var s in Semaforo.Todos)
+                {
+                    var ds = s.transform.position - p; ds.y = 0; float dd = ds.magnitude;
+                    if (dd < 17 && dd > 5.5f && Vector3.Dot(ds / dd, fw) > 0.75f && !s.Pasa(fw)) { freno = dd < 13 ? 1 : Mathf.Max(freno, 0.5f); break; }
+                }
+                foreach (var pa in Pare.Todos)
+                    if (pa != pareHecho && pa.AplicaA(p, fw, 9)) { freno = 1; if (Mathf.Abs(vel) < 0.6f) { tPare += Time.deltaTime; if (tPare > 1.5f) { pareHecho = pa; tPare = 0; } } break; }
+            }
             // el jugador a pie adelante: para
             var j = Jugador.I; if (j && !j.vehiculo) { var dj = j.transform.position - p; dj.y = 0; if (dj.sqrMagnitude < 11 * 11 && Vector3.Dot(dj.normalized, fw) > 0.6f) { freno = 1; if (Time.time > tPito && tPanico <= 0) { tPito = Time.time + 4; Sfx.En(Sfx.Pito(), p, 1, 60); } } }
             // atascado: reversa un rato
