@@ -436,7 +436,7 @@ namespace TEL.Editor
             {
                 var c = new Vector3((float)R.NextDouble() * 280 - 140, 0, (float)R.NextDouble() * 280 - 140); if (sitios.Any(s => Vector3.Distance(new Vector3(s.pos.x, 0, s.pos.z), c) < s.radio + 4)) continue; c = Suelo(T, c);
                 float e = 0.5f + (float)R.NextDouble() * 1.8f;
-                if (modelos.Count > 0 && reales++ < 12) { var r = (GameObject)PrefabUtility.InstantiatePrefab(modelos[R.Next(modelos.Count)], g); r.transform.position = c - Vector3.up * 0.2f * e; r.transform.rotation = Quaternion.Euler(0, (float)R.NextDouble() * 360, 0); r.transform.localScale = Vector3.one * e * 1.5f; var choca = r.GetComponentsInChildren<MeshFilter>(); Obra.Convexo(choca.Length > 0 ? choca[0].gameObject : r); /* la caja de antes, girada, quedaba hasta de grosor cero y la roca se atravesaba */ }
+                if (modelos.Count > 0 && reales++ < 12) { var r = RocasLivianas.Crear(modelos[R.Next(modelos.Count)], g); r.transform.position = c - Vector3.up * 0.2f * e; r.transform.rotation = Quaternion.Euler(0, (float)R.NextDouble() * 360, 0); r.transform.localScale = Vector3.one * e * 1.5f; }
                 else Obra.Esfera(g, c, new Vector3(e * 1.6f, e, e * 1.3f), Obra.Real("roca", new Color(0.45f, 0.44f, 0.42f)), true);
             }
         }
