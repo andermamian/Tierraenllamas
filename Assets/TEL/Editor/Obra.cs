@@ -17,6 +17,7 @@ namespace TEL.Editor
             Configuracion.Carpeta(BAS); string p = BAS + "/" + nombre + ".mat"; m = AssetDatabase.LoadAssetAtPath<Material>(p);
             if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
             m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", liso); m.SetFloat("_Metallic", metal); m.enableInstancing = true;
+            if (c.a < 0.99f) { m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetOverrideTag("RenderType", "Transparent"); m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent; }
             if (hojas) { m.SetTexture("_BaseMap", Hoja()); m.SetFloat("_AlphaClip", 1); m.EnableKeyword("_ALPHATEST_ON"); m.SetFloat("_Cutoff", 0.4f); m.SetFloat("_Cull", 0); m.doubleSidedGI = true; }
             EditorUtility.SetDirty(m); mats[nombre] = m; return m;
         }
@@ -257,11 +258,57 @@ namespace TEL.Editor
         public static Transform Edificio(Transform p, Vector3 pos, float rotY, float ancho, float fondo, int pisos, System.Random R)
         {
             var g = Grupo(p, "Edificio", pos, rotY); float h = pisos * 3f; Material muro = R.NextDouble() < 0.5 ? Real("ladrillo", CLadrillo) : Real("pared", CPared);
-            Caja(g, new Vector3(0, h / 2, 0), new Vector3(ancho, h, fondo), muro); Caja(g, new Vector3(0, h + 0.3f, 0), new Vector3(ancho + 0.2f, 0.6f, fondo + 0.2f), Real("pared", CPared));
+            // primer piso: local abierto (tienda, droguería, panadería o miscelánea) en el que se puede entrar; pisos de arriba macizos
+            float e = 0.2f, ap = 3f;
+            Caja(g, new Vector3(0, ap + (h - ap) / 2, 0), new Vector3(ancho, h - ap, fondo), muro);
+            Caja(g, new Vector3(0, ap - 0.1f, 0), new Vector3(ancho, 0.2f, fondo), Real("pared", CPared)); // placa
+            var lc = Grupo(g, "Local", Vector3.zero);
+            Muro(lc, new Vector3(0, 0, fondo / 2 - e / 2), 0, ancho, ap - 0.2f, e, muro, new Hueco(-ancho * 0.18f, 1.6f, 0, 2.4f), new Hueco(ancho * 0.22f, Mathf.Min(2.6f, ancho * 0.35f), 0.7f, 2.3f));
+            Muro(lc, new Vector3(0, 0, -fondo / 2 + e / 2), 0, ancho, ap - 0.2f, e, muro);
+            Muro(lc, new Vector3(ancho / 2 - e / 2, 0, 0), 90, fondo - e * 2, ap - 0.2f, e, muro); Muro(lc, new Vector3(-ancho / 2 + e / 2, 0, 0), 90, fondo - e * 2, ap - 0.2f, e, muro);
+            Caja(lc, new Vector3(0, 0.05f, 0), new Vector3(ancho - 0.1f, 0.1f, fondo - 0.1f), Basico("baldosa_local", new Color(0.78f, 0.76f, 0.72f), 0.55f));
+            Caja(lc, new Vector3(ancho * 0.22f, 1.5f, fondo / 2 - e / 2), new Vector3(Mathf.Min(2.6f, ancho * 0.35f), 1.6f, 0.03f), Basico("vitrina", new Color(0.55f, 0.7f, 0.75f, 0.35f), 0.95f), 0, false); // vitrina (vidrio)
+            Interior2(lc, ancho, fondo, ap, R);
+            return Fachada(g, ancho, fondo, h, pisos, R);
+        }
+        static readonly string[] LOCALES = { "TIENDA", "DROGUERÍA", "PANADERÍA", "MISCELÁNEA", "MINIMERCADO", "FERRETERÍA" };
+        static void Interior2(Transform g, float ancho, float fondo, float alto, System.Random R)
+        {
+            string tipo = LOCALES[R.Next(LOCALES.Length)]; var madera = Real("madera", CMadera); var metal = Basico("estante", new Color(0.55f, 0.57f, 0.6f), 0.4f, 0.7f);
+            Material[] prod = { Basico("prod_rojo", new Color(0.8f, 0.12f, 0.1f), 0.5f), Basico("prod_amarillo", new Color(0.95f, 0.8f, 0.15f), 0.5f), Basico("prod_azul", new Color(0.15f, 0.3f, 0.75f), 0.5f), Basico("prod_blanco", new Color(0.92f, 0.92f, 0.9f), 0.5f), Basico("prod_verde", new Color(0.15f, 0.55f, 0.2f), 0.5f) };
+            // mostrador con caja registradora
+            var mo = Grupo(g, "Mostrador", new Vector3(ancho * 0.15f, 0.1f, -fondo * 0.1f)); Caja(mo, new Vector3(0, 0.5f, 0), new Vector3(ancho * 0.45f, 1.0f, 0.6f), madera); Caja(mo, new Vector3(0, 1.02f, 0), new Vector3(ancho * 0.47f, 0.05f, 0.65f), Basico("formica", new Color(0.85f, 0.83f, 0.78f), 0.6f), 0, false);
+            Caja(mo, new Vector3(-ancho * 0.12f, 1.15f, 0), new Vector3(0.35f, 0.2f, 0.3f), Basico("caja_reg", new Color(0.15f, 0.15f, 0.15f), 0.4f), 0, false);
+            // estantes con productos en la pared del fondo y en un lado
+            for (int k = 0; k < 2; k++)
+            {
+                var es = Grupo(g, "Estante", k == 0 ? new Vector3(0, 0.1f, -fondo / 2 + 0.45f) : new Vector3(-ancho / 2 + 0.45f, 0.1f, 0), k == 0 ? 0 : 90); float largo = k == 0 ? ancho - 1.2f : fondo - 2f;
+                for (int n = 0; n < 4; n++)
+                {
+                    float y = 0.3f + n * 0.5f; Caja(es, new Vector3(0, y, 0), new Vector3(largo, 0.04f, 0.45f), metal, 0, false);
+                    for (float x = -largo / 2 + 0.15f; x < largo / 2 - 0.1f; x += 0.22f) { float hh = 0.15f + (float)R.NextDouble() * 0.2f; if (R.NextDouble() < 0.15) continue; Caja(es, new Vector3(x, y + 0.02f + hh / 2, (float)R.NextDouble() * 0.1f), new Vector3(0.16f, hh, 0.14f), prod[R.Next(prod.Length)], 0, false); }
+                }
+                foreach (var sx in new[] { -1, 1 }) Caja(es, new Vector3(sx * largo / 2, 1.0f, 0), new Vector3(0.04f, 2.0f, 0.45f), metal, 0, false);
+            }
+            // nevera de gaseosas con puerta de vidrio y luz
+            var nv = Grupo(g, "Nevera", new Vector3(ancho / 2 - 0.55f, 0.1f, -fondo * 0.25f), -90); Caja(nv, new Vector3(0, 0.95f, 0), new Vector3(0.75f, 1.9f, 0.7f), Basico("nevera", new Color(0.9f, 0.1f, 0.1f), 0.5f));
+            Caja(nv, new Vector3(0, 1.0f, 0.36f), new Vector3(0.62f, 1.5f, 0.02f), Basico("nevera_luz", new Color(0.8f, 0.95f, 1f), 0.9f), 0, false);
+            for (int n = 0; n < 4; n++) for (int i = 0; i < 4; i++) Cil(nv, new Vector3(-0.22f + i * 0.15f, 0.35f + n * 0.36f, 0.25f), 0.03f, 0.22f, prod[(i + n) % 3], false);
+            if (tipo == "PANADERÍA") { var vit = Grupo(g, "Vitrina", new Vector3(-ancho * 0.15f, 0.1f, fondo * 0.1f)); Caja(vit, new Vector3(0, 0.45f, 0), new Vector3(1.4f, 0.9f, 0.6f), madera); for (int i = 0; i < 10; i++) Esfera(vit, new Vector3(-0.55f + i * 0.12f, 0.95f, (float)R.NextDouble() * 0.3f - 0.15f), new Vector3(0.12f, 0.07f, 0.09f), Basico("pan", new Color(0.78f, 0.55f, 0.28f), 0.3f), false); }
+            // mesas plásticas y sillas (como en las tiendas de barrio)
+            for (int i = 0; i < (ancho > 7 ? 2 : 1); i++) { var me = Grupo(g, "MesaPlastica", new Vector3(-ancho * 0.25f + i * 1.6f, 0.1f, fondo * 0.25f)); var pl = Basico("plastico_" + (i % 2), i % 2 == 0 ? new Color(0.9f, 0.9f, 0.88f) : new Color(0.85f, 0.15f, 0.1f), 0.5f); Caja(me, new Vector3(0, 0.72f, 0), new Vector3(0.8f, 0.04f, 0.8f), pl); Cil(me, new Vector3(0, 0, 0), 0.04f, 0.72f, pl, false); foreach (var sx in new[] { -0.6f, 0.6f }) { Caja(me, new Vector3(sx, 0.45f, 0), new Vector3(0.42f, 0.04f, 0.42f), pl, 0, false); Caja(me, new Vector3(sx * 1.4f, 0.7f, 0), new Vector3(0.04f, 0.5f, 0.42f), pl, 0, false); } }
+            Texto(g, new Vector3(-ancho * 0.18f, alto - 0.05f, fondo / 2 + 0.06f), 180, tipo, 0.06f, new Color(0.95f, 0.85f, 0.2f));
+            var luz = new GameObject("luz_local").AddComponent<Light>(); luz.transform.SetParent(g, false); luz.transform.localPosition = new Vector3(0, alto - 0.5f, 0); luz.type = LightType.Point; luz.range = 8; luz.intensity = 1.4f; luz.color = new Color(0.95f, 0.97f, 1f); luz.shadows = LightShadows.None;
+        }
+        static Transform Fachada(Transform g, float ancho, float fondo, float h, int pisos, System.Random R)
+        {
+            Caja(g, new Vector3(0, h + 0.3f, 0), new Vector3(ancho + 0.2f, 0.6f, fondo + 0.2f), Real("pared", CPared));
             var vidrio = Basico("ventana", Color.black, 0.85f); var reja = Basico("reja", new Color(0.12f, 0.12f, 0.12f), 0.4f, 0.8f);
-            for (int piso = 0; piso < pisos; piso++) for (float x = -ancho / 2 + 1.5f; x < ancho / 2 - 1; x += 2.6f)
-                { Caja(g, new Vector3(x, piso * 3 + 1.7f, fondo / 2 + 0.03f), new Vector3(1.3f, 1.3f, 0.05f), vidrio, 0, false); if (piso == 0) Caja(g, new Vector3(x, 1.7f, fondo / 2 + 0.08f), new Vector3(1.4f, 1.4f, 0.03f), reja, 0, false); }
-            Caja(g, new Vector3(0, 1.2f, fondo / 2 + 0.05f), new Vector3(1.6f, 2.4f, 0.06f), Basico("puerta", Color.black), 0, false);
+            for (int piso = 1; piso < pisos; piso++) for (float x = -ancho / 2 + 1.5f; x < ancho / 2 - 1; x += 2.6f)
+                { Caja(g, new Vector3(x, piso * 3 + 1.7f, fondo / 2 + 0.03f), new Vector3(1.3f, 1.3f, 0.05f), vidrio, 0, false); if (piso == 1) Caja(g, new Vector3(x, 3 + 1.7f, fondo / 2 + 0.08f), new Vector3(1.4f, 1.4f, 0.03f), reja, 0, false); }
+            // alero/toldo sobre el local y reja enrollable recogida arriba
+            Caja(g, new Vector3(0, 2.85f, fondo / 2 + 0.6f), new Vector3(ancho * 0.9f, 0.06f, 1.2f), Basico("toldo_" + R.Next(3), Color.HSVToRGB((float)R.NextDouble(), 0.6f, 0.65f), 0.2f), 0, false);
+            Caja(g, new Vector3(-ancho * 0.18f, 2.6f, fondo / 2 + 0.12f), new Vector3(1.7f, 0.3f, 0.12f), reja, 0, false);
             return g;
         }
         public static void Letrero(Transform p, Vector3 pos, float rotY, string municipio, string departamento)
@@ -400,7 +447,7 @@ namespace TEL.Editor
             if (hoja)
             {
                 // tono de cada especie sobre la hoja verde neutra; recorte de transparencia, dos caras y sin brillo de plástico
-                var tono = Color.Lerp(Color.white, ColorHoja(tipo) * 1.9f, 0.45f); tono.a = 1; m.SetColor("_BaseColor", tono);
+                var tono = nombre == "flores" || nombre == "heliconia_flor" ? Color.white : Color.Lerp(Color.white, ColorHoja(tipo) * 1.9f, 0.45f); tono.a = 1; m.SetColor("_BaseColor", tono);
                 m.SetFloat("_AlphaClip", 1); m.EnableKeyword("_ALPHATEST_ON"); m.SetFloat("_Cutoff", 0.45f); m.SetFloat("_Cull", 0); m.doubleSidedGI = true;
                 m.SetFloat("_Smoothness", 0.18f); m.SetFloat("_SpecularHighlights", 0); m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }

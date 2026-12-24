@@ -150,7 +150,11 @@ namespace TEL
             if (Entrada.Machete) { int i = arsenal.armas.IndexOf("machete"); if (i >= 0) arsenal.Equipar(i); }
             if (Entrada.Granada) arsenal.LanzarGranada(ojo + frente * 0.3f, frente);
             if (Entrada.Vista) { primeraPersona = !primeraPersona; Juego.I.P.primeraPersona = primeraPersona; AplicarVista(); }
-            if (Entrada.Usar) { var vc = Cercano(transform.position); if (vc && (Mision.I == null || !Mision.I.HayUsable(transform.position))) Subir(vc); else Mision.I?.Usar(this); }
+            if (Entrada.Usar)
+            {
+                bool usable = Mision.I != null && Mision.I.HayUsable(transform.position); var vc = Cercano(transform.position); var cv = Conversar.Cercano(transform.position);
+                if (vc && !usable) { if (vc.conIA) Conductor.Bajarlo(vc, transform.position); Subir(vc); } else if (!usable && cv) Conversar.Con(cv, this); else Mision.I?.Usar(this);
+            }
             // botiquín y sangrado
             if (Entrada.Botiquin && botiquines > 0 && curando <= 0 && (sangrando || salud.hp < salud.max)) { curando = 3; botiquines--; HUD.I?.Aviso("Vendándote..."); }
             if (curando > 0) { curando -= Time.deltaTime; if (curando <= 0) { sangrando = false; salud.hp = Mathf.Min(salud.max, salud.hp + 45); } }
@@ -161,7 +165,7 @@ namespace TEL
 
         // ------------------------------------------------------------------ manejar carros, motos, helicópteros y aviones
         public Vehiculo vehiculo; float camYaw, camPitch = 12; bool recargabaAntes, nadando;
-        public static Vehiculo Cercano(Vector3 p, float radio = 4.5f) { Vehiculo mejor = null; float md = radio * radio; foreach (var v in Vehiculo.Todos) { if (!v || v.destruido || v.enemigoIA || v.conductor) continue; var b = v.GetComponent<Collider>(); Vector3 q = b ? b.ClosestPoint(p) : v.transform.position; float d = (q - p).sqrMagnitude; if (d < md) { md = d; mejor = v; } } return mejor; }
+        public static Vehiculo Cercano(Vector3 p, float radio = 4.5f) { Vehiculo mejor = null; float md = radio * radio; foreach (var v in Vehiculo.Todos) { if (!v || v.destruido || v.enemigoIA || v.conductor || v.Aereo && v.conIA) continue; var b = v.GetComponent<Collider>(); Vector3 q = b ? b.ClosestPoint(p) : v.transform.position; float d = (q - p).sqrMagnitude; if (d < md) { md = d; mejor = v; } } return mejor; }
         public void Subir(Vehiculo v)
         {
             vehiculo = v; v.conductor = this; v.AlSubir(); cc.enabled = false; if (vista) vista.SetActive(false);

@@ -5,7 +5,7 @@
 import sys, math, random, bpy, bmesh, mathutils
 V = mathutils.Vector; OUT = sys.argv[-1]
 MATS = ["corteza", "corteza_clara", "corteza_palma", "corteza_cera", "guadua", "cactus", "tronco_frailejon",
-        "hojas_ancha", "hojas_cafeto", "hojas_pequenas", "agujas", "fronda", "abanico", "platano", "hojas_guadua", "frailejon", "hoja_maiz"]
+        "hojas_ancha", "hojas_cafeto", "hojas_pequenas", "agujas", "fronda", "abanico", "platano", "hojas_guadua", "frailejon", "hoja_maiz", "heliconia_flor", "flores"]
 HOJAS = set(MATS[7:])
 
 class Malla:
@@ -213,7 +213,33 @@ def maiz(m, R, lod):
                 tira(m, fp, [0.04, 0.08, 0.08, 0.06, 0.01], [V((0, 0, 1))] * len(fp), "hoja_maiz")
         tarjeta(m, pts[-1], V((0, 0, 1)), V((1, 0, 0)), 0.4, 0.2, "hoja_maiz")
 
+def helecho(m, R, lod, arbol=False):
+    """helecho de monte (o arborescente, con tronco): frondas que salen en roseta y se arquean"""
+    cima = V((0, 0, 0.05))
+    if arbol:
+        pts = curva(V((0, 0, -0.2)), V((0, 0, 1)), 4.5, 5, azar=0.03, R=R); tubo(m, pts, [0.12, 0.11, 0.1, 0.09, 0.09, 0.1], 6 if lod == 0 else 4, "tronco_frailejon", rep_v=1.0); cima = pts[-1]
+    n = (14 if lod == 0 else 7) if arbol else (10 if lod == 0 else 5)
+    for i in range(n):
+        az = 2 * math.pi * i / n + R.uniform(-0.2, 0.2); d = V((math.cos(az), math.sin(az), R.uniform(0.6, 1.3)))
+        fp = curva(cima, d, R.uniform(1.6, 2.2) if arbol else R.uniform(0.7, 1.1), 5 if lod == 0 else 3, V((0, 0, -0.6)), 0.02, R); lado = V((-math.sin(az), math.cos(az), 0))
+        tira(m, fp, [0.12 * (2 if arbol else 1) * math.sin(math.pi * min(1, (k / (len(fp) - 1)) * 1.05 + 0.08)) + 0.02 for k in range(len(fp))], [(V((0, 0, 1)) + lado * 0.2).normalized()] * len(fp), "fronda")
+def heliconia(m, R, lod):
+    for i in range(4 if lod == 0 else 2):
+        o = V((R.uniform(-0.3, 0.3), R.uniform(-0.3, 0.3), -0.05)); alto = R.uniform(1.2, 2.0); az = R.uniform(0, 6.28)
+        pts = curva(o, V((0, 0, 1)), alto, 4, azar=0.04, R=R); tubo(m, pts, [0.03, 0.028, 0.025, 0.02, 0.015], 5 if lod == 0 else 3, "guadua", rep_v=6)
+        d = V((math.cos(az), math.sin(az), 0.5)); fp = curva(pts[-1], d, 1.0, 4, V((0, 0, -0.3)), 0.02, R)
+        tira(m, fp, [0.05, 0.22, 0.26, 0.22, 0.05], [V((0, 0, 1))] * len(fp), "platano")
+        if i % 2 == 0: tarjeta(m, pts[len(pts) // 2], V((0, 0, -1)), V((math.cos(az), math.sin(az), 0)), 0.5, 0.25, "heliconia_flor")
+def bromelia(m, R, lod):
+    n = 16 if lod == 0 else 8
+    for i in range(n):
+        az = i * 2.39996; incl = 0.3 + 0.8 * (i / n); d = V((math.cos(az) * math.sin(incl), math.sin(az) * math.sin(incl), math.cos(incl)))
+        fp = curva(V((0, 0, 0.02)), d, R.uniform(0.35, 0.5), 3, V((0, 0, -0.5)), 0.0, R)
+        tira(m, fp, [0.06, 0.07, 0.05, 0.01], [d.cross(V((-math.sin(az), math.cos(az), 0))).normalized()] * len(fp), "hoja_maiz")
+    tarjeta(m, V((0, 0, 0.05)), V((0, 0, 1)), V((1, 0, 0)), 0.3, 0.15, "heliconia_flor"); tarjeta(m, V((0, 0, 0.05)), V((0, 0, 1)), V((0, 1, 0)), 0.3, 0.15, "heliconia_flor")
 GENERADORES = {
+    "helecho": lambda m, R, l: helecho(m, R, l), "helecho_arbol": lambda m, R, l: helecho(m, R, l, True), "heliconia": heliconia, "bromelia": bromelia,
+    "flores": lambda m, R, l: arbusto(m, R, l, 1.3, "flores", 4, 50, 0.6),
     "ceiba": lambda m, R, l: latifoliada(m, R, ESPECIES["ceiba"], l), "arbol_urbano": lambda m, R, l: latifoliada(m, R, ESPECIES["arbol_urbano"], l),
     "trupillo": lambda m, R, l: latifoliada(m, R, ESPECIES["trupillo"], l), "pino": pino,
     "palma": lambda m, R, l: palma(m, R, l), "coco": lambda m, R, l: palma(m, R, l, 9, 0.18, 0.35, 16, 4.2, 0.6, cocos=True),

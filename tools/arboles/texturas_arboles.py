@@ -154,6 +154,25 @@ def corteza(nombre, base, w=512, h=1024, tipo="surcos"):
     cv2.imwrite(os.path.join(OUT, nombre + ".jpg"), np.clip(col * 255, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 90])
     cv2.imwrite(os.path.join(OUT, nombre + "_normal.png"), normal_de(alto, 4.0))
 
+def heliconia(nombre, ancho=256, alto=512):  # inflorescencia en zigzag de brácteas rojas con punta amarilla
+    s, c = lienzo(ancho, alto); x = ancho / 2; tallo(c, [(x, alto), (x, 0)], 6, (0.3, 0.45, 0.2))
+    for k in range(9):
+        y = alto * (0.92 - k * 0.1); lado = 1 if k % 2 == 0 else -1
+        c.move_to(x, y); c.curve_to(x + lado * ancho * 0.45, y - 10, x + lado * ancho * 0.42, y - 40, x + lado * 6, y - 52); c.close_path()
+        g = cairo.LinearGradient(x, y, x + lado * ancho * 0.4, y - 40); g.add_color_stop_rgba(0, 0.75, 0.08, 0.05, 1); g.add_color_stop_rgba(0.75, 0.88, 0.15, 0.08, 1); g.add_color_stop_rgba(1, 0.95, 0.8, 0.15, 1)
+        c.set_source(g); c.fill()
+    guardar_png(s, nombre)
+def flores(nombre, tam=512):  # matorral con flores (cayena, buganvilia, flor de mayo)
+    s, c = lienzo(tam, tam)
+    for k in range(70): hoja(c, R.uniform(0.1, 0.9) * tam, R.uniform(0.15, 0.95) * tam, R.uniform(0, 6.28), tam * 0.08, tam * 0.03, verde(-0.05), nervio=False)
+    paleta = [(0.9, 0.12, 0.3), (0.95, 0.8, 0.15), (0.85, 0.3, 0.75), (1, 1, 1), (0.95, 0.45, 0.1)]
+    for k in range(45):
+        cx, cy = R.uniform(0.1, 0.9) * tam, R.uniform(0.1, 0.85) * tam; col = paleta[R.integers(len(paleta))]; r = R.uniform(7, 13)
+        for p in range(5):
+            a = p * 2 * math.pi / 5; c.set_source_rgba(*col, 1); c.arc(cx + math.cos(a) * r * 0.7, cy + math.sin(a) * r * 0.7, r * 0.6, 0, 6.29); c.fill()
+        c.set_source_rgba(0.95, 0.85, 0.2, 1); c.arc(cx, cy, r * 0.3, 0, 6.29); c.fill()
+    guardar_png(s, nombre)
+heliconia("heliconia_flor"); flores("flores")
 ramito("hojas_ancha", 1, 0.17, 0.05); ramito("hojas_cafeto", 1, 0.12, 0.045, oscuro=0.1); hojitas("hojas_pequenas"); agujas("agujas")
 fronda("fronda"); abanico("abanico"); platano("platano"); guadua_hojas("hojas_guadua"); frailejon("frailejon"); maiz("hoja_maiz")
 corteza("corteza", (0.38, 0.31, 0.24)); corteza("corteza_clara", (0.62, 0.58, 0.5)); corteza("corteza_palma", (0.5, 0.45, 0.38), tipo="anillos")

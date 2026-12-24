@@ -13,7 +13,7 @@ namespace TEL
     public class Vehiculo : MonoBehaviour
     {
         public static readonly List<Vehiculo> Todos = new List<Vehiculo>();
-        public TipoVehiculo tipo; public string nombre; public Rigidbody rb; public Salud salud; public Jugador conductor; public bool enemigoIA;
+        public TipoVehiculo tipo; public string nombre; public Rigidbody rb; public Salud salud; public Jugador conductor; public bool enemigoIA; public bool conIA; // conIA: lo maneja un civil (Trafico.cs)
         public float acelerador; public bool destruido;
         readonly List<Transform> ruedas = new List<Transform>(), ruedasDir = new List<Transform>(); readonly List<Vector3> montajes = new List<Vector3>();
         Transform rotor, rotorCola, helice; AudioSource motor; float rpm, cdArma, cdCohete, giroRueda, radioRueda = 0.38f;
@@ -48,12 +48,13 @@ namespace TEL
         Vector2 mover; float subir;
         // el jugador pasa sus controles cada cuadro (mover: dirección/acelerador; subir: +1/-1; giro: grados de giro de la cámara)
         public void Controlar(Vector2 m, float s, float g) { if (destruido) { m = Vector2.zero; s = 0; g = 0; } mover = m; subir = s; if (Helicoptero && rpm > 0.5f) yaw += g; }
+        public void ControlIA(Vector2 m, float frenoMano) { if (destruido) { m = Vector2.zero; } mover = m; subir = frenoMano; }
         public void AlSubir() { yaw = transform.eulerAngles.y; if (rb) rb.isKinematic = false; quieto = 0; }
         float quieto; // segundos parado sin conductor: después se queda fijo (no rueda solo por las lomas)
         void Update()
         {
-            if (!conductor && !enemigoIA) { mover = Vector2.zero; subir = 0; }
-            float objetivo = destruido ? 0 : conductor || enemigoIA ? 1 : 0; rpm = Mathf.MoveTowards(rpm, objetivo, Time.deltaTime * (Aereo ? 0.35f : 1.5f));
+            if (!conductor && !enemigoIA && !conIA) { mover = Vector2.zero; subir = 0; }
+            float objetivo = destruido ? 0 : conductor || enemigoIA || conIA ? 1 : 0; rpm = Mathf.MoveTowards(rpm, objetivo, Time.deltaTime * (Aereo ? 0.35f : 1.5f));
             if (rotor) rotor.Rotate(0, rpm * 1500 * Time.deltaTime, 0, Space.Self); if (rotorCola) rotorCola.Rotate(rpm * 2400 * Time.deltaTime, 0, 0, Space.Self); if (helice) helice.Rotate(0, 0, (rpm * 0.4f + acelerador) * 2000 * Time.deltaTime, Space.Self);
             float vel = rb ? rb.linearVelocity.magnitude : 0;
             if (motor) { motor.volume = Mathf.Lerp(motor.volume, rpm * (Aereo ? 0.9f : 0.55f), Time.deltaTime * 3); motor.pitch = Aereo ? 0.6f + rpm * 0.5f + acelerador * 0.3f : 0.7f + Mathf.Clamp01(vel / 30f) * 1.1f + Mathf.Abs(mover.y) * 0.15f; }
@@ -65,7 +66,7 @@ namespace TEL
         void FixedUpdate()
         {
             if (!rb || destruido || enemigoIA || rb.isKinematic) return;
-            if (!conductor)
+            if (!conductor && !conIA)
             {
                 // sin conductor: freno de mano y, cuando ya está quieto, se queda fijo
                 if (ruedasEnSuelo > 0) { var v = rb.linearVelocity; rb.linearVelocity = new Vector3(v.x * 0.85f, v.y, v.z * 0.85f); rb.angularVelocity *= 0.85f; }
@@ -378,6 +379,18 @@ namespace TEL
                     foreach (var sx in new[] { -1, 1 }) C(sx * 0.98f, 0.5f, 0.05f, 0.1f, 0.06f, 1.9f, negro);                     // estribos
                     if (militar) { C(0, 1.75f, -1.45f, 1.85f, 0.06f, 0.06f, negro); foreach (var sx in new[] { -1, 1 }) C(sx * 0.9f, 1.5f, -1.45f, 0.06f, 0.5f, 0.06f, negro); } // barra antivuelco
                     col.center = new Vector3(0, 1.05f, 0); col.size = new Vector3(1.9f, 1.4f, 5.1f); break;
+            }
+            // cabina: asientos con cabecera, timón, tablero y palanca (se ven por las ventanas y en el jeep abierto)
+            if (v.tipo == TipoVehiculo.Jeep || v.tipo == TipoVehiculo.Camioneta || v.tipo == TipoVehiculo.Taxi)
+            {
+                var a = v.transform.InverseTransformPoint(v.Asiento); var tela = Mat("Tapiceria", v.tipo == TipoVehiculo.Jeep ? new Color(0.2f, 0.22f, 0.15f) : new Color(0.12f, 0.11f, 0.1f), 0, 0.2f);
+                foreach (var sx in new[] { 1, -1 })
+                {
+                    float x = a.x * sx; C(x, a.y + 0.48f, a.z - 0.05f, 0.5f, 0.12f, 0.5f, tela); C(x, a.y + 0.85f, a.z - 0.33f, 0.5f, 0.65f, 0.12f, tela, -10); C(x, a.y + 1.25f, a.z - 0.38f, 0.26f, 0.18f, 0.1f, tela, -10);
+                }
+                Pz(PrimitiveType.Cylinder, a.x, a.y + 1.0f, a.z + 0.48f, 0.38f, 0.012f, 0.38f, negro, -60); Pz(PrimitiveType.Cylinder, a.x, a.y + 0.95f, a.z + 0.62f, 0.05f, 0.18f, 0.05f, negro, -60); // timón y columna
+                C(0, a.y + 0.9f, a.z + 0.78f, 1.6f, 0.22f, 0.3f, negro); C(a.x, a.y + 1.03f, a.z + 0.66f, 0.3f, 0.1f, 0.02f, Mat("Tablero", new Color(0.2f, 0.45f, 0.6f), 0, 0.8f)); // tablero
+                C(0, a.y + 0.6f, a.z + 0.2f, 0.04f, 0.25f, 0.04f, cromo, 15);                                                         // palanca de cambios
             }
             Combinar(v.transform);
         }

@@ -137,6 +137,12 @@ namespace TEL
             Charlas.Crear(transform);
             // vehículos: los tuyos junto a ti, motos y camionetas en los caseríos, taxis en la ciudad, aeronaves
             PonerVehiculos(spawn, miFaccion, caserios, libre);
+            // tráfico con conductor por los caminos y animales según la región
+            var puntosRuta = new List<Vector3>(); foreach (var c in caserios) puntosRuta.Add(Suelo(c.position)); foreach (var pu in Varios("Puesto")) puntosRuta.Add(Suelo(pu.position));
+            Trafico.Crear(puntosRuta, libre ? 4 : 2);
+            var abiertos = new List<Vector3>(); foreach (var cu in Varios("Cultivo")) abiertos.Add(cu.position); if (abiertos.Count == 0) foreach (var c in caserios) abiertos.Add(c.position + new Vector3(35, 0, 25));
+            var casPos = new List<Vector3>(); foreach (var c in caserios) casPos.Add(c.position);
+            try { Fauna.Poblar(nivel.bioma, nivel.hora, casPos, abiertos); } catch (System.Exception ex) { Debug.LogWarning("Fauna: " + ex.Message); }
             if (libre)
             {
                 var pts = new List<Vector3>(); foreach (var c in caserios) pts.Add(c.position); foreach (var pu in puestos) if (pu != transform) pts.Add(pu.position); if (pts.Count == 0) pts.Add(spawn + j.transform.forward * 40);
@@ -212,7 +218,7 @@ namespace TEL
             }
         }
         // busca un sitio libre (sin casas ni árboles encima) cerca del punto pedido
-        static Vehiculo Poner(TipoVehiculo t, Vector3 p, float rot, bool militar = false)
+        public static Vehiculo Poner(TipoVehiculo t, Vector3 p, float rot, bool militar = false)
         {
             float r = t == TipoVehiculo.Helicoptero || t == TipoVehiculo.Avion || t == TipoVehiculo.Avioneta ? 7f : t == TipoVehiculo.HelicopteroCivil ? 5f : t == TipoVehiculo.Moto ? 1.2f : 2.8f;
             for (int i = 0; i < 12; i++)
@@ -295,7 +301,7 @@ namespace TEL
             // interacción mantenida
             if (usando) { tUsando += Time.deltaTime; HUD.I?.Progreso(tUsando / usando.duracion); if ((usando.transform.position - Jugador.I.transform.position).sqrMagnitude > usando.radio * usando.radio * 1.5f) { usando = null; HUD.I?.Progreso(-1); } else if (tUsando >= usando.duracion) { var u = usando; usando = null; HUD.I?.Progreso(-1); Hacer(u); } }
             var cerca = Cercano(Jugador.I.transform.position); string ind = cerca ? cerca.texto : null;
-            if (!cerca && !Jugador.I.vehiculo) { var vc = Jugador.Cercano(Jugador.I.transform.position); if (vc) ind = "Manejar: " + vc.nombre; }
+            if (!cerca && !Jugador.I.vehiculo) { var vc = Jugador.Cercano(Jugador.I.transform.position); if (vc) ind = (vc.conIA ? "Quitar el carro: " : "Manejar: ") + vc.nombre; else { var cv = Conversar.Cercano(Jugador.I.transform.position); if (cv) ind = "Hablar con " + (cv.mujer ? "la vecina" : "el vecino"); } }
             HUD.I?.Indicacion(ind != null ? (Entrada.Tactil ? "Toca USAR: " : "E: ") + ind : null);
         }
         Interactuable Cercano(Vector3 p) { Interactuable mejor = null; float md = 1e9f; foreach (var u in usables) { if (!u || u.hecho) continue; float d = (u.transform.position - p).sqrMagnitude; if (d < u.radio * u.radio && d < md) { md = d; mejor = u; } } return mejor; }

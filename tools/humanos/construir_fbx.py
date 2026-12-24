@@ -282,6 +282,61 @@ print('objetos:', sorted(o.name for o in bpy.data.objects))
 bpy.ops.export_scene.fbx(filepath=OUT + '/Humano.fbx', object_types={'ARMATURE', 'MESH'}, add_leaf_bones=False, apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL',
                          use_mesh_modifiers=True, mesh_smooth_type='FACE', path_mode='STRIP', embed_textures=False, bake_anim=False, use_armature_deform_only=False)
 
+# ------------------------------------------------------------------ mujer: el mismo esqueleto y la misma ropa, con cuerpo de mujer
+# (hombros y cuello más finos, busto, cintura, cadera, mandíbula más fina y trenza). Unity la escala al 95 %.
+def suave(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
+def campana(z, c, a): return suave(1 - abs(z - c) / a)
+def forma(p):
+    x, y, z = p.x, p.y, p.z
+    for sx in (-1, 1):  # busto
+        d = math.hypot(x - sx * 0.088, (z - 1.335) * 1.1)
+        if y < 0.0 and d < 0.11: y -= 0.048 * suave(1 - d / 0.11) * suave(-y / 0.06)
+    w = campana(z, 1.16, 0.13); x *= 1 - 0.1 * w; y = (y + 0.01) * (1 - 0.07 * w) - 0.01              # cintura
+    w = campana(z, 0.95, 0.14); x *= 1 + 0.075 * w; y += 0.022 * w if y > 0.02 else 0                    # cadera
+    w = campana(z, 1.55, 0.06); x *= 1 - 0.08 * w; y = (y - 0.01) * (1 - 0.08 * w) + 0.01                # cuello
+    if y < -0.02: x *= 1 - 0.07 * campana(z, 1.62, 0.06)                                                  # mandíbula
+    return V((x, y, z))
+BRAZO = ('Shoulder', 'Arm', 'Hand', 'Thumb', 'Index', 'Middle', 'Ring', 'Pinky')
+def corrimiento(lado, pesos): return V((-lado * 0.024 * min(1.0, pesos), 0, 0))  # hombros más angostos
+mallas = [o for o in bpy.data.objects if o.type == 'MESH']; nuevos = {}
+for o in mallas:
+    mw = o.matrix_world; nom = {g.index: g.name for g in o.vertex_groups}; piel = len(o.vertex_groups) > 0 and o.parent_type != 'BONE'
+    pts = []
+    for v in o.data.vertices:
+        p = mw @ v.co; q = forma(p)
+        if piel:
+            wa = sum(g.weight for g in v.groups if any(k in nom.get(g.group, '') for k in BRAZO))
+            if wa > 0: q += corrimiento(1 if p.x > 0 else -1, wa)
+        pts.append(q)
+    nuevos[o.name] = pts
+# los huesos de los brazos se corren igual que la piel
+bpy.ops.object.select_all(action='DESELECT'); arm.select_set(True); bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='EDIT')
+ai = arm.matrix_world.inverted().to_3x3()
+for eb in arm.data.edit_bones:
+    if any(k in eb.name for k in BRAZO) and 'Shoulder' not in eb.name:
+        lado = 1 if (arm.matrix_world @ eb.head).x > 0 else -1; d = ai @ corrimiento(lado, 1.0); eb.head += d; eb.tail += d
+    elif 'Shoulder' in eb.name:
+        lado = 1 if (arm.matrix_world @ eb.tail).x > 0 else -1; eb.tail += ai @ corrimiento(lado, 1.0)
+bpy.ops.object.mode_set(mode='OBJECT'); bpy.context.view_layer.update()
+for o in mallas:
+    mwi = o.matrix_world.inverted()
+    for v, q in zip(o.data.vertices, nuevos[o.name]): v.co = mwi @ q
+    o.data.update()
+# trenza (cae desde la nuca) y el cuerpo sin barba
+tr = []
+for k in range(8):
+    t = k / 7; c = V((0, 0.075 + 0.05 * math.sin(t * 1.4), 1.71 - t * 0.33)); r = 0.034 - 0.014 * t
+    b = nuevo('tr%d' % k, bpy.ops.mesh.primitive_uv_sphere_add, segments=12, ring_count=8, radius=r, location=c); b.scale = (1, 0.85, 1.35); aplicar(b); tr.append(b)
+lazo = nuevo('lazo', bpy.ops.mesh.primitive_torus_add, major_radius=0.02, minor_radius=0.007, location=(0, 0.11, 1.37)); tr.append(lazo)
+unir(tr, 'acc_trenza', 'Head')
+if 'Wolf3D_Beard' in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects['Wolf3D_Beard'], do_unlink=True)
+for o in bpy.data.objects:
+    if o.name == 'acc_trenza' and not o.data.uv_layers:
+        bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(); bpy.ops.object.mode_set(mode='OBJECT')
+bpy.ops.export_scene.fbx(filepath=OUT + '/Humano_Mujer.fbx', object_types={'ARMATURE', 'MESH'}, add_leaf_bones=False, apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL',
+                         use_mesh_modifiers=True, mesh_smooth_type='FACE', path_mode='STRIP', embed_textures=False, bake_anim=False, use_armature_deform_only=False)
+
 # ------------------------------------------------------------------ animaciones
 limpiar(); bpy.ops.import_scene.gltf(filepath=SOLDADO)
 for o in list(bpy.data.objects):

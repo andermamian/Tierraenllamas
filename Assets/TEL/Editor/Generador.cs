@@ -116,7 +116,7 @@ namespace TEL.Editor
             }
             Emblema(mundo, n, b, R, T, RioX, rio);
             Rocas(mundo, R, T, sitios, b);
-            foreach (var s in sitios) if (s.tipo == "cultivo") { var cg = Obra.Grupo(obras, "Cultivo", s.pos); Obra.Cerco(cg, Vector3.zero, s.radio + 0.5f); }
+            { int kc = 0; foreach (var s in sitios) if (s.tipo == "cultivo") { var cg = Obra.Grupo(obras, "Cultivo", s.pos); Obra.Cerco(cg, Vector3.zero, s.radio + 0.5f); Marca("Cultivo_" + kc++, s.pos); } }
             Montes(mundo, R, b, mar);
             foreach (var c in obras.GetComponentsInChildren<Transform>()) if (c.parent == obras) Asentar(c, T);
             foreach (Transform grupo in obras) if (grupo.name.StartsWith("Ciudad_") || grupo.name.StartsWith("Caserio_")) foreach (Transform c in grupo) Asentar(c, T);
@@ -216,6 +216,10 @@ namespace TEL.Editor
             int reales0 = protos.Count; foreach (var t in b.tipos.Distinct()) protos.Add(Obra.Arbol(t)); if (n.landmark == "cocora") protos.Add(Obra.Arbol("palma_cera"));
             string[] cultivos = b.id == "selva" || b.id == "pacifico" ? new[] { "platano", "coca", "arbusto" } : b.id == "andes" || b.id == "cafetero" ? new[] { "cafeto", "platano", "maiz" } : b.id == "paramo" ? new[] { "papa", "papa", "maiz" } : b.id == "desierto" ? new[] { "maiz", "trupillo" } : new[] { "platano", "maiz", "arbusto" };
             int cult0 = protos.Count; foreach (var c in cultivos.Distinct()) protos.Add(Obra.Arbol(c));
+            // sotobosque: helechos, heliconias, bromelias, arbustos y matas de flores según la región
+            string[] soto = b.id == "selva" || b.id == "pacifico" ? new[] { "helecho", "heliconia", "bromelia", "arbusto", "helecho_arbol" } : b.id == "andes" || b.id == "cafetero" ? new[] { "helecho", "flores", "arbusto", "helecho_arbol" }
+                : b.id == "paramo" ? new[] { "flores", "arbusto" } : b.id == "desierto" ? new[] { "arbusto" } : b.urbano ? new[] { "flores" } : new[] { "arbusto", "flores" };
+            int soto0 = protos.Count; foreach (var c in soto) protos.Add(Obra.Arbol(c));
             td.treePrototypes = protos.Select(p => new TreePrototype { prefab = p }).ToArray();
             var arboles = new List<TreeInstance>(); int total = Mathf.RoundToInt(b.arboles * (b.urbano ? 1.5f : 3.5f));
             for (int k = 0; k < total * 3 && arboles.Count < total; k++)
@@ -239,6 +243,20 @@ namespace TEL.Editor
                     float x = s.pos.x + dx + (float)R.NextDouble() * 0.3f, z = s.pos.z + dz + (float)R.NextDouble() * 0.3f; float e = 0.85f + (float)R.NextDouble() * 0.3f;
                     arboles.Add(new TreeInstance { prototypeIndex = idx, position = new Vector3((x + MITAD) / tam, 0, (z + MITAD) / tam), widthScale = e, heightScale = e, rotation = (float)R.NextDouble() * 6.28f, color = Color.white, lightmapColor = Color.white });
                 }
+            }
+            // sotobosque: más denso bajo los árboles y en el borde del monte, nunca sobre caminos ni casas
+            int nsoto = Mathf.RoundToInt(total * (b.urbano ? 0.2f : b.id == "desierto" ? 0.4f : b.id == "selva" || b.id == "pacifico" ? 1.6f : 1.0f));
+            for (int k = 0, puestos2 = 0; k < nsoto * 4 && puestos2 < nsoto; k++)
+            {
+                float x = (float)R.NextDouble() * tam - MITAD, z = (float)R.NextDouble() * tam - MITAD;
+                if (Ruido(x, z, 2, 0.012f, off + 21) < -0.45f) continue;
+                if (sitios.Any(s => Vector2.Distance(new Vector2(x, z), new Vector2(s.pos.x, s.pos.z)) < s.radio + (b.urbano ? 0.5f : 2))) continue;
+                if (rio && Mathf.Abs(x - RioX(z)) < anchoRio / 2 + 0.5f) continue; if (mar && x > 86) continue;
+                float y = td.GetInterpolatedHeight((x + MITAD) / tam, (z + MITAD) / tam); if (y - BASE < 0.3f && (rio || mar)) continue;
+                bool caminoCerca = false; for (int s = 1; s < sitios.Count && !caminoCerca; s++) caminoCerca = Linea(x, z, sitios[0].pos, sitios[s].pos, 2.5f) > 0.3f; if (caminoCerca) continue;
+                int cual = R.Next(soto.Length); if (soto[cual] == "helecho_arbol" && R.NextDouble() < 0.6) cual = 0; // pocos helechos arborescentes
+                float esc = 0.7f + (float)R.NextDouble() * 0.6f; puestos2++;
+                arboles.Add(new TreeInstance { prototypeIndex = soto0 + cual, position = new Vector3((x + MITAD) / tam, 0, (z + MITAD) / tam), widthScale = esc, heightScale = esc, rotation = (float)R.NextDouble() * 6.28f, color = Color.Lerp(Color.white, new Color(0.85f, 0.92f, 0.8f), (float)R.NextDouble()), lightmapColor = Color.white });
             }
             td.SetTreeInstances(arboles.ToArray(), true);
             // pasto

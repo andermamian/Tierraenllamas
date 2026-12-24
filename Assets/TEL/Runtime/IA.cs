@@ -27,7 +27,10 @@ namespace TEL
             ia.capsula = go.AddComponent<CapsuleCollider>(); ia.capsula.height = 1.8f; ia.capsula.radius = 0.3f; ia.capsula.center = Vector3.up * 0.9f;
             ia.ag = go.AddComponent<NavMeshAgent>(); ia.ag.radius = 0.35f; ia.ag.height = 1.8f; ia.ag.angularSpeed = 360; ia.ag.acceleration = 10; ia.ag.stoppingDistance = 0.6f; ia.ag.avoidancePriority = Random.Range(30, 70);
             ia.salud = go.AddComponent<Salud>(); ia.salud.faccion = faccion; ia.salud.equipo = rol == RolIA.Enemigo ? "enemigo" : rol == RolIA.Aliado ? "jugador" : "civil";
-            ia.cuerpo = Personaje.Crear(go.transform, rol == RolIA.Civil || rol == RolIA.Rehen ? "Civiles" : faccion, mujer || ((rol == RolIA.Civil || rol == RolIA.Rehen) && Random.value < 0.45f), variante, rol == RolIA.Aliado); ia.salud.cuerpo = ia.cuerpo;
+            // mujeres en cada bando, en la proporción aproximada del conflicto (guerrilleras ~1/3, policías, soldadas, campesinas…)
+            string facCuerpo = rol == RolIA.Civil || rol == RolIA.Rehen ? "Civiles" : faccion; string varCuerpo = variante ?? Personaje.Variante(facCuerpo, rol == RolIA.Aliado);
+            float proporcion = varCuerpo == "Civil" ? 0.5f : varCuerpo == "FARC" || varCuerpo == "ELN" || varCuerpo == "EPL" ? 0.35f : varCuerpo == "Policia" ? 0.25f : varCuerpo == "FuerzaAerea" ? 0.15f : varCuerpo == "Ejercito" || varCuerpo == "GOES" || varCuerpo == "Sicario" ? 0.1f : 0.05f;
+            ia.cuerpo = Personaje.Crear(go.transform, facCuerpo, mujer || Random.value < proporcion, varCuerpo, rol == RolIA.Aliado); ia.salud.cuerpo = ia.cuerpo;
             ia.arsenal = go.AddComponent<Arsenal>(); ia.arsenal.dueno = ia.salud; ia.arsenal.infinita = true;
             int dif = Mathf.Clamp(Juego.I.P.dificultad, 0, 3);
             if (rol == RolIA.Enemigo || rol == RolIA.Aliado)
@@ -46,7 +49,7 @@ namespace TEL
         void OnDestroy() { Todos.Remove(this); }
         public static void Ruido(Vector3 p, float radio, Salud autor)
         {
-            float r2 = radio * radio;
+            float r2 = radio * radio; Animal.Ruido(p, radio * 0.8f); Conductor.Ruido(p, radio);
             foreach (var ia in Todos)
             {
                 if (!ia.salud.vivo || (ia.transform.position - p).sqrMagnitude > r2) continue;
@@ -55,7 +58,7 @@ namespace TEL
             }
         }
         public bool ley; // patrulla de la ley en el modo libre
-        public IA charlaCon; public bool mujer => cuerpo && cuerpo.mujer; float tCalma;
+        public IA charlaCon; public float conJugador; public int vecesHablado; public bool mujer => cuerpo && cuerpo.mujer; float tCalma;
         bool Hostil(Salud s)
         {
             if (!s || !s.vivo || s == salud) return false;
@@ -90,6 +93,13 @@ namespace TEL
             if (rol == RolIA.Rehen && !liberado) { cuerpo.agachado = true; return; }
             tPensar -= Time.deltaTime; if (tPensar <= 0) { tPensar = 0.25f + Random.value * 0.1f; Pensar(); }
             if (herido) { if (ag.enabled && ag.isOnNavMesh) { ag.speed = 0.5f; if (!ag.hasPath) Ir(casa + Random.insideUnitSphere * 4); } cuerpo.herido = true; if (Time.time > tGrito) { tGrito = Time.time + Random.Range(4, 8); Gritos.Decir(salud.faccion, "herido", transform.position, GetInstanceID(), mujer); } return; }
+            if (conJugador > Time.time && !alerta && !blanco && Jugador.I)
+            {
+                // hablando con el jugador: se detiene y lo mira
+                if (ag.enabled && ag.isOnNavMesh && ag.hasPath) ag.ResetPath(); cuerpo.velocidad = 0; var jp = Jugador.I.transform.position;
+                var mj = jp - transform.position; mj.y = 0; if (mj.sqrMagnitude > 0.1f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(mj), Time.deltaTime * 5);
+                cuerpo.objetivoMirada = jp + Vector3.up * 1.6f; cuerpo.apuntando = false; return;
+            }
             if (charlaCon && !alerta && !blanco)
             {
                 if (ag.enabled && ag.isOnNavMesh && ag.hasPath) ag.ResetPath(); cuerpo.velocidad = 0;

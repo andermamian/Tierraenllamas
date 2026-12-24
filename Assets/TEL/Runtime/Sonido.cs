@@ -99,6 +99,8 @@ namespace TEL
         public static AudioClip Explosion() { var a = Variante("explosion", 2); if (a) return a; float lp = 0; return Crear("explosion", 2.2f, t => { lp += (Ruido() - lp) * 0.04f; return (lp * 3f + Mathf.Sin(2 * Mathf.PI * (60 - t * 20) * t) * 0.7f) * Mathf.Exp(-t * 1.6f); }); }
         public static AudioClip Impacto() => Variante("impacto", 3) ?? Crear("impacto", 0.15f, t => Ruido() * Mathf.Exp(-t * 40) * 0.6f);
         public static AudioClip Paso(bool duro = false) { var a = Variante(duro ? "paso_duro" : "paso_blando", 4); if (a) return a; float lp = 0; return Crear("paso", 0.12f, t => { lp += (Ruido() - lp) * 0.08f; return lp * 2.5f * Mathf.Exp(-t * 40); }); }
+        // pito de carro (dos tonos, como el de las camionetas y taxis)
+        public static AudioClip Pito() => Crear("pito", 0.55f, t => (Mathf.Sign(Mathf.Sin(2 * Mathf.PI * 410 * t)) * 0.25f + Mathf.Sign(Mathf.Sin(2 * Mathf.PI * 520 * t)) * 0.2f) * Mathf.Clamp01(t * 60) * Mathf.Clamp01((0.55f - t) * 30) * (t > 0.22f && t < 0.3f ? 0 : 1) * 0.7f);
         public static AudioClip Latido() => Crear("latido", 0.5f, t => Mathf.Sin(2 * Mathf.PI * 55 * t) * (Mathf.Exp(-t * 18) + (t > 0.18f ? Mathf.Exp(-(t - 0.18f) * 18) * 0.8f : 0)));
 
         // motores en bucle: carro, moto, rotor de helicóptero, hélice

@@ -14,6 +14,8 @@ namespace TEL
         const float RADIO_MINI = 70; // metros que muestra el minimapa
         readonly Dictionary<object, Image> marcasMini = new Dictionary<object, Image>(), marcasGrande = new Dictionary<object, Image>();
         readonly Dictionary<IA, float> vistos = new Dictionary<IA, float>();
+        // una pista de la gente: el enemigo queda marcado en el mapa unos segundos
+        public void Revelar(IA ia, float segundos) { if (ia) vistos[ia] = Time.time + segundos - 8; }
         static Sprite punto, flecha, aro;
 
         public void Ocultar(bool si) { if (mini) mini.gameObject.SetActive(!si); if (si && grande) grande.gameObject.SetActive(false); var r = mini ? mini.parent : null; if (r) foreach (Transform h in r) if (h.name.StartsWith("Minimapa") || h.name == "BordeMini") h.gameObject.SetActive(!si); }

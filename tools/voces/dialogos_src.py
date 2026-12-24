@@ -213,6 +213,22 @@ C["amazonico"] = {
   [["h","¿Cómo va la chagra?"],["h2","Bien, vecino. La yuca está bonita."],["h","Me guarda unas matas pa sembrar."]],
   [["m","El abuelo dice que este año el río va a crecer mucho."],["m2","Él sabe. Hay que subir las cosas."],["m","Mañana empezamos."]],
  ]}
+# pistas: al hablar con la gente (tecla E) a veces cuentan dónde vieron a los armados; se marcan en el mapa un rato
+P = {
+ "paisa": (["Vea, mijo, por allá arriba vi unos manes armados hace un rato. Pilas pues.", "Ave María, esta mañana pasaron unos tipos con fusil por la loma. Cuidado, mijo."], ["Mijo, la tropa anda por allá, hacia la quebrada. Yo no le dije nada, ¿oyó?", "Por allá vi uniformados hace un ratico. Váyase por el otro lado."]),
+ "rolo": (["Sumercé, por allá vi unos hombres armados. Yo no le he dicho nada, ¿sí?", "Qué pena, sumercé, pero esta mañana pasaron unos con fusil por la loma."], ["Sumercé, por allá anda la tropa. Cuídese mucho.", "Vi unos uniformados por allá, sumercé. Váyase con cuidado."]),
+ "santandereano": (["Mano, por allá vi unos tipos con fierros. Ojo pues.", "Hace un rato pasaron unos armados por el cañón, mano."], ["Mano, la tropa anda por allá. No se meta por ese lado.", "Vi soldados por allá arriba, mano. Ojo."]),
+ "costeno": (["Ajá, compa, por allá vi unos manes armados. Pilas, ¿oíste?", "Erda, esta mañana pasaron unos con fusil por allá."], ["Compa, la tropa anda por allá. No vayas por ese lado.", "Ajá, vi unos soldados por allá hace un rato."]),
+ "valluno": (["Ve, por allá vi unos manes armados, ¿oíste? Pilas.", "Mirá, hace un rato pasaron unos con fusil por allá."], ["Ve, la tropa anda por allá. Andá con cuidado.", "Mirá, vi unos soldados por allá hace un ratico."]),
+ "opita": (["Vea, por allá vi unos armados. Cuidado, pues.", "Esta mañana pasaron unos con fusil por la loma, oiga."], ["La tropa anda por allá, oiga. No se vaya por ahí.", "Vi uniformados por allá hace un rato."]),
+ "caucano": (["Vea, por allá vi unos señores armados. Tenga cuidado.", "Hace un rato pasaron unos con armas por la loma, mijito."], ["Mijito, por allá anda el Ejército. Váyase por otro lado.", "Vi soldados por allá hace un rato."]),
+ "pastuso": (["Ve, por allá vi unos armados, achichay. Cuidado.", "Esta mañanita pasaron unos con fusil por la loma, ve."], ["Ve, la tropa anda por allá. Váyase con cuidado.", "Vi uniformados por allá hace un ratito."]),
+ "pacifico": (["Mire, mi hermano, por allá vi unos armados. Cuidado, ¿oyó?", "Hace un rato pasaron unos con fusil por el estero."], ["Mi hermano, la tropa anda por allá. No se vaya por ahí.", "Vi soldados por allá hace un ratico, mi hermano."]),
+ "llanero": (["Compadre, por allá vi unos armados. Pilas, pues.", "Hace un rato pasaron unos con fusil por la mata de monte."], ["Compadre, la tropa anda por allá. Váyase por el otro lado.", "Vi soldados por allá en la sabana, compadre."]),
+ "amazonico": (["Mire, por allá en el monte vi unos armados. Tenga cuidado.", "Hace un rato pasaron unos con fusil por la orilla del río."], ["La tropa anda por allá, por el río. No se vaya por ahí.", "Vi soldados por allá hace un rato."]),
+}
+for reg, (s_, g_) in P.items(): C[reg]["pista_s"] = s_; C[reg]["pista_g"] = g_
+D["nada"] = ["No, yo no he visto nada. Siga tranquilo.", "Aquí todo ha estado calmado, gracias a Dios.", "Yo no sé nada de eso. Cuídese mucho."]
 D["civiles"] = C
 D["rescate"] = ["Gracias. Pensé que no salía de aquí.", "Dios le pague. Sáqueme de aquí, por favor.", "Gracias. Mi familia debe estar preocupada."]
 json.dump(D, open('/home/claude/tierraenllamas/Assets/TEL/Resources/Datos/dialogos.json','w'), ensure_ascii=False, indent=1)

@@ -85,7 +85,7 @@ def trabajos(que):
             F = FAMILIAS[fam[reg]]; rit = RITMO.get(reg, 0)
             voces = {"h": (F["h0"][0], mas("+0%", rit), "+0Hz"), "h2": (F["h0"][0], mas("-4%", rit), "-12Hz"),
                      "m": (F["m0"][0], mas("+0%", rit), "+0Hz"), "m2": (F["m0"][0], mas("-3%", rit), "+8Hz")}
-            for t in d["saludo_s"] + d["saludo_g"] + d["miedo"] + D["rescate"]:
+            for t in d["saludo_s"] + d["saludo_g"] + d["miedo"] + d.get("pista_s", []) + d.get("pista_g", []) + D["rescate"] + D.get("nada", []):
                 for g in ("h", "m"): v, r, p = voces[g]; T.append((clave("DLG|" + reg + "|" + g, t), t, v, r, p))
             for c in d["charlas"]:
                 for g, t in c: v, r, p = voces[g]; T.append((clave("DLG|" + reg + "|" + g, t), t, v, r, p))

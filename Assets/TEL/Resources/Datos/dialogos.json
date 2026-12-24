@@ -619,6 +619,11 @@
    "Cambio de frecuencia a las seis. Nadie hable nombres por radio."
   ]
  },
+ "nada": [
+  "No, yo no he visto nada. Siga tranquilo.",
+  "Aquí todo ha estado calmado, gracias a Dios.",
+  "Yo no sé nada de eso. Cuídese mucho."
+ ],
  "civiles": {
   "paisa": {
    "saludo_s": [
@@ -680,6 +685,14 @@
       "Listo, pues. Si no hay retén, vuelvo temprano."
      ]
     ]
+   ],
+   "pista_s": [
+    "Vea, mijo, por allá arriba vi unos manes armados hace un rato. Pilas pues.",
+    "Ave María, esta mañana pasaron unos tipos con fusil por la loma. Cuidado, mijo."
+   ],
+   "pista_g": [
+    "Mijo, la tropa anda por allá, hacia la quebrada. Yo no le dije nada, ¿oyó?",
+    "Por allá vi uniformados hace un ratico. Váyase por el otro lado."
    ]
   },
   "rolo": {
@@ -742,6 +755,14 @@
       "Eso pienso yo también. Pero me da tristeza."
      ]
     ]
+   ],
+   "pista_s": [
+    "Sumercé, por allá vi unos hombres armados. Yo no le he dicho nada, ¿sí?",
+    "Qué pena, sumercé, pero esta mañana pasaron unos con fusil por la loma."
+   ],
+   "pista_g": [
+    "Sumercé, por allá anda la tropa. Cuídese mucho.",
+    "Vi unos uniformados por allá, sumercé. Váyase con cuidado."
    ]
   },
   "santandereano": {
@@ -790,6 +811,14 @@
       "Toca bajar caminando, qué berraquera."
      ]
     ]
+   ],
+   "pista_s": [
+    "Mano, por allá vi unos tipos con fierros. Ojo pues.",
+    "Hace un rato pasaron unos armados por el cañón, mano."
+   ],
+   "pista_g": [
+    "Mano, la tropa anda por allá. No se meta por ese lado.",
+    "Vi soldados por allá arriba, mano. Ojo."
    ]
   },
   "costeno": {
@@ -852,6 +881,14 @@
       "Tranquila, mija, no se me olvida."
      ]
     ]
+   ],
+   "pista_s": [
+    "Ajá, compa, por allá vi unos manes armados. Pilas, ¿oíste?",
+    "Erda, esta mañana pasaron unos con fusil por allá."
+   ],
+   "pista_g": [
+    "Compa, la tropa anda por allá. No vayas por ese lado.",
+    "Ajá, vi unos soldados por allá hace un rato."
    ]
   },
   "valluno": {
@@ -900,6 +937,14 @@
       "Ay, yo también. Hace rato no salimos."
      ]
     ]
+   ],
+   "pista_s": [
+    "Ve, por allá vi unos manes armados, ¿oíste? Pilas.",
+    "Mirá, hace un rato pasaron unos con fusil por allá."
+   ],
+   "pista_g": [
+    "Ve, la tropa anda por allá. Andá con cuidado.",
+    "Mirá, vi unos soldados por allá hace un ratico."
    ]
   },
   "opita": {
@@ -948,6 +993,14 @@
       "Claro, si Dios quiere y no hay problemas."
      ]
     ]
+   ],
+   "pista_s": [
+    "Vea, por allá vi unos armados. Cuidado, pues.",
+    "Esta mañana pasaron unos con fusil por la loma, oiga."
+   ],
+   "pista_g": [
+    "La tropa anda por allá, oiga. No se vaya por ahí.",
+    "Vi uniformados por allá hace un rato."
    ]
   },
   "caucano": {
@@ -996,6 +1049,14 @@
       "Sí. Hay que ir todos."
      ]
     ]
+   ],
+   "pista_s": [
+    "Vea, por allá vi unos señores armados. Tenga cuidado.",
+    "Hace un rato pasaron unos con armas por la loma, mijito."
+   ],
+   "pista_g": [
+    "Mijito, por allá anda el Ejército. Váyase por otro lado.",
+    "Vi soldados por allá hace un rato."
    ]
   },
   "pastuso": {
@@ -1044,6 +1105,14 @@
       "¡Ay, qué alegría! Ya quiero que llegue enero."
      ]
     ]
+   ],
+   "pista_s": [
+    "Ve, por allá vi unos armados, achichay. Cuidado.",
+    "Esta mañanita pasaron unos con fusil por la loma, ve."
+   ],
+   "pista_g": [
+    "Ve, la tropa anda por allá. Váyase con cuidado.",
+    "Vi uniformados por allá hace un ratito."
    ]
   },
   "pacifico": {
@@ -1092,6 +1161,14 @@
       "Ojalá arreglen ese puesto de salud."
      ]
     ]
+   ],
+   "pista_s": [
+    "Mire, mi hermano, por allá vi unos armados. Cuidado, ¿oyó?",
+    "Hace un rato pasaron unos con fusil por el estero."
+   ],
+   "pista_g": [
+    "Mi hermano, la tropa anda por allá. No se vaya por ahí.",
+    "Vi soldados por allá hace un ratico, mi hermano."
    ]
   },
   "llanero": {
@@ -1140,6 +1217,14 @@
       "Ay, qué bueno. Llevamos joropo pa la noche."
      ]
     ]
+   ],
+   "pista_s": [
+    "Compadre, por allá vi unos armados. Pilas, pues.",
+    "Hace un rato pasaron unos con fusil por la mata de monte."
+   ],
+   "pista_g": [
+    "Compadre, la tropa anda por allá. Váyase por el otro lado.",
+    "Vi soldados por allá en la sabana, compadre."
    ]
   },
   "amazonico": {
@@ -1188,6 +1273,14 @@
       "Mañana empezamos."
      ]
     ]
+   ],
+   "pista_s": [
+    "Mire, por allá en el monte vi unos armados. Tenga cuidado.",
+    "Hace un rato pasaron unos con fusil por la orilla del río."
+   ],
+   "pista_g": [
+    "La tropa anda por allá, por el río. No se vaya por ahí.",
+    "Vi soldados por allá hace un rato."
    ]
   }
  },

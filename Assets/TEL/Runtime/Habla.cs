@@ -19,7 +19,7 @@ namespace TEL
         public static string Nombre(string bando, bool mujer) => Json.S(Sub(Dat, mujer ? "nombresM" : "nombres"), bando, mujer ? "Vecina" : "Vecino");
         public static List<object> Lineas(string bando, string cat)
         {
-            if (bando == "civil") { if (cat == "rescate") return Json.L(Json.G(Dat, "rescate")); return Json.L(Json.G(Sub(Sub(Dat, "civiles"), Region), cat)); }
+            if (bando == "civil") { if (cat == "nada") return Json.L(Json.G(Dat, "nada")); if (cat == "rescate") return Json.L(Json.G(Dat, "rescate")); return Json.L(Json.G(Sub(Sub(Dat, "civiles"), Region), cat)); }
             return Json.L(Json.G(Sub(Sub(Dat, "combate"), bando), cat));
         }
         public static List<object> Radio(string lado) => Json.L(Json.G(Sub(Dat, "radio"), lado));
@@ -137,5 +137,39 @@ namespace TEL
             HUD.I?.Charla("Radio", texto);
             yield return new WaitForSeconds(clip ? clip.length : 3); Sfx.Plano(Sfx.Clic("radio", 1400, 0.08f, 0.25f), 0.4f);
         }
+    }
+
+    // Hablar con la gente (tecla E / botón USAR): saludan, y a veces cuentan dónde vieron a los armados (pista en el mapa)
+    public static class Conversar
+    {
+        static float tLibre;
+        public static IA Cercano(Vector3 p)
+        {
+            IA mejor = null; float md = 2.6f * 2.6f;
+            foreach (var ia in IA.Todos) { if (!ia || ia.rol != RolIA.Civil || !ia.salud.vivo || ia.alerta || ia.herido) continue; float d = (ia.transform.position - p).sqrMagnitude; if (d < md) { md = d; mejor = ia; } }
+            return mejor;
+        }
+        public static void Con(IA ia, Jugador j)
+        {
+            if (Time.time < tLibre || ModoLibre.Estrellas > 0) { if (ModoLibre.Estrellas > 0) Habla.Decir("civil", "miedo", ia.transform.position, ia.GetInstanceID(), ia.mujer, true); return; }
+            bool soldado = j.salud.faccion == "FuerzaNacional"; Vector3 pj = j.transform.position;
+            // enemigos que la persona pudo haber visto (cerca del caserío)
+            var vistos = new List<IA>(); foreach (var e in IA.Todos) if (e && e.salud.vivo && e.rol == RolIA.Enemigo && !e.ley && (e.transform.position - ia.transform.position).sqrMagnitude < 160 * 160) vistos.Add(e);
+            string cat; bool pista = false;
+            if (ia.vecesHablado == 0) cat = soldado ? "saludo_s" : "saludo_g";
+            else if (vistos.Count > 0 && ia.vecesHablado < 3 && Random.value < 0.75f) { cat = soldado ? "pista_s" : "pista_g"; pista = true; }
+            else cat = "nada";
+            ia.vecesHablado++;
+            float dur = Habla.Decir("civil", cat, ia.transform.position + Vector3.up * 1.6f, ia.GetInstanceID(), ia.mujer, true);
+            ia.conJugador = Time.time + Mathf.Max(3f, dur + 1.5f); tLibre = Time.time + Mathf.Max(1.5f, dur);
+            if (pista)
+            {
+                // marca a los más cercanos a la persona durante 30 s y los señala con un aviso
+                vistos.Sort((a, b) => (a.transform.position - ia.transform.position).sqrMagnitude.CompareTo((b.transform.position - ia.transform.position).sqrMagnitude));
+                int n = Mathf.Min(4, vistos.Count); for (int k = 0; k < n; k++) Mapa.I?.Revelar(vistos[k], 30);
+                var d = vistos[0].transform.position - pj; HUD.I?.Aviso("Pista: " + n + (n == 1 ? " armado" : " armados") + " al " + Rumbo(d) + ", a unos " + Mathf.RoundToInt(d.magnitude / 10) * 10 + " m (marcados en el mapa)");
+            }
+        }
+        static string Rumbo(Vector3 d) { float a = Mathf.Repeat(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 360); string[] r = { "norte", "nororiente", "oriente", "suroriente", "sur", "suroccidente", "occidente", "noroccidente" }; return r[Mathf.RoundToInt(a / 45) % 8]; }
     }
 }

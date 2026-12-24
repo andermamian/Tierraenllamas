@@ -77,6 +77,7 @@ namespace TEL.Editor
                 if (hombre != null) { Prefab(hombre, SALIDA + "/" + f + ".prefab", ctrl); hechos++; }
                 else if (man != null && Uniforme(f, man, ctrl)) hechos++;
                 if (mujer != null) Prefab(mujer, SALIDA + "/" + f + "_Mujer.prefab", ctrl);
+                else if (man != null && AssetDatabase.LoadAssetAtPath<GameObject>(HUMANOS + "/Humano_Mujer.fbx")) Uniforme(f, man, ctrl, true); // guerrilleras, policías, soldadas, campesinas…
             }
             AssetDatabase.SaveAssets(); Debug.Log("Personajes preparados: " + hechos);
         }
@@ -96,9 +97,10 @@ namespace TEL.Editor
             m.SetFloat("_Metallic", 0); m.enableInstancing = true; EditorUtility.SetDirty(m); return m;
         }
         static Color Tinte(object o) { var l = Json.L(o); return l.Count >= 3 ? new Color((float)(double)l[0] / 255f, (float)(double)l[1] / 255f, (float)(double)l[2] / 255f) : Color.white; }
-        static bool Uniforme(string bando, Dictionary<string, object> man, AnimatorController ctrl)
+        static bool Uniforme(string bando, Dictionary<string, object> man, AnimatorController ctrl, bool mujer = false)
         {
-            var src = AssetDatabase.LoadAssetAtPath<GameObject>(HUMANOS + "/Humano.fbx"); var v = Json.D(Json.G(Json.D(man["variantes"]), bando)); var com = Json.D(man["comun"]);
+            string fbx = HUMANOS + (mujer ? "/Humano_Mujer.fbx" : "/Humano.fbx");
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbx); var v = Json.D(Json.G(Json.D(man["variantes"]), bando)); var com = Json.D(man["comun"]);
             if (!src || v == null) { Debug.LogWarning("Falta Humano.fbx o el bando " + bando); return false; }
             var mats = Json.D(v["materiales"]); var acc = Json.D(v["accesorios"]); bool barba = Json.B(v, "barba");
             var pc = Json.L(Json.G(com, "piel_color")); var pielCol = pc.Count >= 3 ? new Color((float)(double)pc[0], (float)(double)pc[1], (float)(double)pc[2]) : new Color(0.75f, 0.55f, 0.45f);
@@ -106,7 +108,8 @@ namespace TEL.Editor
             foreach (var r in g.GetComponentsInChildren<Renderer>(true))
             {
                 string n = r.gameObject.name; Material m;
-                if (n.StartsWith("acc_"))
+                if (n == "acc_trenza") m = Mat("Pelo_Trenza", "Texturas/pelo.jpg", null, null, Color.white, 0.35f);
+                else if (n.StartsWith("acc_"))
                 {
                     var a = Json.D(Json.G(acc, n)); if (a == null) { Object.DestroyImmediate(r.gameObject); continue; }
                     // chaleco de cordura con cintas MOLLE y equipo de lona (texturas claras que se tiñen con el color del bando)
@@ -130,9 +133,10 @@ namespace TEL.Editor
                 if (r is SkinnedMeshRenderer sk) { sk.updateWhenOffscreen = false; sk.quality = SkinQuality.Auto; }
             }
             var an = g.GetComponent<Animator>(); if (!an) an = g.AddComponent<Animator>();
-            if (!an.avatar) an.avatar = AssetDatabase.LoadAllAssetsAtPath(HUMANOS + "/Humano.fbx").OfType<Avatar>().FirstOrDefault();
+            if (!an.avatar) an.avatar = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<Avatar>().FirstOrDefault();
             an.runtimeAnimatorController = ctrl; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
-            string salida = SALIDA + "/" + bando + ".prefab"; AssetDatabase.DeleteAsset(salida); PrefabUtility.SaveAsPrefabAsset(g, salida); Object.DestroyImmediate(g); return true;
+            if (mujer) g.transform.localScale = Vector3.one * 0.95f;
+            string salida = SALIDA + "/" + bando + (mujer ? "_Mujer" : "") + ".prefab"; AssetDatabase.DeleteAsset(salida); PrefabUtility.SaveAsPrefabAsset(g, salida); Object.DestroyImmediate(g); return true;
         }
 
         // ------------------------------------------------------------------ animaciones
