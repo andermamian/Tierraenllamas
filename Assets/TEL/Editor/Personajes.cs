@@ -109,7 +109,12 @@ namespace TEL.Editor
                 if (n.StartsWith("acc_"))
                 {
                     var a = Json.D(Json.G(acc, n)); if (a == null) { Object.DestroyImmediate(r.gameObject); continue; }
-                    m = Mat(bando + "_" + n, Json.S(a, "color", null), null, null, a.ContainsKey("tinte") ? Tinte(a["tinte"]) : Color.white, n == "acc_casco" ? 0.3f : 0.2f);
+                    // chaleco de cordura con cintas MOLLE y equipo de lona (texturas claras que se tiñen con el color del bando)
+                    string col = Json.S(a, "color", null), nor = null; var esc = Vector2.one;
+                    if (n == "acc_chaleco") { nor = col == null ? "Texturas/chaleco_normal.png" : "Texturas/lona_normal.png"; if (col == null) { col = "Texturas/chaleco_base.jpg"; esc = new Vector2(3, 1.3f); } }
+                    else if (n == "acc_mochila" || n == "acc_portacargador") { nor = "Texturas/lona_normal.png"; if (col == null) col = "Texturas/lona_base.jpg"; esc = new Vector2(2, 2); }
+                    m = Mat(bando + "_" + n, col, nor, null, a.ContainsKey("tinte") ? Tinte(a["tinte"]) : Color.white, n == "acc_casco" ? 0.3f : 0.2f);
+                    m.SetTextureScale("_BaseMap", esc);
                 }
                 else if (mats.ContainsKey(n)) { var d = Json.D(mats[n]); m = Mat(bando + "_" + n, Json.S(d, "color"), Json.S(d, "normal"), Json.S(d, "mascara"), Color.white); }
                 else if (n == "Wolf3D_Head") m = Mat("Piel_Cara", Json.S(com, "piel"), null, null, Color.white, 0.35f);

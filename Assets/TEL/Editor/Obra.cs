@@ -333,6 +333,7 @@ namespace TEL.Editor
         // ------------------------------------------------------------------ árboles y plantas propios (prefabs para el terreno)
         public static GameObject Arbol(string tipo)
         {
+            var modelo = ArbolModelo(tipo); if (modelo) return modelo;
             Configuracion.Carpeta(PREF); string p = PREF + "/arbolv2_" + tipo + ".prefab"; var ya = AssetDatabase.LoadAssetAtPath<GameObject>(p); if (ya) return ya;
             var root = new GameObject("arbol_" + tipo); var t = root.transform; var R = new System.Random(tipo.GetHashCode());
             var corteza = Real("corteza", new Color(0.35f, 0.27f, 0.2f)); var hojas = Basico("hojas_" + tipo, ColorHoja(tipo), 0.25f, 0, true); var copa = Basico("copa_" + tipo, ColorHoja(tipo) * 0.75f, 0.1f);
@@ -363,6 +364,48 @@ namespace TEL.Editor
             if (alto > 3) { var cap = root.AddComponent<CapsuleCollider>(); cap.radius = tipo == "ceiba" ? 0.8f : 0.3f; cap.height = alto; cap.center = Vector3.up * alto / 2; }
             Combinar(root, PREF + "/arbolv2_" + tipo + "_malla.asset");
             var pref = PrefabUtility.SaveAsPrefabAsset(root, p); Object.DestroyImmediate(root); return pref;
+        }
+        // Árboles modelados en Blender (tools/arboles): ramas reales, hojas con transparencia y dos niveles de detalle.
+        public const string ARBOLES = "Assets/TEL/Arboles";
+        static GameObject ArbolModelo(string tipo)
+        {
+            string fbx = ARBOLES + "/" + tipo + ".fbx"; var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbx); if (!src) return null;
+            Configuracion.Carpeta(PREF); string p = PREF + "/arbolv3_" + tipo + ".prefab"; var ya = AssetDatabase.LoadAssetAtPath<GameObject>(p); if (ya) return ya;
+            var g = (GameObject)PrefabUtility.InstantiatePrefab(src); PrefabUtility.UnpackPrefabInstance(g, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); g.name = "arbol_" + tipo;
+            Renderer lod0 = null, lod1 = null;
+            foreach (var r in g.GetComponentsInChildren<Renderer>())
+            {
+                var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = MatArbol(ms[i] ? ms[i].name : "corteza", tipo); r.sharedMaterials = ms;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; if (r.name.EndsWith("_LOD1")) { lod1 = r; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; } else lod0 = r;
+            }
+            var lg = g.GetComponent<LODGroup>(); if (!lg) lg = g.AddComponent<LODGroup>();
+            var lods = new List<LOD>(); if (lod0) lods.Add(new LOD(0.16f, new[] { lod0 })); if (lod1) lods.Add(new LOD(0.012f, new[] { lod1 }));
+            lg.SetLODs(lods.ToArray()); lg.fadeMode = LODFadeMode.None; lg.RecalculateBounds();
+            foreach (var c in g.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+            float alto = lod0 ? lod0.bounds.size.y : 3;
+            if (alto > 3 && tipo != "guadua") { var cap = g.AddComponent<CapsuleCollider>(); cap.radius = tipo == "ceiba" ? 0.9f : tipo.StartsWith("palma") || tipo == "coco" || tipo == "moriche" ? 0.25f : 0.3f; cap.height = alto; cap.center = Vector3.up * alto / 2; }
+            else if (tipo == "guadua") { var cap = g.AddComponent<CapsuleCollider>(); cap.radius = 0.9f; cap.height = alto; cap.center = Vector3.up * alto / 2; }
+            var pref = PrefabUtility.SaveAsPrefabAsset(g, p); Object.DestroyImmediate(g); return pref;
+        }
+        static Material MatArbol(string nombre, string tipo)
+        {
+            nombre = nombre.Split(' ')[0].Split('.')[0]; bool hoja = !(nombre.StartsWith("corteza") || nombre == "guadua" || nombre == "cactus" || nombre == "tronco_frailejon");
+            string clave = hoja ? nombre + "_" + tipo : nombre; if (mats.TryGetValue("arb_" + clave, out var m) && m) return m;
+            Configuracion.Carpeta(BAS); string p = BAS + "/arb_" + clave + ".mat"; m = AssetDatabase.LoadAssetAtPath<Material>(p);
+            if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
+            string tx = ARBOLES + "/Texturas/" + nombre; var t = AssetDatabase.LoadAssetAtPath<Texture2D>(tx + (hoja ? ".png" : ".jpg")); var n = AssetDatabase.LoadAssetAtPath<Texture2D>(tx + "_normal.png");
+            m.SetTexture("_BaseMap", t); m.SetTextureScale("_BaseMap", Vector2.one);
+            if (n) { m.SetTexture("_BumpMap", n); m.EnableKeyword("_NORMALMAP"); m.SetFloat("_BumpScale", 1); } else { m.SetTexture("_BumpMap", null); m.DisableKeyword("_NORMALMAP"); }
+            m.SetFloat("_Metallic", 0); m.enableInstancing = true;
+            if (hoja)
+            {
+                // tono de cada especie sobre la hoja verde neutra; recorte de transparencia, dos caras y sin brillo de plástico
+                var tono = Color.Lerp(Color.white, ColorHoja(tipo) * 1.9f, 0.45f); tono.a = 1; m.SetColor("_BaseColor", tono);
+                m.SetFloat("_AlphaClip", 1); m.EnableKeyword("_ALPHATEST_ON"); m.SetFloat("_Cutoff", 0.45f); m.SetFloat("_Cull", 0); m.doubleSidedGI = true;
+                m.SetFloat("_Smoothness", 0.18f); m.SetFloat("_SpecularHighlights", 0); m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            }
+            else { m.SetColor("_BaseColor", Color.white); m.SetFloat("_Smoothness", nombre == "cactus" ? 0.35f : 0.08f); }
+            EditorUtility.SetDirty(m); mats["arb_" + clave] = m; return m;
         }
         // Junta todas las piezas del árbol en UNA malla con un submaterial por material: el terreno dibuja miles de
         // árboles, y con piezas separadas eran cientos de miles de llamadas de dibujo (el juego se congelaba).
