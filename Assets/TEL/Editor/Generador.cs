@@ -24,6 +24,7 @@ namespace TEL.Editor
         {
             Datos.Iniciar(); if (Datos.Guerrilla.Count == 0) { EditorUtility.DisplayDialog("Tierra en Llamas", "Primero ejecuta el paso 1 (Configurar proyecto).", "OK"); return; }
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            foreach (var g in AssetDatabase.FindAssets("arbol_ t:Prefab", new[] { Recursos.REAL + "/Prefabs" })) AssetDatabase.DeleteAsset(AssetDatabase.GUIDToAssetPath(g));
             try
             {
                 int i = 0; foreach (var n in Datos.Guerrilla)
@@ -184,7 +185,7 @@ namespace TEL.Editor
             var capas = new TerrainLayer[nombres.Length]; for (int k = 0; k < nombres.Length; k++) { var cr = Recursos.Capa(nombres[k]); capas[k] = cr ? cr : CapaRespaldo(nombres[k], b, k); }
             // quitar repetidas
             var unicas = capas.Distinct().ToList(); td.terrainLayers = unicas.ToArray(); int Idx(int k) => unicas.IndexOf(capas[k]);
-            int ar = 512; td.alphamapResolution = ar; var al = new float[ar, ar, unicas.Count];
+            int ar = 256; td.alphamapResolution = ar; var al = new float[ar, ar, unicas.Count];
             for (int i = 0; i < ar; i++) for (int j = 0; j < ar; j++)
             {
                 float x = j / (float)(ar - 1) * tam - MITAD, z = i / (float)(ar - 1) * tam - MITAD; float nx = (float)j / (ar - 1), nz = (float)i / (ar - 1);
@@ -206,10 +207,10 @@ namespace TEL.Editor
             // árboles: modelos escaneados + árboles propios del bioma
             var protos = new List<GameObject>(); var reales = Recursos.Modelos("arbol"); var plantas = Recursos.Modelos("planta");
             bool tropical = b.id == "selva" || b.id == "pacifico" || b.id == "cafetero" || b.id == "andes";
-            if (tropical) { protos.AddRange(reales.Select((m, k) => Obra.Envolver(m, "real_arbol_" + k))); protos.AddRange(plantas.Select((m, k) => Obra.Envolver(m, "real_planta_" + k))); }
+            // los árboles escaneados de Poly Haven tienen cientos de miles de polígonos: no sirven para miles de árboles del terreno
             int reales0 = protos.Count; foreach (var t in b.tipos.Distinct()) protos.Add(Obra.Arbol(t)); if (n.landmark == "cocora") protos.Add(Obra.Arbol("palma_cera"));
             td.treePrototypes = protos.Select(p => new TreePrototype { prefab = p }).ToArray();
-            var arboles = new List<TreeInstance>(); int total = Mathf.RoundToInt(b.arboles * (b.urbano ? 1.5f : 7));
+            var arboles = new List<TreeInstance>(); int total = Mathf.RoundToInt(b.arboles * (b.urbano ? 1.5f : 3.5f));
             for (int k = 0; k < total * 3 && arboles.Count < total; k++)
             {
                 float x = (float)R.NextDouble() * tam - MITAD, z = (float)R.NextDouble() * tam - MITAD;
@@ -224,22 +225,22 @@ namespace TEL.Editor
             }
             td.SetTreeInstances(arboles.ToArray(), true);
             // pasto
-            td.SetDetailResolution(512, 32);
+            td.SetDetailResolution(256, 32);
             var pasto = new DetailPrototype { prototypeTexture = Obra.Pasto(), renderMode = DetailRenderMode.GrassBillboard, healthyColor = b.pasto * 1.15f, dryColor = Color.Lerp(b.pasto, new Color(0.65f, 0.55f, 0.3f), 0.5f), minWidth = 0.4f, maxWidth = 0.8f, minHeight = b.id == "llanos" ? 0.6f : 0.3f, maxHeight = b.id == "llanos" ? 1.2f : 0.8f, noiseSpread = 0.3f, useInstancing = false };
             td.detailPrototypes = new[] { pasto };
             float dens = b.urbano ? 0.15f : b.id == "desierto" ? 0.2f : b.id == "paramo" ? 0.7f : 1f;
-            var det = new int[512, 512];
-            for (int i = 0; i < 512; i++) for (int j = 0; j < 512; j++)
+            var det = new int[256, 256];
+            for (int i = 0; i < 256; i++) for (int j = 0; j < 256; j++)
             {
                 float a = al[Mathf.Min(i, ar - 1), Mathf.Min(j, ar - 1), Idx(0)] + al[Mathf.Min(i, ar - 1), Mathf.Min(j, ar - 1), Idx(1)] * 0.6f;
-                float rr = (float)R.NextDouble(); det[i, j] = a > 0.35f && rr < dens ? Mathf.RoundToInt(a * 10 * dens * (0.5f + rr)) : 0;
+                float rr = (float)R.NextDouble(); det[i, j] = a > 0.35f && rr < dens ? Mathf.Clamp(Mathf.RoundToInt(a * 4 * dens * (0.5f + rr)), 0, 4) : 0;
             }
             td.SetDetailLayer(0, 0, 0, det);
             td.wavingGrassAmount = 0.35f; td.wavingGrassSpeed = 0.4f; td.wavingGrassStrength = 0.5f; td.wavingGrassTint = Color.white;
             Configuracion.Carpeta(Configuracion.ESCENAS); string ruta = Configuracion.ESCENAS + "/" + n.id + "_Terreno.asset"; AssetDatabase.DeleteAsset(ruta); AssetDatabase.CreateAsset(td, ruta);
             var go = Terrain.CreateTerrainGameObject(td); go.name = "Terreno"; go.transform.position = new Vector3(-MITAD, -BASE, -MITAD);
-            var T = go.GetComponent<Terrain>(); T.drawInstanced = true; T.heightmapPixelError = 4; T.basemapDistance = 180; T.treeDistance = 600; T.treeBillboardDistance = 120; T.treeCrossFadeLength = 20; T.treeMaximumFullLODCount = 400; T.detailObjectDistance = 110; T.detailObjectDensity = 1;
-            T.shadowCastingMode = ShadowCastingMode.TwoSided;
+            var T = go.GetComponent<Terrain>(); T.drawInstanced = true; T.heightmapPixelError = 4; T.basemapDistance = 180; T.treeDistance = 320; T.treeBillboardDistance = 120; T.treeCrossFadeLength = 20; T.treeMaximumFullLODCount = 150; T.detailObjectDistance = 60; T.detailObjectDensity = 1;
+            T.shadowCastingMode = ShadowCastingMode.On;
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.ContributeGI);
             return go;
         }
@@ -351,12 +352,12 @@ namespace TEL.Editor
         }
         static void Rocas(Transform p, System.Random R, Terrain T, List<Sitio> sitios, Bioma b)
         {
-            var g = Obra.Grupo(p, "Rocas", Vector3.zero); var modelos = Recursos.Modelos("roca"); int n = b.id == "paramo" || b.id == "andes" || b.id == "desierto" ? 90 : 40;
+            var g = Obra.Grupo(p, "Rocas", Vector3.zero); var modelos = Recursos.Modelos("roca"); int n = b.id == "paramo" || b.id == "andes" || b.id == "desierto" ? 45 : 25; int reales = 0;
             for (int i = 0; i < n; i++)
             {
                 var c = new Vector3((float)R.NextDouble() * 280 - 140, 0, (float)R.NextDouble() * 280 - 140); if (sitios.Any(s => Vector3.Distance(new Vector3(s.pos.x, 0, s.pos.z), c) < s.radio + 4)) continue; c = Suelo(T, c);
                 float e = 0.5f + (float)R.NextDouble() * 1.8f;
-                if (modelos.Count > 0) { var r = (GameObject)PrefabUtility.InstantiatePrefab(modelos[R.Next(modelos.Count)], g); r.transform.position = c - Vector3.up * 0.2f * e; r.transform.rotation = Quaternion.Euler(0, (float)R.NextDouble() * 360, 0); r.transform.localScale = Vector3.one * e * 1.5f; foreach (var mf in r.GetComponentsInChildren<MeshFilter>()) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh; }
+                if (modelos.Count > 0 && reales++ < 12) { var r = (GameObject)PrefabUtility.InstantiatePrefab(modelos[R.Next(modelos.Count)], g); r.transform.position = c - Vector3.up * 0.2f * e; r.transform.rotation = Quaternion.Euler(0, (float)R.NextDouble() * 360, 0); r.transform.localScale = Vector3.one * e * 1.5f; var bb = new Bounds(c, Vector3.zero); foreach (var rr in r.GetComponentsInChildren<Renderer>()) bb.Encapsulate(rr.bounds); var bc = r.AddComponent<BoxCollider>(); bc.center = r.transform.InverseTransformPoint(bb.center); bc.size = r.transform.InverseTransformVector(bb.size); }
                 else Obra.Esfera(g, c, new Vector3(e * 1.6f, e, e * 1.3f), Obra.Real("roca", new Color(0.45f, 0.44f, 0.42f)), true);
             }
         }

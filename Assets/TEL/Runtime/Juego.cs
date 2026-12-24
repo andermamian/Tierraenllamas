@@ -49,7 +49,17 @@ namespace TEL
             var escena = n.id; // cada nivel u operación tiene su escena generada (Assets/TEL/Escenas)
             if (!Application.CanStreamedLevelBeLoaded(escena)) escena = Datos.Codigo(n.id);
             if (!Application.CanStreamedLevelBeLoaded(escena)) { Debug.LogError("No existe la escena " + n.id + ". Genera los departamentos en el menú Tierra en Llamas → 3."); return; }
-            SceneManager.LoadScene(escena);
+            StartCoroutine(Cargar(escena, n));
+        }
+        System.Collections.IEnumerator Cargar(string escena, Nivel n)
+        {
+            var c = UI.Lienzo("Cargando", 200); DontDestroyOnLoad(c.gameObject);
+            UI.Panel(c.transform, "Fondo", Vector2.zero, Vector2.one, Color.black);
+            var t = UI.Texto(c.transform, "Cargando " + n.dept + "...", 40, TextAnchor.MiddleCenter, UI.Acento, Vector2.zero, Vector2.one);
+            yield return null; yield return null;
+            var op = SceneManager.LoadSceneAsync(escena);
+            while (!op.isDone) { t.text = "Cargando " + n.dept + "...  " + Mathf.RoundToInt(op.progress / 0.9f * 100) + " %"; yield return null; }
+            yield return null; yield return null; Destroy(c.gameObject);
         }
         public void VolverAlMenu() { nivelActual = null; SceneManager.LoadScene("Menu"); }
         public void Completar(Nivel n) { if (!P.completadas.Contains(n.id)) P.completadas.Add(n.id); Guardar(); }

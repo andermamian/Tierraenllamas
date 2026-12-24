@@ -75,7 +75,7 @@ namespace TEL
         Light luz; float b;
         void Start()
         {
-            luz = new GameObject("luz").AddComponent<Light>(); luz.transform.SetParent(transform, false); luz.transform.localPosition = Vector3.up * 0.6f; luz.type = LightType.Point; luz.color = new Color(1, 0.55f, 0.25f); luz.range = 9; luz.intensity = b = 2.2f; luz.shadows = Application.isMobilePlatform ? LightShadows.None : LightShadows.Soft;
+            luz = new GameObject("luz").AddComponent<Light>(); luz.transform.SetParent(transform, false); luz.transform.localPosition = Vector3.up * 0.6f; luz.type = LightType.Point; luz.color = new Color(1, 0.55f, 0.25f); luz.range = 9; luz.intensity = b = 2.2f; luz.shadows = LightShadows.None;
             var ps = gameObject.AddComponent<ParticleSystem>(); ps.Stop(); var m = ps.main; m.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 1f); m.startSpeed = new ParticleSystem.MinMaxCurve(0.6f, 1.4f); m.startSize = new ParticleSystem.MinMaxCurve(0.25f, 0.6f); m.startColor = new Color(1, 0.55f, 0.2f, 0.9f); m.simulationSpace = ParticleSystemSimulationSpace.World;
             var e = ps.emission; e.rateOverTime = 26; var s = ps.shape; s.shapeType = ParticleSystemShapeType.Circle; s.radius = 0.3f; s.rotation = new Vector3(-90, 0, 0);
             var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0, 1, 1, 0));

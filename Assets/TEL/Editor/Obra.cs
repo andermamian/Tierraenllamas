@@ -240,7 +240,7 @@ namespace TEL.Editor
         // ------------------------------------------------------------------ árboles y plantas propios (prefabs para el terreno)
         public static GameObject Arbol(string tipo)
         {
-            Configuracion.Carpeta(PREF); string p = PREF + "/arbol_" + tipo + ".prefab"; var ya = AssetDatabase.LoadAssetAtPath<GameObject>(p); if (ya) return ya;
+            Configuracion.Carpeta(PREF); string p = PREF + "/arbolv2_" + tipo + ".prefab"; var ya = AssetDatabase.LoadAssetAtPath<GameObject>(p); if (ya) return ya;
             var root = new GameObject("arbol_" + tipo); var t = root.transform; var R = new System.Random(tipo.GetHashCode());
             var corteza = Real("corteza", new Color(0.35f, 0.27f, 0.2f)); var hojas = Basico("hojas_" + tipo, ColorHoja(tipo), 0.25f, 0, true); var copa = Basico("copa_" + tipo, ColorHoja(tipo) * 0.75f, 0.1f);
             void Tarjetas(Vector3 c, float r, int n, float tam) { for (int i = 0; i < n; i++) { var q = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.DestroyImmediate(q.GetComponent<Collider>()); q.transform.SetParent(t, false); q.transform.localPosition = c + new Vector3((float)R.NextDouble() - 0.5f, (float)R.NextDouble() - 0.5f, (float)R.NextDouble() - 0.5f) * r; q.transform.localRotation = Quaternion.Euler((float)R.NextDouble() * 360, (float)R.NextDouble() * 360, 0); q.transform.localScale = Vector3.one * tam; q.GetComponent<Renderer>().sharedMaterial = hojas; } }
@@ -265,8 +265,27 @@ namespace TEL.Editor
             // los árboles del terreno no deben tener colisionadores en los hijos: uno solo en la raíz
             foreach (var c in root.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
             if (alto > 3) { var cap = root.AddComponent<CapsuleCollider>(); cap.radius = tipo == "ceiba" ? 0.8f : 0.3f; cap.height = alto; cap.center = Vector3.up * alto / 2; }
-            ConLOD(root, 0.015f);
+            Combinar(root, PREF + "/arbolv2_" + tipo + "_malla.asset");
             var pref = PrefabUtility.SaveAsPrefabAsset(root, p); Object.DestroyImmediate(root); return pref;
+        }
+        // Junta todas las piezas del árbol en UNA malla con un submaterial por material: el terreno dibuja miles de
+        // árboles, y con piezas separadas eran cientos de miles de llamadas de dibujo (el juego se congelaba).
+        static void Combinar(GameObject root, string rutaMalla)
+        {
+            var grupos = new Dictionary<Material, List<CombineInstance>>(); var w2l = root.transform.worldToLocalMatrix;
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>())
+            {
+                var r = mf.GetComponent<MeshRenderer>(); if (!r || !mf.sharedMesh) continue; var m = r.sharedMaterial;
+                if (!grupos.TryGetValue(m, out var l)) grupos[m] = l = new List<CombineInstance>();
+                l.Add(new CombineInstance { mesh = mf.sharedMesh, transform = w2l * mf.transform.localToWorldMatrix });
+            }
+            var partes = new List<CombineInstance>(); var materiales = new List<Material>();
+            foreach (var kv in grupos) { var sub = new Mesh(); sub.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32; sub.CombineMeshes(kv.Value.ToArray(), true, true); partes.Add(new CombineInstance { mesh = sub, transform = Matrix4x4.identity }); materiales.Add(kv.Key); }
+            var malla = new Mesh { name = System.IO.Path.GetFileNameWithoutExtension(rutaMalla) }; malla.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            malla.CombineMeshes(partes.ToArray(), false, false); malla.RecalculateBounds(); malla.Optimize();
+            AssetDatabase.DeleteAsset(rutaMalla); AssetDatabase.CreateAsset(malla, rutaMalla);
+            for (int i = root.transform.childCount - 1; i >= 0; i--) Object.DestroyImmediate(root.transform.GetChild(i).gameObject);
+            root.AddComponent<MeshFilter>().sharedMesh = malla; var mr = root.AddComponent<MeshRenderer>(); mr.sharedMaterials = materiales.ToArray(); mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
         }
         // el terreno dibuja los árboles por su LODGroup: así se ven todas las piezas y desaparecen de lejos
         static void ConLOD(GameObject g, float corte)

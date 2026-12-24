@@ -90,11 +90,11 @@ namespace TEL.Editor
             if (!a) { a = UniversalRenderPipelineAsset.Create(rd); AssetDatabase.CreateAsset(a, pa); }
             var s = new SerializedObject(a);
             Poner(s, "m_SupportsHDR", true); Poner(s, "m_HDRColorBufferPrecision", pc ? 1 : 0);
-            Poner(s, "m_MSAA", pc ? 4 : 1); Poner(s, "m_RenderScale", pc ? 1f : 0.85f);
+            Poner(s, "m_MSAA", pc ? 2 : 1); Poner(s, "m_RenderScale", pc ? 1f : 0.75f);
             Poner(s, "m_RequireDepthTexture", true); Poner(s, "m_RequireOpaqueTexture", pc);
-            Poner(s, "m_MainLightShadowsSupported", true); Poner(s, "m_MainLightShadowmapResolution", pc ? 4096 : 1024);
-            Poner(s, "m_ShadowDistance", pc ? 140f : 45f); Poner(s, "m_ShadowCascadeCount", pc ? 4 : 1); Poner(s, "m_SoftShadowsSupported", pc);
-            Poner(s, "m_AdditionalLightsRenderingMode", 1); Poner(s, "m_AdditionalLightsPerObjectLimit", pc ? 6 : 2); Poner(s, "m_AdditionalLightShadowsSupported", pc);
+            Poner(s, "m_MainLightShadowsSupported", true); Poner(s, "m_MainLightShadowmapResolution", pc ? 2048 : 1024);
+            Poner(s, "m_ShadowDistance", pc ? 80f : 35f); Poner(s, "m_ShadowCascadeCount", pc ? 2 : 1); Poner(s, "m_SoftShadowsSupported", pc);
+            Poner(s, "m_AdditionalLightsRenderingMode", 1); Poner(s, "m_AdditionalLightsPerObjectLimit", pc ? 6 : 2); Poner(s, "m_AdditionalLightShadowsSupported", false);
             Poner(s, "m_UseSRPBatcher", true); Poner(s, "m_SupportsDynamicBatching", false);
             Poner(s, "m_ColorGradingMode", pc ? 1 : 0); Poner(s, "m_ColorGradingLutSize", pc ? 64 : 32);
             Poner(s, "m_UseAdaptivePerformance", !pc); Poner(s, "m_ShadowDepthBias", 1f); Poner(s, "m_ShadowNormalBias", 1f);
@@ -130,7 +130,6 @@ namespace TEL.Editor
             {
                 var fg = Agregar<FilmGrain>(); fg.type.Override(FilmGrainLookup.Thin1); fg.intensity.Override(0.12f);
                 var ab = Agregar<ChromaticAberration>(); ab.intensity.Override(0.05f);
-                var mb = Agregar<MotionBlur>(); mb.intensity.Override(0.12f); mb.quality.Override(MotionBlurQuality.Medium);
             }
             EditorUtility.SetDirty(p); AssetDatabase.SaveAssets(); return p;
         }

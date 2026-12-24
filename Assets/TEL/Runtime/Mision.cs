@@ -30,7 +30,9 @@ namespace TEL
             if (nivel == null) { var camp = Datos.Campana(Juego.I.P.rol); nivel = camp.Find(n => n.id == SceneManager.GetActiveScene().name) ?? (camp.Count > 0 ? camp[0] : null); Juego.I.nivelActual = nivel; }
             if (nivel == null) { Debug.LogError("No hay datos de niveles. Ejecuta Tierra en Llamas → 1. Configurar proyecto."); yield break; }
             marcas = GameObject.Find("TEL_Marcadores")?.transform;
-            foreach (var s in FindObjectsByType<NavMeshSurface>(FindObjectsSortMode.None)) if (s.navMeshData == null) s.BuildNavMesh();
+            foreach (var s in FindObjectsByType<NavMeshSurface>(FindObjectsSortMode.None)) if (s.navMeshData == null) Debug.LogWarning("Esta escena no tiene navegación guardada; repite el paso 3.");
+            var ter = Terrain.activeTerrain; bool movil = Application.isMobilePlatform;
+            if (ter) { ter.treeDistance = movil ? 130 : 300; ter.detailObjectDistance = movil ? 30 : 60; ter.treeMaximumFullLODCount = movil ? 60 : 150; ter.heightmapPixelError = movil ? 10 : 5; ter.basemapDistance = movil ? 60 : 150; if (movil) ter.detailObjectDensity = 0.5f; }
             var amb = FindAnyObjectByType<Ambiente>(); if (amb) { try { amb.Aplicar(nivel.hora, nivel.clima); } catch (System.Exception ex) { Debug.LogException(ex); } }
             yield return null;
             Construir();
