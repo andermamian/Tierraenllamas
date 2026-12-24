@@ -59,3 +59,15 @@ local.properties
 # Juego web
 web/node_modules/
 web/game.js.map
+
+# Tierra en Llamas (Unity): todo esto se genera o se descarga en tu computador con el menú "Tierra en Llamas"
+/Assets/TEL/Realista/
+/Assets/TEL/Realista.meta
+/Assets/TEL/Resources/Voz/
+/Assets/TEL/Resources/Voz.meta
+/Assets/TEL/Resources/Personajes/
+/Assets/TEL/Resources/Personajes.meta
+/Assets/TEL/Escenas/
+/Assets/TEL/Escenas.meta
+/Assets/TEL/Configuracion/
+/Assets/TEL/Configuracion.meta

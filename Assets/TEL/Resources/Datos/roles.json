@@ -1,0 +1,43 @@
+{
+  "note": "El jugador elige bando al crear su personaje. Cada rol tiene facciones iniciales, armas y campaña propias.",
+  "roles": {
+    "guerrillero": {
+      "name": "Guerrillero del Frente Amazónico",
+      "short": "Guerrillero",
+      "faction": "FrenteAmazonico",
+      "uniform": "guerrilla",
+      "desc": "Eres “Ceniza”, un campesino del Caquetá que despierta en un campamento guerrillero. Buscas a tu hermana Lucía y descubres el Pacto de las Cenizas desde la selva.",
+      "startWeapons": [
+        "machete",
+        "beretta92",
+        "ak47"
+      ],
+      "startFactions": {
+        "FrenteAmazonico": 60,
+        "FuerzaNacional": 20,
+        "Halcones": 0,
+        "CartelDelNorte": 30,
+        "Civiles": 40
+      }
+    },
+    "soldado": {
+      "name": "Soldado profesional de la Fuerza Nacional",
+      "short": "Soldado",
+      "faction": "FuerzaNacional",
+      "uniform": "ejercito",
+      "desc": "Eres un soldado profesional del Batallón de Selva. Tu unidad recibe órdenes extrañas de un coronel; con la Capitana Restrepo descubres que el enemigo también viste uniforme.",
+      "startWeapons": [
+        "machete",
+        "beretta92",
+        "galil"
+      ],
+      "startFactions": {
+        "FrenteAmazonico": 10,
+        "FuerzaNacional": 60,
+        "Halcones": 10,
+        "CartelDelNorte": 20,
+        "Civiles": 40
+      }
+    }
+  }
+}

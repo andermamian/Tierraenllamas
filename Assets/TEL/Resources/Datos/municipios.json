@@ -1,0 +1,129 @@
+{
+  "note": "Caserío principal de cada departamento: [nombre, texto de la placa de memoria o null].",
+  "municipios": {
+    "PUT": [
+      "Puerto Leguízamo",
+      "A los soldados y a las familias de la toma de la base de Las Delicias (1996)."
+    ],
+    "CAQ": [
+      "Cartagena del Chairá",
+      "A las víctimas de El Billar (1998) y de la guerra en el Caguán."
+    ],
+    "GUV": [
+      "Miraflores",
+      "A las víctimas de la toma de Miraflores (1998)."
+    ],
+    "VAU": [
+      "Mitú",
+      "A los policías, militares y civiles de la toma de Mitú (1998)."
+    ],
+    "AMA": [
+      "Puerto Nariño",
+      null
+    ],
+    "GUA": [
+      "Barrancominas",
+      null
+    ],
+    "VID": [
+      "Cumaribo",
+      null
+    ],
+    "MET": [
+      "Mapiripán",
+      "A las víctimas de la masacre de Mapiripán (1997)."
+    ],
+    "CAU": [
+      "Toribío",
+      "A las víctimas de los ataques a Toribío y a la resistencia del pueblo nasa."
+    ],
+    "NAR": [
+      "Barbacoas",
+      null
+    ],
+    "CHO": [
+      "Bojayá",
+      "A las víctimas de la masacre de Bojayá, 2 de mayo de 2002."
+    ],
+    "ANT": [
+      "Granada",
+      "A las víctimas de la masacre de noviembre y de la toma de diciembre de 2000."
+    ],
+    "BOL": [
+      "El Carmen de Bolívar",
+      "A las víctimas de la masacre de El Salado (2000)."
+    ],
+    "SUC": [
+      "Ovejas",
+      "A las víctimas de la masacre de Chengue (2001)."
+    ],
+    "COR": [
+      "Tierralta",
+      null
+    ],
+    "NSA": [
+      "Tibú",
+      "A las víctimas de la masacre de La Gabarra (1999)."
+    ],
+    "ARA": [
+      "Saravena",
+      null
+    ],
+    "CAS": [
+      "Hato Corozal",
+      null
+    ],
+    "TOL": [
+      "Planadas",
+      "Marquetalia, donde en 1964 empezó la guerra con las FARC."
+    ],
+    "HUI": [
+      "Algeciras",
+      null
+    ],
+    "CUN": [
+      "La Palma",
+      null
+    ],
+    "BOY": [
+      "Otanche",
+      null
+    ],
+    "SAN": [
+      "Barrancabermeja",
+      "A las víctimas de la masacre del 16 de mayo de 1998."
+    ],
+    "VAC": [
+      "Trujillo",
+      "A las víctimas de la masacre de Trujillo (1986–1994)."
+    ],
+    "RIS": [
+      "Mistrató",
+      null
+    ],
+    "CAL": [
+      "Samaná",
+      null
+    ],
+    "QUI": [
+      "Génova",
+      null
+    ],
+    "CES": [
+      "Pueblo Bello",
+      null
+    ],
+    "MAG": [
+      "Ciénaga",
+      null
+    ],
+    "LAG": [
+      "Uribia",
+      null
+    ],
+    "ATL": [
+      "Sabanalarga",
+      null
+    ]
+  }
+}

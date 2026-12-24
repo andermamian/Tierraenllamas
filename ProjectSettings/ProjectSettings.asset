@@ -8,7 +8,7 @@ PlayerSettings:
   AndroidProfiler: 0
   AndroidFilterTouchesWhenObscured: 0
   AndroidEnableSustainedPerformanceMode: 1
-  defaultScreenOrientation: 1
+  defaultScreenOrientation: 3
   targetDevice: 2
   useOnDemandResources: 0
   accelerometerFrequency: 60
@@ -289,3 +289,4 @@ PlayerSettings:
   legacyClampBlendShapeWeights: 0
   hdrBitDepth: 0
   virtualTexturingSupportEnabled: 0
+  activeInputHandler: 2

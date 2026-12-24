@@ -1,0 +1,41 @@
+{
+  "factions": {
+    "FrenteAmazonico": {
+      "name": "Frente Amazónico",
+      "color": "#3f6b2a",
+      "css": "#4f8a34",
+      "desc": "Guerrilla ideológica de la selva. Disciplina férrea y un código propio."
+    },
+    "FuerzaNacional": {
+      "name": "Fuerza Nacional",
+      "color": "#2f4f7a",
+      "css": "#3d6fb0",
+      "desc": "Ejército del Estado. Entre ellos hay oficiales honestos y otros que no lo son."
+    },
+    "Halcones": {
+      "name": "Los Halcones",
+      "color": "#6b6b6b",
+      "css": "#9a9a9a",
+      "desc": "Paramilitares de uniforme gris. Siembran terror para quedarse con la tierra."
+    },
+    "CartelDelNorte": {
+      "name": "Cartel del Norte",
+      "color": "#8a2222",
+      "css": "#c43b3b",
+      "desc": "Narcotráfico, minería ilegal y contrabando. Todo tiene precio."
+    },
+    "Civiles": {
+      "name": "Civiles y ONG",
+      "color": "#c9a227",
+      "css": "#e0b52c",
+      "desc": "Campesinos, comunidades indígenas y afro, maestros y médicos. Los que siempre ponen los muertos."
+    }
+  },
+  "start_reputation": {
+    "FrenteAmazonico": 60,
+    "FuerzaNacional": 20,
+    "Halcones": 0,
+    "CartelDelNorte": 30,
+    "Civiles": 40
+  }
+}

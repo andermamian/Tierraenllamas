@@ -1,0 +1,199 @@
+// Menú "Tierra en Llamas" del editor de Unity. Paso 1: configura el proyecto entero de una vez:
+// gráficos URP (PC alta calidad / Android rendimiento), posprocesado cinematográfico, ajustes de Android,
+// datos del juego, voces dobladas del juego web y la escena del menú.
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace TEL.Editor
+{
+    public static class Configuracion
+    {
+        public const string RAIZ = "Assets/TEL", CONF = RAIZ + "/Configuracion", RES = RAIZ + "/Resources", ESCENAS = RAIZ + "/Escenas";
+
+        [MenuItem("Tierra en Llamas/1. Configurar proyecto (gráficos, datos y voces)", priority = 1)]
+        public static void Configurar()
+        {
+            try
+            {
+                EditorUtility.DisplayProgressBar("Tierra en Llamas", "Copiando datos del juego...", 0.1f); CopiarDatos();
+                EditorUtility.DisplayProgressBar("Tierra en Llamas", "Extrayendo voces dobladas...", 0.3f); DesempacarVoces();
+                EditorUtility.DisplayProgressBar("Tierra en Llamas", "Creando gráficos URP...", 0.6f); CrearGraficos();
+                EditorUtility.DisplayProgressBar("Tierra en Llamas", "Ajustes de PC y Android...", 0.8f); AjustesJugador();
+                EditorUtility.DisplayProgressBar("Tierra en Llamas", "Escena del menú...", 0.9f); CrearMenu(); ActualizarBuild();
+            }
+            finally { EditorUtility.ClearProgressBar(); }
+            EditorUtility.DisplayDialog("Tierra en Llamas", "Proyecto configurado.\n\nSigue con el paso 2 (texturas y cielos reales) y luego el paso 3 (generar los departamentos).", "Listo");
+        }
+        [MenuItem("Tierra en Llamas/Hacer todo (pasos 1 a 4)", priority = 20)]
+        public static void Todo() { Configurar(); Recursos.Descargar(); Personajes.Preparar(); Generador.GenerarTodos(); }
+
+        public static void Carpeta(string ruta)
+        {
+            ruta = ruta.Replace('\\', '/'); if (AssetDatabase.IsValidFolder(ruta)) return;
+            string padre = Path.GetDirectoryName(ruta).Replace('\\', '/'); Carpeta(padre); AssetDatabase.CreateFolder(padre, Path.GetFileName(ruta));
+        }
+        static string Proyecto => Path.GetDirectoryName(Application.dataPath);
+
+        static void CopiarDatos()
+        {
+            Carpeta(RES + "/Datos");
+            string origen = Path.Combine(Application.dataPath, "StreamingAssets/Data/Campaign");
+            if (!Directory.Exists(origen)) { Debug.LogError("No encuentro " + origen); return; }
+            foreach (var f in Directory.GetFiles(origen, "*.json")) File.Copy(f, Path.Combine(Proyecto, RES, "Datos", Path.GetFileName(f)), true);
+            AssetDatabase.Refresh();
+        }
+        // Las voces del juego web vienen empaquetadas en .bin: [4 bytes largo][json {clave:[desde,largo]}][mp3 seguidos]
+        static void DesempacarVoces()
+        {
+            string voz = Path.Combine(Proyecto, "web/assets/voz"); if (!Directory.Exists(voz)) { Debug.LogWarning("No hay voces en web/assets/voz"); return; }
+            string dest = Path.Combine(Proyecto, RES, "Voz"); Directory.CreateDirectory(dest); int total = 0;
+            foreach (var bin in Directory.GetFiles(voz, "*.bin"))
+            {
+                var d = File.ReadAllBytes(bin); int n = System.BitConverter.ToInt32(d, 0); string head = System.Text.Encoding.UTF8.GetString(d, 4, n); int b = 4 + n;
+                var mapa = Json.D(Json.Parse(head));
+                foreach (var kv in mapa)
+                {
+                    var l = Json.L(kv.Value); int o = (int)(double)l[0], len = (int)(double)l[1];
+                    string f = Path.Combine(dest, kv.Key + ".mp3"); if (File.Exists(f) && new FileInfo(f).Length == len) continue;
+                    using (var fs = File.Create(f)) fs.Write(d, b + o, len); total++;
+                }
+            }
+            File.Copy(Path.Combine(voz, "index.json"), Path.Combine(Proyecto, RES, "Datos", "voz_index.json"), true);
+            AssetDatabase.Refresh(); Debug.Log("Voces nuevas extraídas: " + total);
+        }
+        // ------------------------------------------------------------------ gráficos
+        static void Poner(SerializedObject so, string prop, object v)
+        {
+            var p = so.FindProperty(prop); if (p == null) { Debug.Log("URP: no existe la propiedad " + prop + " (se ignora)"); return; }
+            switch (v) { case bool b: p.boolValue = b; break; case int i: p.intValue = i; break; case float f: p.floatValue = f; break; }
+        }
+        static UniversalRenderPipelineAsset CrearURP(string nombre, bool pc)
+        {
+            Carpeta(CONF); string ra = CONF + "/URP_" + nombre + "_Renderer.asset", pa = CONF + "/URP_" + nombre + ".asset";
+            var rd = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(ra);
+            if (!rd)
+            {
+                rd = ScriptableObject.CreateInstance<UniversalRendererData>();
+                rd.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+                AssetDatabase.CreateAsset(rd, ra);
+                if (pc) AgregarSSAO(rd);
+            }
+            var so = new SerializedObject(rd); Poner(so, "m_RenderingMode", pc ? 2 : 0); /* 2 = Forward+, 0 = Forward */ Poner(so, "m_DepthPrimingMode", 0); so.ApplyModifiedPropertiesWithoutUndo();
+            var a = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(pa);
+            if (!a) { a = UniversalRenderPipelineAsset.Create(rd); AssetDatabase.CreateAsset(a, pa); }
+            var s = new SerializedObject(a);
+            Poner(s, "m_SupportsHDR", true); Poner(s, "m_HDRColorBufferPrecision", pc ? 1 : 0);
+            Poner(s, "m_MSAA", pc ? 4 : 1); Poner(s, "m_RenderScale", pc ? 1f : 0.85f);
+            Poner(s, "m_RequireDepthTexture", true); Poner(s, "m_RequireOpaqueTexture", pc);
+            Poner(s, "m_MainLightShadowsSupported", true); Poner(s, "m_MainLightShadowmapResolution", pc ? 4096 : 1024);
+            Poner(s, "m_ShadowDistance", pc ? 140f : 45f); Poner(s, "m_ShadowCascadeCount", pc ? 4 : 1); Poner(s, "m_SoftShadowsSupported", pc);
+            Poner(s, "m_AdditionalLightsRenderingMode", 1); Poner(s, "m_AdditionalLightsPerObjectLimit", pc ? 6 : 2); Poner(s, "m_AdditionalLightShadowsSupported", pc);
+            Poner(s, "m_UseSRPBatcher", true); Poner(s, "m_SupportsDynamicBatching", false);
+            Poner(s, "m_ColorGradingMode", pc ? 1 : 0); Poner(s, "m_ColorGradingLutSize", pc ? 64 : 32);
+            Poner(s, "m_UseAdaptivePerformance", !pc); Poner(s, "m_ShadowDepthBias", 1f); Poner(s, "m_ShadowNormalBias", 1f);
+            s.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(a); return a;
+        }
+        static void AgregarSSAO(UniversalRendererData rd)
+        {
+            var t = System.Type.GetType("UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusion, Unity.RenderPipelines.Universal.Runtime");
+            if (t == null) { Debug.LogWarning("SSAO no disponible en esta versión de URP"); return; }
+            var f = (ScriptableRendererFeature)ScriptableObject.CreateInstance(t); f.name = "SSAO";
+            AssetDatabase.AddObjectToAsset(f, rd); AssetDatabase.SaveAssets();
+            AssetDatabase.TryGetGUIDAndLocalFileIdentifier(f, out string _, out long id);
+            var so = new SerializedObject(rd); var lista = so.FindProperty("m_RendererFeatures"); var mapa = so.FindProperty("m_RendererFeatureMap");
+            lista.arraySize++; lista.GetArrayElementAtIndex(lista.arraySize - 1).objectReferenceValue = f;
+            if (mapa != null) { mapa.arraySize++; mapa.GetArrayElementAtIndex(mapa.arraySize - 1).longValue = id; }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            // intensidad y radio pensados para selva y caseríos
+            var sf = new SerializedObject(f); Poner(sf, "m_Settings.Intensity", 0.7f); Poner(sf, "m_Settings.Radius", 0.45f); Poner(sf, "m_Settings.Downsample", false); sf.ApplyModifiedPropertiesWithoutUndo();
+        }
+        public static VolumeProfile Volumen(bool pc)
+        {
+            string ruta = CONF + "/Volumen_" + (pc ? "PC" : "Android") + ".asset";
+            var p = AssetDatabase.LoadAssetAtPath<VolumeProfile>(ruta); if (p) return p;
+            p = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(p, ruta);
+            T Agregar<T>() where T : VolumeComponent { var c = p.Add<T>(true); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, p); return c; }
+            var tm = Agregar<Tonemapping>(); tm.mode.Override(TonemappingMode.ACES);
+            var bl = Agregar<Bloom>(); bl.intensity.Override(pc ? 0.55f : 0.35f); bl.threshold.Override(1.05f); bl.scatter.Override(0.65f); bl.highQualityFiltering.Override(pc);
+            var ca = Agregar<ColorAdjustments>(); ca.postExposure.Override(0.15f); ca.contrast.Override(14); ca.saturation.Override(6);
+            var wb = Agregar<WhiteBalance>(); wb.temperature.Override(5); wb.tint.Override(2);
+            var smh = Agregar<ShadowsMidtonesHighlights>(); smh.shadows.Override(new Vector4(0.96f, 1.0f, 1.04f, 0)); smh.highlights.Override(new Vector4(1.04f, 1.01f, 0.96f, 0));
+            var vg = Agregar<Vignette>(); vg.intensity.Override(0.22f); vg.smoothness.Override(0.45f);
+            if (pc)
+            {
+                var fg = Agregar<FilmGrain>(); fg.type.Override(FilmGrainLookup.Thin1); fg.intensity.Override(0.12f);
+                var ab = Agregar<ChromaticAberration>(); ab.intensity.Override(0.05f);
+                var mb = Agregar<MotionBlur>(); mb.intensity.Override(0.12f); mb.quality.Override(MotionBlurQuality.Medium);
+            }
+            EditorUtility.SetDirty(p); AssetDatabase.SaveAssets(); return p;
+        }
+        static void CrearGraficos()
+        {
+            var pc = CrearURP("PC", true); var movil = CrearURP("Android", false); Volumen(true); Volumen(false);
+            GraphicsSettings.defaultRenderPipeline = pc;
+            int actual = QualitySettings.GetQualityLevel(); var nombres = QualitySettings.names;
+            for (int i = 0; i < nombres.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                bool esPC = i == nombres.Length - 1 || nombres.Length == 1;
+                QualitySettings.renderPipeline = esPC ? pc : movil;
+                QualitySettings.vSyncCount = esPC ? 1 : 0; QualitySettings.globalTextureMipmapLimit = i == 0 ? 1 : 0;
+                QualitySettings.anisotropicFiltering = esPC ? AnisotropicFiltering.ForceEnable : AnisotropicFiltering.Enable;
+                QualitySettings.lodBias = esPC ? 2f : i == 0 ? 0.6f : 1f; QualitySettings.skinWeights = esPC ? SkinWeights.FourBones : SkinWeights.TwoBones;
+                QualitySettings.realtimeReflectionProbes = esPC; QualitySettings.terrainDetailDensityScale = esPC ? 1f : i == 0 ? 0.3f : 0.55f;
+                QualitySettings.terrainTreeDistance = esPC ? 600 : 220; QualitySettings.terrainPixelError = esPC ? 3 : 8; QualitySettings.terrainDetailDistance = esPC ? 110 : 45;
+            }
+            QualitySettings.SetQualityLevel(Mathf.Clamp(actual, 0, nombres.Length - 1), false);
+            // el último nivel (Alta) se usa en PC y el del medio en Android
+            QualitySettings.SetQualityLevel(nombres.Length - 1, false);
+            AssetDatabase.SaveAssets();
+        }
+        static void AjustesJugador()
+        {
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            PlayerSettings.companyName = "TierraEnLlamas Studio"; PlayerSettings.productName = "Tierra en Llamas";
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.tierraenllamas.juego");
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true; PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.allowedAutorotateToPortrait = false; PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            // Entrada: sistema nuevo y antiguo a la vez (2 = ambos)
+            var ps = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset").FirstOrDefault();
+            if (ps) { var so = new SerializedObject(ps); var p = so.FindProperty("activeInputHandler"); if (p != null && p.intValue != 2) { p.intValue = 2; so.ApplyModifiedPropertiesWithoutUndo(); Debug.Log("Entrada configurada en 'Ambos'. Si Unity lo pide, reinicia el editor."); } }
+            // texturas comprimidas ASTC para Android
+            EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
+        }
+        public static void CrearMenu()
+        {
+            Carpeta(ESCENAS); string ruta = ESCENAS + "/Menu.unity";
+            var esc = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var cam = new GameObject("Main Camera"); cam.tag = "MainCamera"; var c = cam.AddComponent<Camera>(); cam.AddComponent<AudioListener>(); cam.transform.SetPositionAndRotation(new Vector3(0, 2.2f, -6), Quaternion.Euler(4, 25, 0));
+            c.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+            var sol = new GameObject("Sol").AddComponent<Light>(); sol.type = LightType.Directional; sol.intensity = 1.3f; sol.color = new Color(1f, 0.78f, 0.55f); sol.shadows = LightShadows.Soft; sol.transform.rotation = Quaternion.Euler(12, 220, 0);
+            var vol = new GameObject("Volumen").AddComponent<Volume>(); vol.isGlobal = true; vol.sharedProfile = Volumen(true);
+            var cielo = AssetDatabase.LoadAssetAtPath<Material>(Recursos.CIELOS + "/Cielo_atardecer.mat"); if (cielo) RenderSettings.skybox = cielo;
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogDensity = 0.02f; RenderSettings.fogColor = new Color(0.55f, 0.45f, 0.38f);
+            Generador.Fondo(); // un trozo de selva y un campamento detrás del menú
+            new GameObject("Menu").AddComponent<Menu>();
+            EditorSceneManager.SaveScene(esc, ruta);
+        }
+        public static void ActualizarBuild()
+        {
+            var lista = new List<EditorBuildSettingsScene> { new EditorBuildSettingsScene(ESCENAS + "/Menu.unity", true) };
+            if (AssetDatabase.IsValidFolder(ESCENAS))
+                foreach (var g in AssetDatabase.FindAssets("t:Scene", new[] { ESCENAS })) { var p = AssetDatabase.GUIDToAssetPath(g); if (!p.EndsWith("/Menu.unity")) lista.Add(new EditorBuildSettingsScene(p, true)); }
+            EditorBuildSettings.scenes = lista.ToArray();
+        }
+    }
+}

@@ -30,7 +30,7 @@
       "brief": [
         [
           "Sargento Ortega",
-          "Bienvenido al Batallón de Selva, muchacho. Aquí no hay héroes: hay soldados vivos y soldados muertos."
+          "Bienvenido al Batallón de Selva, soldado {nombre}. Aquí no hay héroes: hay soldados vivos y soldados muertos."
         ],
         [
           "Pecas Rojas",
@@ -148,7 +148,7 @@
         ],
         [
           "Sargento Ortega",
-          "Esto no lo vio nadie. Guárdelo. Si Vargas sabe que lo tenemos, estamos muertos."
+          "Esto no lo vio nadie, {nombre}. Guárdelo. Si Vargas sabe que lo tenemos, estamos muertos."
         ]
       ]
     },
@@ -482,7 +482,7 @@
       "brief": [
         [
           "Capitana Restrepo",
-          "Capitana Sofía Restrepo. Usted es el que encontró la orden de Vargas. Bien: ahora es mi problema también."
+          "Capitana Sofía Restrepo. Usted es {nombre}, el que encontró la orden de Vargas. Bien: ahora es mi problema también."
         ],
         [
           "Capitana Restrepo",
@@ -908,7 +908,7 @@
       "brief": [
         [
           "Coronel Vargas",
-          "(radio) Cabo, felicitaciones por su servicio. Lo espero en el valle de Cocora para condecorarlo."
+          "(radio) Cabo {nombre}, felicitaciones por su servicio. Lo espero en el valle de Cocora para condecorarlo."
         ],
         [
           "Capitana Restrepo",
@@ -1011,7 +1011,7 @@
       "outro": [
         [
           "Don Aurelio",
-          "(celular) Soldadito... soy Aurelio. Usted me cae bien. Venga a Medellín, hablemos como gente decente."
+          "(celular) Soldadito {nombre}... soy Aurelio. Usted me cae bien. Venga a Medellín, hablemos como gente decente."
         ]
       ]
     },
@@ -2052,7 +2052,7 @@
       "brief": [
         [
           "Sargento Ortega",
-          "¡Muchacho! Volví. Me sacaron de Bogotá por hacer preguntas. Los Halcones se reagrupan en Cúcuta."
+          "¡{nombre}! Volví. Me sacaron de Bogotá por hacer preguntas. Los Halcones se reagrupan en Cúcuta."
         ],
         [
           "Capitana Restrepo",
@@ -2130,7 +2130,7 @@
         ],
         [
           "Coronel Vargas",
-          "(radio) Cabo, entrégueme el libro y le devuelvo su carrera."
+          "(radio) Cabo {nombre}, entrégueme el libro y le devuelvo su carrera."
         ],
         [
           "Capitana Restrepo",
@@ -2205,7 +2205,7 @@
         ],
         [
           "Coronel Vargas",
-          "Aquí nació la patria, cabo. Y aquí se muere su carrera."
+          "Aquí nació la patria, cabo {nombre}. Y aquí se muere su carrera."
         ],
         [
           "Sargento Ortega",
@@ -2284,7 +2284,7 @@
         ],
         [
           "Buitre Salcedo",
-          "(megáfono) ¡Soldadito! La testigo está aquí. Venga por ella."
+          "(megáfono) ¡Soldadito {nombre}! La testigo está aquí. Venga por ella."
         ],
         [
           "Pecas Rojas",
@@ -2313,7 +2313,7 @@
       "outro": [
         [
           "Lucía",
-          "¿Usted es el soldado que me buscaba? Yo vi al Senador en la finca, dando la orden de quemar todo."
+          "¿Usted es {nombre}, el soldado que me buscaba? Yo vi al Senador en la finca, dando la orden de quemar todo."
         ],
         [
           "Ceniza",
@@ -2364,7 +2364,7 @@
         ],
         [
           "Capitana Restrepo",
-          "Tenemos el libro, los documentos, a Lucía y a Vargas detenido."
+          "Tenemos el libro, los documentos, a Lucía y a Vargas detenido. Usted decide cómo termina esto, {nombre}."
         ],
         [
           "Senador Vélez",

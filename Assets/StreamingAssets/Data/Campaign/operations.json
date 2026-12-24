@@ -623,6 +623,119 @@
       }
     },
     {
+      "id": "granada",
+      "dept": "ANT",
+      "name": "Toma de Granada",
+      "date": "6 y 7 de diciembre de 2000",
+      "place": "Casco urbano de Granada, oriente de Antioquia",
+      "kind": "Ataque guerrillero a un pueblo",
+      "playable": true,
+      "summary": "Un mes después de una masacre paramilitar que dejó una veintena de muertos en el pueblo, cientos de guerrilleros de las FARC entraron a Granada. Hicieron estallar un carro bomba con unos 400 kilos de explosivos frente al comando de Policía, donde un puñado de agentes resistió durante horas.",
+      "toll": "Un tribunal reconoció 19 personas muertas, 21 heridas y unos 200 inmuebles destruidos; otros conteos hablan de 20 a 25 víctimas mortales, entre ellas cinco policías. Más de la mitad del pueblo terminó desplazado.",
+      "memory": "Granada se reconstruyó sobre sus ruinas. El Salón del Nunca Más guarda la memoria de sus víctimas, y en ese pueblo exguerrilleros pidieron perdón a la población y a la Policía.",
+      "sources": [
+        "https://www.elcolombiano.com/colombia/paz-y-derechos-humanos/por-toma-de-las-farc-a-granada-antioquia-condenan-a-la-nacion-MH7458608",
+        "https://centrodememoriahistorica.gov.co/wp-content/uploads/2020/01/granada-guerra-resistencia-reconstruccion.pdf"
+      ],
+      "game": {
+        "side": "Policia",
+        "biome": "cafetero",
+        "time": "atardecer",
+        "weather": "claro",
+        "landmark": "pueblo",
+        "obj": {
+          "type": "defender",
+          "t": 160,
+          "text": "Resiste en el comando de Policía y protege a los civiles (zona azul)"
+        },
+        "allies": 5,
+        "enemies": [
+          "Guerrilla",
+          30,
+          [
+            "fusilero",
+            "fusilero",
+            "ametrallador",
+            "escopetero",
+            "francotirador"
+          ]
+        ],
+        "civ": 10,
+        "loadout": [
+          "machete",
+          "beretta92",
+          "galil"
+        ],
+        "skull": 4,
+        "intro": [
+          [
+            "Narrador",
+            "Granada, Antioquia, 6 de diciembre de 2000. El pueblo todavía llora a los muertos de noviembre cuando se oyen los primeros disparos."
+          ],
+          [
+            "Narrador",
+            "Recreación: resiste con los policías del comando y ayuda a que los civiles se resguarden. No hay que ganar: hay que sobrevivir."
+          ]
+        ]
+      }
+    },
+    {
+      "id": "toribio",
+      "dept": "CAU",
+      "name": "Ataque a Toribío",
+      "date": "9 de julio de 2011",
+      "place": "Casco urbano de Toribío, norte del Cauca",
+      "kind": "Ataque guerrillero a un pueblo",
+      "playable": true,
+      "summary": "Era sábado de mercado. Hacia las diez y media de la mañana una chiva cargada de explosivos estalló frente a la estación de Policía de Toribío, municipio nasa del norte del Cauca. Ese mismo día hubo ataques en Corinto, Caldono, Jambaló y otros municipios cercanos.",
+      "toll": "El balance de la alcaldía fue de 3 muertos y más de 100 heridos; unas 460 casas quedaron dañadas. Toribío había sufrido más de una decena de ataques en años anteriores.",
+      "memory": "La Guardia Indígena y la comunidad nasa se han opuesto a todos los actores armados en su territorio, y reclaman que la guerra salga de sus pueblos.",
+      "sources": [
+        "https://www.elpais.com.co/judicial/atentado-de-las-farc-en-toribio-cauca-deja-460-casas-destruidas.html",
+        "https://www.wola.org/?p=2637"
+      ],
+      "game": {
+        "side": "Rescate",
+        "biome": "andes",
+        "time": "dia",
+        "weather": "claro",
+        "landmark": "pueblo",
+        "obj": {
+          "type": "rescatar",
+          "n": 6,
+          "who": "Herido",
+          "evac": true,
+          "text": "Saca a 6 heridos (USAR) de entre los escombros y llévalos al puesto de salud"
+        },
+        "allies": 3,
+        "allyFaction": "Policia",
+        "enemies": [
+          "Guerrilla",
+          14,
+          [
+            "fusilero",
+            "fusilero",
+            "francotirador"
+          ]
+        ],
+        "civ": 10,
+        "loadout": [
+          "beretta92"
+        ],
+        "skull": 3,
+        "intro": [
+          [
+            "Narrador",
+            "Toribío, Cauca, 9 de julio de 2011, día de mercado. Una explosión sacude el centro del pueblo."
+          ],
+          [
+            "Narrador",
+            "Misión humanitaria inspirada en los hechos: busca a los heridos entre los escombros y llévalos al puesto de salud mientras siguen los hostigamientos."
+          ]
+        ]
+      }
+    },
+    {
       "id": "marquetalia",
       "dept": "TOL",
       "name": "Operación Marquetalia",

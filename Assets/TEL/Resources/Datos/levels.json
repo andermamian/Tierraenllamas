@@ -1,0 +1,2509 @@
+{
+  "note": "Un nivel por departamento (32) + Bogotá D.C. en orden de campaña. brief/outro: [hablante, texto]. choice.opts: efectos en honor, hum (humanidad), fac (facciones) y mod (modificador de jugabilidad).",
+  "levels": [
+    {
+      "id": "PUT",
+      "dept": "Putumayo",
+      "capital": "Mocoa",
+      "chapter": 1,
+      "biome": "selva",
+      "time": "amanecer",
+      "weather": "lluvia",
+      "landmark": "campamento",
+      "skull": 1,
+      "title": "Despertar en la Selva",
+      "obj": {
+        "type": "eliminar"
+      },
+      "e": [
+        "Halcones",
+        5,
+        [
+          "fusilero",
+          "fusilero",
+          "escopetero"
+        ]
+      ],
+      "civ": 0,
+      "allies": 1,
+      "tutorial": true,
+      "brief": [
+        [
+          "Comandante Araña",
+          "Al fin despertaste, hermano. Tres días con fiebre... pensamos que la selva te iba a tragar."
+        ],
+        [
+          "Comandante Araña",
+          "Aquí no hay hospital ni mamá que te cuide. Aquí sobrevives o te pudres. Así de simple."
+        ],
+        [
+          "Marcos",
+          "¡Comandante! ¡Paracos en la orilla! ¡Vienen hacia el campamento!"
+        ]
+      ],
+      "choice": {
+        "who": "Comandante Araña",
+        "text": "Te necesito operativo. ¿Estás listo?",
+        "opts": [
+          {
+            "t": "Estoy listo, Comandante. Cuente conmigo.",
+            "honor": 5,
+            "fac": {
+              "FrenteAmazonico": 5
+            },
+            "mod": "municion",
+            "note": "Mostré lealtad al Comandante Araña."
+          },
+          {
+            "t": "¿Qué pasó mientras estuve inconsciente?",
+            "note": "Pedí información antes de comprometerme.",
+            "mod": "botiquin"
+          },
+          {
+            "t": "No sé si esto es lo que quiero...",
+            "honor": -5,
+            "hum": 5,
+            "fac": {
+              "FrenteAmazonico": -3
+            },
+            "note": "Expresé dudas sobre mi lugar en la guerrilla."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Marcos",
+          "¡Eso, Ceniza! Pensé que te habías olvidado de disparar."
+        ],
+        [
+          "Comandante Araña",
+          "No está mal para un muerto. Mañana salimos río abajo, hacia el Caquetá. Dicen que allá alguien pregunta por ti."
+        ]
+      ]
+    },
+    {
+      "id": "CAQ",
+      "dept": "Caquetá",
+      "capital": "Florencia",
+      "chapter": 1,
+      "biome": "selva",
+      "time": "atardecer",
+      "weather": "claro",
+      "landmark": "finca_quemada",
+      "skull": 1,
+      "title": "Las Cenizas de Casa",
+      "obj": {
+        "type": "recuperar",
+        "n": 3
+      },
+      "e": [
+        "Halcones",
+        8,
+        [
+          "fusilero",
+          "fusilero",
+          "escopetero"
+        ]
+      ],
+      "civ": 2,
+      "allies": 1,
+      "unlock": "remington870",
+      "brief": [
+        [
+          "Narrador",
+          "La finca de tu familia. O lo que queda de ella. Las vigas negras todavía huelen a humo."
+        ],
+        [
+          "Ceniza",
+          "(interno) Aquí jugaba con Lucía... aquí nos escondíamos de los aguaceros."
+        ],
+        [
+          "Marcos",
+          "Hay Halcones vigilando las ruinas. ¿Por qué cuidarían una casa quemada?"
+        ]
+      ],
+      "choice": {
+        "who": "Marcos",
+        "text": "Un campesino dice que vio todo esa noche. Está muerto del miedo.",
+        "opts": [
+          {
+            "t": "Háblale con calma. Nadie le va a hacer daño.",
+            "hum": 6,
+            "fac": {
+              "Civiles": 6
+            },
+            "mod": "menos",
+            "note": "Protegí al testigo. Me contó por dónde patrullan."
+          },
+          {
+            "t": "Que hable ya o que se atenga.",
+            "honor": 2,
+            "hum": -6,
+            "fac": {
+              "Civiles": -6
+            },
+            "mod": "municion",
+            "note": "Amenacé a un campesino asustado."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "Entre los papeles quemados aparece una foto: Lucía, viva, subida a un camión de Los Halcones. Al reverso, una firma: “B. Salcedo”."
+        ],
+        [
+          "Ceniza",
+          "Está viva. Lucía está viva."
+        ]
+      ]
+    },
+    {
+      "id": "GUV",
+      "dept": "Guaviare",
+      "capital": "San José del Guaviare",
+      "chapter": 1,
+      "biome": "selva",
+      "time": "dia",
+      "weather": "niebla",
+      "landmark": "trocha",
+      "skull": 2,
+      "title": "Emboscada en la Trocha",
+      "obj": {
+        "type": "eliminar"
+      },
+      "e": [
+        "FuerzaNacional",
+        9,
+        [
+          "fusilero",
+          "fusilero",
+          "ametrallador"
+        ]
+      ],
+      "civ": 0,
+      "allies": 2,
+      "brief": [
+        [
+          "Comandante Araña",
+          "Un convoy de la Fuerza Nacional sube por la trocha. Traen pertrechos y un oficial de inteligencia."
+        ],
+        [
+          "Comandante Araña",
+          "Los emboscamos en la curva del caño. Nadie dispara antes de mi orden."
+        ],
+        [
+          "Marcos",
+          "Hermano... yo nunca he disparado contra soldados. ¿Tú sí?"
+        ]
+      ],
+      "choice": {
+        "who": "Comandante Araña",
+        "text": "Cuando caigan, ¿qué hacemos con los heridos?",
+        "opts": [
+          {
+            "t": "Los heridos se respetan. Se les deja agua y se les deja ir.",
+            "hum": 8,
+            "honor": 3,
+            "fac": {
+              "FuerzaNacional": 6,
+              "FrenteAmazonico": -4
+            },
+            "note": "Pedí respetar a los soldados heridos."
+          },
+          {
+            "t": "Usted da las órdenes, Comandante.",
+            "honor": 4,
+            "fac": {
+              "FrenteAmazonico": 5
+            },
+            "mod": "aliado",
+            "note": "Obedecí sin cuestionar."
+          },
+          {
+            "t": "Ni uno debe quedar para contarlo.",
+            "hum": -10,
+            "fac": {
+              "FrenteAmazonico": 6,
+              "FuerzaNacional": -12
+            },
+            "mod": "granadas",
+            "note": "Pedí no dejar testigos."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "Entre los documentos del convoy hay una lista: nombres de campesinos señalados como “colaboradores”. La firma un tal Coronel Vargas."
+        ],
+        [
+          "Comandante Araña",
+          "Vargas... ese perro sigue vivo. Guarda esa lista, Ceniza."
+        ]
+      ]
+    },
+    {
+      "id": "AMA",
+      "dept": "Amazonas",
+      "capital": "Leticia",
+      "chapter": 1,
+      "biome": "selva",
+      "time": "dia",
+      "weather": "lluvia",
+      "landmark": "rio_amazonas",
+      "skull": 2,
+      "title": "El Río de los Tres Países",
+      "obj": {
+        "type": "rescatar",
+        "n": 3
+      },
+      "e": [
+        "CartelDelNorte",
+        9,
+        [
+          "fusilero",
+          "sicario",
+          "escopetero"
+        ]
+      ],
+      "civ": 2,
+      "allies": 0,
+      "brief": [
+        [
+          "Taita Uriel",
+          "Los del Norte se llevaron a tres de nuestros jóvenes para cargar su mercancía por el río."
+        ],
+        [
+          "Taita Uriel",
+          "La selva no tiene bando, muchacho. Pero tú sí. Escoge bien."
+        ],
+        [
+          "Ceniza",
+          "Los traeré de vuelta, Taita."
+        ]
+      ],
+      "choice": {
+        "who": "Taita Uriel",
+        "text": "Te ofrezco medicina de la selva para el camino. ¿La aceptas?",
+        "opts": [
+          {
+            "t": "La acepto con respeto, Taita.",
+            "hum": 4,
+            "fac": {
+              "Civiles": 6
+            },
+            "mod": "botiquin",
+            "note": "Acepté la medicina del Taita Uriel."
+          },
+          {
+            "t": "No necesito rezos, necesito balas.",
+            "honor": 2,
+            "fac": {
+              "Civiles": -4
+            },
+            "mod": "municion",
+            "note": "Rechacé la ayuda del Taita."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Taita Uriel",
+          "Los muchachos están en casa. La selva te lo va a recordar."
+        ],
+        [
+          "Taita Uriel",
+          "Uno de ellos vio a una muchacha de Caquetá en una lancha gris. Iba hacia el norte... hacia el Vaupés."
+        ]
+      ]
+    },
+    {
+      "id": "VAU",
+      "dept": "Vaupés",
+      "capital": "Mitú",
+      "chapter": 1,
+      "biome": "selva",
+      "time": "atardecer",
+      "weather": "niebla",
+      "landmark": "aldea",
+      "skull": 2,
+      "title": "La Aldea Silenciosa",
+      "obj": {
+        "type": "rescatar",
+        "n": 4
+      },
+      "e": [
+        "Halcones",
+        10,
+        [
+          "fusilero",
+          "fusilero",
+          "escopetero",
+          "francotirador"
+        ]
+      ],
+      "civ": 3,
+      "allies": 1,
+      "brief": [
+        [
+          "Narrador",
+          "La aldea no ha respondido por radio en tres días. Ni un perro ladra."
+        ],
+        [
+          "Narrador",
+          "Un anciano sale de entre las malocas con las manos arriba: “¡No dispare! Somos gente de paz.”"
+        ],
+        [
+          "Narrador",
+          "“Vinieron los hombres de gris. Se llevaron a los jóvenes. Dijeron que volverían a quemar todo si hablábamos con la guerrilla.”"
+        ]
+      ],
+      "choice": {
+        "who": "Narrador",
+        "text": "El anciano tiembla. Sabe dónde están los Halcones.",
+        "opts": [
+          {
+            "t": "No le vamos a hacer daño, abuelo. Ayúdenos a ayudarlos.",
+            "hum": 8,
+            "fac": {
+              "Civiles": 8
+            },
+            "mod": "menos",
+            "note": "Calmé al anciano. Me mostró la ruta sin vigilancia."
+          },
+          {
+            "t": "Necesito saber dónde están. Ahora.",
+            "hum": -2,
+            "mod": "alerta",
+            "note": "Presioné al anciano. Los Halcones oyeron el escándalo."
+          },
+          {
+            "t": "¿Y cómo sé que ustedes no son informantes?",
+            "hum": -8,
+            "honor": 2,
+            "fac": {
+              "Civiles": -10
+            },
+            "note": "Traté a la aldea como enemiga."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "Los rehenes vuelven a sus malocas. Uno de los Halcones capturados habla antes de huir:"
+        ],
+        [
+          "Narrador",
+          "“La muchacha de Caquetá... Salcedo la mandó al Guainía, a las dragas de oro. Allá trabajan para El Patrón.”"
+        ]
+      ]
+    },
+    {
+      "id": "GUA",
+      "dept": "Guainía",
+      "capital": "Inírida",
+      "chapter": 1,
+      "biome": "selva",
+      "time": "noche",
+      "weather": "claro",
+      "landmark": "cerros_mavecure",
+      "skull": 2,
+      "title": "Los Cerros de Mavecure",
+      "obj": {
+        "type": "sabotaje",
+        "n": 3
+      },
+      "e": [
+        "CartelDelNorte",
+        11,
+        [
+          "fusilero",
+          "sicario",
+          "ametrallador"
+        ]
+      ],
+      "civ": 0,
+      "allies": 1,
+      "brief": [
+        [
+          "Comandante Araña",
+          "Las dragas de oro del Cartel envenenan el río con mercurio. Quiero esas tres máquinas hundidas."
+        ],
+        [
+          "Marcos",
+          "Dicen que esos cerros tienen espíritus. Yo no les tengo miedo... casi."
+        ],
+        [
+          "Comandante Araña",
+          "Pon las cargas y sal de ahí. Sin heroísmos."
+        ]
+      ],
+      "choice": {
+        "who": "Marcos",
+        "text": "Hay mineros obligados a trabajar en las dragas. ¿Los sacamos primero?",
+        "opts": [
+          {
+            "t": "Primero la gente. Después las máquinas.",
+            "hum": 8,
+            "honor": 2,
+            "fac": {
+              "Civiles": 6,
+              "CartelDelNorte": -6
+            },
+            "mod": "alerta",
+            "note": "Saqué a los mineros antes de sabotear."
+          },
+          {
+            "t": "No hay tiempo. Que corran cuando suene.",
+            "hum": -4,
+            "honor": 3,
+            "mod": "menos",
+            "note": "Prioricé la misión sobre los mineros."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "Las dragas arden bajo los cerros. En la cabina de una aparece un registro: “Carga especial — Lucía R. — trasladada a Nariño”."
+        ],
+        [
+          "Comandante Araña",
+          "Se acabó la selva para ti, Ceniza. Te vas al sur, con la ONG. Y no me preguntes por qué."
+        ]
+      ]
+    },
+    {
+      "id": "NAR",
+      "dept": "Nariño",
+      "capital": "Pasto",
+      "chapter": 2,
+      "biome": "andes",
+      "time": "dia",
+      "weather": "niebla",
+      "landmark": "volcan",
+      "skull": 2,
+      "title": "La Frontera del Volcán",
+      "obj": {
+        "type": "extraccion"
+      },
+      "e": [
+        "CartelDelNorte",
+        10,
+        [
+          "fusilero",
+          "sicario",
+          "francotirador"
+        ]
+      ],
+      "e2": [
+        "Halcones",
+        5,
+        [
+          "fusilero"
+        ]
+      ],
+      "civ": 2,
+      "allies": 0,
+      "brief": [
+        [
+          "Dra. Inés",
+          "Soy Inés Caicedo, médica. Araña dice que eres de fiar. Yo no estoy tan segura."
+        ],
+        [
+          "Dra. Inés",
+          "El Cartel y Los Halcones se pelean esta frontera. Mi brigada quedó atrapada al otro lado del volcán."
+        ],
+        [
+          "Dra. Inés",
+          "Llega a la camioneta de la ONG. Si los dos bandos se matan entre ellos, mejor para nosotros."
+        ]
+      ],
+      "choice": {
+        "who": "Dra. Inés",
+        "text": "¿Por qué un guerrillero ayuda a una ONG?",
+        "opts": [
+          {
+            "t": "Porque busco a mi hermana. Y porque usted cura a todos.",
+            "hum": 6,
+            "fac": {
+              "Civiles": 8
+            },
+            "mod": "botiquin",
+            "note": "Le conté a Inés la verdad sobre Lucía."
+          },
+          {
+            "t": "Porque me lo ordenaron.",
+            "honor": 4,
+            "fac": {
+              "FrenteAmazonico": 3
+            },
+            "mod": "municion",
+            "note": "Fui frío con la Dra. Inés."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Dra. Inés",
+          "Llegamos. Gracias... Ceniza. Vi un nombre en los registros de mis pacientes: Lucía Ríos. Pasó por mi clínica en Popayán hace un mes."
+        ]
+      ]
+    },
+    {
+      "id": "CAU",
+      "dept": "Cauca",
+      "capital": "Popayán",
+      "chapter": 2,
+      "biome": "andes",
+      "time": "atardecer",
+      "weather": "claro",
+      "landmark": "ciudad_blanca",
+      "skull": 3,
+      "title": "La Ciudad Blanca",
+      "obj": {
+        "type": "defender",
+        "t": 120
+      },
+      "e": [
+        "Halcones",
+        14,
+        [
+          "fusilero",
+          "escopetero",
+          "ametrallador"
+        ]
+      ],
+      "civ": 3,
+      "allies": 2,
+      "unlock": "galil",
+      "brief": [
+        [
+          "Dra. Inés",
+          "Los Halcones vienen por la clínica. Saben que guardamos las historias clínicas de las víctimas."
+        ],
+        [
+          "Dra. Inés",
+          "Ahí están las pruebas de lo que hicieron. Si las queman, nadie nos creerá nunca."
+        ],
+        [
+          "Narrador",
+          "A lo lejos, camionetas grises suben por la calle empedrada."
+        ]
+      ],
+      "choice": {
+        "who": "Dra. Inés",
+        "text": "Mis enfermeros quieren ayudar a pelear. ¿Les das armas?",
+        "opts": [
+          {
+            "t": "Sí. Que defiendan lo suyo.",
+            "honor": 3,
+            "hum": -2,
+            "mod": "aliado",
+            "note": "Armé a los enfermeros de la clínica."
+          },
+          {
+            "t": "No. Ustedes curan, nosotros peleamos.",
+            "hum": 6,
+            "fac": {
+              "Civiles": 6
+            },
+            "mod": "botiquin",
+            "note": "Protegí a los enfermeros de la pelea."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Dra. Inés",
+          "Las historias siguen a salvo. Y encontré la de Lucía: la trataron por una herida leve y la llevaron a Cali. Un tal Don Aurelio pagó la cuenta."
+        ],
+        [
+          "Ceniza",
+          "El Patrón. ¿Qué quiere El Patrón con mi hermana?"
+        ]
+      ]
+    },
+    {
+      "id": "VAC",
+      "dept": "Valle del Cauca",
+      "capital": "Cali",
+      "chapter": 2,
+      "biome": "ciudad",
+      "time": "noche",
+      "weather": "claro",
+      "landmark": "bodegas",
+      "skull": 3,
+      "title": "Salsa y Plomo",
+      "obj": {
+        "type": "recuperar",
+        "n": 3
+      },
+      "e": [
+        "CartelDelNorte",
+        13,
+        [
+          "sicario",
+          "sicario",
+          "fusilero",
+          "escopetero"
+        ]
+      ],
+      "civ": 4,
+      "allies": 0,
+      "unlock": "mini_uzi",
+      "brief": [
+        [
+          "Narrador",
+          "Cali de noche: salsa en cada esquina y bodegas del Cartel junto al río."
+        ],
+        [
+          "Dra. Inés",
+          "Los contadores de El Patrón guardan memorias USB en tres bodegas. Ahí está el rastro del dinero."
+        ],
+        [
+          "Dra. Inés",
+          "Hay rumba cerca. Cuidado con los civiles."
+        ]
+      ],
+      "choice": {
+        "who": "Narrador",
+        "text": "Un sicario joven te reconoce y baja el arma: “Yo no quiero morir por esto, parce.”",
+        "opts": [
+          {
+            "t": "Vete. Y no vuelvas a esta vida.",
+            "hum": 8,
+            "fac": {
+              "CartelDelNorte": -2
+            },
+            "mod": "menos",
+            "note": "Dejé ir a un sicario arrepentido."
+          },
+          {
+            "t": "Dime dónde están las USB y vivirás.",
+            "honor": 3,
+            "mod": "municion",
+            "note": "Usé a un sicario como informante."
+          },
+          {
+            "t": "Trabajas para El Patrón. Eso basta.",
+            "hum": -10,
+            "fac": {
+              "CartelDelNorte": -6
+            },
+            "note": "Ejecuté a un sicario que se rendía."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "Las memorias muestran transferencias entre El Patrón, Los Halcones y una cuenta en Bogotá: “E. Vélez”."
+        ],
+        [
+          "Dra. Inés",
+          "Vélez... el senador que da discursos de paz en la televisión. Dios mío."
+        ]
+      ]
+    },
+    {
+      "id": "CHO",
+      "dept": "Chocó",
+      "capital": "Quibdó",
+      "chapter": 2,
+      "biome": "pacifico",
+      "time": "dia",
+      "weather": "tormenta",
+      "landmark": "escuela_palafito",
+      "skull": 3,
+      "title": "La Escuela sobre el Río",
+      "obj": {
+        "type": "defender",
+        "t": 150
+      },
+      "e": [
+        "CartelDelNorte",
+        15,
+        [
+          "fusilero",
+          "sicario",
+          "escopetero"
+        ]
+      ],
+      "civ": 4,
+      "allies": 1,
+      "brief": [
+        [
+          "Profe Yolanda",
+          "Soy la profe Yolanda. Ayer vinieron en lancha a llevarse a mis muchachos para “trabajar”."
+        ],
+        [
+          "Profe Yolanda",
+          "Hoy vuelven. Y mis muchachos no se van. Primero me llevan a mí."
+        ],
+        [
+          "Ceniza",
+          "Nadie se lleva a sus estudiantes, profe."
+        ]
+      ],
+      "choice": {
+        "who": "Profe Yolanda",
+        "text": "¿Me ayuda a esconder a los niños en la iglesia o se quedan en el salón?",
+        "opts": [
+          {
+            "t": "A la iglesia. Que no vean nada de esto.",
+            "hum": 8,
+            "fac": {
+              "Civiles": 8
+            },
+            "note": "Escondí a los niños lejos del combate."
+          },
+          {
+            "t": "Que se queden. Así sé dónde están.",
+            "honor": 2,
+            "hum": -3,
+            "mod": "aliado",
+            "note": "Mantuve a los niños cerca del combate."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Profe Yolanda",
+          "Ninguno se fue. Ninguno. Que Dios se lo pague, mijo."
+        ],
+        [
+          "Profe Yolanda",
+          "Los lancheros hablaban de un francotirador de Los Halcones en la Tatacoa, “El Búho”. Dicen que él custodió a una muchacha de Caquetá."
+        ]
+      ]
+    },
+    {
+      "id": "HUI",
+      "dept": "Huila",
+      "capital": "Neiva",
+      "chapter": 2,
+      "biome": "desierto",
+      "time": "atardecer",
+      "weather": "claro",
+      "landmark": "tatacoa",
+      "skull": 3,
+      "title": "El Desierto de la Tatacoa",
+      "obj": {
+        "type": "jefe",
+        "boss": "“El Búho”"
+      },
+      "e": [
+        "Halcones",
+        10,
+        [
+          "francotirador",
+          "fusilero",
+          "fusilero"
+        ]
+      ],
+      "civ": 0,
+      "allies": 0,
+      "unlock": "dragunov",
+      "boss": {
+        "name": "El Búho",
+        "type": "francotirador",
+        "hp": 450
+      },
+      "brief": [
+        [
+          "Narrador",
+          "Laberintos de arcilla roja y gris. En algún lugar, una mira te observa."
+        ],
+        [
+          "Marcos",
+          "(radio) Ceniza, me mandaron a cubrirte. Si ves un destello en las rocas... agáchate."
+        ],
+        [
+          "Narrador",
+          "Toma el rifle de un francotirador caído. Vas a necesitarlo."
+        ]
+      ],
+      "choice": {
+        "who": "Marcos",
+        "text": "¿Lo quieres vivo o muerto?",
+        "opts": [
+          {
+            "t": "Vivo. Sabe dónde está Lucía.",
+            "hum": 4,
+            "honor": 4,
+            "note": "Quise capturar al Búho con vida."
+          },
+          {
+            "t": "Muerto. Que pague.",
+            "hum": -6,
+            "honor": 2,
+            "mod": "municion",
+            "note": "Fui a matar al Búho."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "El Búho, herido, escupe arena: “La muchacha está en el Tolima... con la gente de Salcedo. Pero ya no importa: el Senador va a firmar la paz encima de sus tumbas.”"
+        ]
+      ]
+    },
+    {
+      "id": "TOL",
+      "dept": "Tolima",
+      "capital": "Ibagué",
+      "chapter": 3,
+      "biome": "cafetero",
+      "time": "dia",
+      "weather": "claro",
+      "landmark": "antenas",
+      "skull": 3,
+      "title": "La Capital Musical",
+      "obj": {
+        "type": "sabotaje",
+        "n": 3
+      },
+      "e": [
+        "Halcones",
+        13,
+        [
+          "fusilero",
+          "ametrallador",
+          "francotirador"
+        ]
+      ],
+      "civ": 2,
+      "allies": 1,
+      "brief": [
+        [
+          "Marcos",
+          "¡Ceniza! Araña me mandó contigo. Dice que no confía en que vuelvas solo."
+        ],
+        [
+          "Marcos",
+          "Los Halcones tienen tres antenas en esas montañas. Así coordinan sus patrullas."
+        ],
+        [
+          "Marcos",
+          "Sin antenas, quedan sordos. Y los sordos se pierden."
+        ]
+      ],
+      "choice": {
+        "who": "Marcos",
+        "text": "Araña dice que estás cambiando, que la doctora te ablandó. ¿Es cierto?",
+        "opts": [
+          {
+            "t": "Estoy abriendo los ojos, Flaco. Esta guerra se come a los pobres.",
+            "hum": 6,
+            "fac": {
+              "FrenteAmazonico": -4,
+              "Civiles": 4
+            },
+            "note": "Le confesé mis dudas a Marcos."
+          },
+          {
+            "t": "Sigo siendo del Frente. Hasta el final.",
+            "honor": 5,
+            "fac": {
+              "FrenteAmazonico": 6
+            },
+            "mod": "aliado",
+            "note": "Reafirmé mi lealtad al Frente."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "Las antenas caen. En la radio muerta queda una última transmisión: “Paquete Ríos trasladado a Medellín. Lo recibe El Patrón.”"
+        ]
+      ]
+    },
+    {
+      "id": "QUI",
+      "dept": "Quindío",
+      "capital": "Armenia",
+      "chapter": 3,
+      "biome": "cafetero",
+      "time": "amanecer",
+      "weather": "niebla",
+      "landmark": "cocora",
+      "skull": 3,
+      "title": "Las Palmas de Cocora",
+      "obj": {
+        "type": "extraccion"
+      },
+      "e": [
+        "FuerzaNacional",
+        12,
+        [
+          "fusilero",
+          "fusilero",
+          "francotirador"
+        ]
+      ],
+      "civ": 0,
+      "allies": 0,
+      "brief": [
+        [
+          "Narrador",
+          "Palmas de cera más altas que edificios entre la niebla. Hermoso... y lleno de soldados."
+        ],
+        [
+          "Coronel Vargas",
+          "(radio interceptada) Todas las unidades: el guerrillero “Ceniza” cruza el valle. Lo quiero en una bolsa."
+        ],
+        [
+          "Ceniza",
+          "Vargas me está cazando. Tengo que cruzar el valle hasta el puente."
+        ]
+      ],
+      "choice": {
+        "who": "Narrador",
+        "text": "Un soldado joven se separó de su patrulla y está perdido en la niebla.",
+        "opts": [
+          {
+            "t": "Esquivarlo. Él no es el enemigo.",
+            "hum": 6,
+            "fac": {
+              "FuerzaNacional": 6
+            },
+            "mod": "menos",
+            "note": "Evité a un soldado perdido."
+          },
+          {
+            "t": "Quitarle el radio para escuchar a Vargas.",
+            "honor": 3,
+            "fac": {
+              "FuerzaNacional": -3
+            },
+            "mod": "alerta",
+            "note": "Robé el radio de un soldado."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Capitana Restrepo",
+          "(por el radio robado) Aquí Capitana Restrepo. Sé quién eres. Y sé que Vargas trabaja para alguien. Cuando quieras hablar, búscame en el Meta."
+        ]
+      ]
+    },
+    {
+      "id": "RIS",
+      "dept": "Risaralda",
+      "capital": "Pereira",
+      "chapter": 3,
+      "biome": "ciudad",
+      "time": "noche",
+      "weather": "lluvia",
+      "landmark": "viaducto",
+      "skull": 3,
+      "title": "El Viaducto",
+      "obj": {
+        "type": "eliminar"
+      },
+      "e": [
+        "CartelDelNorte",
+        14,
+        [
+          "sicario",
+          "fusilero",
+          "escopetero",
+          "ametrallador"
+        ]
+      ],
+      "civ": 3,
+      "allies": 1,
+      "brief": [
+        [
+          "Marcos",
+          "Una célula del Cartel cobra “vacunas” a todo el barrio bajo el viaducto."
+        ],
+        [
+          "Marcos",
+          "Si los sacamos, El Patrón va a saber que vamos por él. Y nos va a llamar."
+        ],
+        [
+          "Ceniza",
+          "Que llame."
+        ]
+      ],
+      "choice": {
+        "who": "Marcos",
+        "text": "Los comerciantes ofrecen pagarte por limpiar el barrio.",
+        "opts": [
+          {
+            "t": "No cobramos por proteger a la gente.",
+            "hum": 5,
+            "honor": 4,
+            "fac": {
+              "Civiles": 8
+            },
+            "note": "Rechacé el pago de los comerciantes."
+          },
+          {
+            "t": "Acepto. La guerra no se paga sola.",
+            "honor": -6,
+            "fac": {
+              "Civiles": -4,
+              "CartelDelNorte": 2
+            },
+            "mod": "municion",
+            "note": "Cobré a los comerciantes."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "Suena un celular en el bolsillo de un sicario caído. Una voz tranquila: “Muchacho, soy Aurelio. Ven a Medellín. Tu hermana te manda saludos.”"
+        ]
+      ]
+    },
+    {
+      "id": "CAL",
+      "dept": "Caldas",
+      "capital": "Manizales",
+      "chapter": 3,
+      "biome": "paramo",
+      "time": "dia",
+      "weather": "niebla",
+      "landmark": "nevado",
+      "skull": 3,
+      "title": "Entre Nevados",
+      "obj": {
+        "type": "recuperar",
+        "n": 4
+      },
+      "e": [
+        "FuerzaNacional",
+        12,
+        [
+          "fusilero",
+          "ametrallador",
+          "francotirador"
+        ]
+      ],
+      "civ": 0,
+      "allies": 1,
+      "brief": [
+        [
+          "Comandante Araña",
+          "(radio) Un avión nuestro cayó en el páramo del nevado. Lleva cuatro cajas: munición y medicinas."
+        ],
+        [
+          "Comandante Araña",
+          "Recupéralas antes que el ejército. Y Ceniza... no vayas a Medellín. Es una trampa."
+        ],
+        [
+          "Ceniza",
+          "(interno) Si es una trampa, ella está ahí."
+        ]
+      ],
+      "choice": {
+        "who": "Comandante Araña",
+        "text": "¿Me vas a obedecer?",
+        "opts": [
+          {
+            "t": "Iré a Medellín, Comandante. Es mi hermana.",
+            "hum": 4,
+            "fac": {
+              "FrenteAmazonico": -6
+            },
+            "note": "Desobedecí a Araña por Lucía."
+          },
+          {
+            "t": "Haré lo que el Frente necesite.",
+            "honor": 6,
+            "fac": {
+              "FrenteAmazonico": 6
+            },
+            "mod": "municion",
+            "note": "Prometí obediencia a Araña."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "El frío cala hasta los huesos. Entre las medicinas del avión hay vacunas con el sello de la ONG de la Dra. Inés. Robadas."
+        ]
+      ]
+    },
+    {
+      "id": "ANT",
+      "dept": "Antioquia",
+      "capital": "Medellín",
+      "chapter": 3,
+      "biome": "ciudad",
+      "time": "noche",
+      "weather": "claro",
+      "landmark": "metrocable",
+      "skull": 4,
+      "title": "Luces y Sombras",
+      "obj": {
+        "type": "jefe",
+        "boss": "los escoltas de El Patrón"
+      },
+      "e": [
+        "CartelDelNorte",
+        16,
+        [
+          "sicario",
+          "sicario",
+          "fusilero",
+          "escopetero",
+          "ametrallador"
+        ]
+      ],
+      "civ": 4,
+      "allies": 0,
+      "boss": {
+        "name": "Jefe de escoltas “Tornillo”",
+        "type": "escopetero",
+        "hp": 520
+      },
+      "brief": [
+        [
+          "Don Aurelio",
+          "Bienvenido a Medellín, muchacho. Siéntate. ¿Aguardientico?"
+        ],
+        [
+          "Don Aurelio",
+          "Tu hermana está bien. Yo la saqué de las manos de Salcedo. Ese hombre es un animal."
+        ],
+        [
+          "Don Aurelio",
+          "Te la devuelvo. Solo te pido una cosa: trabaja para mí. Con tu cabeza y mi plata, este país es nuestro."
+        ]
+      ],
+      "choice": {
+        "who": "Don Aurelio",
+        "text": "¿Qué me dices, muchacho?",
+        "opts": [
+          {
+            "t": "Acepto, Don Aurelio. Por ahora.",
+            "honor": -8,
+            "fac": {
+              "CartelDelNorte": 20,
+              "FrenteAmazonico": -8
+            },
+            "mod": "menos",
+            "note": "Acepté trabajar para El Patrón."
+          },
+          {
+            "t": "Mi hermana no es mercancía. No hay trato.",
+            "honor": 6,
+            "hum": 4,
+            "fac": {
+              "CartelDelNorte": -15
+            },
+            "note": "Rechacé a El Patrón en su propia casa."
+          },
+          {
+            "t": "Déjeme pensarlo... (buscar una salida)",
+            "honor": -2,
+            "mod": "alerta",
+            "note": "Intenté engañar a El Patrón."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Don Aurelio",
+          "Eres terco como tu papá. Tu hermana ya no está aquí: Salcedo la recuperó anoche. Se la llevó a Córdoba."
+        ],
+        [
+          "Don Aurelio",
+          "Si cambias de idea, ya sabes dónde encontrarme."
+        ]
+      ]
+    },
+    {
+      "id": "COR",
+      "dept": "Córdoba",
+      "capital": "Montería",
+      "chapter": 3,
+      "biome": "llanos",
+      "time": "atardecer",
+      "weather": "claro",
+      "landmark": "hacienda",
+      "skull": 4,
+      "title": "El Río Sinú",
+      "obj": {
+        "type": "rescatar",
+        "n": 4
+      },
+      "e": [
+        "Halcones",
+        15,
+        [
+          "fusilero",
+          "escopetero",
+          "ametrallador",
+          "francotirador"
+        ]
+      ],
+      "civ": 2,
+      "allies": 1,
+      "brief": [
+        [
+          "Narrador",
+          "La hacienda de Salcedo a orillas del Sinú. Ganado, palmas... y una casa donde encierran campesinos."
+        ],
+        [
+          "Marcos",
+          "No veo a Lucía, hermano. Pero hay cuatro personas amarradas en el corral."
+        ],
+        [
+          "Ceniza",
+          "Las sacamos a todas."
+        ]
+      ],
+      "choice": {
+        "who": "Marcos",
+        "text": "Podríamos quemar la hacienda para distraerlos.",
+        "opts": [
+          {
+            "t": "No. Hay animales y peones que no tienen la culpa.",
+            "hum": 6,
+            "fac": {
+              "Civiles": 4
+            },
+            "note": "Me negué a quemar la hacienda."
+          },
+          {
+            "t": "Que arda. Es de Salcedo.",
+            "hum": -6,
+            "honor": 2,
+            "fac": {
+              "Halcones": -6
+            },
+            "mod": "menos",
+            "note": "Quemé la hacienda de Salcedo."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "Uno de los rescatados era capataz de Salcedo: “La muchacha se la llevaron a los Llanos. Al Meta. Allá Salcedo se reúne con un coronel del ejército.”"
+        ]
+      ]
+    },
+    {
+      "id": "MET",
+      "dept": "Meta",
+      "capital": "Villavicencio",
+      "chapter": 4,
+      "biome": "llanos",
+      "time": "dia",
+      "weather": "claro",
+      "landmark": "cano_cristales",
+      "skull": 4,
+      "title": "Caño Cristales",
+      "obj": {
+        "type": "eliminar"
+      },
+      "e": [
+        "Halcones",
+        15,
+        [
+          "fusilero",
+          "fusilero",
+          "ametrallador",
+          "francotirador"
+        ]
+      ],
+      "civ": 0,
+      "allies": 2,
+      "unlock": "m4a1",
+      "brief": [
+        [
+          "Capitana Restrepo",
+          "Así que tú eres Ceniza. Más flaco de lo que pensaba."
+        ],
+        [
+          "Capitana Restrepo",
+          "Vargas y Salcedo se reúnen junto al Caño Cristales. Si los atrapamos juntos, tengo cómo probar la corrupción."
+        ],
+        [
+          "Capitana Restrepo",
+          "No me caes bien. Pero hoy peleamos del mismo lado."
+        ]
+      ],
+      "choice": {
+        "who": "Capitana Restrepo",
+        "text": "Mis superiores dicen que te arreste después. ¿Confías en mí?",
+        "opts": [
+          {
+            "t": "Confío en usted, Capitana. Hagámoslo bien.",
+            "honor": 4,
+            "fac": {
+              "FuerzaNacional": 12
+            },
+            "mod": "aliado",
+            "note": "Me alié con la Capitana Restrepo."
+          },
+          {
+            "t": "Confío en mi fusil. Usted cubra el flanco.",
+            "fac": {
+              "FuerzaNacional": 3
+            },
+            "mod": "municion",
+            "note": "Cooperé con Restrepo, con distancia."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Capitana Restrepo",
+          "Vargas escapó. Pero encontramos esto: un contrato. Tierras de desplazados en Casanare y Arauca, a nombre de una empresa del Senador Vélez."
+        ],
+        [
+          "Capitana Restrepo",
+          "Esto es más grande de lo que pensaba."
+        ]
+      ]
+    },
+    {
+      "id": "CAS",
+      "dept": "Casanare",
+      "capital": "Yopal",
+      "chapter": 4,
+      "biome": "llanos",
+      "time": "atardecer",
+      "weather": "claro",
+      "landmark": "pozos",
+      "skull": 4,
+      "title": "Oro Negro",
+      "obj": {
+        "type": "sabotaje",
+        "n": 3
+      },
+      "e": [
+        "CartelDelNorte",
+        15,
+        [
+          "fusilero",
+          "sicario",
+          "ametrallador"
+        ]
+      ],
+      "civ": 2,
+      "allies": 1,
+      "brief": [
+        [
+          "Capitana Restrepo",
+          "El Cartel roba combustible de los oleoductos para procesar droga. Tres válvulas ilegales."
+        ],
+        [
+          "Capitana Restrepo",
+          "Ciérralas sin hacer volar todo el Llano, por favor."
+        ],
+        [
+          "Marcos",
+          "Uy, qué olor a gasolina... nadie prenda un cigarrillo."
+        ]
+      ],
+      "choice": {
+        "who": "Capitana Restrepo",
+        "text": "Los trabajadores de las válvulas son campesinos endeudados con el Cartel.",
+        "opts": [
+          {
+            "t": "Avisémosles para que se vayan antes.",
+            "hum": 6,
+            "fac": {
+              "Civiles": 6
+            },
+            "mod": "alerta",
+            "note": "Avisé a los trabajadores endeudados."
+          },
+          {
+            "t": "Si están ahí, es su problema.",
+            "hum": -5,
+            "mod": "menos",
+            "note": "Ignoré a los trabajadores."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "Las válvulas cerradas. En la oficina del Cartel, un mapa marca un punto en Arauca, en la frontera: “Entrega Ríos”."
+        ]
+      ]
+    },
+    {
+      "id": "ARA",
+      "dept": "Arauca",
+      "capital": "Arauca",
+      "chapter": 4,
+      "biome": "llanos",
+      "time": "dia",
+      "weather": "claro",
+      "landmark": "rio_frontera",
+      "skull": 4,
+      "title": "La Frontera Caliente",
+      "obj": {
+        "type": "eliminar"
+      },
+      "e": [
+        "CartelDelNorte",
+        10,
+        [
+          "sicario",
+          "fusilero",
+          "ametrallador"
+        ]
+      ],
+      "e2": [
+        "Halcones",
+        10,
+        [
+          "fusilero",
+          "escopetero",
+          "ametrallador"
+        ]
+      ],
+      "civ": 2,
+      "allies": 1,
+      "unlock": "m60",
+      "brief": [
+        [
+          "Narrador",
+          "En la frontera, el Cartel y Los Halcones se disputan un cargamento. Y a una prisionera."
+        ],
+        [
+          "Marcos",
+          "Se están matando entre ellos, hermano. Dejemos que se cansen."
+        ],
+        [
+          "Ceniza",
+          "Y cuando se cansen, entramos."
+        ]
+      ],
+      "choice": {
+        "who": "Marcos",
+        "text": "¿Apoyamos a un bando para inclinar la pelea?",
+        "opts": [
+          {
+            "t": "Que se destruyan solos.",
+            "honor": 3,
+            "note": "Dejé que Cartel y Halcones se desangraran."
+          },
+          {
+            "t": "Ayudemos al Cartel. El Patrón me debe una.",
+            "honor": -4,
+            "fac": {
+              "CartelDelNorte": 10,
+              "Halcones": -10
+            },
+            "mod": "menos",
+            "note": "Ayudé al Cartel en la frontera."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "Entre los cajones hay una ametralladora M60. Y una celda vacía con unas iniciales rayadas en la pared: “L.R. — mar”."
+        ],
+        [
+          "Ceniza",
+          "El mar... se la llevan a la costa."
+        ]
+      ]
+    },
+    {
+      "id": "VID",
+      "dept": "Vichada",
+      "capital": "Puerto Carreño",
+      "chapter": 4,
+      "biome": "llanos",
+      "time": "dia",
+      "weather": "claro",
+      "landmark": "tuparro",
+      "skull": 4,
+      "title": "El Tuparro",
+      "obj": {
+        "type": "recuperar",
+        "n": 4
+      },
+      "e": [
+        "Halcones",
+        14,
+        [
+          "fusilero",
+          "francotirador",
+          "ametrallador"
+        ]
+      ],
+      "civ": 0,
+      "allies": 1,
+      "brief": [
+        [
+          "Capitana Restrepo",
+          "Una avioneta de Vélez se estrelló en el Tuparro. Lleva documentos que lo hunden."
+        ],
+        [
+          "Capitana Restrepo",
+          "Los Halcones ya están allá. Recupera las cuatro cajas."
+        ],
+        [
+          "Taita Uriel",
+          "(por radio, desde lejos) Cuida las rocas sagradas, muchacho."
+        ]
+      ],
+      "choice": {
+        "who": "Capitana Restrepo",
+        "text": "Si los documentos son reales, ¿a quién se los damos?",
+        "opts": [
+          {
+            "t": "A la Dra. Inés. Que lleguen a la mesa de paz.",
+            "hum": 6,
+            "fac": {
+              "Civiles": 8
+            },
+            "note": "Decidí que las pruebas irían a la mesa de paz."
+          },
+          {
+            "t": "A usted, Capitana. Que el Estado limpie su casa.",
+            "honor": 4,
+            "fac": {
+              "FuerzaNacional": 10
+            },
+            "note": "Confié las pruebas al Estado."
+          },
+          {
+            "t": "Me las quedo. Valen mucho.",
+            "honor": -6,
+            "fac": {
+              "CartelDelNorte": 6
+            },
+            "mod": "municion",
+            "note": "Me quedé con las pruebas para negociar."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "Los papeles son claros: Vélez financia a Los Halcones para sabotear la paz y quedarse con millones de hectáreas."
+        ]
+      ]
+    },
+    {
+      "id": "SUC",
+      "dept": "Sucre",
+      "capital": "Sincelejo",
+      "chapter": 4,
+      "biome": "caribe",
+      "time": "dia",
+      "weather": "claro",
+      "landmark": "sabana",
+      "skull": 4,
+      "title": "Sabanas de Sucre",
+      "obj": {
+        "type": "rescatar",
+        "n": 4
+      },
+      "e": [
+        "Halcones",
+        15,
+        [
+          "fusilero",
+          "escopetero",
+          "ametrallador"
+        ]
+      ],
+      "civ": 3,
+      "allies": 1,
+      "brief": [
+        [
+          "Narrador",
+          "Sabanas calientes, sombreros vueltiaos y el olor del mar cerca."
+        ],
+        [
+          "Dra. Inés",
+          "Los Halcones tienen a cuatro líderes sociales encerrados en una finca. Los van a “desaparecer” esta noche."
+        ],
+        [
+          "Ceniza",
+          "No esta noche."
+        ]
+      ],
+      "choice": {
+        "who": "Dra. Inés",
+        "text": "Uno de los líderes es el que denunció a tu Frente por reclutamiento.",
+        "opts": [
+          {
+            "t": "No importa. Lo saco igual.",
+            "hum": 8,
+            "honor": 4,
+            "fac": {
+              "Civiles": 8,
+              "FrenteAmazonico": -4
+            },
+            "note": "Rescaté también al líder que denunció al Frente."
+          },
+          {
+            "t": "Que lo saque otro.",
+            "hum": -8,
+            "fac": {
+              "FrenteAmazonico": 4,
+              "Civiles": -8
+            },
+            "mod": "menos",
+            "note": "Me negué a rescatar al denunciante."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "Los líderes llegan a salvo. Uno de ellos te da la mano: “Su hermana pasó por aquí. La embarcaron en Cartagena.”"
+        ]
+      ]
+    },
+    {
+      "id": "BOL",
+      "dept": "Bolívar",
+      "capital": "Cartagena",
+      "chapter": 4,
+      "biome": "caribe",
+      "time": "atardecer",
+      "weather": "claro",
+      "landmark": "murallas",
+      "skull": 4,
+      "title": "La Ciudad Amurallada",
+      "obj": {
+        "type": "recuperar",
+        "n": 3
+      },
+      "e": [
+        "CartelDelNorte",
+        16,
+        [
+          "sicario",
+          "fusilero",
+          "escopetero",
+          "ametrallador"
+        ]
+      ],
+      "civ": 4,
+      "allies": 0,
+      "unlock": "rpg7",
+      "brief": [
+        [
+          "Narrador",
+          "Murallas de piedra, balcones de colores y un puerto lleno de contenedores del Cartel."
+        ],
+        [
+          "Dra. Inés",
+          "Los manifiestos de carga prueban el lavado de dinero. Están en tres oficinas del puerto."
+        ],
+        [
+          "Don Aurelio",
+          "(llamada) Muchacho... en Cartagena no te puedo proteger. Aquí mandan los de Vélez."
+        ]
+      ],
+      "choice": {
+        "who": "Don Aurelio",
+        "text": "Te ofrezco un lanzacohetes a cambio de que no toques mi contenedor.",
+        "opts": [
+          {
+            "t": "Trato hecho, Don Aurelio.",
+            "honor": -5,
+            "fac": {
+              "CartelDelNorte": 10
+            },
+            "mod": "municion",
+            "note": "Hice un trato con El Patrón en Cartagena."
+          },
+          {
+            "t": "Sus contenedores se hunden con todo lo demás.",
+            "honor": 4,
+            "fac": {
+              "CartelDelNorte": -10,
+              "Civiles": 4
+            },
+            "note": "Rechacé el trato de El Patrón."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "Los manifiestos muestran un yate: “Esperanza”, rumbo a San Andrés. Pasajera: Lucía Ríos."
+        ]
+      ]
+    },
+    {
+      "id": "ATL",
+      "dept": "Atlántico",
+      "capital": "Barranquilla",
+      "chapter": 4,
+      "biome": "ciudad",
+      "time": "dia",
+      "weather": "claro",
+      "landmark": "carnaval",
+      "skull": 4,
+      "title": "Carnaval de Pólvora",
+      "obj": {
+        "type": "eliminar"
+      },
+      "e": [
+        "Halcones",
+        14,
+        [
+          "sicario",
+          "fusilero",
+          "escopetero"
+        ]
+      ],
+      "civ": 8,
+      "allies": 1,
+      "brief": [
+        [
+          "Narrador",
+          "Barranquilla en Carnaval: marimondas, cumbia y miles de personas en la calle."
+        ],
+        [
+          "Capitana Restrepo",
+          "Hay un comando de Halcones disfrazado entre la gente. Quieren matar a un fiscal que investiga a Vélez."
+        ],
+        [
+          "Capitana Restrepo",
+          "Mucho cuidado: hay civiles por todas partes. Cada bala cuenta."
+        ]
+      ],
+      "choice": {
+        "who": "Capitana Restrepo",
+        "text": "¿Evacuamos la calle o seguimos ocultos?",
+        "opts": [
+          {
+            "t": "Evacuar. Las vidas primero.",
+            "hum": 8,
+            "fac": {
+              "Civiles": 6
+            },
+            "mod": "alerta",
+            "note": "Ordené evacuar el Carnaval."
+          },
+          {
+            "t": "Ocultos. Si nos ven, el fiscal muere.",
+            "honor": 3,
+            "mod": "menos",
+            "note": "Peleé oculto entre la multitud."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Capitana Restrepo",
+          "El fiscal está vivo. Y nos dio una pista: Vélez tiene una “casa de descanso” en la Sierra Nevada, donde guarda a los testigos."
+        ]
+      ]
+    },
+    {
+      "id": "MAG",
+      "dept": "Magdalena",
+      "capital": "Santa Marta",
+      "chapter": 4,
+      "biome": "selva",
+      "time": "amanecer",
+      "weather": "niebla",
+      "landmark": "sierra_nevada",
+      "skull": 4,
+      "title": "La Sierra Nevada",
+      "obj": {
+        "type": "rescatar",
+        "n": 3
+      },
+      "e": [
+        "Halcones",
+        15,
+        [
+          "fusilero",
+          "francotirador",
+          "ametrallador",
+          "escopetero"
+        ]
+      ],
+      "civ": 2,
+      "allies": 0,
+      "brief": [
+        [
+          "Narrador",
+          "Terrazas de piedra antiguas, ríos fríos y bosque de niebla. La Sierra es el corazón del mundo, dicen sus pueblos."
+        ],
+        [
+          "Narrador",
+          "Un mamo te detiene en el camino: “Aquí no se derrama sangre sin pagar el precio.”"
+        ],
+        [
+          "Ceniza",
+          "Vengo por tres testigos, abuelo. Solo eso."
+        ]
+      ],
+      "choice": {
+        "who": "Narrador",
+        "text": "El mamo te pide dejar las armas pesadas fuera de la tierra sagrada.",
+        "opts": [
+          {
+            "t": "Respeto su tierra. Entro solo con lo necesario.",
+            "hum": 6,
+            "fac": {
+              "Civiles": 8
+            },
+            "mod": "menos",
+            "note": "Respeté la tierra sagrada de la Sierra."
+          },
+          {
+            "t": "Lo siento, abuelo. No puedo.",
+            "honor": 2,
+            "fac": {
+              "Civiles": -6
+            },
+            "mod": "municion",
+            "note": "Entré armado a la tierra sagrada."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "Uno de los testigos rescatados era el piloto del yate “Esperanza”: “La muchacha no fue a San Andrés. Fue un señuelo. Pero en la isla está el libro contable de Vélez.”"
+        ]
+      ]
+    },
+    {
+      "id": "CES",
+      "dept": "Cesar",
+      "capital": "Valledupar",
+      "chapter": 4,
+      "biome": "caribe",
+      "time": "atardecer",
+      "weather": "claro",
+      "landmark": "acordeones",
+      "skull": 4,
+      "title": "Tierra de Acordeones",
+      "obj": {
+        "type": "sabotaje",
+        "n": 3
+      },
+      "e": [
+        "Halcones",
+        16,
+        [
+          "fusilero",
+          "ametrallador",
+          "escopetero",
+          "francotirador"
+        ]
+      ],
+      "civ": 3,
+      "allies": 1,
+      "brief": [
+        [
+          "Marcos",
+          "¡Ceniza! Hay festival vallenato en el pueblo. Hasta la guerra se detiene por un acordeón."
+        ],
+        [
+          "Marcos",
+          "Pero los Halcones no. Tienen tres camiones con armas para el golpe en Bogotá."
+        ],
+        [
+          "Ceniza",
+          "Entonces esos camiones no llegan a Bogotá."
+        ]
+      ],
+      "choice": {
+        "who": "Marcos",
+        "text": "Hermano... cuando esto acabe, ¿me vas a ayudar a ser futbolista?",
+        "opts": [
+          {
+            "t": "Te voy a ver jugar en el Campín, Flaco. Te lo juro.",
+            "hum": 6,
+            "mod": "aliado",
+            "note": "Le prometí a Marcos verlo jugar."
+          },
+          {
+            "t": "Concéntrate. No hay “después” en la guerra.",
+            "honor": 4,
+            "mod": "municion",
+            "note": "Le corté el sueño a Marcos."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "Los camiones arden. Marcos toca un acordeón abandonado, desafinado, y por un momento todos se ríen."
+        ]
+      ]
+    },
+    {
+      "id": "LAG",
+      "dept": "La Guajira",
+      "capital": "Riohacha",
+      "chapter": 4,
+      "biome": "desierto",
+      "time": "dia",
+      "weather": "claro",
+      "landmark": "molinos",
+      "skull": 5,
+      "title": "El Viento del Desierto",
+      "obj": {
+        "type": "extraccion"
+      },
+      "e": [
+        "CartelDelNorte",
+        17,
+        [
+          "sicario",
+          "fusilero",
+          "ametrallador",
+          "francotirador"
+        ]
+      ],
+      "civ": 2,
+      "allies": 0,
+      "brief": [
+        [
+          "Narrador",
+          "Dunas, molinos de viento y el mar más azul que has visto. Tierra wayuu."
+        ],
+        [
+          "Narrador",
+          "Los contrabandistas del Cartel controlan las trochas al Cabo de la Vela. Ahí te espera una lancha a San Andrés."
+        ],
+        [
+          "Narrador",
+          "Una mujer wayuu teje a la sombra de una enramada: “El viento ve todo, alijuna. Cuídate de él.”"
+        ]
+      ],
+      "choice": {
+        "who": "Narrador",
+        "text": "La mujer ofrece guiarte por un camino escondido si compartes tu agua.",
+        "opts": [
+          {
+            "t": "Le doy mi agua. Gracias, señora.",
+            "hum": 6,
+            "fac": {
+              "Civiles": 6
+            },
+            "mod": "menos",
+            "note": "Compartí mi agua con una tejedora wayuu."
+          },
+          {
+            "t": "Necesito mi agua. Iré por la trocha.",
+            "honor": 2,
+            "mod": "municion",
+            "note": "Seguí solo por el desierto."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "La lancha arranca hacia el norte. Atrás, el Cabo de la Vela se tiñe de naranja."
+        ]
+      ]
+    },
+    {
+      "id": "SAP",
+      "dept": "San Andrés y Providencia",
+      "capital": "San Andrés",
+      "chapter": 4,
+      "biome": "isla",
+      "time": "dia",
+      "weather": "claro",
+      "landmark": "mar_siete_colores",
+      "skull": 4,
+      "title": "El Mar de Siete Colores",
+      "obj": {
+        "type": "jefe",
+        "boss": "el contador “Gringo” Lemaitre"
+      },
+      "e": [
+        "CartelDelNorte",
+        14,
+        [
+          "sicario",
+          "sicario",
+          "fusilero",
+          "escopetero"
+        ]
+      ],
+      "civ": 4,
+      "allies": 0,
+      "boss": {
+        "name": "Contador “Gringo” Lemaitre",
+        "type": "ametrallador",
+        "hp": 600
+      },
+      "brief": [
+        [
+          "Narrador",
+          "Agua de siete azules, música kriol y un yate de lujo atracado en el muelle."
+        ],
+        [
+          "Narrador",
+          "El contador de Vélez y El Patrón guarda el libro contable en su villa. Él sabe a dónde llevaron a Lucía."
+        ],
+        [
+          "Ceniza",
+          "Después de esto, se acaba el escondite, Senador."
+        ]
+      ],
+      "choice": {
+        "who": "Narrador",
+        "text": "El contador ofrece una fortuna en dólares por tu silencio.",
+        "opts": [
+          {
+            "t": "Guárdese su plata.",
+            "honor": 6,
+            "hum": 2,
+            "fac": {
+              "CartelDelNorte": -8
+            },
+            "note": "Rechacé el soborno del contador."
+          },
+          {
+            "t": "Acepto la plata... y el libro también.",
+            "honor": -10,
+            "fac": {
+              "CartelDelNorte": 12
+            },
+            "mod": "municion",
+            "note": "Acepté el soborno del contador."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "El libro tiene todo: nombres, fechas, cuentas. Y una nota: “Testigo L. Ríos — base Guatavita. Eliminar tras la firma.”"
+        ],
+        [
+          "Ceniza",
+          "Guatavita... Cundinamarca. Voy por ti, Lucía."
+        ]
+      ]
+    },
+    {
+      "id": "NSA",
+      "dept": "Norte de Santander",
+      "capital": "Cúcuta",
+      "chapter": 5,
+      "biome": "ciudad",
+      "time": "atardecer",
+      "weather": "claro",
+      "landmark": "puente_frontera",
+      "skull": 5,
+      "title": "El Puente de la Frontera",
+      "obj": {
+        "type": "eliminar"
+      },
+      "e": [
+        "Halcones",
+        18,
+        [
+          "fusilero",
+          "escopetero",
+          "ametrallador",
+          "francotirador",
+          "sicario"
+        ]
+      ],
+      "civ": 4,
+      "allies": 2,
+      "brief": [
+        [
+          "Comandante Araña",
+          "Ceniza. Volví por ti. Los Halcones se reagrupan en Cúcuta antes de subir a Bogotá."
+        ],
+        [
+          "Comandante Araña",
+          "Sé que hablas con la Capitana. Sé que la doctora te cambió. No importa: hoy peleamos juntos."
+        ],
+        [
+          "Comandante Araña",
+          "Después de esto... tendremos que hablar."
+        ]
+      ],
+      "choice": {
+        "who": "Comandante Araña",
+        "text": "¿Sigues siendo de los nuestros, Ceniza?",
+        "opts": [
+          {
+            "t": "Siempre fui del Frente, Comandante.",
+            "honor": 6,
+            "fac": {
+              "FrenteAmazonico": 10
+            },
+            "mod": "aliado",
+            "note": "Le dije a Araña que seguía con el Frente."
+          },
+          {
+            "t": "Soy de mi gente, Comandante. No de un bando.",
+            "hum": 6,
+            "fac": {
+              "FrenteAmazonico": -6,
+              "Civiles": 6
+            },
+            "note": "Le dije a Araña que ya no tenía bando."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Comandante Araña",
+          "Peleaste bien. Mañana, Santander. El cañón es el único camino que Vargas no vigila."
+        ]
+      ]
+    },
+    {
+      "id": "SAN",
+      "dept": "Santander",
+      "capital": "Bucaramanga",
+      "chapter": 5,
+      "biome": "andes",
+      "time": "dia",
+      "weather": "claro",
+      "landmark": "chicamocha",
+      "skull": 5,
+      "title": "El Cañón del Chicamocha",
+      "obj": {
+        "type": "extraccion"
+      },
+      "e": [
+        "FuerzaNacional",
+        17,
+        [
+          "fusilero",
+          "francotirador",
+          "ametrallador"
+        ]
+      ],
+      "e2": [
+        "Halcones",
+        6,
+        [
+          "fusilero"
+        ]
+      ],
+      "civ": 0,
+      "allies": 1,
+      "brief": [
+        [
+          "Narrador",
+          "El cañón: kilómetros de roca dorada cayendo hacia el río. Un error y no hay regreso."
+        ],
+        [
+          "Coronel Vargas",
+          "(radio) Ceniza... sé que tienes el libro. Entrégamelo y te dejo vivir."
+        ],
+        [
+          "Capitana Restrepo",
+          "(radio) No le creas. Vargas ya no tiene nada que perder."
+        ]
+      ],
+      "choice": {
+        "who": "Coronel Vargas",
+        "text": "¿Qué me respondes, guerrillero?",
+        "opts": [
+          {
+            "t": "Venga a buscarlo, Coronel.",
+            "honor": 6,
+            "fac": {
+              "FuerzaNacional": -4
+            },
+            "mod": "alerta",
+            "note": "Desafié a Vargas por radio."
+          },
+          {
+            "t": "(silencio de radio y avanzar escondido)",
+            "honor": 1,
+            "mod": "menos",
+            "note": "Ignoré a Vargas y avancé en silencio."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Capitana Restrepo",
+          "Lo lograste. Vargas se replegó a Boyacá, al puente histórico. Quiere cerrarte el paso a Bogotá."
+        ]
+      ]
+    },
+    {
+      "id": "BOY",
+      "dept": "Boyacá",
+      "capital": "Tunja",
+      "chapter": 5,
+      "biome": "paramo",
+      "time": "amanecer",
+      "weather": "niebla",
+      "landmark": "puente_boyaca",
+      "skull": 5,
+      "title": "El Puente de Boyacá",
+      "obj": {
+        "type": "jefe",
+        "boss": "el Coronel Vargas"
+      },
+      "e": [
+        "FuerzaNacional",
+        16,
+        [
+          "fusilero",
+          "ametrallador",
+          "francotirador",
+          "escopetero"
+        ]
+      ],
+      "civ": 0,
+      "allies": 1,
+      "boss": {
+        "name": "Coronel Vargas",
+        "type": "fusilero",
+        "hp": 650,
+        "char": "coronel_vargas"
+      },
+      "brief": [
+        [
+          "Narrador",
+          "Niebla sobre el páramo y un pequeño puente de piedra donde una vez se ganó la independencia."
+        ],
+        [
+          "Coronel Vargas",
+          "Aquí empezó este país, guerrillero. Y aquí se acaba tu historia."
+        ],
+        [
+          "Capitana Restrepo",
+          "Ceniza, mis soldados no saben que Vargas es corrupto. No los mates si puedes evitarlo."
+        ]
+      ],
+      "choice": {
+        "who": "Capitana Restrepo",
+        "text": "Si capturamos a Vargas vivo, puede declarar contra Vélez.",
+        "opts": [
+          {
+            "t": "Lo quiero vivo. Que hable en un juicio.",
+            "hum": 6,
+            "honor": 6,
+            "fac": {
+              "FuerzaNacional": 10
+            },
+            "note": "Decidí entregar a Vargas a la justicia."
+          },
+          {
+            "t": "Vargas firmó la lista de mi pueblo. Se acaba hoy.",
+            "hum": -6,
+            "fac": {
+              "FrenteAmazonico": 6,
+              "FuerzaNacional": -6
+            },
+            "mod": "municion",
+            "note": "Fui a matar a Vargas."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Coronel Vargas",
+          "(herido) Vélez... me va a matar de todas formas... La muchacha... está en Guatavita... con Salcedo. Corran."
+        ]
+      ]
+    },
+    {
+      "id": "CUN",
+      "dept": "Cundinamarca",
+      "capital": "Bogotá (sede)",
+      "chapter": 5,
+      "biome": "paramo",
+      "time": "noche",
+      "weather": "lluvia",
+      "landmark": "guatavita",
+      "skull": 5,
+      "title": "La Laguna Sagrada",
+      "obj": {
+        "type": "rescatar",
+        "n": 1
+      },
+      "e": [
+        "Halcones",
+        18,
+        [
+          "fusilero",
+          "escopetero",
+          "ametrallador",
+          "francotirador"
+        ]
+      ],
+      "civ": 0,
+      "allies": 1,
+      "rescueLucia": true,
+      "boss": {
+        "name": "Buitre Salcedo",
+        "type": "escopetero",
+        "hp": 700,
+        "char": "buitre_salcedo"
+      },
+      "brief": [
+        [
+          "Narrador",
+          "La laguna de Guatavita, redonda como un espejo negro bajo la lluvia. En la orilla, una base de Los Halcones."
+        ],
+        [
+          "Buitre Salcedo",
+          "(megáfono) ¡Ceniza! Tu hermana está aquí. Ven por ella... si te atreves."
+        ],
+        [
+          "Marcos",
+          "Hermano, es una trampa. Lo sé. Pero voy contigo."
+        ]
+      ],
+      "choice": {
+        "who": "Marcos",
+        "text": "Si las cosas salen mal... ¿a quién salvo primero, a Lucía o a ti?",
+        "opts": [
+          {
+            "t": "A Lucía. Siempre a Lucía.",
+            "hum": 6,
+            "honor": 4,
+            "mod": "aliado",
+            "note": "Le pedí a Marcos salvar primero a Lucía."
+          },
+          {
+            "t": "Nadie se queda atrás. Ni tú, Flaco.",
+            "honor": 6,
+            "mod": "botiquin",
+            "note": "Prometí que nadie se quedaba atrás."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Lucía",
+          "¿...Hermano? ¡Hermano! Sabía que vendrías. Yo los vi, esa noche. Vi al Senador en la finca, dando la orden."
+        ],
+        [
+          "Ceniza",
+          "Ya pasó, Lucía. Ya pasó. Ahora vamos a Bogotá. Todo el país lo va a saber."
+        ]
+      ]
+    },
+    {
+      "id": "DC",
+      "dept": "Bogotá D.C.",
+      "capital": "Bogotá",
+      "chapter": 5,
+      "biome": "ciudad",
+      "time": "atardecer",
+      "weather": "lluvia",
+      "landmark": "monserrate",
+      "skull": 5,
+      "final": true,
+      "title": "La Capital Gris",
+      "obj": {
+        "type": "jefe",
+        "boss": "la guardia del Senador Vélez"
+      },
+      "e": [
+        "Halcones",
+        20,
+        [
+          "fusilero",
+          "escopetero",
+          "ametrallador",
+          "francotirador",
+          "sicario"
+        ]
+      ],
+      "civ": 5,
+      "allies": 2,
+      "heli": true,
+      "boss": {
+        "name": "Senador Vélez (guardia blindada)",
+        "type": "ametrallador",
+        "hp": 900,
+        "char": "senador_velez"
+      },
+      "brief": [
+        [
+          "Narrador",
+          "Bogotá. Lluvia fría, cerros envueltos en niebla y la mesa de paz instalada en el centro."
+        ],
+        [
+          "Dra. Inés",
+          "Tenemos el libro, los documentos y a Lucía. Si llegamos a la mesa, Vélez cae."
+        ],
+        [
+          "Senador Vélez",
+          "(televisión) “Colombia merece paz. Y yo, Esteban Vélez, la voy a firmar.”"
+        ],
+        [
+          "Capitana Restrepo",
+          "Su guardia privada y un helicóptero de Los Halcones cubren el edificio. Es ahora o nunca."
+        ]
+      ],
+      "choice": {
+        "who": "Narrador",
+        "text": "Antes de entrar, todos te miran: Araña, Inés, Restrepo, Lucía. Y tu teléfono suena: es El Patrón.",
+        "opts": [
+          {
+            "t": "Llevar las pruebas a la mesa de paz, a la vista de todo el país.",
+            "hum": 15,
+            "honor": 10,
+            "fac": {
+              "Civiles": 15
+            },
+            "final": "la_paz_imperfecta",
+            "note": "Elegí llevar la verdad a la mesa de paz."
+          },
+          {
+            "t": "Entregar todo a la Capitana Restrepo y a la justicia del Estado.",
+            "honor": 12,
+            "fac": {
+              "FuerzaNacional": 25
+            },
+            "final": "el_hombre_del_estado",
+            "note": "Elegí entregar todo al Estado."
+          },
+          {
+            "t": "Hacer justicia a la manera del Frente: Vélez no sale vivo.",
+            "hum": -12,
+            "fac": {
+              "FrenteAmazonico": 25
+            },
+            "final": "la_selva_lo_reclamo",
+            "note": "Elegí la justicia del Frente."
+          },
+          {
+            "t": "Contestar a El Patrón: con el libro, el país es nuestro.",
+            "honor": -15,
+            "fac": {
+              "CartelDelNorte": 30
+            },
+            "final": "el_senor_del_norte",
+            "note": "Elegí el poder de El Patrón."
+          }
+        ]
+      },
+      "outro": [
+        [
+          "Narrador",
+          "El helicóptero cae envuelto en humo sobre los cerros. Vélez, rodeado, ya no tiene a dónde huir."
+        ]
+      ]
+    }
+  ]
+}

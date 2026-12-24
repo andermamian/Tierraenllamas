@@ -1,0 +1,53 @@
+{
+  "difficulties": [
+    {
+      "id": 0,
+      "name": "Explorador",
+      "desc": "Disfruta la historia sin frustración.",
+      "enemyDmg": 0.45,
+      "playerDmg": 1.5,
+      "enemyAcc": 0.35,
+      "aimAssist": 0.8,
+      "decisionTime": 2,
+      "res": 1.5,
+      "count": 0.75
+    },
+    {
+      "id": 1,
+      "name": "Guerrillero",
+      "desc": "Experiencia balanceada. Combate desafiante con narrativa rica.",
+      "enemyDmg": 1,
+      "playerDmg": 1,
+      "enemyAcc": 0.6,
+      "aimAssist": 0.4,
+      "decisionTime": 1,
+      "res": 1,
+      "count": 1
+    },
+    {
+      "id": 2,
+      "name": "Veterano",
+      "desc": "Para jugadores experimentados. Cada bala cuenta.",
+      "enemyDmg": 1.5,
+      "playerDmg": 0.85,
+      "enemyAcc": 0.75,
+      "aimAssist": 0.1,
+      "decisionTime": 0.7,
+      "res": 0.65,
+      "count": 1.25
+    },
+    {
+      "id": 3,
+      "name": "Realista",
+      "desc": "Un par de disparos te matan. Sin HUD de ayuda. Sin piedad.",
+      "enemyDmg": 2.5,
+      "playerDmg": 0.6,
+      "enemyAcc": 0.85,
+      "aimAssist": 0,
+      "decisionTime": 0.5,
+      "res": 0.35,
+      "count": 1.4,
+      "noHud": true
+    }
+  ]
+}

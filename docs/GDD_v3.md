@@ -291,3 +291,27 @@ Todos los personajes usan una malla humana con esqueleto (`web/src/humans.js`):
   - Al guerrillero, las patrullas le piden "¡Alto!": si sigue con el fusil en la mano, lo reconocen y lo persiguen.
   - El soldado se cruza con patrullas amigas y hay presencia guerrillera hostil.
   - La radio da avisos distintos para cada bando.
+
+## Versión Unity 6 con gráficos realistas (v9)
+
+- Motor: Unity 6 + URP. Hay dos perfiles: PC (Forward+, sombras 4K en 4 cascadas, SSAO, HDR, TAA, desenfoque de movimiento) y Android (Forward, sombras de 1K, escala 0,85, FXAA, Vulkan).
+- Posprocesado: tonos ACES, bloom, ajuste de color, balance de blancos, viñeta y grano de película.
+- Recursos reales libres (CC0, Poly Haven), descargados en el editor:
+  - texturas escaneadas con normal, rugosidad, oclusión y altura;
+  - cielos HDRI para cada hora;
+  - árboles, plantas y rocas escaneados.
+- Mundo: una escena por departamento (300 × 300 m) con:
+  - terreno por bioma, ríos, valles, mar, lagunas y cañón;
+  - capas de suelo según pendiente, agua y trochas;
+  - árboles con LOD y pasto que se mueve con el viento;
+  - el caserío del municipio con su letrero, placa de memoria, iglesia y escuela, y palafitos y malocas donde corresponde;
+  - campamentos guerrilleros, bases militares, fincas y el lugar emblemático.
+- Personas: humanoides de Mixamo con controlador de animación, cinemática inversa en las manos y la mirada, y ragdoll al morir. Los heridos se arrastran y gritan.
+- Jugabilidad portada del juego web:
+  - campaña de guerrillero y de soldado, y operaciones históricas;
+  - siete tipos de objetivo;
+  - decisiones con karma y el nombre del jugador en los diálogos;
+  - voces dobladas y gritos de combate;
+  - recarga automática, sangrado y botiquín, cojera;
+  - controles táctiles y de mando.
+- Guía: `docs/UNITY_GUIA.md`.

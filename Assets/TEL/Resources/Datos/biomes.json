@@ -1,0 +1,202 @@
+{
+  "biomes": {
+    "selva": {
+      "name": "Selva amazónica",
+      "ground": [
+        3099166,
+        4087334,
+        4864546
+      ],
+      "sky": "#9fc4a8",
+      "fog": "#7d9c84",
+      "fogDensity": 0.016,
+      "hills": 6,
+      "trees": 520,
+      "treeKinds": [
+        "ceiba",
+        "palma",
+        "arbusto"
+      ],
+      "water": "rio",
+      "grass": "#3e6a2a"
+    },
+    "pacifico": {
+      "name": "Selva del Pacífico",
+      "ground": [
+        2771492,
+        3495210,
+        3813408
+      ],
+      "sky": "#8a9ea0",
+      "fog": "#6f8584",
+      "fogDensity": 0.02,
+      "hills": 5,
+      "trees": 460,
+      "treeKinds": [
+        "ceiba",
+        "palma",
+        "arbusto"
+      ],
+      "water": "rio",
+      "grass": "#356024",
+      "stilts": true
+    },
+    "andes": {
+      "name": "Montaña andina",
+      "ground": [
+        4876852,
+        6126140,
+        6969920
+      ],
+      "sky": "#a8c4dc",
+      "fog": "#9fb4c4",
+      "fogDensity": 0.011,
+      "hills": 22,
+      "trees": 260,
+      "treeKinds": [
+        "pino",
+        "arbusto",
+        "cafeto"
+      ],
+      "water": "quebrada",
+      "grass": "#5a7a34"
+    },
+    "cafetero": {
+      "name": "Eje cafetero",
+      "ground": [
+        5208624,
+        6261304,
+        6967352
+      ],
+      "sky": "#a9cde6",
+      "fog": "#a9c4d4",
+      "fogDensity": 0.012,
+      "hills": 18,
+      "trees": 300,
+      "treeKinds": [
+        "palma_cera",
+        "cafeto",
+        "cafeto",
+        "platano",
+        "guadua"
+      ],
+      "water": "quebrada",
+      "grass": "#5a8a34"
+    },
+    "paramo": {
+      "name": "Páramo",
+      "ground": [
+        6975560,
+        8026704,
+        5921352
+      ],
+      "sky": "#b8c4cc",
+      "fog": "#b0b8bc",
+      "fogDensity": 0.022,
+      "hills": 16,
+      "trees": 380,
+      "treeKinds": [
+        "frailejon",
+        "arbusto"
+      ],
+      "water": "laguna",
+      "grass": "#707a48"
+    },
+    "llanos": {
+      "name": "Llanos orientales",
+      "ground": [
+        7241260,
+        8293430,
+        6969906
+      ],
+      "sky": "#a6d0f0",
+      "fog": "#c6d8e0",
+      "fogDensity": 0.007,
+      "hills": 1.5,
+      "trees": 160,
+      "treeKinds": [
+        "moriche",
+        "arbusto"
+      ],
+      "water": "rio",
+      "grass": "#7c8a30"
+    },
+    "caribe": {
+      "name": "Costa Caribe",
+      "ground": [
+        10132048,
+        11575392,
+        14207120
+      ],
+      "sky": "#8ccbf0",
+      "fog": "#c0e0f0",
+      "fogDensity": 0.006,
+      "hills": 3,
+      "trees": 200,
+      "treeKinds": [
+        "coco",
+        "arbusto",
+        "platano"
+      ],
+      "water": "mar",
+      "grass": "#8a9a40"
+    },
+    "desierto": {
+      "name": "Desierto",
+      "ground": [
+        13146714,
+        14200944,
+        11565632
+      ],
+      "sky": "#a8d4f0",
+      "fog": "#e0d0b0",
+      "fogDensity": 0.007,
+      "hills": 4,
+      "trees": 140,
+      "treeKinds": [
+        "cactus",
+        "trupillo"
+      ],
+      "water": "none",
+      "grass": "#b09050"
+    },
+    "ciudad": {
+      "name": "Ciudad",
+      "ground": [
+        5921368,
+        6974054,
+        4868680
+      ],
+      "sky": "#8a96a8",
+      "fog": "#7a8494",
+      "fogDensity": 0.012,
+      "hills": 2,
+      "trees": 60,
+      "treeKinds": [
+        "arbol_urbano"
+      ],
+      "water": "none",
+      "grass": "#4a6a34",
+      "urban": true
+    },
+    "isla": {
+      "name": "Isla caribeña",
+      "ground": [
+        10133584,
+        12628080,
+        15260848
+      ],
+      "sky": "#7cc8f4",
+      "fog": "#bfe6f6",
+      "fogDensity": 0.005,
+      "hills": 3,
+      "trees": 180,
+      "treeKinds": [
+        "coco",
+        "arbusto"
+      ],
+      "water": "mar",
+      "grass": "#8aa040"
+    }
+  }
+}
