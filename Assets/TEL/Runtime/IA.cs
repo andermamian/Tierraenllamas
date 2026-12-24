@@ -14,7 +14,7 @@ namespace TEL
         public static readonly List<IA> Todos = new List<IA>();
         public RolIA rol; public Salud salud; public Arsenal arsenal; public Personaje cuerpo; public NavMeshAgent ag; public TipoEnemigo tipo;
         public string nombreJefe; public bool liberado, herido, alerta;
-        Vector3 casa, ultimaPos; Salud blanco; float tPensar, tRafaga, tMover, tGrito, precision = 1; int rafaga; bool tieneUltima;
+        Vector3 casa; public Vector3 ultimaPos; public Salud blanco; float tPensar, tRafaga, tMover, tGrito, precision = 1; int rafaga; public bool tieneUltima;
         CapsuleCollider capsula;
         static readonly float[] PRECISION = { 1.8f, 1.25f, 0.9f, 0.65f }, DANO = { 0.45f, 0.75f, 1.05f, 1.4f };
 
@@ -54,10 +54,11 @@ namespace TEL
                 if (ia.rol == RolIA.Enemigo && autor && autor.equipo != "enemigo") { ia.alerta = true; ia.ultimaPos = autor.transform.position; ia.tieneUltima = true; }
             }
         }
+        public bool ley; // patrulla de la ley en el modo libre
         bool Hostil(Salud s)
         {
             if (!s || !s.vivo || s == salud) return false;
-            if (rol == RolIA.Enemigo) return s.equipo == "jugador" || s.esJugador;
+            if (rol == RolIA.Enemigo) return (s.equipo == "jugador" || s.esJugador) && (!ley || ModoLibre.Estrellas > 0); // la ley solo dispara si te buscan
             if (rol == RolIA.Aliado) return s.equipo == "enemigo";
             return false;
         }
@@ -67,6 +68,7 @@ namespace TEL
             Vector3 a = Ojo, b = s.transform.position + Vector3.up * 1.3f; Vector3 d = b - a; float dist = d.magnitude; if (dist > alcance) return false;
             if (!alerta && dist > 12 && Vector3.Angle(transform.forward, d) > 70) return false;
             if (!Arsenal.Golpe(a, d / dist, dist, salud, out var h)) return true;
+            var vh = h.collider.GetComponentInParent<Vehiculo>(); if (vh && s.esJugador && Jugador.I && Jugador.I.vehiculo == vh) return true; // le disparan al vehículo
             return h.collider.GetComponentInParent<Salud>() == s || h.distance > dist - 0.6f;
         }
         void Pensar()

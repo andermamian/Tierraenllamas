@@ -52,12 +52,15 @@ namespace TEL
             var saltar = panelSub.gameObject.AddComponent<Button>(); saltar.onClick.AddListener(() => Dialogos.saltar = true); panelSub.GetComponent<Image>().raycastTarget = true;
             UI.Texto(panelSub, Entrada.Tactil ? "Toca para seguir" : "Espacio para seguir", 16, TextAnchor.LowerRight, UI.Gris, Vector2.zero, Vector2.one, new Vector2(0, 8), new Vector2(-16, 0));
             panelSub.gameObject.SetActive(false);
+            tEstrellas = UI.Texto(raiz, "", 34, TextAnchor.UpperRight, new Color(1f, 0.85f, 0.25f), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-420, -230), new Vector2(-30, -180), FontStyle.Bold);
+            tVehiculo = UI.Texto(raiz, "", 24, TextAnchor.LowerRight, Color.white, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-620, 120), new Vector2(-30, 200), FontStyle.Bold);
             Mapa.Crear(raiz);
             if (Entrada.Tactil) tactil = ControlesTactiles.Crear(raiz).gameObject;
         }
         void Update()
         {
             var j = Jugador.I; if (!j) return; var a = j.arsenal; var d = a.Def;
+            int est = ModoLibre.Estrellas; tEstrellas.text = est > 0 ? new string('★', est) + "<color=#ffffff40>" + new string('★', 5 - est) + "</color>" : "";
             float f = Mathf.Clamp01(j.salud.hp / j.salud.max); vida.fillAmount = f; vida.color = f > 0.5f ? UI.Verde : f > 0.25f ? new Color(0.85f, 0.65f, 0.2f) : UI.Rojo;
             tVida.text = (j.sangrando ? "<color=#e04030>SANGRANDO</color>   " : "") + "Botiquines: " + j.botiquines + "   Granadas: " + a.granadas;
             tArma.text = d != null ? d.nombre : ""; tMunicion.text = d == null ? "" : a.EsMelee ? "—" : a.recargando ? "RECARGANDO" : a.Cargador + " <size=26>/ " + (a.infinita ? "∞" : a.Reserva.ToString()) + "</size>";
@@ -99,6 +102,33 @@ namespace TEL
         public void Etiqueta(string t, bool enemigo) { tEtiqueta.text = t ?? ""; tEtiqueta.color = enemigo ? new Color(1f, 0.45f, 0.4f) : new Color(0.6f, 0.9f, 1f); }
         public void Indicacion(string t) { tIndicacion.text = t ?? ""; }
         public void Progreso(float p) { progreso.gameObject.SetActive(p >= 0); if (p >= 0) progreso.fillAmount = p; }
+        Text tEstrellas, tVehiculo;
+        // datos del vehículo que manejas: velocidad, altura, acelerador y estado
+        public void MostrarVehiculo(Vehiculo v)
+        {
+            if (!v) { tVehiculo.text = ""; return; }
+            float est = Mathf.Clamp01(v.salud.hp / v.salud.max); string col = est > 0.5f ? "#9be08a" : est > 0.25f ? "#e0b040" : "#ff5040";
+            tVehiculo.text = v.nombre + "\n" + Mathf.RoundToInt(v.VelocidadKmh) + " km/h" + (v.Aereo ? "   ALT " + Mathf.RoundToInt(Mathf.Min(v.Altura, 999)) + " m" : "") + (v.Aereo && !v.Helicoptero ? "   motor " + Mathf.RoundToInt(v.acelerador * 100) + "%" : "") + "   <color=" + col + ">estado " + Mathf.RoundToInt(est * 100) + "%</color>";
+        }
+        // pantalla del final de la campaña (según tus decisiones, honor, humanidad y facciones)
+        public System.Collections.IEnumerator Final(string id)
+        {
+            var d = Juego.DatosFinal(id); if (d == null) yield break; bool listo = false;
+            if (tactil) tactil.SetActive(false); Cursor.lockState = CursorLockMode.None;
+            Color c = ColorUtility.TryParseHtmlString(Json.S(d, "color", "#d98c2e"), out var cc) ? cc : UI.Acento;
+            var p = UI.Panel(raiz, "Final", Vector2.zero, Vector2.one, new Color(0.02f, 0.02f, 0.02f, 0.97f)).rectTransform;
+            UI.Texto(p, "FINAL", 22, TextAnchor.LowerCenter, UI.Gris, new Vector2(0.1f, 0.86f), new Vector2(0.9f, 0.9f));
+            UI.Texto(p, Json.S(d, "name", id).ToUpper(), 54, TextAnchor.MiddleCenter, c, new Vector2(0.05f, 0.76f), new Vector2(0.95f, 0.86f), default, default, FontStyle.Bold);
+            UI.Texto(p, Json.S(d, "tone", ""), 22, TextAnchor.UpperCenter, UI.Claro, new Vector2(0.1f, 0.7f), new Vector2(0.9f, 0.76f), default, default, FontStyle.Italic);
+            var parrafos = new List<string>(); foreach (var x in Json.L(Json.G(d, "text"))) parrafos.Add(x.ToString());
+            var cuerpoT = UI.Texto(p, "", 25, TextAnchor.UpperLeft, Color.white, new Vector2(0.12f, 0.2f), new Vector2(0.88f, 0.68f));
+            var P = Juego.I.P; UI.Texto(p, "Honor " + P.honor + "  ·  Humanidad " + P.hum + "  ·  Finales descubiertos " + P.finales.Count + "/10", 20, TextAnchor.MiddleCenter, UI.Gris, new Vector2(0.1f, 0.13f), new Vector2(0.9f, 0.18f));
+            UI.Boton(p, "Continuar", () => listo = true, new Vector2(0.4f, 0.03f), new Vector2(0.6f, 0.11f));
+            // el texto aparece párrafo a párrafo
+            string acumulado = ""; foreach (var par in parrafos) { acumulado += (acumulado.Length > 0 ? "\n\n" : "") + par; cuerpoT.text = acumulado; float t = 0; while (t < 2.5f && !listo) { t += Time.unscaledDeltaTime; yield return null; } }
+            while (!listo) yield return null;
+            Destroy(p.gameObject);
+        }
         public void Mira(bool telescopio) { mira.gameObject.SetActive(telescopio); }
         public void Subtitulo(string quien, string texto, bool mostrar) { panelSub.gameObject.SetActive(mostrar); if (tactil) tactil.SetActive(!mostrar && !pausado); tSubNombre.text = quien ?? ""; tSubTexto.text = texto ?? ""; }
         System.Action<int> alElegir;
@@ -183,8 +213,8 @@ namespace TEL
             Boton(r, "DISPARAR", new Vector2(-150, 210), 150, abajo: () => Entrada.tDisparo = true, arriba: () => Entrada.tDisparo = false, conMirar: true);
             Boton(r, "MIRA", new Vector2(-330, 120), 100, abajo: () => Entrada.tMira = !Entrada.tMira);
             Boton(r, "RECARGAR", new Vector2(-320, 300), 90, abajo: () => Entrada.Pulsar("recargar"));
-            Boton(r, "SALTAR", new Vector2(-110, 400), 90, abajo: () => Entrada.Pulsar("saltar"));
-            Boton(r, "AGACHAR", new Vector2(-110, 70), 90, abajo: () => Entrada.Pulsar("agachar"));
+            Boton(r, "SALTAR\nSUBIR", new Vector2(-110, 400), 90, abajo: () => { Entrada.Pulsar("saltar"); Entrada.tSubir = true; }, arriba: () => Entrada.tSubir = false);
+            Boton(r, "AGACHAR\nBAJAR", new Vector2(-110, 70), 90, abajo: () => { Entrada.Pulsar("agachar"); Entrada.tBajar = true; }, arriba: () => Entrada.tBajar = false);
             Boton(r, "GRANADA", new Vector2(-470, 200), 80, abajo: () => Entrada.Pulsar("granada"));
             Boton(r, "USAR", new Vector2(-480, 380), 90, abajo: () => Entrada.Pulsar("usar"));
             Boton(r, "ARMA", new Vector2(-240, 470), 80, abajo: () => Entrada.Pulsar("cambiar"));

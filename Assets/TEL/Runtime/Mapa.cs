@@ -143,6 +143,8 @@ namespace TEL
                     if (vistos.TryGetValue(ia, out float tv) && Time.time - tv < 8) Ambos(ia, p, Punto(), new Color(1f, 0.3f, 0.3f), 9);
                 }
             }
+            // vehículos libres (cuadros): verde los de tierra, celeste los aéreos; los de la ley con 5 estrellas en rojo
+            foreach (var v in Vehiculo.Todos) { if (!v || v.destruido || v == j.vehiculo) continue; Ambos(v, v.transform.position, Cuadro(), v.enemigoIA ? new Color(1f, 0.25f, 0.2f) : v.Aereo ? new Color(0.55f, 0.85f, 1f) : new Color(0.6f, 0.95f, 0.5f), v.Aereo ? 12 : 9, v.transform.eulerAngles.y); }
             Ambos("jugador", pj, Flecha(), Color.white, 20, giro);
         }
         static bool Visible(Jugador j, IA ia)
@@ -154,6 +156,13 @@ namespace TEL
         }
         // ------------------------------------------------------------------ dibujos de las marcas
         static Sprite Circulo() { return Punto(); }
+        static Sprite cuadro;
+        static Sprite Cuadro()
+        {
+            if (cuadro) return cuadro; int n = 32; var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) { bool borde = x < 4 || y < 4 || x >= n - 4 || y >= n - 4; bool dentro = x > 8 && x < n - 9 && y > 6 && y < n - 7; t.SetPixel(x, y, new Color(1, 1, 1, borde ? 1 : dentro ? 0.55f : 0.2f)); }
+            t.Apply(); return cuadro = Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
+        }
         static Sprite Punto()
         {
             if (punto) return punto; int n = 64; var t = new Texture2D(n, n, TextureFormat.RGBA32, false);

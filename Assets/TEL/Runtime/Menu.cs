@@ -1,5 +1,6 @@
 // Menú principal: crear personaje (bando, nombre, dificultad), campaña por departamentos, operaciones históricas,
 // opciones de gráficos, sonido y controles, y el diario de decisiones.
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -31,6 +32,7 @@ namespace TEL
             if (P.iniciada) B("Continuar campaña", Campana, f++);
             B("Nueva campaña", Nueva, f++);
             B("Operaciones históricas", Operaciones, f++);
+            B("Modo libre (mundo abierto)", Libre, f++);
             if (P.iniciada) B("Diario de decisiones", Diario, f++);
             B("Opciones", Opciones, f++);
             if (!Application.isMobilePlatform) B("Salir", Application.Quit, f++);
@@ -55,7 +57,8 @@ namespace TEL
             {
                 var P = new Partida { iniciada = true, rol = rolNuevo, nombre = string.IsNullOrWhiteSpace(nombreNuevo) ? "Ceniza" : nombreNuevo.Trim(), dificultad = difNueva };
                 var viejo = Juego.I.P; P.volumen = viejo.volumen; P.volVoces = viejo.volVoces; P.sensibilidad = viejo.sensibilidad; P.calidad = viejo.calidad; P.primeraPersona = viejo.primeraPersona; P.municionInfinita = viejo.municionInfinita;
-                Juego.I.P = P; Juego.I.Guardar(); Campana();
+                P.mostrarFps = viejo.mostrarFps; P.finales = viejo.finales;
+                Juego.I.P = P; Juego.I.IniciarFacciones(rolNuevo); Juego.I.Guardar(); Campana();
             }, new Vector2(0, 0.1f), new Vector2(0.6f, 0.21f));
             UI.Boton(cuerpo, "Volver", Principal, new Vector2(0.65f, 0.1f), new Vector2(1, 0.21f));
         }
@@ -89,21 +92,52 @@ namespace TEL
         {
             var P = Juego.I.P; Limpiar("Diario de " + P.nombre);
             var lista = UI.Lista(cuerpo, new Vector2(0, 0.13f), Vector2.one);
+            if (P.finales.Count > 0)
+            {
+                UI.Fila(lista, "<b>Finales descubiertos: " + P.finales.Count + " de 10</b>", null, false, 60);
+                foreach (var id in P.finales) { var d = Juego.DatosFinal(id); string fid = id; UI.Fila(lista, "★ " + (d != null ? Json.S(d, "name", id) : id), () => VerFinal(fid), true, 70); }
+            }
             if (P.diario.Count == 0) UI.Fila(lista, "Todavía no has tomado decisiones.", null, false);
             for (int i = P.diario.Count - 1; i >= 0; i--) UI.Fila(lista, P.diario[i], null, true, 90);
             UI.Boton(cuerpo, "Volver", Principal, new Vector2(0, 0), new Vector2(0.4f, 0.1f));
         }
+        void VerFinal(string id)
+        {
+            var d = Juego.DatosFinal(id); Limpiar(d != null ? Json.S(d, "name", id) : id);
+            var lista = UI.Lista(cuerpo, new Vector2(0, 0.13f), Vector2.one);
+            if (d != null) { UI.Fila(lista, "<i>" + Json.S(d, "tone", "") + "</i>", null, false, 60); foreach (var p in Json.L(Json.G(d, "text"))) UI.Fila(lista, p.ToString(), null, false, 150); }
+            UI.Boton(cuerpo, "Volver", Diario, new Vector2(0, 0), new Vector2(0.4f, 0.1f));
+        }
+        // Modo libre: cualquier departamento, con carros, motos, avionetas y helicópteros, civiles, retenes y nivel de búsqueda
+        void Libre()
+        {
+            Limpiar("Modo libre · elige dónde rodar");
+            var lista = UI.Lista(cuerpo, new Vector2(0, 0.13f), Vector2.one); var vistos = new HashSet<string>();
+            var todos = new List<Nivel>(Datos.Guerrilla); todos.AddRange(Datos.Campana("soldado"));
+            foreach (var n in todos)
+            {
+                if (n.esOperacion || !vistos.Add(n.dept)) continue; var nn = n;
+                UI.Fila(lista, n.dept + " · " + n.capital + "  (" + (n.bioma ?? "") + ")", () => Juego.I.Jugar(Libre(nn)), true);
+            }
+            UI.Boton(cuerpo, "Volver", Principal, new Vector2(0, 0), new Vector2(0.4f, 0.1f));
+        }
+        static Nivel Libre(Nivel n)
+        {
+            return new Nivel { id = n.id, dept = n.dept, capital = n.capital, bioma = n.bioma, hora = n.hora, clima = n.clima, landmark = n.landmark, titulo = "Modo libre · " + n.dept,
+                capitulo = n.capitulo, calaveras = 1, civiles = 14, aliados = 0, obj = new Objetivo { tipo = "libre", texto = "Rueda libre: maneja, vuela y explora. Cuidado con la ley." } };
+        }
         void Opciones()
         {
             var P = Juego.I.P; Limpiar("Opciones");
-            var nombres = QualitySettings.names; int q = P.calidad >= 0 ? P.calidad : QualitySettings.GetQualityLevel();
-            B("Gráficos: " + (P.calidad < 0 ? "Automático (" + nombres[Mathf.Clamp(q, 0, nombres.Length - 1)] + ")" : nombres[Mathf.Clamp(q, 0, nombres.Length - 1)]), () => { P.calidad = P.calidad + 1 >= nombres.Length ? -1 : P.calidad + 1; Juego.I.AplicarCalidad(); Juego.I.Guardar(); Opciones(); }, 0);
+            var nombres = Juego.CALIDADES; int q = Juego.I.CalidadEfectiva;
+            B("Gráficos: " + (P.calidad < 0 ? "Automático (" + nombres[q] + ", ajusta resolución para ir fluido)" : nombres[q]), () => { P.calidad = P.calidad + 1 >= nombres.Length ? -1 : P.calidad + 1; Juego.I.AplicarCalidad(); Juego.I.Guardar(); Opciones(); }, 0);
             B("Vista: " + (P.primeraPersona ? "Primera persona" : "Tercera persona"), () => { P.primeraPersona = !P.primeraPersona; Juego.I.Guardar(); Opciones(); }, 1);
             B("Munición de reserva: " + (P.municionInfinita ? "Infinita" : "Limitada"), () => { P.municionInfinita = !P.municionInfinita; Juego.I.Guardar(); Opciones(); }, 2);
-            B("Controles táctiles en PC: " + (Entrada.forzarTactil ? "Sí" : "No"), () => { Entrada.forzarTactil = !Entrada.forzarTactil; Opciones(); }, 3, !Application.isMobilePlatform);
-            UI.Deslizador(cuerpo, "Sensibilidad", 0.2f, 3f, P.sensibilidad, v => { P.sensibilidad = v; Juego.I.Guardar(); }, new Vector2(0, 0.38f), new Vector2(1, 0.46f));
-            UI.Deslizador(cuerpo, "Volumen", 0, 1, P.volumen, v => { P.volumen = v; AudioListener.volume = v; Juego.I.Guardar(); }, new Vector2(0, 0.28f), new Vector2(1, 0.36f));
-            UI.Deslizador(cuerpo, "Voces", 0, 1, P.volVoces, v => { P.volVoces = v; Juego.I.Guardar(); }, new Vector2(0, 0.18f), new Vector2(1, 0.26f));
+            B("Contador de FPS: " + (P.mostrarFps ? "Sí" : "No"), () => { P.mostrarFps = !P.mostrarFps; Juego.I.Guardar(); Opciones(); }, 3);
+            B("Controles táctiles en PC: " + (Entrada.forzarTactil ? "Sí" : "No"), () => { Entrada.forzarTactil = !Entrada.forzarTactil; Opciones(); }, 4, !Application.isMobilePlatform);
+            UI.Deslizador(cuerpo, "Sensibilidad", 0.2f, 3f, P.sensibilidad, v => { P.sensibilidad = v; Juego.I.Guardar(); }, new Vector2(0, 0.30f), new Vector2(1, 0.37f));
+            UI.Deslizador(cuerpo, "Volumen", 0, 1, P.volumen, v => { P.volumen = v; AudioListener.volume = v; Juego.I.Guardar(); }, new Vector2(0, 0.21f), new Vector2(1, 0.28f));
+            UI.Deslizador(cuerpo, "Voces", 0, 1, P.volVoces, v => { P.volVoces = v; Juego.I.Guardar(); }, new Vector2(0, 0.12f), new Vector2(1, 0.19f));
             UI.Boton(cuerpo, "Volver", Principal, new Vector2(0, 0), new Vector2(0.4f, 0.1f));
         }
     }

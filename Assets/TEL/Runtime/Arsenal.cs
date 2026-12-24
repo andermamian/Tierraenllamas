@@ -56,6 +56,7 @@ namespace TEL
             Sfx.En(Sfx.Disparo(d.id), desde, 1, d.tipo == "SniperRifle" ? 400 : 250);
             if (dueno && dueno.esJugador) IA.Ruido(desde, 75, dueno);
             Efectos.Fogonazo(boca);
+            if (!d.proyectil && boca && d.tipo != "Shotgun") Efectos.Casquillo(boca.position - boca.forward * 0.25f, boca.right, dueno && dueno.esJugador);
             alDisparar?.Invoke(d);
             if (d.proyectil) { Cohete(desde + dir * 0.4f, dir); }
             else

@@ -1,19 +1,24 @@
-// Estado global del juego: partida guardada (bando, nombre, dificultad, karma, misiones completadas),
-// calidad gráfica según la plataforma (PC alta / Android) y cambio de escenas.
+// Estado global del juego: partida guardada (bando, nombre, dificultad, honor, humanidad, reputación con cada facción,
+// misiones completadas, finales descubiertos), calidad gráfica (Baja, Media, Alta, Ultra o automática) y cambio de escenas.
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 namespace TEL
 {
+    [System.Serializable] public class ValorFaccion { public string k; public float v; }
+
     [System.Serializable]
     public class Partida
     {
         public bool iniciada; public string rol = "guerrillero", nombre = "Ceniza"; public int dificultad = 1;
         public int honor = 50, hum = 50; public List<string> completadas = new List<string>(); public List<string> diario = new List<string>();
         public List<string> elecciones = new List<string>(); // "ID:indice"
-        public bool primeraPersona = true, municionInfinita = true, disparoAuto = true; public float volumen = 0.8f, volVoces = 1f, sensibilidad = 1f;
-        public int calidad = -1; // -1 = automática
+        public List<ValorFaccion> fac = new List<ValorFaccion>(); public List<string> finales = new List<string>();
+        public bool primeraPersona = true, municionInfinita = true, disparoAuto = true, mostrarFps; public float volumen = 0.8f, volVoces = 1f, sensibilidad = 1f;
+        public int calidad = -1; // -1 automática; 0 baja, 1 media, 2 alta, 3 ultra
     }
 
     public class Juego : MonoBehaviour
@@ -22,27 +27,81 @@ namespace TEL
         public Partida P = new Partida();
         public Nivel nivelActual; public string modActual;
         const string KEY = "TierraEnLlamas_Unity_v1";
+        public static readonly string[] CALIDADES = { "Baja", "Media", "Alta", "Ultra" };
 
         public static Juego Asegurar()
         {
             if (I) return I;
             var go = new GameObject("Juego"); DontDestroyOnLoad(go); I = go.AddComponent<Juego>(); I.Cargar(); Datos.Iniciar(); I.AplicarCalidad();
+            go.AddComponent<Rendimiento>();
             return I;
         }
         void Cargar() { var s = PlayerPrefs.GetString(KEY, ""); if (!string.IsNullOrEmpty(s)) { try { P = JsonUtility.FromJson<Partida>(s); } catch { P = new Partida(); } } }
         public void Guardar() { PlayerPrefs.SetString(KEY, JsonUtility.ToJson(P)); PlayerPrefs.Save(); }
 
-        // Calidad: los niveles altos usan el pipeline URP de PC (sombras suaves, SSAO, posprocesado completo);
-        // en Android se elige el nivel bajo/medio con el pipeline móvil.
+        // ------------------------------------------------------------------ calidad gráfica
+        public int CalidadEfectiva => P.calidad >= 0 ? P.calidad : (Application.isMobilePlatform ? 1 : (SystemInfo.graphicsMemorySize >= 3000 ? 3 : 2));
         public void AplicarCalidad()
         {
-            int n = QualitySettings.names.Length;
-            int q = P.calidad >= 0 ? P.calidad : (Application.isMobilePlatform ? Mathf.Min(1, n - 1) : n - 1);
-            QualitySettings.SetQualityLevel(Mathf.Clamp(q, 0, n - 1), true);
+            int q = Mathf.Clamp(CalidadEfectiva, 0, 3);
+            int n = QualitySettings.names.Length; QualitySettings.SetQualityLevel(Mathf.Clamp(Application.isMobilePlatform ? Mathf.Min(q, 1) : n - 1, 0, n - 1), true);
+            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a)
+            {
+                a.renderScale = Rendimiento.escalaMax = new[] { 0.7f, 0.85f, 1f, 1f }[q] * (Application.isMobilePlatform ? 0.9f : 1f);
+                a.shadowDistance = new[] { 30f, 50f, 80f, 120f }[q];
+                a.msaaSampleCount = new[] { 1, 1, 2, 4 }[q];
+                a.shadowCascadeCount = new[] { 1, 1, 2, 4 }[q];
+            }
+            QualitySettings.lodBias = new[] { 0.6f, 0.9f, 1.4f, 2f }[q];
+            QualitySettings.vSyncCount = Application.isMobilePlatform ? 0 : 1;
             Application.targetFrameRate = Application.isMobilePlatform ? 60 : -1;
             AudioListener.volume = P.volumen;
+            var t = Terrain.activeTerrain; if (t) Rendimiento.AjustarTerreno(t, q);
         }
 
+        // ------------------------------------------------------------------ reputación con las facciones y finales
+        public float Fac(string k) { var f = P.fac.Find(x => x.k == k); return f != null ? f.v : 0; }
+        public void SumarFac(string k, float d) { var f = P.fac.Find(x => x.k == k); if (f == null) P.fac.Add(f = new ValorFaccion { k = k }); f.v = Mathf.Clamp(f.v + d, 0, 100); }
+        public void IniciarFacciones(string rol)
+        {
+            P.fac.Clear(); var r = Json.D(Json.G(Datos.Roles, rol == "soldado" ? "soldado" : "guerrillero"));
+            var sf = Json.D(Json.G(r, "startFactions")); if (sf != null) foreach (var kv in sf) P.fac.Add(new ValorFaccion { k = kv.Key, v = (float)(double)kv.Value });
+        }
+        // El final depende de la decisión en Bogotá y de lo que hiciste en todo el camino (honor, humanidad, facciones)
+        public string ElegirFinal(Nivel final)
+        {
+            bool sol = P.rol == "soldado"; string pref = null;
+            var el = P.elecciones.Find(x => x.StartsWith(final.id + ":"));
+            if (el != null && final.eleccion != null) { int i = int.Parse(el.Substring(el.IndexOf(':') + 1)); if (i < final.eleccion.opciones.Count) pref = final.eleccion.opciones[i].final; }
+            bool Cumple(string id)
+            {
+                switch (id)
+                {
+                    case "la_paz_imperfecta": case "sold_verdad": return P.hum >= 60 && P.honor >= 50;
+                    case "el_hombre_del_estado": return Fac("FuerzaNacional") >= 60 && P.honor >= 45;
+                    case "sold_uniforme": return Fac("FuerzaNacional") >= 65 && P.honor >= 45;
+                    case "la_selva_lo_reclamo": return Fac("FrenteAmazonico") >= 65 && P.hum < 60;
+                    case "sold_venganza": return P.hum < 55;
+                    case "el_senor_del_norte": return Fac("CartelDelNorte") >= 55 && P.honor < 45;
+                    case "sold_precio": return Fac("CartelDelNorte") >= 50 && P.honor < 45;
+                    default: return true;
+                }
+            }
+            string[] orden = sol ? new[] { "sold_verdad", "sold_uniforme", "sold_venganza", "sold_precio", "sold_ceniza" } : new[] { "la_paz_imperfecta", "el_hombre_del_estado", "la_selva_lo_reclamo", "el_senor_del_norte", "la_ceniza" };
+            string fin = pref != null && Cumple(pref) ? pref : (pref != null ? orden[orden.Length - 1] : System.Array.Find(orden, Cumple));
+            if (!P.finales.Contains(fin)) P.finales.Add(fin); Guardar(); return fin;
+        }
+        public static Dictionary<string, object> DatosFinal(string id)
+        {
+            foreach (var arch in new[] { "endings", "endings_soldado" })
+            {
+                var ta = Resources.Load<TextAsset>("Datos/" + arch); if (!ta) continue;
+                var e = Json.D(Json.G(Json.D(Json.Parse(ta.text)), "endings")); var d = Json.D(Json.G(e, id)); if (d != null) return d;
+            }
+            return null;
+        }
+
+        // ------------------------------------------------------------------ escenas
         public void Jugar(Nivel n, string mod = null)
         {
             nivelActual = n; modActual = mod;
@@ -56,20 +115,56 @@ namespace TEL
             var c = UI.Lienzo("Cargando", 200); DontDestroyOnLoad(c.gameObject);
             UI.Panel(c.transform, "Fondo", Vector2.zero, Vector2.one, Color.black);
             var t = UI.Texto(c.transform, "Cargando " + n.dept + "...", 40, TextAnchor.MiddleCenter, UI.Acento, Vector2.zero, Vector2.one);
+            UI.Texto(c.transform, n.titulo, 24, TextAnchor.UpperCenter, UI.Claro, new Vector2(0.1f, 0.3f), new Vector2(0.9f, 0.42f));
             yield return null; yield return null;
             var op = SceneManager.LoadSceneAsync(escena);
             while (!op.isDone) { t.text = "Cargando " + n.dept + "...  " + Mathf.RoundToInt(op.progress / 0.9f * 100) + " %"; yield return null; }
             yield return null; yield return null; Destroy(c.gameObject);
         }
-        public void VolverAlMenu() { nivelActual = null; SceneManager.LoadScene("Menu"); }
+        public void VolverAlMenu() { nivelActual = null; modActual = null; Time.timeScale = 1; SceneManager.LoadScene("Menu"); }
         public void Completar(Nivel n) { if (!P.completadas.Contains(n.id)) P.completadas.Add(n.id); Guardar(); }
         public void AplicarOpcion(Nivel n, int idx)
         {
             var o = n.eleccion.opciones[idx]; P.honor = Mathf.Clamp(P.honor + o.honor, 0, 100); P.hum = Mathf.Clamp(P.hum + o.hum, 0, 100);
+            foreach (var kv in o.fac) SumarFac(kv.Key, kv.Value);
             if (!string.IsNullOrEmpty(o.nota)) P.diario.Add(n.dept + ": " + o.nota);
             P.elecciones.RemoveAll(x => x.StartsWith(n.id + ":")); P.elecciones.Add(n.id + ":" + idx); modActual = o.mod; Guardar();
         }
         public bool Disponible(List<Nivel> camp, int i) => i == 0 || P.completadas.Contains(camp[i - 1].id);
         public string ConNombre(string t) => t.Replace("{nombre}", P.nombre).Replace("Ceniza", P.nombre);
+    }
+
+    // Rendimiento: resolución dinámica para sostener 60 cuadros por segundo, contador de FPS y ajuste del terreno.
+    public class Rendimiento : MonoBehaviour
+    {
+        public static float fps = 60, escalaMax = 1; float acum, t; int cuadros;
+        public static void AjustarTerreno(Terrain t, int q)
+        {
+            bool m = Application.isMobilePlatform;
+            t.treeDistance = new[] { 100f, 160f, 280f, 400f }[q] * (m ? 0.8f : 1);
+            t.detailObjectDistance = new[] { 20f, 35f, 60f, 90f }[q];
+            t.detailObjectDensity = new[] { 0.3f, 0.6f, 1f, 1f }[q];
+            t.heightmapPixelError = new[] { 12f, 8f, 5f, 3f }[q];
+            t.basemapDistance = new[] { 50f, 80f, 150f, 250f }[q];
+            t.treeMaximumFullLODCount = new[] { 40, 80, 150, 300 }[q];
+        }
+        void Update()
+        {
+            acum += Time.unscaledDeltaTime; cuadros++;
+            if (acum < 1) return;
+            fps = cuadros / acum; acum = 0; cuadros = 0;
+            // en calidad automática baja o sube la resolución interna para no caer de ~50 FPS
+            if (Juego.I == null || Juego.I.P.calidad >= 0 || !(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a)) return;
+            t += 1; if (t < 2) return; t = 0;
+            if (fps < 45 && a.renderScale > 0.6f) a.renderScale = Mathf.Max(0.6f, a.renderScale - 0.05f);
+            else if (fps > 58 && a.renderScale < escalaMax) a.renderScale = Mathf.Min(escalaMax, a.renderScale + 0.05f);
+        }
+        void OnGUI()
+        {
+            if (Juego.I == null || !Juego.I.P.mostrarFps) return;
+            var est = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.height / 45) }; est.normal.textColor = fps >= 50 ? Color.green : fps >= 30 ? Color.yellow : Color.red;
+            float esc = GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a ? a.renderScale : 1;
+            GUI.Label(new Rect(10, Screen.height - est.fontSize * 2.2f, 400, est.fontSize * 2), Mathf.RoundToInt(fps) + " FPS  ·  resolución " + Mathf.RoundToInt(esc * 100) + " %", est);
+        }
     }
 }

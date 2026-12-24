@@ -88,6 +88,17 @@ namespace TEL
         public static AudioClip Paso() { float lp = 0; return Crear("paso", 0.12f, t => { lp += (Ruido() - lp) * 0.08f; return lp * 2.5f * Mathf.Exp(-t * 40); }); }
         public static AudioClip Latido() => Crear("latido", 0.5f, t => Mathf.Sin(2 * Mathf.PI * 55 * t) * (Mathf.Exp(-t * 18) + (t > 0.18f ? Mathf.Exp(-(t - 0.18f) * 18) * 0.8f : 0)));
 
+        // motores en bucle: carro, moto, rotor de helicóptero, hélice
+        public static AudioClip Motor(string tipo)
+        {
+            float f0 = tipo == "moto" ? 48 : tipo == "carro" ? 32 : tipo == "helice" ? 55 : 22; float lp = 0, fase = 0;
+            return Crear("motor_" + tipo, 1f, t =>
+            {
+                fase += f0 / SR; float saw = (fase % 1f) * 2 - 1; lp += (Ruido() - lp) * 0.05f;
+                if (tipo == "rotor") { float golpe = Mathf.Pow(Mathf.Abs(Mathf.Sin(Mathf.PI * t * 22)), 8); return (lp * 2.2f * (0.3f + golpe) + Mathf.Sin(2 * Mathf.PI * 22 * t) * 0.25f) * 0.7f; }
+                return (saw * 0.35f + Mathf.Sin(2 * Mathf.PI * f0 * 2 * t) * 0.2f + lp * 1.5f) * 0.6f;
+            });
+        }
         public static void En(AudioClip c, Vector3 pos, float vol = 1, float maxD = 120, float pitch = 1)
         {
             if (!c) return; var go = new GameObject("sfx"); go.transform.position = pos; var a = go.AddComponent<AudioSource>();

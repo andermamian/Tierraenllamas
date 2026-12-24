@@ -43,6 +43,20 @@ namespace TEL
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 12; sh.radius = 0.01f; Rafaga(ps, 6);
             var luz = new GameObject("luz").AddComponent<Light>(); luz.transform.SetParent(ps.transform, false); luz.type = LightType.Point; luz.color = new Color(1, 0.75f, 0.4f); luz.range = 6; luz.intensity = 3; luz.shadows = LightShadows.None;
         }
+        // vaina de bronce que sale expulsada a la derecha del arma y rebota en el suelo
+        static Mesh mallaVaina; static Material matVaina; static int vainasVivas;
+        public static void Casquillo(Vector3 p, Vector3 derecha, bool jugador)
+        {
+            if (vainasVivas > (Application.isMobilePlatform ? 6 : 24) || (!jugador && Random.value < 0.5f)) return;
+            if (!mallaVaina) { var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder); mallaVaina = c.GetComponent<MeshFilter>().sharedMesh; Object.Destroy(c); }
+            if (!matVaina) { matVaina = new Material(Sombreadores.Lit); matVaina.color = new Color(0.78f, 0.58f, 0.25f); matVaina.SetFloat("_Metallic", 1); matVaina.SetFloat("_Smoothness", 0.7f); }
+            var g = new GameObject("vaina"); g.transform.position = p; g.transform.rotation = Random.rotation; g.transform.localScale = new Vector3(0.011f, 0.022f, 0.011f);
+            g.AddComponent<MeshFilter>().sharedMesh = mallaVaina; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = matVaina; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            g.AddComponent<CapsuleCollider>().radius = 0.5f; var rb = g.AddComponent<Rigidbody>(); rb.mass = 0.01f;
+            rb.linearVelocity = derecha * Random.Range(2.5f, 4f) + Vector3.up * Random.Range(1.5f, 2.5f); rb.angularVelocity = Random.insideUnitSphere * 25;
+            vainasVivas++; g.AddComponent<Vaina>(); Object.Destroy(g, 2.5f);
+        }
+        class Vaina : MonoBehaviour { bool sono; void OnDestroy() { vainasVivas--; } void OnCollisionEnter(Collision c) { if (sono) return; sono = true; Sfx.En(Sfx.Clic("vaina", 3400, 0.03f, 0.25f), transform.position, 0.25f, 12); } }
         public static void Trazadora(Vector3 a, Vector3 b)
         {
             var go = new GameObject("trazo"); var lr = go.AddComponent<LineRenderer>(); lr.sharedMaterial = M(ref matTrazo, new Color(1, 0.85f, 0.5f, 0.8f), true);

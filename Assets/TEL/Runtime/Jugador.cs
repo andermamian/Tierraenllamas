@@ -75,6 +75,7 @@ namespace TEL
             ArmarVista();
             if (Entrada.Pausa) { HUD.I?.Pausa(); return; }
             if (!Entrada.Tactil && Cursor.lockState != CursorLockMode.Locked && UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame && (UnityEngine.EventSystems.EventSystem.current == null || !UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())) Cursor.lockState = CursorLockMode.Locked;
+            if (vehiculo) { Manejar(); return; }
 
             var def = arsenal.Def;
             apuntando = Entrada.Mira && !arsenal.EsMelee && curando <= 0;
@@ -145,7 +146,7 @@ namespace TEL
             if (Entrada.Machete) { int i = arsenal.armas.IndexOf("machete"); if (i >= 0) arsenal.Equipar(i); }
             if (Entrada.Granada) arsenal.LanzarGranada(ojo + frente * 0.3f, frente);
             if (Entrada.Vista) { primeraPersona = !primeraPersona; Juego.I.P.primeraPersona = primeraPersona; AplicarVista(); }
-            if (Entrada.Usar) Mision.I?.Usar(this);
+            if (Entrada.Usar) { var vc = Cercano(transform.position); if (vc && (Mision.I == null || !Mision.I.HayUsable(transform.position))) Subir(vc); else Mision.I?.Usar(this); }
             // botiquín y sangrado
             if (Entrada.Botiquin && botiquines > 0 && curando <= 0 && (sangrando || salud.hp < salud.max)) { curando = 3; botiquines--; HUD.I?.Aviso("Vendándote..."); }
             if (curando > 0) { curando -= Time.deltaTime; if (curando <= 0) { sangrando = false; salud.hp = Mathf.Min(salud.max, salud.hp + 45); } }
@@ -153,6 +154,47 @@ namespace TEL
             else if (salud.hp < 30 && salud.hp > 0) salud.hp = Mathf.Min(30, salud.hp + 0.8f * Time.deltaTime); // recuperar aliento, pero no la vida entera
         }
         public void Sacudir(float s) => sacudida = Mathf.Max(sacudida, s);
+
+        // ------------------------------------------------------------------ manejar carros, motos, helicópteros y aviones
+        public Vehiculo vehiculo; float camYaw, camPitch = 12;
+        public static Vehiculo Cercano(Vector3 p, float radio = 4.5f) { Vehiculo mejor = null; float md = radio * radio; foreach (var v in Vehiculo.Todos) { if (!v || v.destruido || v.enemigoIA || v.conductor) continue; var b = v.GetComponent<Collider>(); Vector3 q = b ? b.ClosestPoint(p) : v.transform.position; float d = (q - p).sqrMagnitude; if (d < md) { md = d; mejor = v; } } return mejor; }
+        public void Subir(Vehiculo v)
+        {
+            vehiculo = v; v.conductor = this; v.AlSubir(); cc.enabled = false; cuerpo.gameObject.SetActive(false); if (vista) vista.SetActive(false);
+            transform.SetParent(v.transform, true); transform.position = v.Asiento; camYaw = v.transform.eulerAngles.y; camPitch = 12; agachado = false;
+            HUD.I?.Aviso(v.nombre + (v.Aereo ? (v.Helicoptero ? "  ·  SUBIR/BAJAR: altura · mover: avanzar · mirar: girar" : "  ·  SUBIR/BAJAR: acelerador · mover: alabeo y cabeceo") : "  ·  mover: acelerar y girar · SUBIR: freno de mano") + (v.Armado ? " · DISPARAR: ametralladora · GRANADA: cohetes" : "") + " · USAR: bajarse", 5);
+        }
+        public void Bajar()
+        {
+            var v = vehiculo; if (!v) return; vehiculo = null; v.conductor = null; transform.SetParent(null, true);
+            Vector3 p = v.transform.position - v.transform.right * (v.Aereo ? 3f : 2.2f);
+            if (Physics.Raycast(p + Vector3.up * 30, Vector3.down, out var h, 80, ~0, QueryTriggerInteraction.Ignore)) p = h.point + Vector3.up * 0.1f;
+            transform.SetPositionAndRotation(p, Quaternion.Euler(0, v.transform.eulerAngles.y, 0)); yaw = v.transform.eulerAngles.y; pitch = 0;
+            cc.enabled = true; cuerpo.gameObject.SetActive(true); AplicarVista(); if (vista) vista.SetActive(primeraPersona); HUD.I?.MostrarVehiculo(null);
+        }
+        void Manejar()
+        {
+            var v = vehiculo; if (!v) { vehiculo = null; return; }
+            transform.position = v.Asiento;
+            var m = Entrada.Mirar; camYaw += m.x; camPitch = Mathf.Clamp(camPitch - m.y, -20, 60);
+            float subir = (Entrada.SubirSostenido ? 1 : 0) - (Entrada.BajarSostenido ? 1 : 0);
+            v.Controlar(Entrada.Mover, subir, v.Helicoptero ? m.x : 0);
+            // la cámara persigue al vehículo (en aviones y carros vuelve sola detrás de la nariz)
+            if (!v.Helicoptero && m.sqrMagnitude < 0.01f) camYaw = Mathf.LerpAngle(camYaw, v.transform.eulerAngles.y, Time.deltaTime * 2.5f);
+            var rot = Quaternion.Euler(camPitch + (v.Aereo && !v.Helicoptero ? v.transform.eulerAngles.x * 0.5f : 0), camYaw, 0);
+            Vector3 foco = v.transform.position + Vector3.up * (v.Aereo ? 2.5f : 1.6f); Vector3 atras = rot * new Vector3(0, 0, -v.DistanciaCamara);
+            float dist = atras.magnitude; if (Physics.SphereCast(foco, 0.3f, atras.normalized, out var hc, dist, ~0, QueryTriggerInteraction.Ignore) && !hc.collider.transform.IsChildOf(v.transform)) dist = Mathf.Max(1.5f, hc.distance);
+            sacudida = Mathf.MoveTowards(sacudida, 0, Time.deltaTime * 1.5f);
+            cam.transform.SetPositionAndRotation(foco + atras.normalized * dist + Random.insideUnitSphere * sacudida * 0.2f, rot);
+            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fovBase + Mathf.Clamp(v.VelocidadKmh / 12, 0, 18), Time.deltaTime * 3);
+            if (v.Armado)
+            {
+                Vector3 frente = cam.transform.forward;
+                if (Entrada.Disparo) v.Disparar(frente); if (Entrada.Granada) v.Cohete(frente);
+            }
+            HUD.I?.MostrarVehiculo(v); HUD.I?.Mira(false);
+            if (Entrada.Usar && (v.VelocidadKmh < 25 || v.Aereo && v.Altura < 3)) Bajar();
+        }
         public void Supresion() => supresion = Mathf.Min(1, supresion + 0.25f);
         void OnDestroy() { if (I == this) I = null; }
     }

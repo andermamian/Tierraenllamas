@@ -128,6 +128,19 @@ El mando de Xbox o PlayStation también funciona.
 
 **Mapa:** minimapa arriba a la derecha y mapa grande con **M** (o el botón MAPA en el celular): muestra el objetivo, la extracción, los aliados, los civiles y los enemigos que ya viste.
 
+**Vehículos:** acércate a un carro, moto, helicóptero o avión y pulsa **E** (o USAR en el celular) para subirte o bajarte.
+- Carros y motos: **W/S** acelerar y frenar, **A/D** girar, **Espacio** freno de mano.
+- Helicópteros (UH-60 Black Hawk de la Fuerza Aérea y civil): **Espacio** subir, **C** bajar, **W/A/S/D** avanzar y de lado, el ratón gira.
+- Aviones (A-29 Super Tucano y avioneta Cessna): **Espacio/C** acelerador, **W/S** cabeceo, **A/D** alabeo; despega corriendo por un claro.
+- Black Hawk y Super Tucano: **clic** ametralladora, **G** cohetes.
+- En el celular: SALTAR/SUBIR y AGACHAR/BAJAR se mantienen pulsados.
+
+**Modo libre:** en el menú principal. Eliges un departamento y ruedas libre: civiles, patrullas de Policía y Ejército, y un nivel de búsqueda de 1 a 5 estrellas si cometes delitos (Policía, luego Ejército, con 5 estrellas un helicóptero artillado). Si nadie te ve durante unos segundos, las estrellas bajan.
+
+**Finales:** al ganar el capítulo final ves uno de los 10 finales según tus decisiones, honor, humanidad y facciones; los descubiertos quedan en el Diario.
+
+**Gráficos y FPS:** Opciones → Gráficos: Automático, Baja, Media, Alta o Ultra. En Automático el juego baja o sube la resolución interna para mantenerse fluido. También puedes mostrar el contador de FPS.
+
 **En Android:** joystick a la izquierda y arrastre a la derecha para mirar. El botón DISPARAR también deja mirar mientras lo mantienes, como en los shooters de celular.
 
 ## 6. Crear el juego

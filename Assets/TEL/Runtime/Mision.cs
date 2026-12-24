@@ -36,12 +36,15 @@ namespace TEL
             var amb = FindAnyObjectByType<Ambiente>(); if (amb) { try { amb.Aplicar(nivel.hora, nivel.clima); } catch (System.Exception ex) { Debug.LogException(ex); } }
             yield return null;
             Construir();
+            try { SueloLejano(); } catch (System.Exception ex) { Debug.LogException(ex); }
             HUD.Crear();
             Juego.I.AplicarCalidad();
             var brief = new List<Linea>(nivel.brief);
             if (brief.Count > 0) { Jugador.I.bloqueado = true; yield return Dialogos.Mostrar(brief); Jugador.I.bloqueado = false; }
             enCurso = true; HUD.I.Aviso(nivel.titulo, 4);
         }
+        public static Vector3 SueloPublico(Vector3 p) => Suelo(p);
+        public bool HayUsable(Vector3 p) => Cercano(p) != null;
         Transform M(string n) => marcas ? marcas.Find(n) : null;
         List<Transform> Varios(string prefijo) { var l = new List<Transform>(); if (marcas) foreach (Transform t in marcas) if (t.name.StartsWith(prefijo)) l.Add(t); return l; }
         Vector3 Pos(string n, Vector3 def) { var t = M(n); return t ? t.position : def; }
@@ -81,7 +84,16 @@ namespace TEL
             for (int i = 0; i < nivel.aliados; i++) IA.Crear(spawn + j.transform.right * (i % 2 == 0 ? 2.5f : -2.5f) - j.transform.forward * (2 + i), miFaccion, RolIA.Aliado);
             // civiles en el caserío
             var caserios = Varios("Caserio"); if (caserios.Count == 0) caserios = puestos;
-            for (int i = 0; i < nivel.civiles; i++) { var c = IA.Crear(Suelo(caserios[i % caserios.Count].position + new Vector3(Random.Range(-10f, 10f), 0, Random.Range(-10f, 10f))), "Civiles", RolIA.Civil); c.salud.alMorir += (p, f) => { civilesMuertos++; Juego.I.P.hum = Mathf.Max(0, Juego.I.P.hum - 4); HUD.I?.Aviso("Murió un civil. La gente lo va a recordar."); }; }
+            bool libre = nivel.obj != null && nivel.obj.tipo == "libre";
+            for (int i = 0; i < nivel.civiles; i++) { var c = IA.Crear(Suelo(caserios[i % caserios.Count].position + new Vector3(Random.Range(-10f, 10f), 0, Random.Range(-10f, 10f))), "Civiles", RolIA.Civil); c.salud.alMorir += (p, f) => { civilesMuertos++; if (libre) { ModoLibre.I?.Delito(2, "Mataste a un civil"); return; } Juego.I.P.hum = Mathf.Max(0, Juego.I.P.hum - 4); HUD.I?.Aviso("Murió un civil. La gente lo va a recordar."); }; }
+            // vehículos: los tuyos junto a ti, motos y camionetas en los caseríos, taxis en la ciudad, aeronaves
+            PonerVehiculos(spawn, miFaccion, caserios, libre);
+            if (libre)
+            {
+                var pts = new List<Vector3>(); foreach (var c in caserios) pts.Add(c.position); foreach (var pu in puestos) if (pu != transform) pts.Add(pu.position); if (pts.Count == 0) pts.Add(spawn + j.transform.forward * 40);
+                bool ciudad = false; foreach (var c in caserios) if (c.name == "Caserio_c") ciudad = true;
+                ModoLibre.Iniciar(transform, pts, P.rol == "soldado", ciudad);
+            }
             // objetivo
             var o = nivel.obj; meta = Mathf.Max(1, o.n);
             switch (o.tipo)
@@ -100,7 +112,67 @@ namespace TEL
                 case "defender": tDefensa = o.t > 0 ? o.t : 120; break;
             }
             MarcadorExtraccion(o.tipo == "extraccion");
+            if (o.tipo == "libre") Destroy(haz);
             Actualizar();
+        }
+        // anillo de tierra alrededor del terreno hasta las montañas del horizonte: así no se ve el borde al volar
+        static void SueloLejano()
+        {
+            var T = Terrain.activeTerrain; if (!T) return; Vector3 o = T.GetPosition(), tam = T.terrainData.size; float agua = -1e4f; var a = GameObject.Find("Agua"); if (a) agua = a.transform.position.y;
+            const int N = 96; const float LEJOS = 900; var ver = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>(); float suma = 0;
+            var borde = new Vector3[N];
+            for (int i = 0; i < N; i++)
+            {
+                float t = i / (float)N * 4; int lado = (int)t; float f = t - lado; Vector3 p;
+                switch (lado) { case 0: p = new Vector3(f, 0, 0); break; case 1: p = new Vector3(1, 0, f); break; case 2: p = new Vector3(1 - f, 0, 1); break; default: p = new Vector3(0, 0, 1 - f); break; }
+                p = o + new Vector3(p.x * tam.x, 0, p.z * tam.z); p.y = T.SampleHeight(p) + o.y - 0.05f; borde[i] = p; suma += p.y;
+            }
+            float medio = suma / N; Vector3 centro = o + new Vector3(tam.x / 2, 0, tam.z / 2);
+            for (int i = 0; i < N; i++)
+            {
+                var p = borde[i]; var d = p - centro; d.y = 0; var q = centro + d.normalized * LEJOS; q.y = p.y < agua + 0.3f ? agua - 4 : Mathf.Lerp(p.y, medio, 0.8f) - 1.5f;
+                ver.Add(p); ver.Add(q); uv.Add(new Vector2(p.x, p.z) / 8f); uv.Add(new Vector2(q.x, q.z) / 8f);
+                int k = i * 2, n2 = ((i + 1) % N) * 2; tri.AddRange(new[] { k, k + 1, n2, n2, k + 1, n2 + 1 });
+            }
+            var malla = new Mesh { name = "SueloLejano" }; malla.SetVertices(ver); malla.SetUVs(0, uv); malla.SetTriangles(tri, 0); malla.RecalculateNormals(); malla.RecalculateBounds();
+            if (malla.normals.Length > 0 && malla.normals[0].y < 0) { tri.Clear(); for (int i = 0; i < N; i++) { int k = i * 2, n2 = ((i + 1) % N) * 2; tri.AddRange(new[] { k, n2, k + 1, n2, n2 + 1, k + 1 }); } malla.SetTriangles(tri, 0); malla.RecalculateNormals(); }
+            var go = new GameObject("SueloLejano"); go.AddComponent<MeshFilter>().sharedMesh = malla; var r = go.AddComponent<MeshRenderer>(); go.AddComponent<MeshCollider>().sharedMesh = malla;
+            var m = new Material(Sombreadores.Lit); var capas = T.terrainData.terrainLayers;
+            if (capas != null && capas.Length > 0 && capas[0] && capas[0].diffuseTexture) { m.mainTexture = capas[0].diffuseTexture; m.color = Color.Lerp(Color.white, new Color(0.7f, 0.75f, 0.6f), 0.3f); } else m.color = new Color(0.25f, 0.33f, 0.18f);
+            m.SetFloat("_Smoothness", 0.05f); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        void PonerVehiculos(Vector3 spawn, string miFaccion, List<Transform> caserios, bool libre)
+        {
+            bool fp = miFaccion == "FuerzaNacional"; var jt = Jugador.I.transform; float yaw = jt.eulerAngles.y;
+            Poner(fp ? TipoVehiculo.Jeep : TipoVehiculo.Camioneta, spawn + jt.right * 7 + jt.forward * 3, yaw, fp);
+            Poner(fp ? TipoVehiculo.Camioneta : TipoVehiculo.Moto, spawn - jt.right * 6 + jt.forward * 3, yaw, fp);
+            int k = 0;
+            foreach (var c in caserios)
+            {
+                if (k++ >= 5) break; bool ciudad = c.name == "Caserio_c"; var off = Random.insideUnitCircle.normalized * Random.Range(12f, 20f);
+                Poner(ciudad ? TipoVehiculo.Taxi : (k % 2 == 0 ? TipoVehiculo.Moto : TipoVehiculo.Camioneta), c.position + new Vector3(off.x, 0, off.y), Random.Range(0, 360));
+                if (ciudad) { Poner(TipoVehiculo.Taxi, c.position + new Vector3(-off.x, 0, -off.y), Random.Range(0, 360)); Poner(TipoVehiculo.Moto, c.position + new Vector3(off.y, 0, -off.x), Random.Range(0, 360)); }
+            }
+            if (fp && !libre) Poner(TipoVehiculo.Helicoptero, extraccion + new Vector3(16, 0, -12), Random.Range(0, 360), true);
+            if (libre)
+            {
+                Poner(TipoVehiculo.Avioneta, spawn + jt.forward * 40 + jt.right * 18, yaw);
+                Poner(TipoVehiculo.HelicopteroCivil, spawn + jt.forward * 28 - jt.right * 22, yaw);
+                Poner(TipoVehiculo.Avion, spawn + jt.forward * 60 - jt.right * 12, yaw, true);
+                Poner(TipoVehiculo.Helicoptero, spawn - jt.forward * 30 + jt.right * 10, yaw, true);
+            }
+        }
+        // busca un sitio libre (sin casas ni árboles encima) cerca del punto pedido
+        static Vehiculo Poner(TipoVehiculo t, Vector3 p, float rot, bool militar = false)
+        {
+            float r = t == TipoVehiculo.Helicoptero || t == TipoVehiculo.Avion || t == TipoVehiculo.Avioneta ? 7f : t == TipoVehiculo.HelicopteroCivil ? 5f : t == TipoVehiculo.Moto ? 1.2f : 2.8f;
+            for (int i = 0; i < 12; i++)
+            {
+                var q = Suelo(p + (i == 0 ? Vector3.zero : new Vector3(Random.Range(-1f, 1f), 0, Random.Range(-1f, 1f)) * (6 + i * 3)));
+                bool libreSitio = true; foreach (var c in Physics.OverlapSphere(q + Vector3.up * (r + 0.6f), r, ~0, QueryTriggerInteraction.Ignore)) if (!(c is TerrainCollider)) { libreSitio = false; break; }
+                if (libreSitio) return Vehiculo.Crear(t, q, rot, militar);
+            }
+            return null;
         }
         static List<string> RolArmas(string rol)
         {
@@ -147,6 +219,7 @@ namespace TEL
                 case "sabotaje": t = hechos < meta ? "Sabotea los objetivos (" + hechos + "/" + meta + ")" : "Llega al punto de extracción"; irAExtraccion = hechos >= meta; break;
                 case "rescatar": t = hechos < meta ? "Libera a los rehenes (" + hechos + "/" + meta + ")" : "Lleva a los rehenes a la extracción"; irAExtraccion = hechos >= meta; break;
                 case "defender": t = "Resiste: " + Mathf.CeilToInt(Mathf.Max(0, tDefensa)) + " s"; if (tDefensa <= 0) Ganar(); break;
+                case "libre": t = "Modo libre · " + nivel.dept + "\nE: subir o bajar de carros, motos, helicópteros y aviones"; irAExtraccion = false; break;
                 default: t = "Llega al punto de extracción"; irAExtraccion = true; break;
             }
             if (!string.IsNullOrEmpty(o.texto) && hechos == 0 && bajasEnemigas == 0) t = o.texto + "\n" + t;
@@ -172,7 +245,9 @@ namespace TEL
             }
             // interacción mantenida
             if (usando) { tUsando += Time.deltaTime; HUD.I?.Progreso(tUsando / usando.duracion); if ((usando.transform.position - Jugador.I.transform.position).sqrMagnitude > usando.radio * usando.radio * 1.5f) { usando = null; HUD.I?.Progreso(-1); } else if (tUsando >= usando.duracion) { var u = usando; usando = null; HUD.I?.Progreso(-1); Hacer(u); } }
-            var cerca = Cercano(Jugador.I.transform.position); HUD.I?.Indicacion(cerca ? (Entrada.Tactil ? "Toca USAR: " : "E: ") + cerca.texto : null);
+            var cerca = Cercano(Jugador.I.transform.position); string ind = cerca ? cerca.texto : null;
+            if (!cerca && !Jugador.I.vehiculo) { var vc = Jugador.Cercano(Jugador.I.transform.position); if (vc) ind = "Manejar: " + vc.nombre; }
+            HUD.I?.Indicacion(ind != null ? (Entrada.Tactil ? "Toca USAR: " : "E: ") + ind : null);
         }
         Interactuable Cercano(Vector3 p) { Interactuable mejor = null; float md = 1e9f; foreach (var u in usables) { if (!u || u.hecho) continue; float d = (u.transform.position - p).sqrMagnitude; if (d < u.radio * u.radio && d < md) { md = d; mejor = u; } } return mejor; }
         public void Usar(Jugador j) { var u = Cercano(j.transform.position); if (!u) return; if (u.duracion > 0) { usando = u; tUsando = 0; } else Hacer(u); }
@@ -193,6 +268,7 @@ namespace TEL
                 }
                 if (nivel.outro.Count > 0) yield return Dialogos.Mostrar(nivel.outro);
                 Juego.I.Completar(nivel);
+                if (nivel.final && !nivel.esOperacion) { var fin = Juego.I.ElegirFinal(nivel); if (HUD.I) yield return HUD.I.Final(fin); }
             }
             HUD.I.Resultado(gano, porque, tiempo, bajasEnemigas, civilesMuertos);
         }
