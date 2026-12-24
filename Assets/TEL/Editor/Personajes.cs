@@ -15,6 +15,7 @@ namespace TEL.Editor
 {
     public class ImportadorPersonajes : AssetPostprocessor
     {
+        public override uint GetVersion() => 3; // al cambiar este número Unity vuelve a importar las animaciones con los ajustes nuevos
         static bool Nuestro(string p) => p.StartsWith(Personajes.DIR) || p.StartsWith(Personajes.HUMANOS);
         void OnPreprocessModel()
         {
@@ -34,7 +35,7 @@ namespace TEL.Editor
             {
                 string cn = (clips.Length == 1 ? n : c.name).ToLower();
                 bool bucle = !(cn.Contains("death") || cn.Contains("muerte") || cn.Contains("hit") || cn.Contains("reload") || cn.Contains("jump"));
-                c.loopTime = bucle; c.lockRootRotation = true; c.lockRootHeightY = true; c.lockRootPositionXZ = true; c.keepOriginalOrientation = true; c.keepOriginalPositionY = true; c.keepOriginalPositionXZ = true;
+                c.loopTime = bucle; c.lockRootRotation = true; c.lockRootHeightY = true; c.lockRootPositionXZ = true; c.keepOriginalOrientation = false; c.keepOriginalPositionY = true; c.keepOriginalPositionXZ = true;
                 if (clips.Length == 1) c.name = Path.GetFileNameWithoutExtension(assetPath); // un archivo = una animación de Mixamo
                 else if (c.name.Contains("|")) c.name = c.name.Substring(c.name.LastIndexOf('|') + 1);
             }
@@ -64,7 +65,7 @@ namespace TEL.Editor
         public static void Preparar()
         {
             foreach (var f in BANDOS) Configuracion.Carpeta(DIR + "/" + f); Configuracion.Carpeta(DIR + "/Animaciones"); Configuracion.Carpeta(SALIDA); Configuracion.Carpeta(MATS);
-            AssetDatabase.ImportAsset(HUMANOS, ImportAssetOptions.ImportRecursive);
+            AssetDatabase.ImportAsset(HUMANOS, ImportAssetOptions.ImportRecursive | ImportAssetOptions.ForceUpdate);
             AssetDatabase.ImportAsset(DIR, ImportAssetOptions.ImportRecursive);
             var ctrl = Controlador();
             var ta = AssetDatabase.LoadAssetAtPath<TextAsset>(HUMANOS + "/humanos.json"); var man = ta ? Json.D(Json.Parse(ta.text)) : null;
@@ -152,7 +153,11 @@ namespace TEL.Editor
             AnimatorState Mezcla(string nombre, (AnimationClip c, float v)[] clips)
             {
                 var st = ac.CreateBlendTreeInController(nombre, out var bt, 0); bt.blendParameter = "Velocidad"; bt.blendType = BlendTreeType.Simple1D; bt.useAutomaticThresholds = false;
-                foreach (var (c, v) in clips) if (c) bt.AddChild(c, v); return st;
+                foreach (var (c, v) in clips) if (c) bt.AddChild(c, v);
+                // hacia atrás: la misma animación de caminar al revés
+                var atras = clips.Length > 1 ? clips[1].c : null;
+                if (atras) { bt.AddChild(atras, -1.5f); bt.AddChild(atras, -4f); var ch = bt.children; ch[ch.Length - 2].timeScale = -1; ch[ch.Length - 1].timeScale = -1.6f; System.Array.Sort(ch, (x, y) => x.threshold.CompareTo(y.threshold)); bt.children = ch; }
+                return st;
             }
             var desarmado = Mezcla("Desarmado", new[] { (quieto, 0f), (camina, 1.6f), (corre, 5f) });
             var armado = Mezcla("Armado", new[] { (rQuieto, 0f), (rCamina, 1.6f), (rCorre, 5f) });

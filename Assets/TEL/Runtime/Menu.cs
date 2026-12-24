@@ -126,6 +126,12 @@ namespace TEL
             return new Nivel { id = n.id, dept = n.dept, capital = n.capital, bioma = n.bioma, hora = n.hora, clima = n.clima, landmark = n.landmark, titulo = "Modo libre · " + n.dept,
                 capitulo = n.capitulo, calaveras = 1, civiles = 14, aliados = 0, obj = new Objetivo { tipo = "libre", texto = "Rueda libre: maneja, vuela y explora. Cuidado con la ley." } };
         }
+        void VerControles()
+        {
+            Limpiar("Controles"); var lista = UI.Lista(cuerpo, new Vector2(0, 0.13f), Vector2.one);
+            foreach (var bloque in HUD.TextoControles(Entrada.Tactil).Split(new[] { "\n\n" }, System.StringSplitOptions.None)) UI.Fila(lista, bloque, null, true, 40 + 30 * bloque.Split('\n').Length);
+            UI.Boton(cuerpo, "Volver", Opciones, new Vector2(0, 0), new Vector2(0.4f, 0.1f));
+        }
         void Opciones()
         {
             var P = Juego.I.P; Limpiar("Opciones");
@@ -135,6 +141,8 @@ namespace TEL
             B("Munición de reserva: " + (P.municionInfinita ? "Infinita" : "Limitada"), () => { P.municionInfinita = !P.municionInfinita; Juego.I.Guardar(); Opciones(); }, 2);
             B("Contador de FPS: " + (P.mostrarFps ? "Sí" : "No"), () => { P.mostrarFps = !P.mostrarFps; Juego.I.Guardar(); Opciones(); }, 3);
             B("Controles táctiles en PC: " + (Entrada.forzarTactil ? "Sí" : "No"), () => { Entrada.forzarTactil = !Entrada.forzarTactil; Opciones(); }, 4, !Application.isMobilePlatform);
+            UI.Boton(cuerpo, "Ver controles", VerControles, new Vector2(0.42f, 0), new Vector2(0.72f, 0.1f));
+            UI.Boton(cuerpo, "Al iniciar: " + (P.verControles ? "siempre" : "1ª vez"), () => { P.verControles = !P.verControles; Juego.I.Guardar(); Opciones(); }, new Vector2(0.74f, 0), new Vector2(1, 0.1f), default, default, 20);
             UI.Deslizador(cuerpo, "Sensibilidad", 0.2f, 3f, P.sensibilidad, v => { P.sensibilidad = v; Juego.I.Guardar(); }, new Vector2(0, 0.37f), new Vector2(1, 0.43f));
             UI.Deslizador(cuerpo, "Volumen", 0, 1, P.volumen, v => { P.volumen = v; AudioListener.volume = v; Juego.I.Guardar(); }, new Vector2(0, 0.30f), new Vector2(1, 0.36f));
             UI.Deslizador(cuerpo, "Música", 0, 1, P.volMusica, v => { P.volMusica = v; Juego.I.Guardar(); }, new Vector2(0, 0.23f), new Vector2(1, 0.29f));

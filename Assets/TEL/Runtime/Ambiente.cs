@@ -8,6 +8,7 @@ namespace TEL
     public class Ambiente : MonoBehaviour
     {
         public Material cieloDia, cieloAtardecer, cieloNoche, cieloNublado; public Light sol; public Color niebla = Color.gray; public float densidadNiebla = 0.012f;
+        public static float NivelAgua = float.NegativeInfinity; // altura del agua de ríos y mar (para nadar)
         public ReflectionProbe sonda; ParticleSystem lluvia; bool tormenta; float tRayo; float intensidadSol;
 
         public void Aplicar(string hora, string clima)
@@ -52,12 +53,12 @@ namespace TEL
         void Lluvia(bool fuerte)
         {
             tormenta = fuerte; var go = new GameObject("Lluvia"); lluvia = go.AddComponent<ParticleSystem>(); lluvia.Stop();
-            var m = lluvia.main; m.loop = true; m.startLifetime = 1.1f; m.startSpeed = 22; m.startSize3D = true; m.startSizeX = 0.02f; m.startSizeY = 0.6f; m.startSizeZ = 0.02f; m.maxParticles = Application.isMobilePlatform ? 1500 : 6000; m.simulationSpace = ParticleSystemSimulationSpace.World; m.startColor = new Color(0.75f, 0.8f, 0.85f, 0.45f);
-            var e = lluvia.emission; e.rateOverTime = (fuerte ? 1.6f : 1f) * (Application.isMobilePlatform ? 1200 : 4500);
-            var s = lluvia.shape; s.shapeType = ParticleSystemShapeType.Box; s.scale = new Vector3(40, 1, 40); go.transform.rotation = Quaternion.Euler(90, 0, 0);
-            var r = go.GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.04f; r.lengthScale = 1;
-            var mat = new Material(Sombreadores.Particulas); mat.SetFloat("_Surface", 1); mat.color = new Color(0.8f, 0.85f, 0.9f, 0.35f); mat.renderQueue = 3000; r.sharedMaterial = mat;
-            var col = lluvia.collision; col.enabled = !Application.isMobilePlatform; col.type = ParticleSystemCollisionType.World; col.lifetimeLoss = 1; col.quality = ParticleSystemCollisionQuality.Low;
+            var m = lluvia.main; m.loop = true; m.startLifetime = 0.9f; m.startSpeed = 24; m.startSize3D = true; m.startSizeX = 0.008f; m.startSizeY = 0.22f; m.startSizeZ = 0.008f; m.maxParticles = Application.isMobilePlatform ? 1000 : 3500; m.simulationSpace = ParticleSystemSimulationSpace.World; m.startColor = new Color(0.75f, 0.8f, 0.85f, 0.45f);
+            var e = lluvia.emission; e.rateOverTime = (fuerte ? 1.5f : 1f) * (Application.isMobilePlatform ? 700 : 2200);
+            var s = lluvia.shape; s.shapeType = ParticleSystemShapeType.Box; s.scale = new Vector3(36, 1, 36); go.transform.rotation = Quaternion.Euler(90, 0, 0);
+            var r = go.GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.012f; r.lengthScale = 1;
+            var mat = new Material(Sombreadores.Particulas); mat.SetFloat("_Surface", 1); mat.color = new Color(0.75f, 0.8f, 0.85f, 0.22f); mat.renderQueue = 3000; r.sharedMaterial = mat;
+            var col = lluvia.collision; col.enabled = false; col.type = ParticleSystemCollisionType.World; col.lifetimeLoss = 1; col.quality = ParticleSystemCollisionQuality.Low;
             lluvia.Play();
             var a = new GameObject("SonidoLluvia").AddComponent<AudioSource>(); var amb = Sfx.Archivo("amb_lluvia"); a.clip = amb ? amb : RuidoLluvia(); a.loop = true; a.volume = (fuerte ? 0.6f : 0.4f) * (Juego.I ? Juego.I.P.volumen : 1); a.spatialBlend = 0; a.Play();
         }
@@ -69,7 +70,13 @@ namespace TEL
         }
         void Update()
         {
-            var cam = Camera.main; if (lluvia && cam) lluvia.transform.position = cam.transform.position + Vector3.up * 14 + cam.transform.forward * 8;
+            var cam = Camera.main;
+            if (lluvia && cam)
+            {
+                lluvia.transform.position = cam.transform.position + Vector3.up * 14 + cam.transform.forward * 8;
+                // bajo techo no llueve (las gotas no chocan con nada para no gastar rendimiento)
+                var em = lluvia.emission; bool techo = Physics.Raycast(cam.transform.position, Vector3.up, 15, ~0, QueryTriggerInteraction.Ignore); if (em.enabled == techo) em.enabled = !techo;
+            }
             if (tormenta && sol)
             {
                 tRayo -= Time.deltaTime;

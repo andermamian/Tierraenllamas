@@ -105,6 +105,50 @@ namespace TEL
         public void Etiqueta(string t, bool enemigo) { tEtiqueta.text = t ?? ""; tEtiqueta.color = enemigo ? new Color(1f, 0.45f, 0.4f) : new Color(0.6f, 0.9f, 1f); }
         public void Indicacion(string t) { tIndicacion.text = t ?? ""; }
         public void Progreso(float p) { progreso.gameObject.SetActive(p >= 0); if (p >= 0) progreso.fillAmount = p; }
+        // ------------------------------------------------------------------ instrucciones de controles
+        public static bool VerControles => !vistos || (Juego.I && Juego.I.P.verControles); static bool vistos;
+        public static string TextoControles(bool tactil)
+        {
+            if (tactil) return
+                "<b>A PIE</b>\n" +
+                "Joystick izquierdo: moverte (empújalo al fondo para correr)\nDesliza a la derecha de la pantalla: mirar\n" +
+                "DISPARAR · MIRA: apuntar · RECARGAR · ARMA: cambiar de arma\n" +
+                "GRANADA: lanzar granada · VENDAR: usar botiquín (cura y para el sangrado)\n" +
+                "USAR: recoger documentos, poner cargas, liberar rehenes, subir y bajar de vehículos\n" +
+                "SALTAR · AGACHAR · VISTA: 1ª o 3ª persona · MAPA · II: pausa\n\n" +
+                "<b>EN VEHÍCULOS</b>\n" +
+                "Joystick: acelerar, frenar y girar · mantén SUBIR/BAJAR: altura del helicóptero o acelerador del avión\n" +
+                "DISPARAR: ametralladora · GRANADA: cohetes (Black Hawk y Super Tucano) · USAR: bajarte";
+            return
+                "<b>A PIE</b>\n" +
+                "W A S D: moverte · Shift: correr · Espacio: saltar · C o Ctrl: agacharte\n" +
+                "Ratón: mirar · Clic izquierdo: disparar · Clic derecho: apuntar\n" +
+                "R: recargar · Q o rueda: cambiar arma · 1-6: elegir arma · F: machete\n" +
+                "G: lanzar granada · H: usar botiquín (cura y para el sangrado)\n" +
+                "E: recoger documentos, poner cargas, liberar rehenes, subir y bajar de vehículos\n" +
+                "V: primera o tercera persona · M: mapa grande · Esc o P: pausa\n\n" +
+                "<b>EN VEHÍCULOS</b>\n" +
+                "Carros y motos: W/S acelerar y frenar · A/D girar · Espacio: freno de mano\n" +
+                "Helicóptero: Espacio sube · C baja · W A S D se mueve · el ratón gira\n" +
+                "Avión: Espacio/C acelerador · W/S nariz abajo/arriba · A/D inclinarse para girar\n" +
+                "Black Hawk y Super Tucano: clic ametralladora · G cohetes · E: bajarte\n\n" +
+                "Control de Xbox o PlayStation: también funciona.";
+        }
+        public System.Collections.IEnumerator Controles()
+        {
+            vistos = true; bool listo = false; if (tactil) tactil.SetActive(false); Cursor.lockState = CursorLockMode.None;
+            var p = PanelControles(() => listo = true);
+            while (!listo) { var k = UnityEngine.InputSystem.Keyboard.current; if (k != null && (k.enterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame)) listo = true; yield return null; }
+            Destroy(p.gameObject); if (tactil) tactil.SetActive(true); if (!Entrada.Tactil) Cursor.lockState = CursorLockMode.Locked;
+        }
+        RectTransform PanelControles(System.Action cerrar)
+        {
+            var p = UI.Panel(raiz, "Controles", Vector2.zero, Vector2.one, new Color(0.02f, 0.03f, 0.02f, 0.92f)).rectTransform;
+            UI.Texto(p, "CONTROLES", 44, TextAnchor.MiddleCenter, UI.Acento, new Vector2(0.1f, 0.86f), new Vector2(0.9f, 0.96f), default, default, FontStyle.Bold);
+            UI.Texto(p, TextoControles(Entrada.Tactil), 23, TextAnchor.UpperLeft, Color.white, new Vector2(0.1f, 0.16f), new Vector2(0.9f, 0.85f));
+            UI.Boton(p, Entrada.Tactil ? "Entendido" : "Entendido (Enter)", () => cerrar(), new Vector2(0.38f, 0.04f), new Vector2(0.62f, 0.12f));
+            return p;
+        }
         Text tEstrellas, tVehiculo, tCharla; readonly List<(string, float)> charlas = new List<(string, float)>();
         // subtítulos de lo que dicen los demás (órdenes, conversaciones, radio)
         public void Charla(string quien, string texto)
@@ -161,6 +205,7 @@ namespace TEL
             UI.Boton(panelPausa, "Reanudar", Pausa, new Vector2(0.38f, 0.5f), new Vector2(0.62f, 0.58f));
             UI.Boton(panelPausa, "Cambiar vista (1ª / 3ª persona)", () => { var j = Jugador.I; if (j) { j.primeraPersona = !j.primeraPersona; Juego.I.P.primeraPersona = j.primeraPersona; j.AplicarVista(); } }, new Vector2(0.38f, 0.4f), new Vector2(0.62f, 0.48f), default, default, 20);
             UI.Boton(panelPausa, "Reiniciar misión", () => { Time.timeScale = 1; SceneManager.LoadScene(SceneManager.GetActiveScene().name); }, new Vector2(0.38f, 0.3f), new Vector2(0.62f, 0.38f));
+            UI.Boton(panelPausa, "Controles", () => { RectTransform pc = null; pc = PanelControles(() => { if (pc) Destroy(pc.gameObject); }); }, new Vector2(0.38f, 0.1f), new Vector2(0.62f, 0.18f));
             UI.Boton(panelPausa, "Salir al menú", () => { Time.timeScale = 1; Juego.I.Guardar(); Juego.I.VolverAlMenu(); }, new Vector2(0.38f, 0.2f), new Vector2(0.62f, 0.28f));
         }
         public void Resultado(bool gano, string porque, float tiempo, int bajas, int civiles)

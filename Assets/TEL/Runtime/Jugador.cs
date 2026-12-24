@@ -91,7 +91,10 @@ namespace TEL
             var mv = Entrada.Mover; bool corre = Entrada.Correr && mv.y > 0.5f && !apuntando && !agachado && !herido;
             float vel = agachado ? 2.0f : corre ? 6.4f : apuntando ? 2.6f : 4.0f; if (herido) vel *= 0.6f; if (curando > 0) vel *= 0.4f;
             Vector3 dir = transform.TransformDirection(new Vector3(mv.x, 0, mv.y)) * vel;
-            if (cc.isGrounded) { vy = -1; if (Entrada.Saltar && !agachado && !herido) vy = 4.8f; } else vy -= 18 * Time.deltaTime;
+            // nadar: si el agua te tapa, flotas con la cabeza afuera, vas despacio y no puedes disparar
+            nadando = transform.position.y < Ambiente.NivelAgua - 1.25f;
+            if (nadando) { agachado = false; dir *= 0.5f; vy = Mathf.Clamp((Ambiente.NivelAgua - 1.3f - transform.position.y) * 4, -2, 3); if (velocidadActual > 0.5f && Time.time - ultimoPaso > 0.7f) { ultimoPaso = Time.time; Sfx.En(Sfx.Paso(), transform.position, 0.3f, 15, 0.6f); } }
+            else if (cc.isGrounded) { vy = -1; if (Entrada.Saltar && !agachado && !herido) vy = 4.8f; } else vy -= 18 * Time.deltaTime;
             cc.Move((dir + Vector3.up * vy) * Time.deltaTime);
             velocidadActual = new Vector3(cc.velocity.x, 0, cc.velocity.z).magnitude;
             cc.height = Mathf.Lerp(cc.height, agachado ? 1.2f : 1.8f, Time.deltaTime * 10); cc.center = Vector3.up * cc.height / 2;
@@ -134,7 +137,7 @@ namespace TEL
             }
             HUD.I?.Mira(apuntando && def != null && def.mira && cam.fieldOfView < 30);
             // disparar
-            bool d = Entrada.Disparo && !corre && curando <= 0;
+            bool d = Entrada.Disparo && !corre && curando <= 0 && !nadando;
             if (d && def != null && (def.auto || !disparoAntes || arsenal.EsMelee))
             {
                 float extra = (velocidadActual > 1 ? 0.012f : 0) + (agachado ? -0.005f : 0) + supresion * 0.02f;
@@ -157,7 +160,7 @@ namespace TEL
         public void Sacudir(float s) => sacudida = Mathf.Max(sacudida, s);
 
         // ------------------------------------------------------------------ manejar carros, motos, helicópteros y aviones
-        public Vehiculo vehiculo; float camYaw, camPitch = 12; bool recargabaAntes;
+        public Vehiculo vehiculo; float camYaw, camPitch = 12; bool recargabaAntes, nadando;
         public static Vehiculo Cercano(Vector3 p, float radio = 4.5f) { Vehiculo mejor = null; float md = radio * radio; foreach (var v in Vehiculo.Todos) { if (!v || v.destruido || v.enemigoIA || v.conductor) continue; var b = v.GetComponent<Collider>(); Vector3 q = b ? b.ClosestPoint(p) : v.transform.position; float d = (q - p).sqrMagnitude; if (d < md) { md = d; mejor = v; } } return mejor; }
         public void Subir(Vehiculo v)
         {

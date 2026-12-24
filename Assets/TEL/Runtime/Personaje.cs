@@ -26,6 +26,7 @@ namespace TEL
         public string armaId; public GameObject arma; public Transform boca, guardamanos;
         public Vector3 objetivoMirada; public bool apuntando = true, armado = true, primeraPersona, muerto;
         public float velocidad; public bool agachado, herido, mujer; // mujer: solo si se cargó un modelo de mujer (la voz va con el cuerpo)
+        Vector3 posAnterior, velSuave;
         Transform manoD, manoI, hombroD, cabeza, pecho; bool humanoide; float flinch; Vector3 flinchDir;
         readonly List<Rigidbody> huesos = new List<Rigidbody>();
         // maniquí
@@ -132,7 +133,16 @@ namespace TEL
             if (muerto) return;
             if (humanoide)
             {
-                anim.SetFloat("Velocidad", velocidad, 0.12f, Time.deltaTime);
+                // velocidad con signo: hacia atrás camina de espaldas; de lado, la cadera gira hacia donde va y el torso sigue apuntando
+                var b = raiz ? raiz : transform.parent; Vector3 pr = b ? b.position : transform.position;
+                if (Time.deltaTime > 0) { var v = (pr - posAnterior) / Time.deltaTime; v.y = 0; if (v.sqrMagnitude > 100) v = Vector3.zero; velSuave = Vector3.Lerp(velSuave, v, Time.deltaTime * 10); }
+                posAnterior = pr;
+                Vector3 loc = b ? b.InverseTransformDirection(velSuave) : velSuave; float rap = loc.magnitude;
+                float signo = rap > 0.3f && loc.z < -0.35f * rap ? -1 : 1;
+                float giro = rap > 0.4f ? Mathf.Clamp(Mathf.Atan2(loc.x, Mathf.Abs(loc.z) + 0.01f) * Mathf.Rad2Deg * signo, -60, 60) : 0;
+                transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.Euler(0, giro, 0), Time.deltaTime * 8);
+                velocidad = rap;
+                anim.SetFloat("Velocidad", rap * signo, 0.12f, Time.deltaTime);
                 anim.SetBool("Agachado", agachado); anim.SetBool("Armado", armado && armaId != "machete"); anim.SetBool("Herido", herido);
             }
             else Maniquiar();
@@ -144,7 +154,7 @@ namespace TEL
             if (!humanoide || muerto) return;
             Vector3 dir = (objetivoMirada - (cabeza ? cabeza.position : transform.position + Vector3.up * 1.6f)); if (dir.sqrMagnitude < 0.01f) dir = transform.forward;
             dir.Normalize();
-            anim.SetLookAtWeight(herido ? 0.3f : 1f, armado ? 0.55f : 0.25f, 0.9f, 1f, 0.6f); anim.SetLookAtPosition(objetivoMirada);
+            anim.SetLookAtWeight(herido ? 0.3f : 1f, armado ? 0.75f : 0.25f, 0.9f, 1f, 0.6f); anim.SetLookAtPosition(objetivoMirada);
             if (!arma || armaId == "machete" || herido) { anim.SetIKPositionWeight(AvatarIKGoal.LeftHand, 0); anim.SetIKPositionWeight(AvatarIKGoal.RightHand, 0); return; }
             bool bajo = velocidad > 4.5f && !apuntando;
             Quaternion rot = Quaternion.LookRotation(bajo ? Vector3.Lerp(transform.forward, Vector3.down, 0.45f) + transform.right * 0.3f : dir, Vector3.up);

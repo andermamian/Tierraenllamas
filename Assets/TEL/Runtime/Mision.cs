@@ -37,9 +37,17 @@ namespace TEL
             yield return null;
             Construir();
             try { SueloLejano(); } catch (System.Exception ex) { Debug.LogException(ex); }
+            // el agua se ve también desde abajo (antes desaparecía al meterse al río) y se puede nadar
+            Ambiente.NivelAgua = float.NegativeInfinity;
+            foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            {
+                if (r.name != "Agua" && r.name != "Laguna") continue; foreach (var m in r.materials) m.SetFloat("_Cull", 0);
+                if (r.name == "Agua") Ambiente.NivelAgua = r.transform.position.y;
+            }
             HUD.Crear();
             Juego.I.AplicarCalidad();
             var brief = new List<Linea>(nivel.brief);
+            if (HUD.VerControles) { Jugador.I.bloqueado = true; yield return HUD.I.Controles(); Jugador.I.bloqueado = false; }
             if (brief.Count > 0) { Jugador.I.bloqueado = true; yield return Dialogos.Mostrar(brief); Jugador.I.bloqueado = false; }
             enCurso = true; HUD.I.Aviso(nivel.titulo, 4);
         }

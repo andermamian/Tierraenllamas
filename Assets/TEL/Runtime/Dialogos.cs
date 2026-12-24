@@ -22,9 +22,10 @@ namespace TEL
             if (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame) s = true;
             return s;
         }
-        public static IEnumerator Mostrar(List<Linea> lineas)
+        // el mundo sigue andando mientras hablan (antes se congelaba y parecía que el juego se había pegado)
+        public static IEnumerator Mostrar(List<Linea> lineas, bool pausar = false)
         {
-            float escala = Time.timeScale; Time.timeScale = 0; var hud = HUD.I;
+            float escala = Time.timeScale; if (pausar) Time.timeScale = 0; var hud = HUD.I;
             foreach (var l in lineas)
             {
                 string texto = Juego.I.ConNombre(l.texto), quien = Juego.I.ConNombre(l.quien);

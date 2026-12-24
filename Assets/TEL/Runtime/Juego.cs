@@ -17,7 +17,7 @@ namespace TEL
         public int honor = 50, hum = 50; public List<string> completadas = new List<string>(); public List<string> diario = new List<string>();
         public List<string> elecciones = new List<string>(); // "ID:indice"
         public List<ValorFaccion> fac = new List<ValorFaccion>(); public List<string> finales = new List<string>();
-        public bool primeraPersona = true, municionInfinita = true, disparoAuto = true, mostrarFps; public float volumen = 0.8f, volVoces = 1f, volMusica = 0.6f, sensibilidad = 1f;
+        public bool primeraPersona = true, municionInfinita = true, disparoAuto = true, mostrarFps, verControles; public float volumen = 0.8f, volVoces = 1f, volMusica = 0.6f, sensibilidad = 1f;
         public int calidad = -1; // -1 automática; 0 baja, 1 media, 2 alta, 3 ultra
     }
 
@@ -47,14 +47,23 @@ namespace TEL
             int n = QualitySettings.names.Length; QualitySettings.SetQualityLevel(Mathf.Clamp(Application.isMobilePlatform ? Mathf.Min(q, 1) : n - 1, 0, n - 1), true);
             if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a)
             {
-                a.renderScale = Rendimiento.escalaMax = new[] { 0.7f, 0.85f, 1f, 1f }[q] * (Application.isMobilePlatform ? 0.9f : 1f);
-                a.shadowDistance = new[] { 30f, 50f, 80f, 120f }[q];
-                a.msaaSampleCount = new[] { 1, 1, 2, 4 }[q];
-                a.shadowCascadeCount = new[] { 1, 1, 2, 4 }[q];
+                bool movil = Application.isMobilePlatform;
+                // resolución interna reescalada con AMD FSR: casi igual de nítido y bastante más fluido
+                a.renderScale = Rendimiento.escalaMax = new[] { 0.6f, 0.75f, 0.87f, 1f }[q] * (movil ? 0.9f : 1f);
+                a.upscalingFilter = UpscalingFilterSelection.FSR; a.fsrOverrideSharpness = true; a.fsrSharpness = 0.8f;
+                a.shadowDistance = new[] { 30f, 45f, 70f, 110f }[q];
+                a.msaaSampleCount = movil ? new[] { 1, 1, 2, 2 }[q] : 1; // en PC el suavizado lo hace el TAA de la cámara
+                a.shadowCascadeCount = new[] { 1, 1, 2, 3 }[q];
+                // la oclusión ambiental (SSAO) es lo más caro en gráficas integradas: solo en Ultra
+                try
+                {
+                    var campo = typeof(UniversalRenderPipelineAsset).GetField("m_RendererDataList", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                    if (campo != null && campo.GetValue(a) is ScriptableRendererData[] datos) foreach (var d in datos) if (d) foreach (var f in d.rendererFeatures) if (f && f.name == "SSAO") f.SetActive(q >= 3);
+                }
+                catch (System.Exception ex) { Debug.LogWarning("SSAO: " + ex.Message); }
             }
             QualitySettings.lodBias = new[] { 0.6f, 0.9f, 1.4f, 2f }[q];
-            QualitySettings.vSyncCount = Application.isMobilePlatform ? 0 : 1;
-            Application.targetFrameRate = Application.isMobilePlatform ? 60 : -1;
+            QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; // sin VSync: no cae de golpe de 60 a 30 cuadros
             AudioListener.volume = P.volumen;
             var t = Terrain.activeTerrain; if (t) Rendimiento.AjustarTerreno(t, q);
         }
