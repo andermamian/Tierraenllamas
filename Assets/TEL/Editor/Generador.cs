@@ -144,7 +144,12 @@ namespace TEL.Editor
         }
         static Vector3 Suelo(Terrain T, Vector3 p) { p.y = T.SampleHeight(p) + T.transform.position.y; return p; }
         static void Asentar(Transform t, Terrain T) { var p = t.position; p.y = T.SampleHeight(p) + T.transform.position.y; t.position = p; }
-        static Material Cielo(string n) => AssetDatabase.LoadAssetAtPath<Material>(Recursos.CIELOS + "/Cielo_" + n + ".mat");
+        static Material Cielo(string n)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>(Recursos.CIELOS + "/Cielo_" + n + ".mat"); if (!m) return null;
+            var s = Obra.SombreadorBueno("TEL/Cielo"); if (s && m.shader != s) { m.shader = s; EditorUtility.SetDirty(m); } // sin el bosque negro de la foto en el horizonte
+            return m;
+        }
         static Material CieloRespaldo(Color c)
         {
             var m = AssetDatabase.LoadAssetAtPath<Material>(Configuracion.CONF + "/Basicos/cielo_proc.mat"); if (m) return m;

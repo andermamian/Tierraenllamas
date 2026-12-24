@@ -479,15 +479,28 @@ namespace TEL.Editor
         static void NormalesHojas(Renderer r, string tipo)
         {
             var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) return; var src = mf.sharedMesh; var ms = r.sharedMaterials;
-            string ruta = PREF + "/mallas/" + tipo + "_" + r.name + ".asset"; Configuracion.Carpeta(PREF + "/mallas"); var ya = AssetDatabase.LoadAssetAtPath<Mesh>(ruta); if (ya) { mf.sharedMesh = ya; return; }
+            string ruta = PREF + "/mallas/" + tipo + "_" + r.name + "_v3.asset"; Configuracion.Carpeta(PREF + "/mallas"); var ya = AssetDatabase.LoadAssetAtPath<Mesh>(ruta); if (ya) { mf.sharedMesh = ya; return; }
             var m = Object.Instantiate(src); var n = m.normals; if (n == null || n.Length == 0) return; var hoja = new bool[n.Length];
             for (int s = 0; s < m.subMeshCount && s < ms.Length; s++)
             {
                 string nm = ms[s] ? ms[s].name.ToLowerInvariant() : ""; if (nm.Contains("corteza") || nm.Contains("tronco") || nm.Contains("guadua") && !nm.Contains("hoja")) continue;
                 foreach (var i in m.GetTriangles(s)) hoja[i] = true;
             }
-            for (int i = 0; i < n.Length; i++) if (hoja[i]) n[i] = (n[i] * 0.25f + Vector3.up * 0.75f).normalized;
-            m.normals = n; AssetDatabase.CreateAsset(m, ruta); mf.sharedMesh = m;
+            // la copa se ilumina como un volumen: cada hoja toma la normal de la bola de follaje a la que pertenece (el lado del sol
+            // claro, el otro en sombra) y las de adentro van más oscuras (color del vértice). Antes toda la copa salía plana
+            var pv = m.vertices; var bo = new Bounds(); bool hay = false; for (int i = 0; i < pv.Length; i++) if (hoja[i]) { if (!hay) { bo = new Bounds(pv[i], Vector3.zero); hay = true; } else bo.Encapsulate(pv[i]); }
+            var luz = new Color[n.Length]; for (int i = 0; i < luz.Length; i++) luz[i] = Color.white;
+            if (hay)
+            {
+                var ex = Vector3.Max(bo.extents, Vector3.one * 0.05f); var cen = bo.center - r.transform.InverseTransformDirection(Vector3.up) * 0.15f * bo.size.magnitude * 0.3f; var arriba = r.transform.InverseTransformDirection(Vector3.up).normalized;
+                for (int i = 0; i < n.Length; i++)
+                {
+                    if (!hoja[i]) continue; var d = pv[i] - cen; var q = new Vector3(d.x / ex.x, d.y / ex.y, d.z / ex.z);
+                    n[i] = (q.normalized * 0.7f + arriba * 0.35f + n[i] * 0.2f).normalized; float ao = Mathf.Lerp(0.5f, 1f, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.25f, 0.95f, q.magnitude))) * Mathf.Lerp(0.8f, 1f, Mathf.InverseLerp(-1, 0.4f, Vector3.Dot(q, arriba)));
+                    luz[i] = new Color(ao, ao, ao, 1);
+                }
+            }
+            m.colors = luz; m.normals = n; AssetDatabase.CreateAsset(m, ruta); mf.sharedMesh = m;
         }
         static GameObject ArbolModelo(string tipo)
         {
@@ -513,12 +526,14 @@ namespace TEL.Editor
             else if (tipo == "guadua") { var cap = g.AddComponent<CapsuleCollider>(); cap.radius = 0.9f; cap.height = alto; cap.center = Vector3.up * alto / 2; }
             var pref = PrefabUtility.SaveAsPrefabAsset(g, p); Object.DestroyImmediate(g); return pref;
         }
+        // el shader propio solo se usa si Unity lo compiló sin errores; si no, se queda el de URP y el juego se ve igual que antes
+        public static Shader SombreadorBueno(string n) { var s = Shader.Find(n); return s && !ShaderUtil.ShaderHasError(s) ? s : null; }
         static Material MatArbol(string nombre, string tipo)
         {
             nombre = nombre.Split(' ')[0].Split('.')[0]; bool hoja = !(nombre.StartsWith("corteza") || nombre == "guadua" || nombre == "cactus" || nombre == "tronco_frailejon");
             string clave = hoja ? nombre + "_" + tipo : nombre; if (mats.TryGetValue("arb_" + clave, out var m) && m) return m;
             Configuracion.Carpeta(BAS); string p = BAS + "/arb_" + clave + ".mat"; m = AssetDatabase.LoadAssetAtPath<Material>(p);
-            if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
+            var sh = hoja && SombreadorBueno("TEL/Follaje") is Shader sf ? sf : Shader.Find("Universal Render Pipeline/Lit"); if (!m) { m = new Material(sh); AssetDatabase.CreateAsset(m, p); } else if (m.shader != sh) m.shader = sh;
             string tx = ARBOLES + "/Texturas/" + nombre; var t = AssetDatabase.LoadAssetAtPath<Texture2D>(tx + (hoja ? ".png" : ".jpg")); var n = AssetDatabase.LoadAssetAtPath<Texture2D>(tx + "_normal.png");
             m.SetTexture("_BaseMap", t); m.SetTextureScale("_BaseMap", Vector2.one);
             if (n) { m.SetTexture("_BumpMap", n); m.EnableKeyword("_NORMALMAP"); m.SetFloat("_BumpScale", 1); } else { m.SetTexture("_BumpMap", null); m.DisableKeyword("_NORMALMAP"); }
@@ -527,6 +542,7 @@ namespace TEL.Editor
             {
                 // tono de cada especie sobre la hoja verde neutra; recorte de transparencia, dos caras y sin brillo de plástico
                 var tono = nombre == "flores" || nombre == "heliconia_flor" ? Color.white : Color.Lerp(Color.white, ColorHoja(tipo) * 1.9f, 0.45f); tono.a = 1; m.SetColor("_BaseColor", tono);
+                m.SetFloat("_Traslucido", nombre.Contains("frailejon") || nombre.Contains("pino") ? 0.35f : 0.9f); m.SetFloat("_Viento", tipo == "guadua" || tipo.StartsWith("palma") || tipo == "coco" ? 0.55f : 0.35f); m.SetFloat("_Variacion", nombre == "flores" || nombre == "heliconia_flor" ? 0.1f : 0.38f);
                 m.SetFloat("_AlphaClip", 1); m.EnableKeyword("_ALPHATEST_ON"); m.SetFloat("_Cutoff", 0.45f); m.SetFloat("_Cull", 0); m.doubleSidedGI = true;
                 m.SetFloat("_Smoothness", 0.18f); m.SetFloat("_SpecularHighlights", 0); m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
