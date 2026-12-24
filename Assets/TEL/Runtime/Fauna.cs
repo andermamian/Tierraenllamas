@@ -234,7 +234,7 @@ namespace TEL
     {
         public static void Poblar(string bioma, string hora, List<Vector3> caserios, List<Vector3> abiertos)
         {
-            bool movil = Application.isMobilePlatform; float k = movil ? 0.4f : 0.6f; // pocos pero bien hechos: cuidan los FPS var t = Terrain.activeTerrain;
+            bool movil = Application.isMobilePlatform; float k = movil ? 0.4f : 0.6f; var t = Terrain.activeTerrain; // pocos pero bien hechos: cuidan los FPS
             Vector3 S(Vector3 p) { if (t) p.y = t.SampleHeight(p) + t.transform.position.y; return p; }
             Vector3 Cerca(Vector3 c, float r) { var u = Random.insideUnitCircle * r; return S(c + new Vector3(u.x, 0, u.y)); }
             bool ganado = bioma == "llanos" || bioma == "cafetero" || bioma == "andes" || bioma == "caribe" || bioma == "paramo" || bioma == "desierto";
