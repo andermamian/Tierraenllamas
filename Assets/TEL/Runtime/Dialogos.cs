@@ -14,7 +14,7 @@ namespace TEL
         {
             if (fuente) return fuente; var go = new GameObject("VozDialogos"); Object.DontDestroyOnLoad(go); fuente = go.AddComponent<AudioSource>(); fuente.spatialBlend = 0; fuente.ignoreListenerPause = true; return fuente;
         }
-        public static bool saltar;
+        public static bool saltar, saltarTodo; // saltarTodo: termina la presentación (Esc / Retroceso / botón "Saltar")
         static bool Avanzar()
         {
             bool s = saltar; saltar = false;
@@ -26,15 +26,21 @@ namespace TEL
         public static IEnumerator Mostrar(List<Linea> lineas, bool pausar = false)
         {
             float escala = Time.timeScale; if (pausar) Time.timeScale = 0; var hud = HUD.I;
+            saltarTodo = false;
             foreach (var l in lineas)
             {
+                if (saltarTodo) break;
                 string texto = Juego.I.ConNombre(l.texto), quien = Juego.I.ConNombre(l.quien);
                 hud?.Subtitulo(quien, texto, true);
                 var clip = Voces.Linea(l.quien, l.texto); var f = Fuente(); f.Stop();
                 if (clip) { f.clip = clip; f.volume = Juego.I.P.volVoces; f.pitch = 1; f.Play(); }
                 float dur = clip ? clip.length + 0.35f : Mathf.Clamp(texto.Length * 0.06f, 2.2f, 8f);
                 float t = 0; yield return null; saltar = false;
-                while (t < dur) { if (Avanzar()) break; t += Time.unscaledDeltaTime; yield return null; }
+                while (t < dur && !saltarTodo)
+                {
+                    var kb = Keyboard.current; if (kb != null && (kb.escapeKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame)) saltarTodo = true;
+                    if (Avanzar()) break; t += Time.unscaledDeltaTime; yield return null;
+                }
                 f.Stop();
             }
             hud?.Subtitulo(null, null, false); Time.timeScale = escala <= 0 ? 1 : escala;

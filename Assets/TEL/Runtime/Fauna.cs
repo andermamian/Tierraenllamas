@@ -42,7 +42,8 @@ namespace TEL
         void Update()
         {
             if (muerto) return; var cam = Camera.main; float d2 = cam ? (cam.transform.position - transform.position).sqrMagnitude : 0;
-            if (d2 > 140 * 140) return;                                     // lejos: quieto (no se ve)
+            if (d2 > 110 * 110) return;                                     // lejos: quieto (no se ve)
+            bool anima = d2 < 55 * 55;                                      // patas y cabeza solo se animan cerca
             float dt = Time.deltaTime; tPensar -= dt; tHuir -= dt;
             if (tPensar <= 0)
             {
@@ -64,7 +65,7 @@ namespace TEL
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), dt * 3);
             }
             // patas, cabeza y cola (animación por código)
-            fase += dt * (camina ? vel * rapido * 4 : 0);
+            fase += dt * (camina ? vel * rapido * 4 : 0); if (!anima) return;
             for (int i = 0; i < patas.Count; i++) patas[i].localRotation = Quaternion.Euler(camina ? Mathf.Sin(fase + (i % 2 == 0 ? 0 : Mathf.PI) + (i >= 2 ? Mathf.PI : 0)) * 28 : 0, 0, 0);
             if (cabeza) cabeza.localRotation = Quaternion.Slerp(cabeza.localRotation, Quaternion.Euler(comiendo ? (especie == Especie.Gallina ? 50 + Mathf.Sin(Time.time * 9) * 25 : 55) : 0, 0, 0), dt * 3);
             if (cola) cola.localRotation = Quaternion.Euler(20, Mathf.Sin(Time.time * 4) * 18, 0);
@@ -135,7 +136,9 @@ namespace TEL
                 P(PrimitiveType.Cylinder, cl, new Vector3(0, -0.2f * L, -0.05f), new Vector3(0.04f, 0.22f * L, 0.04f) * (a.especie == Especie.Gallina ? 3 : 1), a.especie == Especie.Caballo ? M("crin", new Color(0.08f, 0.07f, 0.06f)) : piel, new Vector3(25, 0, 0));
                 a.Registrar(null, null, cl);
             }
-            Unir(cuerpo);
+            Unir(cuerpo); foreach (Transform h in t) if (h != cuerpo && h.childCount > 0) Unir(h); // cabeza, patas y cola: una malla por pieza
+            bool chico = a.especie == Especie.Gallina || a.especie == Especie.Perro || a.especie == Especie.Garza || a.especie == Especie.Chiguiro;
+            foreach (var r in t.GetComponentsInChildren<Renderer>()) { r.shadowCastingMode = chico ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On; r.receiveShadows = !chico; }
             var col = t.gameObject.AddComponent<CapsuleCollider>(); col.direction = 2; col.radius = anchoC * 0.5f; col.height = L + 0.2f; col.center = new Vector3(0, yc, 0);
         }
         static void Unir(Transform raiz)
@@ -231,7 +234,7 @@ namespace TEL
     {
         public static void Poblar(string bioma, string hora, List<Vector3> caserios, List<Vector3> abiertos)
         {
-            bool movil = Application.isMobilePlatform; float k = movil ? 0.6f : 1f; var t = Terrain.activeTerrain;
+            bool movil = Application.isMobilePlatform; float k = movil ? 0.4f : 0.6f; // pocos pero bien hechos: cuidan los FPS var t = Terrain.activeTerrain;
             Vector3 S(Vector3 p) { if (t) p.y = t.SampleHeight(p) + t.transform.position.y; return p; }
             Vector3 Cerca(Vector3 c, float r) { var u = Random.insideUnitCircle * r; return S(c + new Vector3(u.x, 0, u.y)); }
             bool ganado = bioma == "llanos" || bioma == "cafetero" || bioma == "andes" || bioma == "caribe" || bioma == "paramo" || bioma == "desierto";

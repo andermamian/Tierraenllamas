@@ -473,16 +473,17 @@ namespace TEL.Editor
         static GameObject ArbolModelo(string tipo)
         {
             string fbx = ARBOLES + "/" + tipo + ".fbx"; var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbx); if (!src) return null;
-            Configuracion.Carpeta(PREF); string p = PREF + "/arbolv3_" + tipo + ".prefab"; var ya = AssetDatabase.LoadAssetAtPath<GameObject>(p); if (ya) return ya;
+            Configuracion.Carpeta(PREF); bool bajo = tipo == "helecho" || tipo == "heliconia" || tipo == "bromelia" || tipo == "flores" || tipo == "arbusto";
+            string p = PREF + (bajo ? "/arbolv4_" : "/arbolv3_") + tipo + ".prefab"; var ya = AssetDatabase.LoadAssetAtPath<GameObject>(p); if (ya) return ya;
             var g = (GameObject)PrefabUtility.InstantiatePrefab(src); PrefabUtility.UnpackPrefabInstance(g, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); g.name = "arbol_" + tipo;
             Renderer lod0 = null, lod1 = null;
             foreach (var r in g.GetComponentsInChildren<Renderer>())
             {
                 var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = MatArbol(ms[i] ? ms[i].name : "corteza", tipo); r.sharedMaterials = ms;
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; if (r.name.EndsWith("_LOD1")) { lod1 = r; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; } else lod0 = r;
+                r.shadowCastingMode = bajo ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On; if (r.name.EndsWith("_LOD1")) { lod1 = r; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; } else lod0 = r;
             }
             var lg = g.GetComponent<LODGroup>(); if (!lg) lg = g.AddComponent<LODGroup>();
-            var lods = new List<LOD>(); if (lod0) lods.Add(new LOD(0.16f, new[] { lod0 })); if (lod1) lods.Add(new LOD(0.012f, new[] { lod1 }));
+            var lods = new List<LOD>(); if (lod0) lods.Add(new LOD(bajo ? 0.25f : 0.16f, new[] { lod0 })); if (lod1) lods.Add(new LOD(bajo ? 0.045f : 0.012f, new[] { lod1 })); // las matas bajas desaparecen antes a lo lejos
             lg.SetLODs(lods.ToArray()); lg.fadeMode = LODFadeMode.None; lg.RecalculateBounds();
             foreach (var c in g.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
             float alto = lod0 ? lod0.bounds.size.y : 3;

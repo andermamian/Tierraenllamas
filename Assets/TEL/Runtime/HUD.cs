@@ -191,6 +191,7 @@ namespace TEL
                 franjas = UI.Rect(raiz, "Cine", Vector2.zero, Vector2.one).gameObject;
                 UI.Panel(franjas.transform, "arriba", new Vector2(0, 0.885f), Vector2.one, Color.black).raycastTarget = false;
                 UI.Panel(franjas.transform, "abajo", Vector2.zero, new Vector2(1, 0.115f), Color.black).raycastTarget = false;
+                UI.Boton(franjas.transform, "Saltar ▶▶", () => Dialogos.saltarTodo = true, new Vector2(0.86f, 0.015f), new Vector2(0.99f, 0.1f), default, default, 22); // también Esc o Retroceso
                 franjas.transform.SetAsFirstSibling(); // detrás de los subtítulos
             }
             var cruzT = raiz.Find("Cruz"); if (cruzT) cruzT.gameObject.SetActive(!si);

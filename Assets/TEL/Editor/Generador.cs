@@ -251,7 +251,7 @@ namespace TEL.Editor
                 }
             }
             // sotobosque: más denso bajo los árboles y en el borde del monte, nunca sobre caminos ni casas
-            int nsoto = Mathf.RoundToInt(total * (b.urbano ? 0.2f : b.id == "desierto" ? 0.4f : b.id == "selva" || b.id == "pacifico" ? 1.6f : 1.0f));
+            int nsoto = Mathf.RoundToInt(total * (b.urbano ? 0.06f : b.id == "desierto" ? 0.12f : b.id == "selva" || b.id == "pacifico" ? 0.5f : 0.32f)); // moderado: cada mata es un objeto que la gráfica dibuja
             for (int k = 0, puestos2 = 0; k < nsoto * 4 && puestos2 < nsoto; k++)
             {
                 float x = (float)R.NextDouble() * tam - MITAD, z = (float)R.NextDouble() * tam - MITAD;

@@ -91,7 +91,13 @@ namespace TEL
             if (!salud.vivo) return;
             cuerpo.velocidad = ag.enabled ? ag.velocity.magnitude : 0;
             if (rol == RolIA.Rehen && !liberado) { cuerpo.agachado = true; return; }
-            tPensar -= Time.deltaTime; if (tPensar <= 0) { tPensar = 0.25f + Random.value * 0.1f; Pensar(); }
+            tPensar -= Time.deltaTime;
+            if (tPensar <= 0)
+            {
+                // piensa seguido en combate o cerca del jugador; los lejanos y tranquilos, de vez en cuando (ahorra mucho procesador)
+                float dj = Jugador.I ? (Jugador.I.transform.position - transform.position).sqrMagnitude : 0;
+                tPensar = (alerta || blanco ? 0.25f : dj > 120 * 120 ? 1.2f : 0.45f) + Random.value * 0.1f; Pensar();
+            }
             if (herido) { if (ag.enabled && ag.isOnNavMesh) { ag.speed = 0.5f; if (!ag.hasPath) Ir(casa + Random.insideUnitSphere * 4); } cuerpo.herido = true; if (Time.time > tGrito) { tGrito = Time.time + Random.Range(4, 8); Gritos.Decir(salud.faccion, "herido", transform.position, GetInstanceID(), mujer); } return; }
             if (conJugador > Time.time && !alerta && !blanco && Jugador.I)
             {

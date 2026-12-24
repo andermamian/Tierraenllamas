@@ -15,6 +15,11 @@ namespace TEL
         AudioSource Fuente() { var s = gameObject.AddComponent<AudioSource>(); s.loop = true; s.spatialBlend = 0; s.priority = 0; s.volume = 0; s.ignoreListenerPause = true; return s; }
         // "final" al terminar la campaña o la misión; null vuelve a lo automático
         public void Forzar(string pista) { forzada = pista; }
+        // las pistas se cargan una sola vez (antes de empezar) para que el cambio a música de combate no trabe el juego
+        static readonly System.Collections.Generic.Dictionary<string, AudioClip> cache = new System.Collections.Generic.Dictionary<string, AudioClip>();
+        static AudioClip Clip(string p) { if (!cache.TryGetValue(p, out var c) || !c) { c = Resources.Load<AudioClip>("Musica/" + p); if (c && c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData(); cache[p] = c; } return c; }
+        public static void Precargar() { foreach (var p in new[] { "exploracion", "combate", "libre", "final" }) Clip(p); }
+        float tRevisar;
         void Update()
         {
             string pista = forzada;
@@ -25,15 +30,20 @@ namespace TEL
                 else if (m.terminada) pista = "final";
                 else
                 {
-                    bool pelea = false; var j = Jugador.I;
-                    if (j) foreach (var ia in IA.Todos) if (ia && ia.salud.vivo && ia.blanco && (ia.transform.position - j.transform.position).sqrMagnitude < 80 * 80) { pelea = true; break; }
-                    if (pelea) tCombate = 12; else tCombate -= Time.unscaledDeltaTime;
+                    tRevisar -= Time.unscaledDeltaTime;
+                    if (tRevisar <= 0)
+                    {
+                        tRevisar = 0.5f; bool pelea = false; var j = Jugador.I;
+                        if (j) foreach (var ia in IA.Todos) if (ia && ia.salud.vivo && ia.blanco && (ia.transform.position - j.transform.position).sqrMagnitude < 80 * 80) { pelea = true; break; }
+                        if (pelea) tCombate = 12;
+                    }
+                    tCombate -= Time.unscaledDeltaTime;
                     pista = tCombate > 0 ? "combate" : m.nivel != null && m.nivel.obj != null && m.nivel.obj.tipo == "libre" ? "libre" : "exploracion";
                 }
             }
             if (pista != actual)
             {
-                var clip = Resources.Load<AudioClip>("Musica/" + pista);
+                var clip = Clip(pista);
                 if (clip) { var t = a; a = b; b = t; a.clip = clip; a.time = pista == "combate" || pista == "final" || pista == "menu" ? 0 : Random.Range(0, clip.length * 0.8f); a.Play(); }
                 actual = pista;
             }

@@ -40,7 +40,17 @@ namespace TEL
         public void Guardar() { PlayerPrefs.SetString(KEY, JsonUtility.ToJson(P)); PlayerPrefs.Save(); }
 
         // ------------------------------------------------------------------ calidad gráfica
-        public int CalidadEfectiva => P.calidad >= 0 ? P.calidad : (Application.isMobilePlatform ? 1 : (SystemInfo.graphicsMemorySize >= 3000 ? 3 : 2));
+        // en automático: las gráficas integradas (Radeon de los Ryzen, Intel) van en "Medio" aunque reporten mucha memoria compartida
+        public static bool GraficaIntegrada
+        {
+            get
+            {
+                string n = (SystemInfo.graphicsDeviceName + " " + SystemInfo.graphicsDeviceVendor).ToLowerInvariant();
+                bool dedicada = n.Contains("nvidia") || n.Contains("geforce") || n.Contains("rtx") || n.Contains(" rx ") || n.Contains("radeon rx") || n.Contains("arc a");
+                return !dedicada && (n.Contains("radeon graphics") || n.Contains("radeonsi") || n.Contains("vega") || n.Contains("renoir") || n.Contains("cezanne") || n.Contains("barcelo") || n.Contains("rembrandt") || n.Contains("phoenix") || n.Contains("lucienne") || n.Contains("intel") || n.Contains("llvmpipe") || n.Contains("integrated"));
+            }
+        }
+        public int CalidadEfectiva => P.calidad >= 0 ? P.calidad : (Application.isMobilePlatform ? 1 : GraficaIntegrada ? 1 : (SystemInfo.graphicsMemorySize >= 3000 ? 3 : 2));
         public void AplicarCalidad()
         {
             int q = Mathf.Clamp(CalidadEfectiva, 0, 3);
@@ -66,6 +76,7 @@ namespace TEL
             QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; // sin VSync: no cae de golpe de 60 a 30 cuadros
             AudioListener.volume = P.volumen;
             var t = Terrain.activeTerrain; if (t) Rendimiento.AjustarTerreno(t, q);
+            Rendimiento.Base(q);
         }
 
         // ------------------------------------------------------------------ reputación con las facciones y finales
@@ -146,7 +157,37 @@ namespace TEL
     // Rendimiento: resolución dinámica para sostener 60 cuadros por segundo, contador de FPS y ajuste del terreno.
     public class Rendimiento : MonoBehaviour
     {
-        public static float fps = 60, escalaMax = 1; float acum, t; int cuadros;
+        public static float fps = 60, escalaMax = 1; float acum, t; int cuadros, malos, buenos;
+        // escalera de ahorro: si aun con la resolución mínima no llega a ~45 FPS, recorta sombras, distancia de árboles y pasto,
+        // detalle a lo lejos y efectos; cuando sobra, lo devuelve. Nunca sube por encima de la calidad elegida.
+        public static int nivelAhorro; static int q0 = 2; static float sombra0 = 70, arboles0 = 280, pasto0 = 60, lod0 = 1.4f;
+        public static void Base(int q)
+        {
+            q0 = q; nivelAhorro = 0;
+            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a) sombra0 = a.shadowDistance;
+            var t = Terrain.activeTerrain; if (t) { arboles0 = t.treeDistance; pasto0 = t.detailObjectDistance; }
+            lod0 = QualitySettings.lodBias; Luces();
+        }
+        static void AplicarAhorro()
+        {
+            float k = 1 - 0.18f * nivelAhorro; // 0 → 100 %, 4 → 28 %
+            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a) { a.shadowDistance = Mathf.Max(18, sombra0 * k); if (nivelAhorro >= 2) a.shadowCascadeCount = 1; }
+            var t = Terrain.activeTerrain; if (t) { t.treeDistance = Mathf.Max(90, arboles0 * k); t.detailObjectDistance = Mathf.Max(18, pasto0 * k); t.treeMaximumFullLODCount = nivelAhorro >= 3 ? 30 : 80; t.heightmapPixelError = 5 + nivelAhorro * 2; }
+            QualitySettings.lodBias = Mathf.Max(0.5f, lod0 * k);
+        }
+        // luces de casas, tiendas e iglesias: solo se prenden las 2 más cercanas a la cámara (las luces son lo más caro en gráficas integradas)
+        static readonly System.Collections.Generic.List<Light> lucesInt = new System.Collections.Generic.List<Light>(); static float tLuces;
+        static void Luces()
+        {
+            lucesInt.Clear();
+            foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Point && (l.name == "luz_interior" || l.name == "luz_local" || l.name == "luz_iglesia")) { lucesInt.Add(l); l.enabled = false; }
+        }
+        static void LucesCercanas()
+        {
+            var cam = Camera.main; if (!cam || lucesInt.Count == 0) return; var p = cam.transform.position; Light a = null, b = null; float da = 22 * 22, db = 22 * 22;
+            foreach (var l in lucesInt) { if (!l) continue; float d = (l.transform.position - p).sqrMagnitude; if (d < da) { db = da; b = a; da = d; a = l; } else if (d < db) { db = d; b = l; } }
+            foreach (var l in lucesInt) if (l) l.enabled = l == a || (l == b && nivelAhorro < 2);
+        }
         public static void AjustarTerreno(Terrain t, int q)
         {
             bool m = Application.isMobilePlatform;
@@ -159,14 +200,26 @@ namespace TEL
         }
         void Update()
         {
+            tLuces -= Time.unscaledDeltaTime; if (tLuces <= 0) { tLuces = 0.5f; LucesCercanas(); }
             acum += Time.unscaledDeltaTime; cuadros++;
-            if (acum < 1) return;
+            if (acum < 0.5f) return;
             fps = cuadros / acum; acum = 0; cuadros = 0;
-            // en calidad automática baja o sube la resolución interna para no caer de ~50 FPS
-            if (Juego.I == null || Juego.I.P.calidad >= 0 || !(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a)) return;
-            t += 1; if (t < 2) return; t = 0;
-            if (fps < 45 && a.renderScale > 0.6f) a.renderScale = Mathf.Max(0.6f, a.renderScale - 0.05f);
-            else if (fps > 58 && a.renderScale < escalaMax) a.renderScale = Mathf.Min(escalaMax, a.renderScale + 0.05f);
+            // siempre busca 60 FPS: primero baja la resolución interna (FSR la reescala), luego la escalera de ahorro
+            if (Juego.I == null || !(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a) || Time.timeScale == 0) return;
+            float minimo = Juego.I.P.calidad >= 0 ? Mathf.Min(escalaMax, 0.75f) : 0.5f;
+            if (fps < 50) { malos++; buenos = 0; } else if (fps > 58) { buenos++; malos = 0; } else { malos = 0; buenos = 0; }
+            if (malos >= 2)
+            {
+                malos = 0;
+                if (a.renderScale > minimo + 0.01f) a.renderScale = Mathf.Max(minimo, a.renderScale - (fps < 30 ? 0.12f : 0.06f));
+                else if (nivelAhorro < 4) { nivelAhorro++; AplicarAhorro(); }
+            }
+            else if (buenos >= 8)
+            {
+                buenos = 0;
+                if (nivelAhorro > 0) { nivelAhorro--; AplicarAhorro(); }
+                else if (a.renderScale < escalaMax) a.renderScale = Mathf.Min(escalaMax, a.renderScale + 0.05f);
+            }
         }
         void OnGUI()
         {

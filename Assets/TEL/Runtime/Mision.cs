@@ -34,7 +34,10 @@ namespace TEL
             var ter = Terrain.activeTerrain; bool movil = Application.isMobilePlatform;
             if (ter) { ter.treeDistance = movil ? 130 : 300; ter.detailObjectDistance = movil ? 30 : 60; ter.treeMaximumFullLODCount = movil ? 60 : 150; ter.heightmapPixelError = movil ? 10 : 5; ter.basemapDistance = movil ? 60 : 150; if (movil) ter.detailObjectDensity = 0.5f; }
             var amb = FindAnyObjectByType<Ambiente>(); if (amb) { try { amb.Aplicar(nivel.hora, nivel.clima); } catch (System.Exception ex) { Debug.LogException(ex); } }
-            yield return null;
+            // pantalla de carga: todo lo pesado pasa detrás de ella (antes se veía el juego "pegado" al empezar)
+            var carga = UI.Lienzo("Carga", 999); UI.Panel(carga.transform, "fondo", Vector2.zero, Vector2.one, Color.black);
+            var tCarga = UI.Texto(carga.transform, "Cargando " + nivel.titulo + "…", 34, TextAnchor.MiddleCenter, UI.Claro, new Vector2(0, 0.45f), new Vector2(1, 0.55f));
+            yield return null; yield return null;
             Construir();
             try { SueloLejano(); } catch (System.Exception ex) { Debug.LogException(ex); }
             // las montañas de relleno del horizonte se veían grises y cortadas: el cielo real (HDRI) ya trae las montañas
@@ -49,6 +52,19 @@ namespace TEL
             HUD.Crear();
             Juego.I.AplicarCalidad();
             var brief = new List<Linea>(nivel.brief);
+            // calentamiento: la cámara mira a todos lados unos cuadros (compila los sombreadores y sube texturas a la gráfica),
+            // y se cargan de una vez las voces de la presentación; así la película y la partida no se traban la primera vez
+            tCarga.text = "Preparando gráficos…"; var camJ = Jugador.I ? Jugador.I.cam : Camera.main;
+            if (camJ)
+            {
+                var pos0 = camJ.transform.position; var rot0 = camJ.transform.rotation; var focos = new List<Vector3> { pos0 };
+                foreach (var t in Varios("Caserio")) focos.Add(t.position + Vector3.up * 25); foreach (var t in Varios("Puesto")) focos.Add(t.position + Vector3.up * 25);
+                foreach (var f in focos) for (int i = 0; i < 6; i++) { camJ.transform.SetPositionAndRotation(f, Quaternion.Euler(i == 5 ? 60 : 12, i * 72, 0)); yield return null; }
+                camJ.transform.SetPositionAndRotation(pos0, rot0);
+            }
+            foreach (var l in brief) Voces.Linea(l.quien, l.texto);
+            Musica.Precargar();
+            yield return null; Object.Destroy(carga.gameObject);
             if (HUD.VerControles) { Jugador.I.bloqueado = true; yield return HUD.I.Controles(); Jugador.I.bloqueado = false; }
             if (brief.Count > 0)
             {
@@ -139,7 +155,7 @@ namespace TEL
             PonerVehiculos(spawn, miFaccion, caserios, libre);
             // tráfico con conductor por los caminos y animales según la región
             var puntosRuta = new List<Vector3>(); foreach (var c in caserios) puntosRuta.Add(Suelo(c.position)); foreach (var pu in Varios("Puesto")) puntosRuta.Add(Suelo(pu.position));
-            Trafico.Cargar(Varios("Via_")); Trafico.Crear(puntosRuta, libre ? 5 : 3);
+            Trafico.Cargar(Varios("Via_")); Trafico.Crear(puntosRuta, libre ? 4 : 2);
             var abiertos = new List<Vector3>(); foreach (var cu in Varios("Cultivo")) abiertos.Add(cu.position); if (abiertos.Count == 0) foreach (var c in caserios) abiertos.Add(c.position + new Vector3(35, 0, 25));
             var casPos = new List<Vector3>(); foreach (var c in caserios) casPos.Add(c.position);
             try { Fauna.Poblar(nivel.bioma, nivel.hora, casPos, abiertos); } catch (System.Exception ex) { Debug.LogWarning("Fauna: " + ex.Message); }
