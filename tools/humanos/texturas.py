@@ -1,16 +1,15 @@
-# Genera las texturas de uniformes por bando a partir del avatar realista (hombre.glb):
+# Genera las texturas de uniformes por bando sobre los mapas horneados del cuerpo nuevo (construir_humanos.py + pintar.py):
 # camuflados (pixelado del Ejército, selvático guerrillero, tigre paramilitar), telas lisas, jeans,
 # botas de cuero y pantaneras, brazaletes e insignias con texto. Conserva los pliegues y sombras de la tela original.
 import json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-ORIG = sys.argv[1] if len(sys.argv) > 1 else '/tmp/hum/orig'
+HORNO = sys.argv[1] if len(sys.argv) > 1 else '/tmp/hg'   # carpeta de construir_humanos.py
 OUT = sys.argv[2] if len(sys.argv) > 2 else 'Assets/TEL/Humanos/Texturas'
 os.makedirs(OUT, exist_ok=True)
 R = np.random.default_rng(7)
 FUENTE = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
-def cargar(n): return np.asarray(Image.open(os.path.join(ORIG, n)).convert('RGBA')).astype(np.float32) / 255
 def ruido(n, celda, semilla, estirar=1.0):
     g = np.random.default_rng(semilla).random((max(2, int(n / celda / estirar)), max(2, int(n / celda))))
     return np.asarray(Image.fromarray((g * 255).astype(np.uint8)).resize((n, n), Image.BICUBIC)).astype(np.float32) / 255
@@ -52,26 +51,15 @@ def guardar(arr, nombre, jpg=True):
     else: im.save(os.path.join(OUT, nombre + '.png'))
     return 'Texturas/' + nombre + ('.jpg' if jpg else '.png')
 
-top = cargar('outfit-wedding-01-v2-m-top-D.png'); bot = cargar('outfit-wedding-01-v2-m-bottom-D.png'); pie = cargar('outfit-wedding-01-v2-m-footwear-D.png')
-N = top.shape[0]
-
-# mapas normales y de rugosidad compartidos (se copian y se arma la máscara URP: G oclusión, A suavidad)
-def mascara(n_rough, nombre, suavidad_extra=0.0):
-    r = np.asarray(Image.open(os.path.join(ORIG, n_rough)).convert('RGB')).astype(np.float32) / 255
-    rough = r[..., 1]; m = np.zeros(r.shape[:2] + (4,), np.float32); m[..., 1] = 1; m[..., 2] = 0.5; m[..., 3] = np.clip(1 - rough + suavidad_extra, 0, 1)
-    return guardar(m, nombre, False)
+N = 1024
+import runpy
+_a = sys.argv; sys.argv = ['pintar.py', HORNO, OUT]; K = runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pintar.py')); sys.argv = _a
+g3 = K['guardar']; TE = K['TE']
 comun = {
-    'top_n': guardar(np.asarray(Image.open(os.path.join(ORIG, 'outfit-wedding-02-v2-m-top-N.png')).convert('RGB')) / 255.0, 'top_normal', False),
-    'bot_n': guardar(np.asarray(Image.open(os.path.join(ORIG, 'outfit-wedding-02-v2-m-bottom-N.png')).convert('RGB')) / 255.0, 'bot_normal', False),
-    'pie_n': guardar(np.asarray(Image.open(os.path.join(ORIG, 'outfit-wedding-02-v2-m-footwear-N.png')).convert('RGB')) / 255.0, 'pie_normal', False),
-    'top_m': mascara('outfit-wedding-02-v2-m-top-M-outfit-wedding-02-v2-m-top-R.png', 'top_mascara'),
-    'bot_m': mascara('outfit-wedding-02-v2-m-bottom-M-outfit-wedding-02-v2-m-bottom-R.png', 'bot_mascara'),
-    'pie_m': mascara('outfit-wedding-02-v2-m-footwear-R.png', 'pie_mascara'),
-    'pie_m_caucho': mascara('outfit-wedding-02-v2-m-footwear-R.png', 'pie_mascara_caucho', 0.45),
-    'piel': guardar(cargar('baseColor.001.png'), 'piel'),
-    'piel_n': guardar(np.asarray(Image.open(os.path.join(ORIG, 'body-athletic-m-N.png')).convert('RGB')) / 255.0, 'cuerpo_normal', False),
-    'barba_n': guardar(np.asarray(Image.open(os.path.join(ORIG, 'beard-26-N.png')).convert('RGB')) / 255.0, 'barba_normal', False),
-    'dientes': guardar(cargar('Wolf3D_Teeth.png'), 'dientes'), 'ojo': guardar(cargar('baseColor.png'), 'ojo'),
+    'top_n': g3(TE['sup']['n'] * .5 + .5, 'top_normal.png'), 'bot_n': g3(TE['inf']['n'] * .5 + .5, 'bot_normal.png'), 'pie_n': g3(K['bota_n']() * .5 + .5, 'pie_normal.png'),
+    'top_m': g3(K['mascara'](TE['sup']['ao'], .10), 'top_mascara.png'), 'bot_m': g3(K['mascara'](TE['inf']['ao'], .10), 'bot_mascara.png'),
+    'pie_m': g3(K['mascara'](K['BA'], .42), 'pie_mascara.png'), 'pie_m_caucho': g3(K['mascara'](K['BA'], .70), 'pie_mascara_caucho.png'),
+    'manos': K['manos'](), 'ojo': K['ojo'](), 'cara_n': g3(K['cara_normal']() * .5 + .5, 'cara_normal.png'),
 }
 
 # ---- brazaletes, parches y chalecos con texto
@@ -100,9 +88,8 @@ def camo_tex(nombre, arr): return guardar(arr, nombre)
 
 VARIANTES = {}
 def variante(id_, nombre, top_pat, bot_pat, botas, accesorios, barba, camiseta=(86, 94, 62)):
-    t = guardar(aplicar(top, top_pat, 0.78, 1.15), id_ + '_superior'); b = guardar(aplicar(bot, bot_pat, 0.7, 1.2), id_ + '_inferior')
-    color_bota = {'cuero': (38, 30, 24), 'caucho': (18, 18, 18), 'tenis': (215, 215, 210), 'cafe': (78, 58, 38)}[botas]
-    p = guardar(aplicar(pie, liso(N, color_bota, 5, 0.04), 0.5, 1.6), id_ + '_botas')
+    lim = .12 if id_ in ('Policia', 'GOES', 'FuerzaAerea', 'Sicario') else .5 if id_ in ('FARC', 'ELN', 'EPL', 'AUC') else .35   # barro y polvo
+    t = g3(K['tela']('sup', top_pat, lim), id_ + '_superior.jpg'); b = g3(K['tela']('inf', bot_pat, lim), id_ + '_inferior.jpg'); p = g3(K['bota'](botas), id_ + '_botas.jpg')
     VARIANTES[id_] = {'nombre': nombre, 'barba': barba, 'materiales': {
         'Wolf3D_Outfit_Top': {'color': t, 'normal': comun['top_n'], 'mascara': comun['top_m']},
         'Wolf3D_Outfit_Bottom': {'color': b, 'normal': comun['bot_n'], 'mascara': comun['bot_m']},
@@ -113,6 +100,9 @@ ejer = pixelado(N, [(84, 92, 58), (118, 104, 70), (44, 46, 34), (150, 140, 104)]
 farc = selvatico(N, [(70, 84, 46), (96, 74, 46), (34, 34, 28), (112, 116, 74)], 21)
 eln = selvatico(N, [(88, 92, 60), (62, 52, 38), (30, 30, 26), (122, 118, 82)], 31, 34)
 auc = tigre(N, [(96, 104, 62), (32, 32, 26), (100, 82, 52)], 41)
+# los mismos camuflados, en el espacio del cuerpo, para los uniformes
+ejer3 = K['pixel']([(92, 98, 64), (120, 107, 74), (50, 52, 40), (150, 141, 108)], 11); farc3 = K['manchas']([(80, 92, 54), (98, 77, 50), (38, 38, 32), (118, 120, 80)], 21)
+eln3 = K['manchas']([(98, 100, 68), (70, 59, 43), (36, 36, 31), (130, 126, 90)], 31, .062); wood3 = K['manchas']([(104, 103, 72), (66, 82, 50), (42, 38, 31), (124, 102, 70)], 61, .09); l3 = K['liso']
 camo_ej = camo_tex('camo_ejercito', ejer[:512, :512]); camo_farc = camo_tex('camo_farc', farc[:512, :512]); camo_eln = camo_tex('camo_eln', eln[:512, :512]); camo_auc = camo_tex('camo_auc', auc[:512, :512])
 olivo = (88, 96, 62)
 
@@ -133,51 +123,56 @@ camo_wood = camo_tex('camo_woodland', selvatico(N, [(98, 98, 66), (60, 76, 44), 
 oliva_oscuro = (40, 44, 36)
 def dos(n, v): return {n + '_i': v, n + '_d': v}
 
-variante('Ejercito', 'Soldado del Ejército Nacional', ejer, ejer, 'cuero', dict({
+variante('Ejercito', 'Soldado del Ejército Nacional', ejer3, ejer3, 'cuero', dict({
     'acc_pelo': pelo, 'acc_casco_tactico': {'color': camo_ej}, 'acc_gafas_casco': {'tinte': (22, 24, 22)},
     'acc_chaleco': {'tinte': (96, 100, 70)}, 'acc_letrero': {'color': letrero('letrero_ejercito', 'EJÉRCITO', (150, 136, 100), (40, 34, 24))},
     'acc_portacargador': {'tinte': (92, 96, 66)}, 'acc_radio': {'tinte': (28, 28, 28)}, 'acc_cinturon': {'tinte': (80, 84, 58)},
     'acc_guantes': {'tinte': (70, 72, 54)}, 'acc_parche': {'color': parche_bandera('parche_ejercito', 'EJÉRCITO')}}, **dos('acc_rodilleras', {'color': camo_ej})), False)
-variante('Policia', 'Policía Nacional', liso(N, (74, 92, 58), 3), liso(N, (74, 92, 58), 4), 'cuero', {
+variante('Policia', 'Policía Nacional', l3((74, 92, 58)), l3((74, 92, 58)), 'cuero', {
     'acc_pelo': pelo, 'acc_gorra': {'tinte': (66, 82, 52)}, 'acc_chaleco': {'color': chaleco('chaleco_policia', (176, 214, 40), 'POLICÍA', (25, 40, 20), True)},
     'acc_radio': {'tinte': (25, 25, 25)}, 'acc_cinturon': {'tinte': (28, 28, 28)}, 'acc_pistolera': {'tinte': (24, 24, 24)},
     'acc_parche': {'color': parche_bandera('parche_policia', 'POLICÍA')}}, False)
-variante('GOES', 'GOES - Grupo de Operaciones Especiales de la Policía', liso(N, oliva_oscuro, 5, 0.1), liso(N, oliva_oscuro, 6, 0.1), 'cuero', dict({
+variante('GOES', 'GOES - Grupo de Operaciones Especiales de la Policía', l3(oliva_oscuro), l3(oliva_oscuro), 'cuero', dict({
     'acc_casco_goes': {'tinte': (58, 62, 48)}, 'acc_pasamontanas': {'tinte': (44, 48, 38)}, 'acc_gafas': {'tinte': (18, 18, 20)},
     'acc_chaleco': {'tinte': (34, 36, 32)}, 'acc_letrero': {'color': letrero('letrero_goes', 'POLICÍA GOES', (60, 66, 44), (220, 205, 120))},
     'acc_portacargador': {'tinte': (34, 36, 32)}, 'acc_radio': {'tinte': (20, 20, 20)}, 'acc_cinturon': {'tinte': (30, 32, 28)},
     'acc_guantes': {'tinte': (30, 32, 28)}, 'acc_pistolera': {'tinte': (24, 24, 24)}, 'acc_parche': {'color': parche_bandera('parche_goes', 'GOES')}},
     **dos('acc_rodilleras', {'tinte': (40, 44, 36)})), False, (30, 32, 28))
-variante('FuerzaAerea', 'Fuerza Aeroespacial Colombiana (piloto)', liso(N, (98, 106, 80), 7), liso(N, (98, 106, 80), 8), 'cafe', {
+variante('FuerzaAerea', 'Fuerza Aeroespacial Colombiana (piloto)', l3((98, 106, 80)), l3((98, 106, 80)), 'cafe', {
     'acc_casco_piloto': {'tinte': (92, 100, 74)}, 'acc_visera_piloto': {'tinte': (16, 16, 18)}, 'acc_chaleco': {'tinte': (96, 102, 74)},
     'acc_arnes': {'tinte': (70, 72, 58)}, 'acc_cinturon': {'tinte': (70, 72, 58)}, 'acc_guantes': {'tinte': (60, 56, 44)}, 'acc_radio': {'tinte': (30, 30, 30)},
     'acc_parche': {'color': parche_bandera('parche_fac', 'FUERZA AÉREA')}}, False, (80, 86, 66))
-variante('FARC', 'Guerrillero de las FARC-EP', farc, farc, 'caucho', {
+variante('FARC', 'Guerrillero de las FARC-EP', farc3, farc3, 'caucho', {
     'acc_pelo': pelo, 'acc_boonie': {'color': camo_farc}, 'acc_brazalete': {'color': brazalete('brazalete_farc', [(252, 209, 22), (0, 56, 147), (206, 17, 38)], 'FARC-EP', (255, 255, 255))},
     'acc_portacargador': {'tinte': (84, 86, 58)}, 'acc_equipo': {'tinte': (92, 90, 62)}, 'acc_cobija': {'tinte': (30, 32, 30)},
     'acc_botas_caucho': {'tinte': (22, 22, 22)}, 'acc_machete': {'tinte': (110, 70, 40)}, 'acc_cinturon': {'tinte': (70, 72, 50)}}, True, (52, 56, 40))
-variante('ELN', 'Guerrillero del ELN', eln, eln, 'caucho', {
+variante('ELN', 'Guerrillero del ELN', eln3, eln3, 'caucho', {
     'acc_pelo': pelo, 'acc_panoleta': {'color': brazalete('panoleta_eln', [(170, 20, 22), (20, 20, 20)], 'ELN', (255, 255, 255))},
     'acc_brazalete': {'color': brazalete('brazalete_eln', [(170, 20, 22), (20, 20, 20)], 'ELN', (255, 255, 255))},
     'acc_portacargador': {'tinte': (80, 82, 56)}, 'acc_equipo': {'tinte': (86, 84, 58)}, 'acc_cobija': {'tinte': (28, 28, 28)},
     'acc_botas_caucho': {'tinte': (22, 22, 22)}, 'acc_machete': {'tinte': (110, 70, 40)}, 'acc_cinturon': {'tinte': (70, 72, 50)}}, False, (60, 62, 44))
-variante('EPL', 'Guerrillero del EPL', liso(N, olivo, 9, 0.12), farc, 'caucho', {
+variante('EPL', 'Guerrillero del EPL', l3((96, 104, 68)), farc3, 'caucho', {
     'acc_pelo': pelo, 'acc_gorra': {'tinte': (70, 78, 50)}, 'acc_brazalete': {'color': brazalete('brazalete_epl', [(190, 24, 24)], 'EPL', (255, 255, 255))},
     'acc_chaleco': {'tinte': (34, 34, 34)}, 'acc_letrero': {'color': letrero('letrero_epl', 'EPL ★', (30, 30, 30), (235, 235, 235))},
     'acc_equipo': {'tinte': (92, 90, 62)}, 'acc_cobija': {'tinte': (30, 30, 30)}, 'acc_botas_caucho': {'tinte': (22, 22, 22)},
     'acc_machete': {'tinte': (110, 70, 40)}, 'acc_cinturon': {'tinte': (70, 72, 50)}}, False)
-variante('AUC', 'Paramilitar de las AUC', liso(N, (34, 34, 34), 11, 0.1), selvatico(N, [(98, 98, 66), (60, 76, 44), (36, 32, 26), (118, 96, 64)], 61), 'cuero', {
+variante('AUC', 'Paramilitar de las AUC', l3((44, 44, 45)), wood3, 'cuero', {
     'acc_pelo': pelo, 'acc_gorra': {'tinte': (30, 30, 30)}, 'acc_brazalete': {'color': brazalete('brazalete_auc', [(64, 72, 44)], 'AUC', (240, 240, 240))},
     'acc_chaleco': {'tinte': (120, 112, 84)}, 'acc_letrero': {'color': letrero('letrero_auc', 'AUC', (96, 90, 64), (35, 32, 24), aguila=True)},
     'acc_portacargador': {'tinte': (110, 104, 78)}, 'acc_radio': {'tinte': (25, 25, 25)}, 'acc_machete': {'tinte': (100, 66, 40)},
     'acc_cinturon': {'tinte': (60, 50, 36)}}, True, (34, 34, 34))
-variante('Sicario', 'Sicario del Cartel del Norte', liso(N, (30, 36, 54), 12, 0.1), liso(N, (44, 46, 52), 13, 0.12), 'tenis', {
+variante('Sicario', 'Sicario del Cartel del Norte', l3((30, 36, 54)), K['jean']((52, 62, 84)), 'tenis', {
     'acc_pelo': pelo, 'acc_chaleco': {'tinte': (86, 90, 62)}, 'acc_letrero': {'color': letrero('letrero_cartel', 'CARTEL DEL NORTE', (74, 78, 54), (210, 200, 160))},
     'acc_portacargador': {'tinte': (86, 90, 62)}, 'acc_panoleta': {'tinte': (60, 60, 64)}, 'acc_guantes': {'tinte': (26, 26, 26)},
     'acc_pistolera': {'tinte': (60, 40, 26)}}, False, (40, 42, 46))
-variante('Civil', 'Campesino', liso(N, (215, 210, 195), 14, 0.08), liso(N, (104, 88, 66), 15), 'caucho', {'acc_pelo': pelo, 'acc_sombrero': {'tinte': (206, 186, 136)}}, True, (200, 195, 180))
+variante('Civil', 'Campesino', l3((215, 210, 195)), l3((104, 88, 66)), 'caucho', {'acc_pelo': pelo, 'acc_sombrero': {'tinte': (206, 186, 136)}}, True, (200, 195, 180))
 
-piel = np.asarray(Image.open(os.path.join(ORIG, 'baseColor.001.png')).convert('RGB')).astype(np.float32)[600:700, 400:600].reshape(-1, 3).mean(0)
-comun['piel_color'] = [round(float(x) / 255, 3) for x in piel]
+# seis caras de hombre y seis de mujer: (cejas: grosor, altura, arco) y rasgos pintados; la forma cambia además con las formas de la cabeza
+ca = K['cara']
+ca('cara_h0.jpg', False, (.0042,), barba=.75); ca('cara_h1.jpg', False, (.0045, -.001), barba=.35, bigote=1); ca('cara_h2.jpg', False, (.0036, .0005), barba=.12, rapado=.95)
+ca('cara_h3.jpg', False, (.0048, -.0012, .7), barba=1.35, bigote=.75, candado=.6); ca('cara_h4.jpg', False, (.0044, 0, .6), barba=.5, candado=1, cicatriz=True); ca('cara_h5.jpg', False, (.0044, -.0015, .8), barba=.7, bigote=.6, cano=1, edad=1)
+ca('cara_m0.jpg', True, (.0030, .0005, 1.1)); ca('cara_m1.jpg', True, (.0030, .0014, 1.4), ojos_del=1, labios=(186, 104, 98), rubor=.08); ca('cara_m2.jpg', True, (.0031, .001, 1.3), ojos_del=.6, labios=(166, 44, 48))
+ca('cara_m3.jpg', True, (.0028, .0004, 1.0), pecas=1); ca('cara_m4.jpg', True, (.0029, 0, .9), edad=.85, cano=.7); ca('cara_m5.jpg', True, (.0033, .0008, 1.2), ojos_del=.8, labios=(134, 52, 62), lunar=(.031, -.058), sombra=(120, 84, 86))
+comun['piel_color'] = [1, 1, 1]
 json.dump({'nota': 'Generado por tools/humanos/texturas.py', 'comun': comun, 'variantes': VARIANTES}, open(os.path.join(os.path.dirname(OUT.rstrip('/')), 'humanos.json'), 'w'), ensure_ascii=False, indent=1)
 print('listo', len(VARIANTES))

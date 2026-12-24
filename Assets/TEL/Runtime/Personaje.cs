@@ -91,13 +91,21 @@ namespace TEL
             var p = go.GetComponent<Personaje>(); if (!p) p = go.AddComponent<Personaje>(); p.raiz = padre; p.bando = k; p.mujer = esMujer; p.Preparar(); if (real) p.Variar(); return p;
         }
         // Cada persona distinta: tono de piel, y en civiles el color de la camisa y el pantalón
-        static readonly Color[] PIEL = { new Color(1f, 0.92f, 0.85f), new Color(0.86f, 0.7f, 0.58f), new Color(0.72f, 0.55f, 0.43f), new Color(0.56f, 0.41f, 0.31f), new Color(0.42f, 0.3f, 0.23f) };
+        static readonly Color[] PIEL = { new Color(1f, 0.95f, 0.9f), new Color(0.9f, 0.78f, 0.68f), new Color(0.8f, 0.64f, 0.53f), new Color(0.62f, 0.47f, 0.38f), new Color(0.46f, 0.34f, 0.28f) };
         static readonly Color[] CAMISAS = { new Color(1, 1, 1), new Color(0.75f, 0.85f, 1f), new Color(1f, 0.75f, 0.7f), new Color(0.8f, 1f, 0.75f), new Color(1f, 0.95f, 0.6f), new Color(0.7f, 0.7f, 0.75f) };
         // tono de piel fijo (el del jugador): 0 claro … 3 oscuro
         public void PonerPiel(int tono)
         {
             var bloque = new MaterialPropertyBlock(); Color piel = PIEL[Mathf.Clamp(tono + 1, 0, PIEL.Length - 1)];
             foreach (var r in GetComponentsInChildren<Renderer>()) { var n = r.gameObject.name; if (!n.StartsWith("Wolf3D_Body") && !n.StartsWith("Wolf3D_Head")) continue; r.GetPropertyBlock(bloque); bloque.SetColor("_BaseColor", piel); r.SetPropertyBlock(bloque); }
+        }
+        void Formas(Dictionary<string, float> f)
+        {
+            foreach (var sk in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var m = sk.sharedMesh; if (!m) continue;
+                for (int i = 0; i < m.blendShapeCount; i++) { string n = m.GetBlendShapeName(i); n = n.Substring(n.LastIndexOf('.') + 1); if (f.TryGetValue(n, out var w)) sk.SetBlendShapeWeight(i, w * 100); }
+            }
         }
         void Variar()
         {
@@ -118,6 +126,10 @@ namespace TEL
             string peinado = peinados[Random.Range(0, peinados.Length)];
             bool hayPeinados = false; foreach (var r in GetComponentsInChildren<Renderer>()) if (r.gameObject.name.StartsWith("acc_peinado_")) hayPeinados = true; if (!hayPeinados) peinado = "acc_trenza";
             // estatura y tamaño de cabeza un poco distintos en cada persona
+            // la forma de la cara también cambia: origen, nariz, mandíbula, edad y contextura (formas de tools/humanos)
+            var formas = new Dictionary<string, float>(); string[] origen = { "afro", "indigena", "europeo" }; formas[origen[Random.Range(0, 3)]] = Random.Range(0.1f, 0.85f);
+            formas[Random.value < 0.5f ? "lleno" : "flaco"] = Random.Range(0f, 0.7f); formas["nariz"] = Random.value < 0.4f ? Random.Range(0.2f, 0.8f) : 0; formas["mandibula"] = mujer ? 0 : Random.Range(0f, 0.8f); formas["mayor"] = mayor ? 0.9f : Random.Range(0f, 0.25f);
+            Formas(formas);
             transform.localScale *= Random.Range(0.96f, 1.05f); if (cabeza) { escalaCabeza = Random.Range(0.96f, 1.04f); cabeza.localScale = Vector3.one * escalaCabeza; }
             foreach (var r in GetComponentsInChildren<Renderer>())
             {
@@ -172,20 +184,25 @@ namespace TEL
             {
                 if (sentado)
                 {
-                    anim.SetFloat("Velocidad", 0); anim.SetBool("Agachado", true); anim.SetBool("Armado", false); anim.SetBool("Herido", false);
+                    anim.SetFloat("Velocidad", 0); anim.SetFloat("Ritmo", 1); anim.SetBool("Sentado", true); anim.SetBool("Agachado", false); anim.SetBool("Armado", false); anim.SetBool("Herido", false);
                     transform.localRotation = Quaternion.identity; posAnterior = raiz ? raiz.position : transform.position; velSuave = Vector3.zero; velocidad = 0;
                     flinch = 0; return;
                 }
                 // velocidad con signo: hacia atrás camina de espaldas; de lado, la cadera gira hacia donde va y el torso sigue apuntando
                 var b = raiz ? raiz : transform.parent; Vector3 pr = b ? b.position : transform.position;
-                if (Time.deltaTime > 0) { var v = (pr - posAnterior) / Time.deltaTime; v.y = 0; if (v.sqrMagnitude > 100) v = Vector3.zero; velSuave = Vector3.Lerp(velSuave, v, Time.deltaTime * 10); }
+                if (Time.deltaTime > 0) { var v = (pr - posAnterior) / Time.deltaTime; v.y = 0; if (v.sqrMagnitude > 100) v = Vector3.zero; velSuave = Vector3.Lerp(velSuave, v, 1 - Mathf.Exp(-9 * Time.deltaTime)); }
                 posAnterior = pr;
                 Vector3 loc = b ? b.InverseTransformDirection(velSuave) : velSuave; float rap = loc.magnitude;
                 float signo = rap > 0.3f && loc.z < -0.35f * rap ? -1 : 1;
-                float giro = rap > 0.4f ? Mathf.Clamp(Mathf.Atan2(loc.x, Mathf.Abs(loc.z) + 0.01f) * Mathf.Rad2Deg * signo, -60, 60) : 0;
+                float giro = rap > 0.4f ? Mathf.Clamp(Mathf.Atan2(loc.x, Mathf.Abs(loc.z) + 0.01f) * Mathf.Rad2Deg * signo, -50, 50) : 0;
                 transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.Euler(0, giro, 0), Time.deltaTime * 8);
                 velocidad = rap;
-                anim.SetFloat("Velocidad", rap * signo, 0.12f, Time.deltaTime);
+                // la zancada sale de la captura de movimiento; el ritmo se ajusta para que el pie apoyado no patine
+                float tope = agachado ? 0.94f : signo < 0 ? 1.76f : 4.5f, minimo = agachado ? 0.6f : signo < 0 ? 0.64f : 1.3f, zan = rap < 0.2f ? 0 : Mathf.Clamp(rap, minimo, tope);
+                float ritmo = zan > 0 ? Mathf.Clamp(rap / zan, 0.55f, signo < 0 ? 1.9f : agachado ? 1.7f : 1.4f) : 1;
+                anim.SetFloat("Velocidad", zan * signo, 0.13f, Time.deltaTime); anim.SetFloat("Ritmo", ritmo, 0.1f, Time.deltaTime); anim.SetBool("Sentado", false);
+                // sin nadie a quien apuntar el fusil baja y queda cruzado al pecho; se levanta en un instante al ver al enemigo
+                porte = Mathf.MoveTowards(porte, apuntando && !(rap > 4.8f) ? 1 : 0, Time.deltaTime * (apuntando ? 5.5f : 2.2f));
                 anim.SetBool("Agachado", agachado); anim.SetBool("Armado", armado && armaId != "machete"); anim.SetBool("Herido", herido);
             }
             else Maniquiar();
@@ -198,12 +215,13 @@ namespace TEL
             if (sentado) { anim.SetIKPositionWeight(AvatarIKGoal.LeftHand, 0); anim.SetIKPositionWeight(AvatarIKGoal.RightHand, 0); anim.SetLookAtWeight(0.3f); return; }
             Vector3 dir = (objetivoMirada - (cabeza ? cabeza.position : transform.position + Vector3.up * 1.6f)); if (dir.sqrMagnitude < 0.01f) dir = transform.forward;
             dir.Normalize();
-            anim.SetLookAtWeight(herido ? 0.3f : 1f, armado ? 0.75f : 0.25f, 0.9f, 1f, 0.6f); anim.SetLookAtPosition(objetivoMirada);
+            float pt = Mathf.SmoothStep(0, 1, porte); anim.SetLookAtWeight(herido ? 0.3f : 1f, armado ? Mathf.Lerp(0.12f, 0.75f, pt) : 0.15f, 0.8f, 1f, 0.6f); anim.SetLookAtPosition(objetivoMirada);
             if (!arma || armaId == "machete" || herido) { anim.SetIKPositionWeight(AvatarIKGoal.LeftHand, 0); anim.SetIKPositionWeight(AvatarIKGoal.RightHand, 0); return; }
-            bool bajo = velocidad > 4.5f && !apuntando;
-            Quaternion rot = Quaternion.LookRotation(bajo ? Vector3.Lerp(transform.forward, Vector3.down, 0.45f) + transform.right * 0.3f : dir, Vector3.up);
-            Vector3 hom = anim.GetBoneTransform(HumanBodyBones.RightUpperArm).position;
-            Vector3 pos = hom + rot * new Vector3(-0.06f, -0.08f, armaId == "beretta92" ? 0.42f : 0.18f) + flinchDir * flinch * 0.06f;
+            Vector3 hom = anim.GetBoneTransform(HumanBodyBones.RightUpperArm).position; bool pistola = armaId == "beretta92"; var pe = pecho ? pecho : transform;
+            Quaternion rotA = Quaternion.LookRotation(dir, Vector3.up); Vector3 posA = hom + rotA * new Vector3(-0.06f, -0.08f, pistola ? 0.42f : 0.18f);
+            // porte bajo: el arma cruzada, con el cañón hacia abajo y a la izquierda, y se mueve con el pecho al caminar
+            Quaternion rotB = Quaternion.LookRotation(transform.TransformDirection(pistola ? new Vector3(-0.1f, -0.85f, 0.6f) : new Vector3(-0.62f, -0.52f, 0.6f)), Vector3.up); Vector3 posB = pe.position + transform.TransformDirection(pistola ? new Vector3(0.1f, -0.2f, 0.3f) : new Vector3(0.12f, -0.1f, 0.24f));
+            Quaternion rot = Quaternion.Slerp(rotB, rotA, pt); Vector3 pos = Vector3.Lerp(posB, posA, pt) + flinchDir * flinch * 0.06f;
             arma.transform.SetPositionAndRotation(pos, rot);
             anim.SetIKPosition(AvatarIKGoal.RightHand, pos); anim.SetIKRotation(AvatarIKGoal.RightHand, rot * Quaternion.Euler(0, 0, -90));
             anim.SetIKPositionWeight(AvatarIKGoal.RightHand, 1); anim.SetIKRotationWeight(AvatarIKGoal.RightHand, 0.8f);
@@ -287,7 +305,7 @@ namespace TEL
             float brazo = armado ? -75 : 0; mBrazoI.localEulerAngles = new Vector3(brazo - (armado ? 0 : a), armado ? 25 : 0, 0); mBrazoD.localEulerAngles = new Vector3(brazo + (armado ? 0 : a), armado ? -10 : 0, 0);
             transform.localPosition = new Vector3(0, agachado ? -0.35f : herido ? -0.7f : 0, 0);
         }
-        float escalaCabeza = 1;
+        float escalaCabeza = 1, porte = 1; // porte: 1 arma al hombro, 0 arma baja
         public void OcultarCabeza(bool ocultar) { if (cabeza) cabeza.localScale = ocultar ? Vector3.one * 0.001f : Vector3.one * escalaCabeza; }
     }
 }

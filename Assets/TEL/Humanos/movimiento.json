@@ -1,0 +1,62 @@
+{
+ "Caminar": {
+  "vel": 1.551,
+  "dur": 1.1,
+  "archivo": "07_01"
+ },
+ "Marcha": {
+  "vel": 1.822,
+  "dur": 1.0,
+  "archivo": "08_01"
+ },
+ "Trotar": {
+  "vel": 3.265,
+  "dur": 0.733,
+  "archivo": "35_17"
+ },
+ "Correr": {
+  "vel": 4.53,
+  "dur": 0.733,
+  "archivo": "104_37"
+ },
+ "Atras": {
+  "vel": 0.643,
+  "dur": 1.467,
+  "archivo": "136_26"
+ },
+ "Atras_Rapido": {
+  "vel": 1.763,
+  "dur": 0.633,
+  "archivo": "143_39"
+ },
+ "Agachado_Caminar": {
+  "vel": 0.94,
+  "dur": 1.233,
+  "archivo": "136_09"
+ },
+ "Paseo": {
+  "vel": 1.315,
+  "dur": 1.2,
+  "archivo": "104_19"
+ },
+ "Quieto": {
+  "vel": 0,
+  "dur": 4.5,
+  "archivo": "77_02"
+ },
+ "Quieto_Civil": {
+  "vel": 0,
+  "dur": 3.3,
+  "archivo": "111_28"
+ },
+ "Agachado_Quieto": {
+  "vel": 0,
+  "dur": 3.0,
+  "archivo": ""
+ },
+ "Sentado": {
+  "vel": 0,
+  "dur": 3.0,
+  "archivo": ""
+ }
+}

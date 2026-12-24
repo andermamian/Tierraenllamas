@@ -15,27 +15,27 @@ namespace TEL.Editor
 {
     public class ImportadorPersonajes : AssetPostprocessor
     {
-        public override uint GetVersion() => 3; // al cambiar este número Unity vuelve a importar las animaciones con los ajustes nuevos
+        public override uint GetVersion() => 5; // al cambiar este número Unity vuelve a importar las animaciones con los ajustes nuevos
         static bool Nuestro(string p) => p.StartsWith(Personajes.DIR) || p.StartsWith(Personajes.HUMANOS);
         void OnPreprocessModel()
         {
             if (!Nuestro(assetPath)) return;
             var mi = (ModelImporter)assetImporter;
             mi.animationType = ModelImporterAnimationType.Human; mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-            mi.importBlendShapes = true; mi.optimizeGameObjects = false; mi.importCameras = false; mi.importLights = false;
+            mi.importBlendShapes = true; mi.importBlendShapeNormals = ModelImporterNormals.None; /* la luz de la cara sale de la malla base: más liviano y sin costuras */ mi.optimizeGameObjects = false; mi.importCameras = false; mi.importLights = false;
             if (assetPath.StartsWith(Personajes.HUMANOS)) mi.materialImportMode = ModelImporterMaterialImportMode.None; // los materiales los arma el paso 4
             else { mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription; mi.materialLocation = ModelImporterMaterialLocation.External; }
-            if (assetPath.Contains("/Animaciones/") || assetPath.Contains("Animaciones.fbx")) mi.materialImportMode = ModelImporterMaterialImportMode.None;
+            if (assetPath.Contains("/Animaciones/") || assetPath.Contains("Animaciones.fbx") || assetPath.Contains("Movimiento.fbx")) mi.materialImportMode = ModelImporterMaterialImportMode.None;
         }
         void OnPreprocessAnimation()
         {
-            if (!Nuestro(assetPath) || !(assetPath.Contains("/Animaciones/") || assetPath.Contains("Animaciones.fbx"))) return;
+            if (!Nuestro(assetPath) || !(assetPath.Contains("/Animaciones/") || assetPath.Contains("Animaciones.fbx") || assetPath.Contains("Movimiento.fbx"))) return;
             var mi = (ModelImporter)assetImporter; var clips = mi.defaultClipAnimations; string n = Path.GetFileNameWithoutExtension(assetPath).ToLower();
             foreach (var c in clips)
             {
                 string cn = (clips.Length == 1 ? n : c.name).ToLower();
                 bool bucle = !(cn.Contains("death") || cn.Contains("muerte") || cn.Contains("hit") || cn.Contains("reload") || cn.Contains("jump"));
-                c.loopTime = bucle; c.lockRootRotation = true; c.lockRootHeightY = true; c.lockRootPositionXZ = true; c.keepOriginalOrientation = false; c.keepOriginalPositionY = true; c.keepOriginalPositionXZ = true;
+                c.loopTime = bucle; c.lockRootRotation = true; c.lockRootHeightY = true; c.lockRootPositionXZ = true; c.keepOriginalOrientation = assetPath.Contains("Movimiento.fbx"); /* los ciclos capturados ya miran exactamente al frente */ c.keepOriginalPositionY = true; c.keepOriginalPositionXZ = true;
                 if (clips.Length == 1) c.name = Path.GetFileNameWithoutExtension(assetPath); // un archivo = una animación de Mixamo
                 else if (c.name.Contains("|")) c.name = c.name.Substring(c.name.LastIndexOf('|') + 1);
             }
@@ -90,7 +90,7 @@ namespace TEL.Editor
         static Material Caras(bool mujer, int k)
         {
             string tx = "Texturas/cara_" + (mujer ? "m" : "h") + k + ".jpg"; if (!AssetDatabase.LoadAssetAtPath<Texture2D>(HUMANOS + "/" + tx)) return null;
-            return Mat("Cara_" + (mujer ? "M" : "H") + k, tx, null, null, Color.white, mujer ? 0.42f : 0.32f);
+            return Mat("Cara_" + (mujer ? "M" : "H") + k, tx, "Texturas/cara_normal.png", null, Color.white, mujer ? 0.4f : 0.34f);
         }
         static Material Mat(string nombre, string color, string normal, string mascara, Color tinte, float suavidad = 0.35f)
         {
@@ -115,7 +115,7 @@ namespace TEL.Editor
             var g = (GameObject)PrefabUtility.InstantiatePrefab(src); PrefabUtility.UnpackPrefabInstance(g, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); g.name = bando;
             foreach (var r in g.GetComponentsInChildren<Renderer>(true))
             {
-                string n = r.gameObject.name; Material m;
+                string n = r.gameObject.name; if (n.EndsWith("_LOD1")) n = n.Substring(0, n.Length - 5); Material m;
                 if (n == "acc_trenza" || n.StartsWith("acc_peinado_")) m = Mat("Pelo_Trenza", "Texturas/pelo.jpg", null, null, Color.white, 0.35f);
                 else if (n.StartsWith("acc_"))
                 {
@@ -131,7 +131,7 @@ namespace TEL.Editor
                 }
                 else if (mats.ContainsKey(n)) { var d = Json.D(mats[n]); m = Mat(bando + "_" + n, Json.S(d, "color"), Json.S(d, "normal"), Json.S(d, "mascara"), Color.white); }
                 else if (n == "Wolf3D_Head") m = Caras(mujer, 0) ?? Mat("Piel_Cara", Json.S(com, "piel"), null, null, Color.white, 0.35f);
-                else if (n == "Wolf3D_Body") m = Mat("Piel_Cuerpo", null, Json.S(com, "piel_n"), null, pielCol, 0.35f);
+                else if (n == "Wolf3D_Body") m = Mat("Piel_Cuerpo", Json.S(com, "manos"), null, null, pielCol, 0.35f);
                 else if (n == "Wolf3D_Beard") { if (!barba || mujer) { Object.DestroyImmediate(r.gameObject); continue; } m = Mat("Barba", null, Json.S(com, "barba_n"), null, new Color(0.09f, 0.07f, 0.06f), 0.15f); }
                 else if (n == "Wolf3D_Teeth") m = Mat("Dientes", Json.S(com, "dientes"), null, null, Color.white, 0.6f);
                 else if (n.StartsWith("Eye")) m = Mat("Ojos", Json.S(com, "ojo"), null, null, Color.white, 0.9f);
@@ -140,11 +140,27 @@ namespace TEL.Editor
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                 if (r is SkinnedMeshRenderer sk) { sk.updateWhenOffscreen = false; sk.quality = SkinQuality.Auto; }
             }
-            var an = g.GetComponent<Animator>(); if (!an) an = g.AddComponent<Animator>();
+            Niveles(g); var an = g.GetComponent<Animator>(); if (!an) an = g.AddComponent<Animator>();
             if (!an.avatar) an.avatar = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<Avatar>().FirstOrDefault();
             an.runtimeAnimatorController = ctrl; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
             if (mujer) g.transform.localScale = Vector3.one * 0.95f;
             string salida = SALIDA + "/" + bando + (mujer ? "_Mujer" : "") + ".prefab"; AssetDatabase.DeleteAsset(salida); PrefabUtility.SaveAsPrefabAsset(g, salida); Object.DestroyImmediate(g); return true;
+        }
+
+        // de lejos se dibuja una versión liviana del cuerpo (la quinta parte de los triángulos) y solo el equipo grande:
+        // así caben más soldados detallados en pantalla sin perder FPS
+        static void Niveles(GameObject g)
+        {
+            var cerca = new List<Renderer>(); var lejos = new List<Renderer>();
+            string[] chico = { "Eye", "acc_camiseta", "acc_radio", "acc_letrero", "acc_parche", "acc_guantes", "acc_gafas", "acc_portacargador", "acc_pistolera", "acc_rodilleras", "acc_arnes", "acc_cinturon", "acc_visera" };
+            foreach (var r in g.GetComponentsInChildren<Renderer>(true))
+            {
+                string n = r.gameObject.name; if (n.EndsWith("_LOD1")) { lejos.Add(r); continue; }
+                cerca.Add(r); if (!n.StartsWith("Wolf3D_") && !chico.Any(c => n.StartsWith(c))) lejos.Add(r);
+            }
+            if (!lejos.Any(r => r.gameObject.name.EndsWith("_LOD1"))) return;
+            var lg = g.GetComponent<LODGroup>(); if (!lg) lg = g.AddComponent<LODGroup>();
+            lg.SetLODs(new[] { new LOD(0.065f, cerca.ToArray()), new LOD(0.004f, lejos.ToArray()) }); lg.fadeMode = LODFadeMode.None; lg.RecalculateBounds();
         }
 
         // ------------------------------------------------------------------ animaciones
@@ -162,13 +178,24 @@ namespace TEL.Editor
             todos = null;
             string ruta = SALIDA + "/Humano.controller"; AssetDatabase.DeleteAsset(ruta);
             var ac = AnimatorController.CreateAnimatorControllerAtPath(ruta);
-            ac.AddParameter("Velocidad", AnimatorControllerParameterType.Float); ac.AddParameter("Agachado", AnimatorControllerParameterType.Bool); ac.AddParameter("Armado", AnimatorControllerParameterType.Bool); ac.AddParameter("Herido", AnimatorControllerParameterType.Bool);
+            ac.AddParameter("Velocidad", AnimatorControllerParameterType.Float); ac.AddParameter("Agachado", AnimatorControllerParameterType.Bool); ac.AddParameter("Armado", AnimatorControllerParameterType.Bool); ac.AddParameter("Herido", AnimatorControllerParameterType.Bool); ac.AddParameter("Sentado", AnimatorControllerParameterType.Bool);
+            ac.AddParameter(new AnimatorControllerParameter { name = "Ritmo", type = AnimatorControllerParameterType.Float, defaultFloat = 1 });
             var capas = ac.layers; capas[0].iKPass = true; ac.layers = capas; var sm = ac.layers[0].stateMachine;
             AnimationClip quieto = Clip("rifle idle", "idle", "breathing"), camina = Clip("walking", "walk"), corre = Clip("running", "run", "jog");
             AnimationClip rQuieto = Clip("rifle aiming idle", "rifle idle", "idle aiming") ?? quieto, rCamina = Clip("rifle walk", "walking with rifle", "walk with rifle", "strafe") ?? camina, rCorre = Clip("rifle run", "run with rifle", "rifle jog") ?? corre;
             AnimationClip aQuieto = Clip("crouch idle", "crouching idle", "crouch") ?? rQuieto, aCamina = Clip("crouch walk", "crouched walking", "crouching walk", "sneak") ?? rCamina;
             AnimationClip herido = Clip("injured", "wounded", "crawl", "dying", "sitting") ?? quieto;
             if (!quieto) Debug.LogWarning("No encontré animaciones: los personajes quedarán quietos.");
+            // ciclos de captura de movimiento (tools/humanos/movimiento.py): cada uno con su velocidad real medida, para que el pie no patine
+            var jm = AssetDatabase.LoadAssetAtPath<TextAsset>(HUMANOS + "/movimiento.json"); var vel = jm ? Json.D(Json.Parse(jm.text)) : null;
+            AnimationClip Exacto(string n) => todos.FirstOrDefault(x => x.name == n); float V(string n, float def) { var d = vel != null ? Json.D(Json.G(vel, n)) : null; return d != null && d.ContainsKey("vel") ? System.Convert.ToSingle(d["vel"]) : def; }
+            bool real = Exacto("Caminar") && Exacto("Trotar") && Exacto("Correr");
+            AnimatorState Real(string nombre, params (AnimationClip c, float v)[] clips)
+            {
+                var st = ac.CreateBlendTreeInController(nombre, out var bt, 0); bt.blendParameter = "Velocidad"; bt.blendType = BlendTreeType.Simple1D; bt.useAutomaticThresholds = false;
+                foreach (var (c, v) in clips.Where(q => q.c).OrderBy(q => q.v)) bt.AddChild(c, v);
+                st.iKOnFeet = true; st.speedParameterActive = true; st.speedParameter = "Ritmo"; return st;
+            }
             AnimatorState Mezcla(string nombre, (AnimationClip c, float v)[] clips)
             {
                 var st = ac.CreateBlendTreeInController(nombre, out var bt, 0); bt.blendParameter = "Velocidad"; bt.blendType = BlendTreeType.Simple1D; bt.useAutomaticThresholds = false;
@@ -178,9 +205,10 @@ namespace TEL.Editor
                 if (atras) { bt.AddChild(atras, -1.5f); bt.AddChild(atras, -4f); var ch = bt.children; ch[ch.Length - 2].timeScale = -1; ch[ch.Length - 1].timeScale = -1.6f; System.Array.Sort(ch, (x, y) => x.threshold.CompareTo(y.threshold)); bt.children = ch; }
                 return st;
             }
-            var desarmado = Mezcla("Desarmado", new[] { (quieto, 0f), (camina, 1.6f), (corre, 5f) });
-            var armado = Mezcla("Armado", new[] { (rQuieto, 0f), (rCamina, 1.6f), (rCorre, 5f) });
-            var agachado = Mezcla("Agachado", new[] { (aQuieto, 0f), (aCamina, 1.5f) });
+            var desarmado = real ? Real("Desarmado", (Exacto("Atras_Rapido"), -V("Atras_Rapido", 1.7f)), (Exacto("Atras"), -V("Atras", 0.6f)), (Exacto("Quieto_Civil") ?? quieto, 0f), (Exacto("Paseo") ?? Exacto("Caminar"), V("Paseo", 1.3f)), (Exacto("Marcha"), V("Marcha", 1.8f)), (Exacto("Trotar"), V("Trotar", 3.2f)), (Exacto("Correr"), V("Correr", 4.5f))) : Mezcla("Desarmado", new[] { (quieto, 0f), (camina, 1.6f), (corre, 5f) });
+            var armado = real ? Real("Armado", (Exacto("Atras_Rapido"), -V("Atras_Rapido", 1.7f)), (Exacto("Atras"), -V("Atras", 0.6f)), (Exacto("Quieto") ?? rQuieto, 0f), (Exacto("Caminar"), V("Caminar", 1.5f)), (Exacto("Trotar"), V("Trotar", 3.2f)), (Exacto("Correr"), V("Correr", 4.5f))) : Mezcla("Armado", new[] { (rQuieto, 0f), (rCamina, 1.6f), (rCorre, 5f) });
+            var agachado = Exacto("Agachado_Caminar") && Exacto("Agachado_Quieto") ? Real("Agachado", (Exacto("Agachado_Quieto"), 0f), (Exacto("Agachado_Caminar"), V("Agachado_Caminar", 0.9f))) : Mezcla("Agachado", new[] { (aQuieto, 0f), (aCamina, 1.5f) });
+            var sentado = sm.AddState("Sentado"); sentado.motion = Exacto("Sentado") ?? aQuieto;
             var est = sm.AddState("Herido"); est.motion = herido;
             sm.defaultState = armado;
             void Ir(AnimatorState destino, params (string p, bool v)[] cond)
@@ -188,8 +216,8 @@ namespace TEL.Editor
                 var t = sm.AddAnyStateTransition(destino); t.hasExitTime = false; t.duration = 0.2f; t.canTransitionToSelf = false;
                 foreach (var (p, v) in cond) t.AddCondition(v ? AnimatorConditionMode.If : AnimatorConditionMode.IfNot, 0, p);
             }
-            Ir(est, ("Herido", true)); Ir(agachado, ("Agachado", true), ("Herido", false));
-            Ir(armado, ("Armado", true), ("Agachado", false), ("Herido", false)); Ir(desarmado, ("Armado", false), ("Agachado", false), ("Herido", false));
+            Ir(sentado, ("Sentado", true)); Ir(est, ("Herido", true), ("Sentado", false)); Ir(agachado, ("Agachado", true), ("Herido", false), ("Sentado", false));
+            Ir(armado, ("Armado", true), ("Agachado", false), ("Herido", false), ("Sentado", false)); Ir(desarmado, ("Armado", false), ("Agachado", false), ("Herido", false), ("Sentado", false));
             AssetDatabase.SaveAssets(); return ac;
         }
         // modelos propios de Mixamo

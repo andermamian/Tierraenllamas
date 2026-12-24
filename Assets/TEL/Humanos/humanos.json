@@ -8,15 +8,13 @@
   "bot_m": "Texturas/bot_mascara.png",
   "pie_m": "Texturas/pie_mascara.png",
   "pie_m_caucho": "Texturas/pie_mascara_caucho.png",
-  "piel": "Texturas/piel.jpg",
-  "piel_n": "Texturas/cuerpo_normal.png",
-  "barba_n": "Texturas/barba_normal.png",
-  "dientes": "Texturas/dientes.jpg",
+  "manos": "Texturas/manos.jpg",
   "ojo": "Texturas/ojo.jpg",
+  "cara_n": "Texturas/cara_normal.png",
   "piel_color": [
-   0.605,
-   0.401,
-   0.371
+   1,
+   1,
+   1
   ]
  },
  "variantes": {
