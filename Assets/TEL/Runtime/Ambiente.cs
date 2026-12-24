@@ -102,7 +102,13 @@ namespace TEL
             var mat = new Material(Sombreadores.Particulas); mat.SetFloat("_Surface", 1); mat.SetFloat("_Blend", 2); mat.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha); mat.SetInt("_DstBlend", (int)BlendMode.One); mat.SetInt("_ZWrite", 0); mat.renderQueue = 3000; mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mat.color = new Color(1, 0.6f, 0.25f, 1);
             GetComponent<ParticleSystemRenderer>().sharedMaterial = mat; ps.Play();
         }
-        void Update() { if (luz) luz.intensity = b * (0.8f + Mathf.PerlinNoise(Time.time * 6, 0) * 0.4f); }
+        float tCerca;
+        void Update()
+        {
+            if (!luz) return;
+            tCerca -= Time.deltaTime; if (tCerca <= 0) { tCerca = 0.5f; var c = Camera.main; luz.enabled = c && (c.transform.position - transform.position).sqrMagnitude < 35 * 35; } // la luz de la fogata solo cerca
+            if (luz.enabled) luz.intensity = b * (0.8f + Mathf.PerlinNoise(Time.time * 6, 0) * 0.4f);
+        }
     }
     public class Giro : MonoBehaviour { public Vector3 eje = Vector3.forward; public float grados = 40; void Update() { transform.Rotate(eje, grados * Time.deltaTime, Space.Self); } }
     public class Cabeceo : MonoBehaviour { public float amplitud = 18, velocidad = 1.2f; Quaternion b; void Start() { b = transform.localRotation; } void Update() { transform.localRotation = b * Quaternion.Euler(Mathf.Sin(Time.time * velocidad) * amplitud, 0, 0); } }

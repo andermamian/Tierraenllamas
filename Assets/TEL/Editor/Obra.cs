@@ -470,16 +470,32 @@ namespace TEL.Editor
         }
         // Árboles modelados en Blender (tools/arboles): ramas reales, hojas con transparencia y dos niveles de detalle.
         public const string ARBOLES = "Assets/TEL/Arboles";
+        // las hojas son tarjetas de dos caras: por detrás URP las iluminaba al revés y se veían manchas negras entre los árboles.
+        // Se copia la malla con las normales de las hojas apuntando casi hacia arriba (luz pareja por los dos lados).
+        static void NormalesHojas(Renderer r, string tipo)
+        {
+            var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) return; var src = mf.sharedMesh; var ms = r.sharedMaterials;
+            string ruta = PREF + "/mallas/" + tipo + "_" + r.name + ".asset"; Configuracion.Carpeta(PREF + "/mallas"); var ya = AssetDatabase.LoadAssetAtPath<Mesh>(ruta); if (ya) { mf.sharedMesh = ya; return; }
+            var m = Object.Instantiate(src); var n = m.normals; if (n == null || n.Length == 0) return; var hoja = new bool[n.Length];
+            for (int s = 0; s < m.subMeshCount && s < ms.Length; s++)
+            {
+                string nm = ms[s] ? ms[s].name.ToLowerInvariant() : ""; if (nm.Contains("corteza") || nm.Contains("tronco") || nm.Contains("guadua") && !nm.Contains("hoja")) continue;
+                foreach (var i in m.GetTriangles(s)) hoja[i] = true;
+            }
+            for (int i = 0; i < n.Length; i++) if (hoja[i]) n[i] = (n[i] * 0.25f + Vector3.up * 0.75f).normalized;
+            m.normals = n; AssetDatabase.CreateAsset(m, ruta); mf.sharedMesh = m;
+        }
         static GameObject ArbolModelo(string tipo)
         {
             string fbx = ARBOLES + "/" + tipo + ".fbx"; var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbx); if (!src) return null;
             Configuracion.Carpeta(PREF); bool bajo = tipo == "helecho" || tipo == "heliconia" || tipo == "bromelia" || tipo == "flores" || tipo == "arbusto";
-            string p = PREF + (bajo ? "/arbolv4_" : "/arbolv3_") + tipo + ".prefab"; var ya = AssetDatabase.LoadAssetAtPath<GameObject>(p); if (ya) return ya;
+            string p = PREF + "/arbolv5_" + tipo + ".prefab"; var ya = AssetDatabase.LoadAssetAtPath<GameObject>(p); if (ya) return ya;
             var g = (GameObject)PrefabUtility.InstantiatePrefab(src); PrefabUtility.UnpackPrefabInstance(g, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); g.name = "arbol_" + tipo;
             Renderer lod0 = null, lod1 = null;
             foreach (var r in g.GetComponentsInChildren<Renderer>())
             {
                 var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = MatArbol(ms[i] ? ms[i].name : "corteza", tipo); r.sharedMaterials = ms;
+                NormalesHojas(r, tipo);
                 r.shadowCastingMode = bajo ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On; if (r.name.EndsWith("_LOD1")) { lod1 = r; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; } else lod0 = r;
             }
             var lg = g.GetComponent<LODGroup>(); if (!lg) lg = g.AddComponent<LODGroup>();

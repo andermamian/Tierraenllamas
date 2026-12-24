@@ -59,13 +59,15 @@ namespace TEL
             Mapa.Crear(raiz);
             if (Entrada.Tactil) tactil = ControlesTactiles.Crear(raiz).gameObject;
         }
+        int estAnt = -1, vidaAnt = -1;
         void Update()
         {
             var j = Jugador.I; if (!j) return; var a = j.arsenal; var d = a.Def;
             if (charlas.Count > 0 && charlas[0].Item2 < Time.time) { charlas.RemoveAt(0); PintarCharlas(); }
-            int est = ModoLibre.Estrellas; tEstrellas.text = est > 0 ? new string('★', est) + "<color=#ffffff40>" + new string('★', 5 - est) + "</color>" : "";
+            int est = ModoLibre.Estrellas; if (est != estAnt) { estAnt = est; tEstrellas.text = est > 0 ? new string('★', est) + "<color=#ffffff40>" + new string('★', 5 - est) + "</color>" : ""; }
             float f = Mathf.Clamp01(j.salud.hp / j.salud.max); vida.fillAmount = f; vida.color = f > 0.5f ? UI.Verde : f > 0.25f ? new Color(0.85f, 0.65f, 0.2f) : UI.Rojo;
-            tVida.text = (j.sangrando ? "<color=#e04030>SANGRANDO</color>   " : "") + "Botiquines: " + j.botiquines + "   Granadas: " + a.granadas;
+            int claveVida = (j.sangrando ? 1 : 0) + j.botiquines * 2 + a.granadas * 512; // el texto solo se arma cuando cambia (menos basura en memoria)
+            if (claveVida != vidaAnt) { vidaAnt = claveVida; tVida.text = (j.sangrando ? "<color=#e04030>SANGRANDO</color>   " : "") + "Botiquines: " + j.botiquines + "   Granadas: " + a.granadas; }
             tArma.text = d != null ? d.nombre : ""; tMunicion.text = d == null ? "" : a.EsMelee ? "—" : a.recargando ? "RECARGANDO" : a.Cargador + " <size=26>/ " + (a.infinita ? "∞" : a.Reserva.ToString()) + "</size>";
             tMunicion.color = d != null && !a.EsMelee && a.Cargador <= d.cargador * 0.2f ? new Color(1, 0.45f, 0.3f) : Color.white;
             // mira que se abre al moverse y disparar

@@ -235,9 +235,9 @@ namespace TEL.Editor
                 if (sitios.Any(s => Vector2.Distance(new Vector2(x, z), new Vector2(s.pos.x, s.pos.z)) < s.radio + 3)) continue;
                 if (rio && Mathf.Abs(x - RioX(z)) < anchoRio / 2 + 1.5f) continue; if (mar && x > 85) continue;
                 float y = td.GetInterpolatedHeight((x + MITAD) / tam, (z + MITAD) / tam); if (y - BASE < 0.4f && (rio || mar)) continue;
-                if (!Vias.Libre(x, z, 2.5f)) continue;
+                if (!Vias.Libre(x, z, 5.5f)) continue; // la copa no puede tapar la vía
                 int proto = reales0 + R.Next(Mathf.Max(1, cult0 - reales0));
-                float esc = 0.75f + (float)R.NextDouble() * 0.6f;
+                float esc = (0.75f + (float)R.NextDouble() * 0.6f) * 0.87f; // un poco más pequeños
                 arboles.Add(new TreeInstance { prototypeIndex = proto, position = new Vector3((x + MITAD) / tam, 0, (z + MITAD) / tam), widthScale = esc, heightScale = esc * (0.9f + (float)R.NextDouble() * 0.25f), rotation = (float)R.NextDouble() * 6.28f, color = Color.Lerp(Color.white, new Color(0.85f, 0.9f, 0.75f), (float)R.NextDouble()), lightmapColor = Color.white });
             }
             int nc = 0;
@@ -246,7 +246,8 @@ namespace TEL.Editor
                 if (s.tipo != "cultivo") continue; string cul = cultivos[nc++ % cultivos.Length]; int idx = protos.IndexOf(Obra.Arbol(cul)); float paso = cul == "platano" ? 3.2f : cul == "cafeto" ? 1.8f : 1.3f;
                 for (float dx = -s.radio + 1; dx < s.radio - 1; dx += paso) for (float dz = -s.radio + 1; dz < s.radio - 1; dz += paso * 0.8f)
                 {
-                    float x = s.pos.x + dx + (float)R.NextDouble() * 0.3f, z = s.pos.z + dz + (float)R.NextDouble() * 0.3f; float e = 0.85f + (float)R.NextDouble() * 0.3f;
+                    float x = s.pos.x + dx + (float)R.NextDouble() * 0.3f, z = s.pos.z + dz + (float)R.NextDouble() * 0.3f; float e = (0.85f + (float)R.NextDouble() * 0.3f) * 0.92f;
+                    if (!Vias.Libre(x, z, cul == "platano" || cul == "guadua" ? 3f : 1.5f)) continue; // nada de matas sobre la carretera
                     arboles.Add(new TreeInstance { prototypeIndex = idx, position = new Vector3((x + MITAD) / tam, 0, (z + MITAD) / tam), widthScale = e, heightScale = e, rotation = (float)R.NextDouble() * 6.28f, color = Color.white, lightmapColor = Color.white });
                 }
             }

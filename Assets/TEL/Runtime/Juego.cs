@@ -64,6 +64,8 @@ namespace TEL
                 a.shadowDistance = new[] { 30f, 45f, 70f, 110f }[q];
                 a.msaaSampleCount = movil ? new[] { 1, 1, 2, 2 }[q] : 1; // en PC el suavizado lo hace el TAA de la cámara
                 a.shadowCascadeCount = new[] { 1, 1, 2, 3 }[q];
+                bool integ = q <= 1 || GraficaIntegrada;
+                a.mainLightShadowmapResolution = integ ? 1024 : 2048; a.maxAdditionalLightsCount = integ ? 2 : 4; // sombras más livianas y menos luces por objeto
                 // la oclusión ambiental (SSAO) es lo más caro en gráficas integradas: solo en Ultra
                 try
                 {
@@ -74,6 +76,17 @@ namespace TEL
             }
             QualitySettings.lodBias = new[] { 0.6f, 0.9f, 1.4f, 2f }[q];
             QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; // sin VSync: no cae de golpe de 60 a 30 cuadros
+            Time.maximumDeltaTime = 0.1f; // si un cuadro tarda, la física no se pone a recuperar de golpe (eso hacía caer más los FPS)
+            bool liviano = q <= 1 || GraficaIntegrada;
+            // suavizado: TAA solo en gráficas dedicadas; en integradas y celular FXAA, que casi no cuesta
+            foreach (var c in Camera.allCameras) { var ucd = c.GetUniversalAdditionalCameraData(); if (ucd) ucd.antialiasing = liviano ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.TemporalAntiAliasing; }
+            // efectos de pantalla caros apagados en calidad baja y media (el resto del aspecto se mantiene)
+            foreach (var v in Object.FindObjectsByType<Volume>(FindObjectsSortMode.None))
+            {
+                var pr = v.sharedProfile; if (!pr) continue;
+                if (pr.TryGet<FilmGrain>(out var fg)) fg.active = !liviano; if (pr.TryGet<ChromaticAberration>(out var ab)) ab.active = !liviano;
+                if (pr.TryGet<Bloom>(out var bl)) { bl.highQualityFiltering.Override(!liviano); bl.maxIterations.Override(liviano ? 4 : 6); }
+            }
             AudioListener.volume = P.volumen;
             var t = Terrain.activeTerrain; if (t) Rendimiento.AjustarTerreno(t, q);
             Rendimiento.Base(q);
