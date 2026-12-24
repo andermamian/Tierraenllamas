@@ -135,13 +135,16 @@ namespace TEL
             extraccion = Suelo(Pos("Extraccion", spawn + new Vector3(60, 0, 60)));
             // enemigos en los puestos (campamentos, caseríos tomados, retenes)
             var puestos = Varios("Puesto"); if (puestos.Count == 0) puestos.Add(transform);
-            float[] cuantos = { 0.7f, 1f, 1.3f, 1.6f };
+            float[] cuantos = { 1.0f, 1.5f, 1.9f, 2.3f }; // más enemigos por misión (según la dificultad)
             void Grupo(GrupoEnemigo g)
             {
                 if (g == null) return; int n = Mathf.Max(1, Mathf.RoundToInt(g.n * cuantos[dif]));
                 for (int i = 0; i < n; i++) { var pu = puestos[i % puestos.Count]; var ia = IA.Crear(Suelo(pu.position + new Vector3(Random.Range(-7f, 7f), 0, Random.Range(-7f, 7f))), g.faccion, RolIA.Enemigo, g.tipos.Count > 0 ? g.tipos[i % g.tipos.Count] : "fusilero"); Registrar(ia); }
             }
             Grupo(nivel.e); Grupo(nivel.e2); faccionEnemiga = nivel.e != null ? nivel.e.faccion : "Halcones";
+            // uno de cada cuatro enemigos patrulla entre los puestos y el caserío (en parejas, como en la realidad)
+            var rondas = new List<Vector3>(); foreach (var pu in puestos) rondas.Add(Suelo(pu.position)); foreach (var c in Varios("Caserio")) rondas.Add(Suelo(c.position + new Vector3(25, 0, 0)));
+            if (rondas.Count > 1) { int k = 0; foreach (var ia in IA.Todos) if (ia && ia.rol == RolIA.Enemigo && !ia.ley && ia != jefe && k++ % 4 == 0) { int ini = Random.Range(0, rondas.Count); ia.patrulla = rondas.GetRange(ini, rondas.Count - ini); ia.patrulla.AddRange(rondas.GetRange(0, ini)); } }
             // tripulación de la Fuerza Aérea esperando en el punto de extracción (misiones de la Fuerza Pública)
             if (miFaccion == "FuerzaNacional") for (int i = 0; i < 2; i++) { var fac = IA.Crear(Suelo(extraccion + new Vector3(i * 3 - 1.5f, 0, 4)), miFaccion, RolIA.Aliado, "fusilero", 1, false, "FuerzaAerea"); fac.quieto = true; }
             // aliados junto al jugador

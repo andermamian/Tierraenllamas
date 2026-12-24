@@ -19,7 +19,7 @@ namespace TEL
         static Sprite punto, flecha, aro;
 
         public void Ocultar(bool si) { if (mini) mini.gameObject.SetActive(!si); if (si && grande) grande.gameObject.SetActive(false); var r = mini ? mini.parent : null; if (r) foreach (Transform h in r) if (h.name.StartsWith("Minimapa") || h.name == "BordeMini") h.gameObject.SetActive(!si); }
-        public static void Crear(RectTransform raiz) { var go = new GameObject("Mapa"); I = go.AddComponent<Mapa>(); I.Construir(raiz); }
+        public static void Crear(RectTransform raiz) { marcaJugador = null; var go = new GameObject("Mapa"); I = go.AddComponent<Mapa>(); I.Construir(raiz); }
         void OnDestroy() { if (I == this) I = null; }
 
         void Construir(RectTransform raiz)
@@ -42,6 +42,8 @@ namespace TEL
             UI.Texto(grande, "<color=#ffd23c>●</color> Objetivo   <color=#4cff7a>●</color> Extracción   <color=#4cc3ff>●</color> Aliados   <color=#ff4c4c>●</color> Enemigos vistos   <color=#ffffff>●</color> Civiles   <color=#e6c89a>■</color> Construcciones",
                 18, TextAnchor.LowerCenter, Color.white, new Vector2(0, 0), new Vector2(1, 0.06f));
             UI.Boton(grande, "Cerrar (M)", Alternar, new Vector2(0.86f, 0.92f), new Vector2(0.98f, 0.98f), default, default, 20);
+            UI.Texto(grande, "Toca o haz clic en el mapa para marcar un punto · clic derecho (o tocar la marca) para quitarla", 17, TextAnchor.UpperCenter, UI.Claro, new Vector2(0, 0.885f), new Vector2(1, 0.93f));
+            tMarca = UI.Texto(raiz, "", 18, TextAnchor.UpperCenter, new Color(0.95f, 0.5f, 1f), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-250, -285), new Vector2(-20, -255), FontStyle.Bold);
             // nombres de los lugares
             var marcas = GameObject.Find("TEL_Marcadores");
             if (marcas)
@@ -60,7 +62,35 @@ namespace TEL
             var x = UI.Texto(iconosGrande, t, 18, TextAnchor.MiddleCenter, Color.white, Vector2.zero, Vector2.zero, default, default, FontStyle.Bold);
             var r = x.rectTransform; r.sizeDelta = new Vector2(220, 30); var uv = AUV(p); r.anchorMin = r.anchorMax = uv; r.anchoredPosition = new Vector2(0, 22);
         }
-        public void Alternar() { abierto = !abierto; grande.gameObject.SetActive(abierto); }
+        public void Alternar()
+        {
+            abierto = !abierto; grande.gameObject.SetActive(abierto);
+            if (!Entrada.Tactil) { Cursor.lockState = abierto ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = abierto; } // con el mapa abierto se puede usar el ratón
+        }
+        // ------------------------------------------------------------------ marca del jugador (como un GPS): en los dos mapas, en el HUD y en el mundo
+        public static Vector3? marcaJugador; Text tMarca; GameObject haz;
+        public void Marcar(Vector3? p)
+        {
+            marcaJugador = p; if (haz) Destroy(haz); if (!p.HasValue) return;
+            var q = p.Value; var t = Terrain.activeTerrain; if (t) q.y = t.SampleHeight(q) + t.transform.position.y; marcaJugador = q;
+            haz = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(haz.GetComponent<Collider>()); haz.name = "MarcaJugador"; haz.transform.position = q + Vector3.up * 30; haz.transform.localScale = new Vector3(0.5f, 30, 0.5f);
+            var m = new Material(Sombreadores.Particulas); m.color = new Color(0.95f, 0.45f, 1f, 0.35f); var r = haz.GetComponent<Renderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Sfx.Plano(Sfx.Archivo("ui_clic"), 0.6f);
+        }
+        void ClicEnMapa()
+        {
+            if (!abierto) return; Vector2 pantalla; bool quitar = false;
+            var raton = UnityEngine.InputSystem.Mouse.current; var toque = UnityEngine.InputSystem.Touchscreen.current;
+            if (raton != null && raton.leftButton.wasPressedThisFrame) pantalla = raton.position.ReadValue();
+            else if (raton != null && raton.rightButton.wasPressedThisFrame) { Marcar(null); return; }
+            else if (toque != null && toque.primaryTouch.press.wasPressedThisFrame) pantalla = toque.primaryTouch.position.ReadValue();
+            else return;
+            var rt = imgGrande.rectTransform; if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, pantalla, null, out var local) || !rt.rect.Contains(local)) return;
+            var n = Rect.PointToNormalized(rt.rect, local); var uvr = imgGrande.uvRect; var uv = new Vector2(uvr.x + n.x * uvr.width, uvr.y + n.y * uvr.height);
+            var w = new Vector3(origen.x + uv.x * tam, 0, origen.z + uv.y * tam);
+            if (marcaJugador.HasValue) { var d = marcaJugador.Value - w; d.y = 0; quitar = d.magnitude < tam * 0.025f; } // tocar la marca la quita
+            Marcar(quitar ? (Vector3?)null : w);
+        }
         Vector2 AUV(Vector3 p) => new Vector2((p.x - origen.x) / tam, (p.z - origen.z) / tam);
 
         // ------------------------------------------------------------------ dibujo del mapa a partir del terreno
@@ -132,6 +162,7 @@ namespace TEL
         void Update()
         {
             if (Entrada.Mapa) Alternar();
+            ClicEnMapa();
             var j = Jugador.I; if (!j) return; Vector3 pj = j.transform.position;
             // el minimapa muestra un cuadro de 2×RADIO alrededor del jugador (norte arriba)
             float k = RADIO_MINI * 2 / tam; var uv = AUV(pj); imgMini.uvRect = new Rect(uv.x - k / 2, uv.y - k / 2, k, k);
@@ -162,6 +193,13 @@ namespace TEL
             }
             // vehículos libres (cuadros): verde los de tierra, celeste los aéreos; los de la ley con 5 estrellas en rojo
             foreach (var v in Vehiculo.Todos) { if (!v || v.destruido || v == j.vehiculo) continue; Ambos(v, v.transform.position, Cuadro(), v.enemigoIA ? new Color(1f, 0.25f, 0.2f) : v.Aereo ? new Color(0.55f, 0.85f, 1f) : new Color(0.6f, 0.95f, 0.5f), v.Aereo ? 12 : 9, v.transform.eulerAngles.y); }
+            if (marcaJugador.HasValue)
+            {
+                var mp = marcaJugador.Value; Ambos("marcaJ", mp, Punto(), new Color(0.95f, 0.45f, 1f), 15); var dm = mp - pj; dm.y = 0;
+                if (tMarca) tMarca.text = dm.magnitude < 8 ? "Llegaste a la marca" : "◆ Marca: " + Mathf.RoundToInt(dm.magnitude) + " m";
+                if (dm.magnitude < 8 && haz) { Destroy(haz, 2); }
+            }
+            else if (tMarca && tMarca.text != "") tMarca.text = "";
             Ambos("jugador", pj, Flecha(), Color.white, 20, giro);
             foreach (var kv in marcasMini) if (kv.Value && !usadas.Contains(kv.Value) && kv.Value.gameObject.activeSelf) kv.Value.gameObject.SetActive(false);
             foreach (var kv in marcasGrande) if (kv.Value && !usadas.Contains(kv.Value) && kv.Value.gameObject.activeSelf) kv.Value.gameObject.SetActive(false);

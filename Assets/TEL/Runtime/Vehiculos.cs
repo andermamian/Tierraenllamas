@@ -62,6 +62,38 @@ namespace TEL
             for (int i = 0; i < ruedas.Count; i++) { float dir = ruedasDir.Contains(ruedas[i]) ? mover.x * 30 : 0; ruedas[i].localRotation = Quaternion.Euler(giroRueda, dir, 0); }
             cdArma -= Time.deltaTime; cdCohete -= Time.deltaTime;
             if (enemigoIA && !destruido) PilotoEnemigo();
+            Extras(vel);
+        }
+        // ------------------------------------------------------------------ detalles de manejo: pito, luces, humo, frenada
+        Light farosLuz; ParticleSystem humoMotor; float tChirrido;
+        void Extras(float vel)
+        {
+            if (Aereo || destruido) { if (farosLuz) farosLuz.enabled = false; return; }
+            // pito: H en el teclado, botón del stick izquierdo en el control
+            if (conductor)
+            {
+                var k = UnityEngine.InputSystem.Keyboard.current; var gp = UnityEngine.InputSystem.Gamepad.current;
+                if ((k != null && k.hKey.wasPressedThisFrame) || (gp != null && gp.leftStickButton.wasPressedThisFrame)) { Sfx.En(Sfx.Pito(), transform.position, 1, 80); IA.Ruido(transform.position, 25, null); }
+                // frenada brusca: chirrido de llantas
+                if (vel > 9 && mover.y < -0.5f && Time.time > tChirrido && tipo != TipoVehiculo.Moto) { tChirrido = Time.time + 1.2f; Sfx.En(Sfx.Chirrido(), transform.position, 0.7f, 50); }
+            }
+            // faros: de noche, el carro que maneja el jugador alumbra la vía (solo ese, las luces cuestan)
+            bool prender = Ambiente.EsNoche && conductor;
+            if (prender && !farosLuz)
+            {
+                farosLuz = new GameObject("Faros").AddComponent<Light>(); farosLuz.transform.SetParent(transform, false); farosLuz.transform.localPosition = new Vector3(0, 0.9f, 2.2f); farosLuz.transform.localRotation = Quaternion.Euler(8, 0, 0);
+                farosLuz.type = LightType.Spot; farosLuz.spotAngle = 70; farosLuz.range = 38; farosLuz.intensity = 3.2f; farosLuz.color = new Color(1f, 0.96f, 0.85f); farosLuz.shadows = LightShadows.None;
+            }
+            if (farosLuz) farosLuz.enabled = prender;
+            // humo del motor cuando está muy golpeado
+            if (salud && salud.hp < salud.max * 0.4f && !humoMotor)
+            {
+                var go = new GameObject("HumoMotor"); go.transform.SetParent(transform, false); go.transform.localPosition = new Vector3(0, tipo == TipoVehiculo.Moto ? 0.7f : 1.1f, tipo == TipoVehiculo.Moto ? 0.4f : 1.6f);
+                humoMotor = go.AddComponent<ParticleSystem>(); humoMotor.Stop(); var m = humoMotor.main; m.startLifetime = 2.2f; m.startSpeed = 1.2f; m.startSize = new ParticleSystem.MinMaxCurve(0.4f, 1f); m.maxParticles = 40;
+                m.startColor = new Color(0.25f, 0.25f, 0.25f, 0.5f); m.simulationSpace = ParticleSystemSimulationSpace.World; var e = humoMotor.emission; e.rateOverTime = 12;
+                var sh = humoMotor.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 12; sh.rotation = new Vector3(-90, 0, 0);
+                var mat = Resources.Load<Material>("Sombreadores/Particulas"); var r = go.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = mat ? mat : new Material(Sombreadores.Particulas); humoMotor.Play();
+            }
         }
         void FixedUpdate()
         {

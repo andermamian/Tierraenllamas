@@ -10,7 +10,7 @@ namespace TEL
     public partial class Conductor : MonoBehaviour
     {
         public static readonly List<Conductor> Todos = new List<Conductor>();
-        Vehiculo v; Personaje cuerpo; bool mujer; Ruta r; int i, dir = 1; float tAtascado, tReversa, tPito, tPanico, tRayo, tPare; float giroEvita; Pare pareHecho;
+        Vehiculo v; Personaje cuerpo; bool mujer; Ruta r; int i, dir = 1; float tAtascado, tReversa, tPito, tPanico, tRayo, tPare; float giroEvita; Pare pareHecho; int atascos; float tQuieto;
 
         public static Conductor Crear(Vehiculo v, Ruta ruta, int indice, int sentido)
         {
@@ -18,12 +18,24 @@ namespace TEL
             v.conIA = true; v.AlSubir();
             var silla = new GameObject("Chofer").transform; silla.SetParent(v.transform, false); silla.position = v.Asiento; silla.localRotation = Quaternion.identity;
             c.cuerpo = Personaje.Crear(silla, "Civiles", c.mujer, "Civil"); if (c.cuerpo) { c.cuerpo.sentado = true; if (c.cuerpo.arma) c.cuerpo.arma.SetActive(false); }
+            if (v.salud) v.salud.alHerir += (d, desde, cab, at) => { if (c && c.v && !c.v.conductor) c.Bajarse(true); };
             Todos.Add(c); return c;
         }
         void OnDestroy() { Todos.Remove(this); }
         // disparos o explosiones cerca: el conductor se asusta y acelera
         public static void Ruido(Vector3 p, float r) { foreach (var c in Todos) if (c && (c.transform.position - p).sqrMagnitude < r * r) c.tPanico = 8; }
 
+        // el conductor se baja solo: si el carro quedó atascado varias veces, si hay disparos y no puede avanzar,
+        // o si le disparan al carro (antes se quedaban parados en las motos para siempre)
+        public void Bajarse(bool asustado)
+        {
+            if (!v) { Destroy(this); return; }
+            v.conIA = false; v.ControlIA(Vector2.zero, 1);
+            var lado = v.transform.position - v.transform.right * 1.8f; var t = Terrain.activeTerrain; if (t) lado.y = t.SampleHeight(lado) + t.transform.position.y;
+            var ia = IA.Crear(lado, "Civiles", RolIA.Civil, null, 1, mujer, "Civil"); ia.alerta = asustado;
+            if (asustado) Habla.Decir("civil", "miedo", lado + Vector3.up * 1.6f, ia.GetInstanceID(), ia.mujer, true);
+            if (cuerpo) Destroy(cuerpo.transform.parent.gameObject); Destroy(this);
+        }
         // el jugador lo baja del carro: sale corriendo asustado
         public static void Bajarlo(Vehiculo v, Vector3 desde)
         {
@@ -78,7 +90,10 @@ namespace TEL
             var j = Jugador.I; if (j && !j.vehiculo) { var dj = j.transform.position - p; dj.y = 0; if (dj.sqrMagnitude < 11 * 11 && Vector3.Dot(dj.normalized, fw) > 0.6f) { freno = 1; if (Time.time > tPito && tPanico <= 0) { tPito = Time.time + 4; Sfx.En(Sfx.Pito(), p, 1, 60); } } }
             // atascado: reversa un rato
             if (tReversa > 0) { tReversa -= Time.deltaTime; v.ControlIA(new Vector2(-giro, -0.6f), 0); return; }
-            if (freno < 0.5f && Mathf.Abs(vel) < 0.6f) { tAtascado += Time.deltaTime; if (tAtascado > 3.5f) { tAtascado = 0; tReversa = 2f; } } else tAtascado = 0;
+            if (freno < 0.5f && Mathf.Abs(vel) < 0.6f) { tAtascado += Time.deltaTime; if (tAtascado > 3.5f) { tAtascado = 0; tReversa = 2f; if (++atascos >= 3) { Bajarse(false); return; } } } else { tAtascado = 0; if (Mathf.Abs(vel) > 3) atascos = 0; }
+            // quieto mucho tiempo (alguien le tapa el paso, o un tiroteo cerca): se baja y sigue a pie
+            if (Mathf.Abs(vel) < 0.5f) tQuieto += Time.deltaTime; else tQuieto = 0;
+            if (tQuieto > (tPanico > 0 ? 2.5f : 25f)) { Bajarse(tPanico > 0); return; }
             v.ControlIA(new Vector2(giro, freno > 0.5f ? (vel > 1 ? -1 : 0) : acel * (1 - freno)), freno > 0.5f ? 1 : 0);
         }
     }

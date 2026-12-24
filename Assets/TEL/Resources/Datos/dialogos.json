@@ -123,6 +123,11 @@
     "Sin novedad en el sector, mi cabo.",
     "Nos reportaron movimiento por el río.",
     "Cuídese, que por aquí han puesto minas."
+   ],
+   "nos_atacan": [
+    "¡Nos atacan! ¡Nos atacan! Primera escuadra por la izquierda, segunda por la derecha, ¡rodéenlo!",
+    "¡Me están disparando! Todos a cubierto y abran en abanico.",
+    "Central, contacto armado. Vamos a cercarlo, cambio."
    ]
   },
   "policia": {
@@ -184,6 +189,11 @@
     "Buenas. Todo tranquilo por el cuadrante.",
     "Pilas, que hubo un hurto en la plaza.",
     "Buenas tardes. Cualquier cosa, nos avisa."
+   ],
+   "nos_atacan": [
+    "¡Nos están disparando! Patrullas, ciérrenle las salidas.",
+    "¡Agresión armada! Todas las unidades a mi ubicación.",
+    "¡Disparos! Rodeen la cuadra, que no se vuele."
    ]
   },
   "guerrilla": {
@@ -236,6 +246,11 @@
     "Recargue, camarada, yo le cuido.",
     "Tranquilo, yo tengo este lado.",
     "Cargue, que yo lo cubro."
+   ],
+   "nos_atacan": [
+    "¡Nos atacan, camaradas! Ábranse y caigámosle por los lados.",
+    "¡Me dispararon! Todos a sus puestos y rodéenlo.",
+    "¡Ataque! Que la escuadra de Julián le corte la retirada."
    ]
   },
   "paramilitar": {
@@ -288,6 +303,11 @@
     "Recargue, hermano, yo lo cubro.",
     "Tranquilo, yo vigilo.",
     "Cargue rápido, yo tengo este lado."
+   ],
+   "nos_atacan": [
+    "¡Nos están dando plomo! Rodéenlo por el potrero.",
+    "¡Ataque, muchachos! Ciérrenle el paso por los dos lados.",
+    "¡Me dispararon, hermano! Abran y caigámosle."
    ]
   },
   "sicario": {
@@ -340,6 +360,11 @@
     "Recargue, parce, yo lo cubro.",
     "Tranquilo, yo vigilo.",
     "Cargue, que yo tengo la esquina."
+   ],
+   "nos_atacan": [
+    "¡Parce, nos están dando bala! Rodéenlo.",
+    "¡Me dispararon! Ciérrenle la salida, que no se vuele.",
+    "¡Llegó la ley! Abran por los lados y denle."
    ]
   }
  },

@@ -11,8 +11,10 @@ namespace TEL
         public static float NivelAgua = float.NegativeInfinity; // altura del agua de ríos y mar (para nadar)
         public ReflectionProbe sonda; ParticleSystem lluvia; bool tormenta; float tRayo; float intensidadSol;
 
+        public static bool EsNoche;
         public void Aplicar(string hora, string clima)
         {
+            EsNoche = hora == "noche" || hora == "madrugada";
             bool nub = clima == "lluvia" || clima == "tormenta" || clima == "niebla";
             Material cielo = hora == "noche" ? cieloNoche : hora == "atardecer" || hora == "amanecer" ? cieloAtardecer : nub ? (cieloNublado ? cieloNublado : cieloDia) : cieloDia;
             if (!cielo) cielo = cieloDia; if (cielo) RenderSettings.skybox = cielo;

@@ -84,6 +84,16 @@ D["combate"] = {
  },
 }
 # mujeres combatientes (guerrilla y policía tienen voz femenina además de la masculina)
+# "nos atacan": quien recibe el primer disparo avisa por radio o a gritos y organiza el cerco
+NOS_ATACAN = {
+ "ejercito": ["¡Nos atacan! ¡Nos atacan! Primera escuadra por la izquierda, segunda por la derecha, ¡rodéenlo!", "¡Me están disparando! Todos a cubierto y abran en abanico.", "Central, contacto armado. Vamos a cercarlo, cambio."],
+ "policia": ["¡Nos están disparando! Patrullas, ciérrenle las salidas.", "¡Agresión armada! Todas las unidades a mi ubicación.", "¡Disparos! Rodeen la cuadra, que no se vuele."],
+ "guerrilla": ["¡Nos atacan, camaradas! Ábranse y caigámosle por los lados.", "¡Me dispararon! Todos a sus puestos y rodéenlo.", "¡Ataque! Que la escuadra de Julián le corte la retirada."],
+ "paramilitar": ["¡Nos están dando plomo! Rodéenlo por el potrero.", "¡Ataque, muchachos! Ciérrenle el paso por los dos lados.", "¡Me dispararon, hermano! Abran y caigámosle."],
+ "sicario": ["¡Parce, nos están dando bala! Rodéenlo.", "¡Me dispararon! Ciérrenle la salida, que no se vuele.", "¡Llegó la ley! Abran por los lados y denle."],
+}
+for b, lineas in NOS_ATACAN.items(): D["combate"][b]["nos_atacan"] = lineas
+
 D["conVozMujer"] = ["guerrilla","policia"]
 # ------------------------------------------------------------------ conversaciones ambientales de los grupos armados (cuando están tranquilos)
 D["charlas"] = {

@@ -12,7 +12,7 @@ namespace TEL
     public class Animal : MonoBehaviour
     {
         public static readonly List<Animal> Todos = new List<Animal>();
-        public Especie especie; Vector3 casa, destino; float radio, vel, tPensar, fase, tHuir, tLadrar; bool comiendo, muerto;
+        public Especie especie; Vector3 casa, destino; float radio, vel, tPensar, fase, tHuir, tLadrar, tVoz = 5; bool comiendo, muerto, dormido;
         readonly List<Transform> patas = new List<Transform>(); Transform cabeza, cola; Salud salud;
 
         public static Animal Crear(Especie e, Vector3 pos, float radio)
@@ -45,6 +45,15 @@ namespace TEL
             if (d2 > 110 * 110) return;                                     // lejos: quieto (no se ve)
             bool anima = d2 < 55 * 55;                                      // patas y cabeza solo se animan cerca
             float dt = Time.deltaTime; tPensar -= dt; tHuir -= dt;
+            // de noche duermen echados (menos las gallinas, que se suben a dormir) y no caminan
+            if (Ambiente.EsNoche && tHuir <= 0 && especie != Especie.Perro)
+            {
+                if (!dormido) { dormido = true; foreach (var p in patas) p.localRotation = Quaternion.Euler(80, 0, 0); transform.position -= Vector3.up * (especie == Especie.Vaca || especie == Especie.Caballo ? 0.45f : 0.12f); }
+                return;
+            }
+            if (dormido) { dormido = false; transform.position += Vector3.up * (especie == Especie.Vaca || especie == Especie.Caballo ? 0.45f : 0.12f); }
+            // cada animal hace su sonido de vez en cuando si estás cerca
+            tVoz -= dt; if (tVoz <= 0) { tVoz = Random.Range(8f, 22f); if (d2 < 35 * 35) { var c = SonidosAnimales.De(especie); if (c) Sfx.En(c, transform.position + Vector3.up, 0.7f, 40, Random.Range(0.9f, 1.1f)); } }
             if (tPensar <= 0)
             {
                 tPensar = Random.Range(3f, 8f);
@@ -220,6 +229,28 @@ namespace TEL
 
     public static class SonidosAnimales
     {
+        static readonly Dictionary<Especie, AudioClip> voces = new Dictionary<Especie, AudioClip>();
+        // mugido, relincho, cacareo, gruñido, chillido del chigüiro y graznido de la garza, sintetizados
+        public static AudioClip De(Especie e)
+        {
+            if (e == Especie.Perro) return Ladrido(); if (voces.TryGetValue(e, out var c)) return c;
+            int sr = 22050; float dur = e == Especie.Vaca ? 1.6f : e == Especie.Caballo ? 1.2f : e == Especie.Gallina ? 0.9f : e == Especie.Cerdo ? 0.5f : 0.4f; int n = (int)(sr * dur); var d = new float[n]; var R = new System.Random((int)e); float lp = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)sr, u = t / dur, env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(u * 1.05f)), y = 0; lp += ((float)R.NextDouble() * 2 - 1 - lp) * 0.25f;
+                switch (e)
+                {
+                    case Especie.Vaca: { float f = 110 + 35 * Mathf.Sin(Mathf.PI * u); y = (Mathf.Sin(2 * Mathf.PI * f * t) + 0.5f * Mathf.Sin(4 * Mathf.PI * f * t) + 0.3f * Mathf.Sin(6 * Mathf.PI * f * t)) * 0.4f; break; }
+                    case Especie.Caballo: { float f = 500 + 300 * Mathf.Sin(t * 45) * (1 - u); y = Mathf.Sin(2 * Mathf.PI * f * t) * 0.35f * (0.6f + 0.4f * Mathf.Sin(t * 60)); break; }
+                    case Especie.Gallina: { float s = (t * 6) % 1; float f = 700 + (s > 0.6f ? 400 : 0); y = Mathf.Sin(2 * Mathf.PI * f * t) * (s < 0.35f || s > 0.6f ? 0.35f : 0) + lp * 0.1f; break; }
+                    case Especie.Cerdo: { float f = 140; y = (Mathf.Sin(2 * Mathf.PI * f * t) * 0.3f + lp * 0.5f) * (0.6f + 0.4f * Mathf.Sin(t * 70)); break; }
+                    case Especie.Chiguiro: { float f = 1100 - 500 * u; y = Mathf.Sin(2 * Mathf.PI * f * t) * 0.3f; break; }
+                    default: { float f = 380; y = (Mathf.Sign(Mathf.Sin(2 * Mathf.PI * f * t)) * 0.15f + lp * 0.2f); break; }
+                }
+                d[i] = y * env;
+            }
+            c = AudioClip.Create("animal_" + e, n, 1, sr, false); c.SetData(d, 0); voces[e] = c; return c;
+        }
         static AudioClip ladrido;
         public static AudioClip Ladrido()
         {
@@ -229,12 +260,45 @@ namespace TEL
         }
     }
 
+    // Matorrales: al pasar entre helechos, heliconias y arbustos suenan las hojas (y los enemigos cercanos pueden oírlo)
+    public class Matorrales : MonoBehaviour
+    {
+        readonly Dictionary<long, List<Vector3>> celdas = new Dictionary<long, List<Vector3>>(); float t, tSonido; static AudioClip hojas;
+        static long Clave(int x, int z) => ((long)x << 32) ^ (uint)z;
+        public static void Crear()
+        {
+            var ter = Terrain.activeTerrain; if (!ter) return; var td = ter.terrainData; var protos = td.treePrototypes; var bajo = new bool[protos.Length];
+            for (int i = 0; i < protos.Length; i++) { var n = protos[i].prefab ? protos[i].prefab.name : ""; bajo[i] = n.Contains("helecho") || n.Contains("heliconia") || n.Contains("bromelia") || n.Contains("flores") || n.Contains("arbusto"); }
+            var m = new GameObject("Matorrales").AddComponent<Matorrales>(); var o = ter.transform.position; var tam = td.size; int cuantos = 0;
+            foreach (var ti in td.treeInstances)
+            {
+                if (ti.prototypeIndex >= bajo.Length || !bajo[ti.prototypeIndex]) continue; var p = o + Vector3.Scale(ti.position, tam);
+                long k = Clave(Mathf.FloorToInt(p.x / 3), Mathf.FloorToInt(p.z / 3)); if (!m.celdas.TryGetValue(k, out var l)) m.celdas[k] = l = new List<Vector3>(); l.Add(p); cuantos++;
+            }
+            if (cuantos == 0) Destroy(m.gameObject);
+        }
+        static AudioClip Hojas()
+        {
+            if (hojas) return hojas; int sr = 22050, n = (int)(sr * 0.45f); var d = new float[n]; var R = new System.Random(4); float lp = 0, hp = 0;
+            for (int i = 0; i < n; i++) { float x = (float)R.NextDouble() * 2 - 1; lp += (x - lp) * 0.5f; hp = x - lp; float u = i / (float)n; d[i] = hp * 0.5f * Mathf.Sin(Mathf.PI * u) * (0.6f + 0.4f * Mathf.PerlinNoise(i * 0.004f, 0)); }
+            hojas = AudioClip.Create("hojas", n, 1, sr, false); hojas.SetData(d, 0); return hojas;
+        }
+        void Update()
+        {
+            t -= Time.deltaTime; if (t > 0) return; t = 0.2f; var j = Jugador.I; if (!j || j.vehiculo || j.velocidadActual < 1f || Time.time < tSonido) return;
+            var p = j.transform.position; int cx = Mathf.FloorToInt(p.x / 3), cz = Mathf.FloorToInt(p.z / 3);
+            for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++)
+                if (celdas.TryGetValue(Clave(cx + a, cz + b), out var l)) foreach (var q in l) { var d = q - p; d.y = 0; if (d.sqrMagnitude < 1.4f * 1.4f) { tSonido = Time.time + 0.55f; Sfx.En(Hojas(), p + Vector3.up * 0.5f, 0.55f, 25, Random.Range(0.85f, 1.15f)); if (!j.agachado) IA.Ruido(p, 8, j.salud); return; } }
+        }
+    }
+
     // Reparte la fauna según la región: se llama al armar la misión
     public static class Fauna
     {
         public static void Poblar(string bioma, string hora, List<Vector3> caserios, List<Vector3> abiertos)
         {
             bool movil = Application.isMobilePlatform; float k = movil ? 0.4f : 0.6f; var t = Terrain.activeTerrain; // pocos pero bien hechos: cuidan los FPS
+            try { Matorrales.Crear(); } catch (System.Exception e) { Debug.LogWarning("Matorrales: " + e.Message); }
             Vector3 S(Vector3 p) { if (t) p.y = t.SampleHeight(p) + t.transform.position.y; return p; }
             Vector3 Cerca(Vector3 c, float r) { var u = Random.insideUnitCircle * r; return S(c + new Vector3(u.x, 0, u.y)); }
             bool ganado = bioma == "llanos" || bioma == "cafetero" || bioma == "andes" || bioma == "caribe" || bioma == "paramo" || bioma == "desierto";
