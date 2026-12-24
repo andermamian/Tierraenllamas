@@ -322,7 +322,7 @@ namespace TEL
                     string n = ms[i] ? ms[i].name : "";
                     ms[i] = n.StartsWith("Vidrio") ? vidrio : n.StartsWith("Plastico") ? negro : n.StartsWith("Cromo") ? cromo : n.StartsWith("Faro") ? faro : n.StartsWith("Stop") ? stop : n.StartsWith("Placa") ? placa
                         : n.StartsWith("Llanta") ? llanta : n.StartsWith("Letrero") ? Mat("Letrero", Color.white, 0, 0.5f) : n.StartsWith("FranjaTaxi") ? Mat("FranjaTaxi", new Color(0.1f, 0.1f, 0.1f), 0, 0.4f)
-                        : n.StartsWith("Bidon") ? Mat("Bidon", new Color(0.25f, 0.3f, 0.18f), 0.2f, 0.4f) : pintura;
+                        : n.StartsWith("Franja") ? Mat("Franja", new Color(0.7f, 0.1f, 0.08f), 0.2f, 0.6f) : n.StartsWith("Bidon") ? Mat("Bidon", new Color(0.25f, 0.3f, 0.18f), 0.2f, 0.4f) : pintura;
                 }
                 r.sharedMaterials = ms;
             }
@@ -341,7 +341,8 @@ namespace TEL
             switch (v.tipo)
             {
                 case TipoVehiculo.Moto:
-                    v.nombre = "Moto"; C(0, 0.55f, 0, 0.1f, 0.12f, 1.1f, negro, -8); C(0, 0.85f, 0.25f, 0.28f, 0.22f, 0.5f, pintura); C(0, 0.85f, -0.3f, 0.26f, 0.1f, 0.55f, negro);
+                    v.nombre = "Moto"; if (Cuerpo("Moto")) { Rueda(v, 0, 0.33f, 0.72f, 0.32f, 0.10f, true); Rueda(v, 0, 0.33f, -0.7f, 0.32f, 0.12f, false); col.center = new Vector3(0, 0.8f, 0); col.size = new Vector3(0.5f, 0.9f, 2.0f); break; }
+                    C(0, 0.55f, 0, 0.1f, 0.12f, 1.1f, negro, -8); C(0, 0.85f, 0.25f, 0.28f, 0.22f, 0.5f, pintura); C(0, 0.85f, -0.3f, 0.26f, 0.1f, 0.55f, negro);
                     C(0, 1.05f, 0.62f, 0.62f, 0.04f, 0.04f, cromo); C(0, 0.8f, 0.68f, 0.05f, 0.5f, 0.05f, cromo, -20); C(0, 0.92f, 0.78f, 0.14f, 0.12f, 0.1f, faro);
                     C(0.12f, 0.45f, -0.35f, 0.06f, 0.06f, 0.7f, cromo); C(0, 0.5f, 0.0f, 0.24f, 0.26f, 0.32f, cromo);
                     Rueda(v, 0, 0.33f, 0.72f, 0.32f, 0.12f, true); Rueda(v, 0, 0.33f, -0.7f, 0.32f, 0.14f, false);
@@ -385,27 +386,30 @@ namespace TEL
                 case TipoVehiculo.HelicopteroCivil:
                 {
                     bool guerra = v.tipo == TipoVehiculo.Helicoptero; v.nombre = guerra ? "UH-60 Black Hawk (Fuerza Aérea)" : "Helicóptero civil";
-                    float L = guerra ? 1 : 0.65f;
+                    float L = guerra ? 1 : 0.65f; bool hecho = Cuerpo(guerra ? "BlackHawk" : "HeliCivil");
+                    if (!hecho) {
                     C(0, 1.5f * L, 0, 2.2f * L, 1.8f * L, 5.5f * L, pintura); Pz(PrimitiveType.Sphere, 0, 1.45f * L, 2.9f * L, 2.1f * L, 1.7f * L, 2.2f * L, guerra ? pintura : vidrio);
                     C(0, 1.75f * L, 3.4f * L, 1.6f * L, 0.8f * L, 0.05f, vidrio, -40); C(1.1f * L, 1.8f * L, 2.6f * L, 0.04f, 0.6f * L, 0.9f * L, vidrio); C(-1.1f * L, 1.8f * L, 2.6f * L, 0.04f, 0.6f * L, 0.9f * L, vidrio);
                     Pz(PrimitiveType.Cylinder, 0, 1.9f * L, -5f * L, 0.6f * L, 2.6f * L, 0.6f * L, pintura, 90); C(0, 2.7f * L, -7.4f * L, 0.12f, 1.8f * L, 1.1f * L, pintura, -20); C(0, 1.9f * L, -6.8f * L, 2.6f * L, 0.08f, 0.6f * L, pintura);
                     C(0, 2.55f * L, 0.2f, 1.3f * L, 0.5f * L, 2.2f * L, pintura); // motores
+                    }
                     var rot = new GameObject("rotor").transform; rot.SetParent(raiz, false); rot.localPosition = new Vector3(0, 3.0f * L, 0.2f); Pz(PrimitiveType.Cylinder, 0, 0, 0, 0.35f, 0.2f, 0.35f, negro, 0, 0, 0, rot);
                     int palas = guerra ? 4 : 2; for (int i = 0; i < palas; i++) Pz(PrimitiveType.Cube, 0, 0.05f, 0, 0.35f, 0.04f, 15f * L, negro, 0, i * 180f / palas, 0, rot);
-                    var cola = new GameObject("rotorCola").transform; cola.SetParent(raiz, false); cola.localPosition = new Vector3(0.25f, 3.1f * L, -7.6f * L); for (int i = 0; i < 2; i++) Pz(PrimitiveType.Cube, 0, 0, 0, 0.05f, 2.6f * L, 0.2f, negro, i * 90, 0, 0, cola);
+                    var cola = new GameObject("rotorCola").transform; cola.SetParent(raiz, false); cola.localPosition = hecho ? (guerra ? new Vector3(0.30f, 3.05f, -7.45f) : new Vector3(0.18f, 1.30f, -4.75f)) : new Vector3(0.25f, 3.1f * L, -7.6f * L); if (hecho && !guerra) cola.localScale = Vector3.one * 0.62f; for (int i = 0; i < 2; i++) Pz(PrimitiveType.Cube, 0, 0, 0, 0.05f, 2.6f * L, 0.2f, negro, i * 90, 0, 0, cola);
                     v.RegistrarRotores(rot, cola, null);
-                    if (guerra) { C(1.3f, 1.2f, 1.0f, 0.12f, 0.12f, 1.0f, negro); C(-1.3f, 1.2f, 1.0f, 0.12f, 0.12f, 1.0f, negro); C(2.0f, 1.5f, 0.0f, 1.6f, 0.08f, 0.5f, pintura); C(-2.0f, 1.5f, 0.0f, 1.6f, 0.08f, 0.5f, pintura);
+                    if (guerra && !hecho) { C(1.3f, 1.2f, 1.0f, 0.12f, 0.12f, 1.0f, negro); C(-1.3f, 1.2f, 1.0f, 0.12f, 0.12f, 1.0f, negro); C(2.0f, 1.5f, 0.0f, 1.6f, 0.08f, 0.5f, pintura); C(-2.0f, 1.5f, 0.0f, 1.6f, 0.08f, 0.5f, pintura);
                         foreach (var sx in new[] { 2.6f, -2.6f }) { Pz(PrimitiveType.Cylinder, sx, 1.35f, 0.2f, 0.4f, 0.7f, 0.4f, negro, 90); } // lanzacohetes
                         C(0, 1.3f, 3.0f, 0.9f, 0.3f, 0.05f, Mat("Bandera", new Color(0.98f, 0.82f, 0.1f), 0, 0.4f)); }
                     if (guerra) { Rueda(v, 1.2f, 0.42f, 2.2f, 0.4f, 0.25f, false); Rueda(v, -1.2f, 0.42f, 2.2f, 0.4f, 0.25f, false); Rueda(v, 0, 0.3f, -6.5f, 0.28f, 0.15f, false); }
-                    else { foreach (var sx in new[] { 0.9f, -0.9f }) { C(sx, 0.15f, 0, 0.1f, 0.1f, 3.2f, cromo); C(sx, 0.55f, 0.6f, 0.06f, 0.8f, 0.06f, cromo); C(sx, 0.55f, -0.6f, 0.06f, 0.8f, 0.06f, cromo); } foreach (var p in new[] { new Vector3(0.9f, 0.55f, 1.2f), new Vector3(-0.9f, 0.55f, 1.2f), new Vector3(0.9f, 0.55f, -1.2f), new Vector3(-0.9f, 0.55f, -1.2f) }) { var pt = new GameObject("patin").transform; pt.SetParent(raiz, false); pt.localPosition = p; v.RegistrarRueda(pt, p, false, 0.12f); } }
+                    else { if (!hecho) foreach (var sx in new[] { 0.9f, -0.9f }) { C(sx, 0.15f, 0, 0.1f, 0.1f, 3.2f, cromo); C(sx, 0.55f, 0.6f, 0.06f, 0.8f, 0.06f, cromo); C(sx, 0.55f, -0.6f, 0.06f, 0.8f, 0.06f, cromo); } foreach (var p in new[] { new Vector3(0.9f, 0.55f, 1.2f), new Vector3(-0.9f, 0.55f, 1.2f), new Vector3(0.9f, 0.55f, -1.2f), new Vector3(-0.9f, 0.55f, -1.2f) }) { var pt = new GameObject("patin").transform; pt.SetParent(raiz, false); pt.localPosition = p; v.RegistrarRueda(pt, p, false, 0.12f); } }
                     col.center = new Vector3(0, 1.5f * L, -0.5f * L); col.size = new Vector3(2.3f * L, 2.0f * L, 8f * L); break;
                 }
                 case TipoVehiculo.Avion:
                 case TipoVehiculo.Avioneta:
                 {
                     bool guerra = v.tipo == TipoVehiculo.Avion; v.nombre = guerra ? "A-29 Super Tucano (Fuerza Aérea)" : "Avioneta Cessna";
-                    if (guerra)
+                    if (Cuerpo(guerra ? "Tucano" : "Cessna")) { }
+                    else if (guerra)
                     {
                         Pz(PrimitiveType.Cylinder, 0, 1.6f, 0.5f, 1.2f, 5.0f, 1.3f, pintura, 90); Pz(PrimitiveType.Sphere, 0, 1.6f, 5.2f, 1.1f, 1.1f, 1.6f, pintura); Pz(PrimitiveType.Sphere, 0, 1.65f, -4.4f, 0.8f, 0.9f, 2.0f, pintura);
                         Pz(PrimitiveType.Sphere, 0, 2.25f, 1.5f, 0.85f, 0.8f, 3.6f, vidrio); C(0, 1.3f, 0.6f, 11f, 0.15f, 2.0f, pintura); C(0, 1.8f, -4.6f, 4.2f, 0.1f, 1.2f, pintura); C(0, 2.6f, -4.6f, 0.1f, 1.7f, 1.4f, pintura, 0, 0, 0);
