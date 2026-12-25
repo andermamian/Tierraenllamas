@@ -139,7 +139,7 @@ namespace TEL
             bool rec = arsenal.recargando; if (rec && !recargabaAntes) Habla.ApoyoRecarga(transform.position); recargabaAntes = rec;
 
             var def = arsenal.Def;
-            apuntando = Entrada.Mira && !arsenal.EsMelee && curando <= 0;
+            apuntando = Entrada.Mira && !arsenal.EsMelee && curando <= 0 && !nadando;
             bool herido = salud.hp < 35;
             // mirar
             var m = Entrada.Mirar * (apuntando ? (def != null && def.mira ? 0.3f : 0.6f) : 1);
@@ -147,20 +147,31 @@ namespace TEL
             pitch -= retroceso * 60 * Time.deltaTime * 10; retroceso = Mathf.MoveTowards(retroceso, 0, Time.deltaTime * 0.6f);
             transform.rotation = Quaternion.Euler(0, yaw, 0);
             // moverse
-            if (Entrada.Agachar) agachado = !agachado;
+            if (Entrada.Agachar) { if (nadando) { bucea = true; tBaja = 0.7f; tSube = 0; } else agachado = !agachado; }
             var mv = Entrada.Mover; bool corre = Entrada.Correr && mv.y > 0.5f && !apuntando && !agachado && !herido;
             float vel = agachado ? 2.0f : corre ? 6.4f : apuntando ? 2.6f : 4.0f; if (herido) vel *= 0.6f; if (curando > 0) vel *= 0.4f;
             Vector3 dir = transform.TransformDirection(new Vector3(mv.x, 0, mv.y)) * vel;
-            // nadar: si el agua te tapa, flotas con la cabeza afuera, vas despacio y no puedes disparar
-            nadando = transform.position.y < Ambiente.NivelAgua - 1.25f;
-            cuerpo.enAire = false; if (nadando) { agachado = false; dir *= 0.5f; vy = Mathf.Clamp((Ambiente.NivelAgua - 1.3f - transform.position.y) * 4, -2, 3); if (velocidadActual > 0.5f && Time.time - ultimoPaso > 0.7f) { ultimoPaso = Time.time; Sfx.En(Sfx.Paso(), transform.position, 0.3f, 15, 0.6f); } }
+            // nadar: si el agua te llega al pecho flotas y nadas con el arma a la espalda; C sumerge y Espacio sube
+            float agua = Ambiente.Agua(transform.position), hondo = agua - transform.position.y; bool antesN = nadando; nadando = hondo > (nadando ? 1.05f : 1.3f); if (nadando != antesN) { if (nadando) { Sfx.En(Sfx.Clic("chapuzon", 420, 0.45f, 0.9f), transform.position, 0.7f, 30); arsenal.recargando = false; if (!primeraPersona && cuerpo.arma) cuerpo.arma.SetActive(true); } else bucea = false; }
+            cuerpo.nadando = nadando; cuerpo.enAire = false; if (nadando)
+            {
+                agachado = false; apuntando = false; tAire = 0; float vn = (Entrada.Correr && mv.y > 0.5f ? 3f : 1.9f) * (herido ? 0.7f : 1); dir = transform.TransformDirection(new Vector3(mv.x * 0.7f, 0, mv.y < 0 ? mv.y * 0.5f : mv.y)) * vn;
+                if (Entrada.Saltar) { tSube = 0.7f; tBaja = 0; } tSube -= Time.deltaTime; tBaja -= Time.deltaTime; float flote = agua - 1.3f - transform.position.y, vq;
+                if (Entrada.BajarSostenido && bucea || tBaja > 0) vq = -1.9f; else if (Entrada.SubirSostenido || tSube > 0) vq = 2.2f;
+                else if (bucea) { float s = Mathf.Sin(pitch * Mathf.Deg2Rad) * mv.y; vq = -s * vn + 0.12f; dir *= Mathf.Sqrt(Mathf.Max(0.1f, 1 - s * s)); } // sumergido: va hacia donde miras
+                else vq = Mathf.Clamp(flote * 4, -2, 3) + Mathf.Sin(Time.time * 1.7f) * 0.05f;
+                if (vq > 0 && flote < 0.06f) { vq = Mathf.Clamp(flote * 4, -1, 1); if (tBaja <= 0) bucea = false; } vy = Mathf.Lerp(vy, vq, 1 - Mathf.Exp(-7 * Time.deltaTime));
+                cuerpo.buceo = Mathf.MoveTowards(cuerpo.buceo, bucea ? Mathf.Clamp(-vy * 22, -45, 55) : 0, Time.deltaTime * 90);
+                if (velocidadActual > 0.5f && Time.time - ultimoPaso > 0.62f) { ultimoPaso = Time.time; Sfx.En(Sfx.Clic("brazada", 520, 0.22f, 0.8f), transform.position, bucea ? 0.12f : 0.3f, 18, Random.Range(0.8f, 1.1f)); }
+            }
             else
             {
                 if (Entrada.Saltar) tSalto = 0.2f; else tSalto -= Time.deltaTime;
                 bool suelo = cc.isGrounded || Physics.Raycast(transform.position + Vector3.up * 0.15f, Vector3.down, 0.35f, ~0, QueryTriggerInteraction.Ignore);
-                if (suelo && vy <= 0) { vy = -1; if (tSalto > 0) { tSalto = 0; vy = herido || agachado ? 3.6f : 4.8f; agachado = false; } } // herido salta más bajo, pero salta
-                else vy -= 18 * Time.deltaTime;
-                cuerpo.enAire = !suelo || vy > 0.5f;
+                if (suelo && vy <= 0) { vy = -1 - velocidadActual * 0.9f; if (tSalto > 0) { tSalto = 0; vy = herido || agachado ? 3.6f : 4.8f; agachado = false; } } // herido salta más bajo, pero salta
+                else { if (tAire <= 0 && vy < -1) vy = -1; vy -= 18 * Time.deltaTime; } // al salirse de un borde no cae de golpe
+                // cuesta abajo se despegaba del suelo a cada paso y el cuerpo se quedaba en pose de salto, sin mover los pies
+                if (suelo && vy <= 0.5f) tAire = 0; else tAire += Time.deltaTime; bool saltando = vy > 0.5f; if (!saltando && tAire < 0.25f && Physics.Raycast(transform.position + Vector3.up * 0.15f, Vector3.down, 0.95f, ~0, QueryTriggerInteraction.Ignore)) saltando = false; else if (tAire > 0.12f) saltando = true; cuerpo.enAire = saltando;
             }
             if ((cc.Move((dir + Vector3.up * vy) * Time.deltaTime) & CollisionFlags.Above) != 0 && vy > 0) vy = 0; // se golpeó con el techo
             velocidadActual = new Vector3(cc.velocity.x, 0, cc.velocity.z).magnitude;
@@ -211,6 +222,11 @@ namespace TEL
                 if (def != null && def.mira) vista.SetActive(primeraPersona && !(apuntando && cam.fieldOfView < 30));
             }
             HUD.I?.Mira(apuntando && def != null && def.mira && cam.fieldOfView < 30);
+            if (vista) { if (nadando) vista.SetActive(false); else if (primeraPersona && !vista.activeSelf && !(def != null && def.mira && apuntando)) vista.SetActive(true); }
+            // aire: debajo del agua dura 25 segundos; después se empieza a ahogar
+            bool hundido = nadando && transform.position.y + 1.55f < agua; Ambiente.BajoAgua(cam.transform.position.y < Ambiente.Agua(cam.transform.position) - 0.02f, cam);
+            if (hundido) { float a0 = aireP; aireP -= Time.deltaTime; HUD.I?.Progreso(Mathf.Clamp01(aireP / 25)); if (a0 >= 7 && aireP < 7) HUD.I?.Aviso("Te estás quedando sin aire. Sube con Espacio."); if (aireP <= 0) { salud.hp -= 14 * Time.deltaTime; sacudida = Mathf.Max(sacudida, 0.15f); if (salud.hp <= 0) salud.Herir(1, transform.position, transform.position + Vector3.up, false, null); } }
+            else if (aireP < 25) { bool baja = aireP < 24.5f; aireP = Mathf.Min(25, aireP + Time.deltaTime * 9); if (baja) HUD.I?.Progreso(aireP >= 24.5f ? -1 : aireP / 25); }
             // disparar
             bool d = Entrada.Disparo && !corre && curando <= 0 && !nadando;
             if (d && def != null && (def.auto || !disparoAntes || arsenal.EsMelee))
@@ -219,11 +235,11 @@ namespace TEL
                 arsenal.Disparar(ojo, frente, primeraPersona ? vistaBoca : cuerpo.boca, Mathf.Max(0, extra), apuntando);
             }
             disparoAntes = Entrada.Disparo;
-            if (Entrada.Recargar) arsenal.Recargar();
+            if (Entrada.Recargar && !nadando) arsenal.Recargar();
             if (Entrada.Cambiar) arsenal.Siguiente();
             int ra = Entrada.Ranura; if (ra >= 0) arsenal.Equipar(ra);
             if (Entrada.Machete) { int i = arsenal.armas.IndexOf("machete"); if (i >= 0) arsenal.Equipar(i); }
-            if (Entrada.Granada) arsenal.LanzarGranada(ojo + frente * 0.3f, frente);
+            if (Entrada.Granada && !nadando) arsenal.LanzarGranada(ojo + frente * 0.3f, frente);
             if (Entrada.Vista) { primeraPersona = !primeraPersona; Juego.I.P.primeraPersona = primeraPersona; AplicarVista(); }
             if (Entrada.Usar)
             {
@@ -239,7 +255,7 @@ namespace TEL
         public void Sacudir(float s) => sacudida = Mathf.Max(sacudida, s);
 
         // ------------------------------------------------------------------ manejar carros, motos, helicópteros y aviones
-        public Vehiculo vehiculo; float camYaw, camPitch = 12; bool recargabaAntes, nadando;
+        public Vehiculo vehiculo; float camYaw, camPitch = 12; bool recargabaAntes, nadando, bucea; float tSube, tBaja, tAire, aireP = 25;
         public static Vehiculo Cercano(Vector3 p, float radio = 4.5f) { Vehiculo mejor = null; float md = radio * radio; foreach (var v in Vehiculo.Todos) { if (!v || v.destruido || v.enemigoIA || v.conductor || v.Aereo && v.conIA) continue; var b = v.GetComponent<Collider>(); Vector3 q = b ? b.ClosestPoint(p) : v.transform.position; float d = (q - p).sqrMagnitude; if (d < md) { md = d; mejor = v; } } return mejor; }
         public void Subir(Vehiculo v)
         {
@@ -286,6 +302,7 @@ namespace TEL
                 if (Entrada.Disparo) v.Disparar(frente); if (Entrada.Granada) v.Cohete(frente);
             }
             HUD.I?.MostrarVehiculo(v); HUD.I?.Mira(false);
+            Ambiente.BajoAgua(cam.transform.position.y < Ambiente.Agua(cam.transform.position) - 0.02f, cam); if (nadando) { nadando = bucea = false; cuerpo.nadando = false; aireP = 25; HUD.I?.Progreso(-1); }
             if (Entrada.Usar && (v.VelocidadKmh < 25 || v.Aereo && v.Altura < 3)) Bajar();
         }
         public void Supresion() => supresion = Mathf.Min(1, supresion + 0.25f);

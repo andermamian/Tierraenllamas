@@ -9,7 +9,7 @@ namespace TEL
     public class Opcion { public string texto, nota, final, mod; public int honor, hum; public Dictionary<string, float> fac = new Dictionary<string, float>(); }
     public class Eleccion { public string quien, texto; public List<Opcion> opciones = new List<Opcion>(); }
     public class GrupoEnemigo { public string faccion; public int n; public List<string> tipos = new List<string>(); }
-    public class Objetivo { public string tipo, texto, quien, jefe; public int n; public float t; public bool evac; }
+    public class Objetivo { public string tipo, texto, quien, jefe, etiqueta, accion; public int n; public float t; public bool evac; }
     public class Nivel
     {
         public string id, dept, capital, bioma, hora, clima, landmark, titulo, desbloquea;
@@ -113,7 +113,7 @@ namespace TEL
             n.capital = Json.S(d, "summary"); // la ficha usa el resumen
             return n;
         }
-        public static List<Nivel> Campana(string rol) => rol == "soldado" ? Soldado : Guerrilla;
+        public static List<Nivel> Campana(string rol) => Bandos.Campana(rol);
         public static string Codigo(string id) => id.Split('_')[0];
     }
 }

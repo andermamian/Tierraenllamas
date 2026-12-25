@@ -13,6 +13,7 @@ namespace TEL
     public struct Orden
     {
         public Postura postura; public float vel, ritmo, aire, porte, golpe; public Vector3 golpeDir, mira; public bool mirar;
+        public float nado, avance, cabeceo; public Transform espalda; // nado: 0 en tierra, 1 en el agua; avance: 0 flotando de pie, 1 nadando estirado; cabeceo: grados hacia el fondo; espalda: arma colgada
         public Transform arma; public Agarre agarre; public Vector3 guarda; public float culata; // guarda: guardamanos en el arma; culata: distancia de la empuñadura al final de la culata
     }
     public class CuerpoExacto
@@ -104,6 +105,7 @@ namespace TEL
             if (o.aire > 0.001f && c.salto != null) { float t = Mathf.SmoothStep(0, 1, o.aire); for (int i = 0; i < N; i++) if (i >= PI || i == SP) qa[i] = Quaternion.Slerp(qa[i], c.salto.q[i], t); }
             h[HIPS].position = raiz.TransformPoint(cad); for (int i = 0; i < N; i++) h[i].localRotation = rep[i] * qa[i];
 
+            if (o.nado > 0.001f) Nadar(dt, o);
             Vector3 arr = raiz.up, fre = raiz.forward; bool arma = o.agarre == Agarre.Fusil || o.agarre == Agarre.Pistola || o.agarre == Agarre.Lanzacohetes; float pt = arma ? Mathf.SmoothStep(0, 1, o.porte) : 0;
             // torso: gira hacia el blanco; con fusil, de medio lado con el hombro izquierdo adelante, como dispara un soldado
             var pecho = h[SP2].position; Angulos(o.mira - pecho, out float yaw, out float pit); float lado = o.agarre == Agarre.Pistola ? 8 : 34;
@@ -125,7 +127,7 @@ namespace TEL
             }
             if (o.arma) Empunar(o, pt, arr);
             Dedos(o.agarre, dt);
-            if (o.postura != Postura.Sentado && o.aire < 0.5f) { float w = 1 - o.aire * 2; if (o.postura != Postura.Agachado && mezcla > 0) Plantar(w * (1 - Mathf.Clamp01(Mathf.Abs(vel) / 0.55f)) * mezcla); Pies(dt, w); }
+            if (o.postura != Postura.Sentado && o.aire < 0.5f && o.nado < 0.01f) { float w = 1 - o.aire * 2; if (o.postura != Postura.Agachado && mezcla > 0) Plantar(w * (1 - Mathf.Clamp01(Mathf.Abs(vel) / 0.55f)) * mezcla); Pies(dt, w); }
         }
         // rotación de reposo del hueso respecto al cuerpo derecho
         Quaternion ReposoGlobal(int i) { var q = raiz.rotation * ArmaduraLocal(); q = q * rep[HIPS]; for (int k = SP; k <= i; k++) q = q * rep[k]; return q; }
@@ -180,6 +182,32 @@ namespace TEL
             bool cog = g != Agarre.Nada; float d = cog ? 2.0f : 1, i = g == Agarre.Nada || g == Agarre.Machete ? 1 : 1.55f; if (curva == d && curvaI == i) return; curva = d; curvaI = i; // solo cuando cambia
             for (int k = 0; k < D; k++) { if (!dedo[k]) continue; bool izq = k < D / 2; int cual = k % 15 / 3, fal = k % 3; float f = izq ? i : d; if (!izq && cog && cual == 1) f = fal == 0 ? 0.7f : 1.5f; if (cual == 0) f = 1; dedo[k].localRotation = repD[k] * Quaternion.SlerpUnclamped(Quaternion.identity, c.dedos[k], f); } // el índice, en el guardamonte
         }
+        // en el agua: estirado, brazada de crol (un brazo jala por debajo mientras el otro vuelve por encima) y patada corta y rápida;
+        // sin avanzar flota derecho, pedaleando y moviendo las manos a los lados
+        float faseN; readonly Quaternion[] seco = new Quaternion[N];
+        void Nadar(float dt, in Orden o)
+        {
+            float w = Mathf.SmoothStep(0, 1, o.nado), av = Mathf.SmoothStep(0, 1, o.avance), esc = raiz.lossyScale.y; faseN = Mathf.Repeat(faseN + dt * Mathf.Lerp(0.55f, 0.8f, av), 1); const float V = Mathf.PI * 2; float f = faseN * V;
+            var secoCad = h[HIPS].position; for (int i = 0; i < N; i++) seco[i] = h[i].localRotation;
+            for (int i = SP; i < N; i++) h[i].localRotation = rep[i];
+            var der0 = raiz.right; var R = Quaternion.AngleAxis(Mathf.Lerp(9, 80, av) + o.cabeceo * av, der0); R = Quaternion.AngleAxis(Mathf.Sin(f) * 24 * av, R * raiz.up) * R; Vector3 ar = R * raiz.up, fr = R * raiz.forward, de = R * raiz.right; // ar: hacia la cabeza, fr: hacia donde mira el pecho
+            h[HIPS].rotation = R * (ReposoGlobal(HIPS)); h[HIPS].position = raiz.TransformPoint(new Vector3(0, Mathf.Lerp(0.93f, 1.16f, av) + Mathf.Sin(f * 2) * 0.025f, Mathf.Lerp(0, -0.3f, av)));
+            // la espalda se arquea un poco para sacar la cabeza
+            for (int i = SP; i <= SP2; i++) h[i].rotation = Quaternion.AngleAxis(-6 * av, de) * h[i].rotation;
+            for (int l = 0; l < 2; l++)
+            {
+                float s = l == 0 ? -1 : 1; int p = l == 0 ? PI : PD, b = l == 0 ? BI : BD; var cad = h[p].position; float L = Vector3.Distance(h[p].position, h[p + 1].position) + Vector3.Distance(h[p + 1].position, h[p + 2].position);
+                float pat = Mathf.Sin(f * 3 + (l == 0 ? 0 : Mathf.PI)), ped = f + (l == 0 ? 0 : Mathf.PI);
+                var estirada = cad - ar * L * 0.965f + fr * pat * 0.15f * esc + de * s * 0.03f * esc; var pedal = cad - ar * L * (0.8f + 0.1f * Mathf.Sin(ped)) + fr * (0.12f + 0.2f * Mathf.Cos(ped)) * esc + de * s * 0.1f * esc;
+                Doblar(h[p], h[p + 1], h[p + 2], Vector3.Lerp(pedal, estirada, av), fr + de * s * 0.25f); h[p + 2].rotation = Quaternion.AngleAxis(Mathf.Lerp(25, 62, av), h[p + 1].rotation * Quaternion.Inverse(ReposoGlobalPierna(p + 1)) * raiz.right) * h[p + 2].rotation; // punta del pie estirada
+                var hom = h[b].position; float A = Vector3.Distance(h[b].position, h[b + 1].position) + Vector3.Distance(h[b + 1].position, h[b + 2].position), g = f + (l == 0 ? 0 : Mathf.PI), sn = Mathf.Sin(g), vuelta = Mathf.Max(0, -sn);
+                var brazada = hom + (ar * Mathf.Cos(g) * (0.95f - 0.12f * vuelta) + fr * (sn > 0 ? sn * 0.8f : sn * 0.42f) + de * s * (0.06f + 0.34f * vuelta)) * A * 0.97f; var remo = hom + (de * s * (0.42f + 0.22f * Mathf.Sin(f * 2)) + fr * (0.5f + 0.12f * Mathf.Cos(f * 2)) - ar * (0.42f + 0.06f * Mathf.Cos(f * 2))) * A;
+                Doblar(h[b], h[b + 1], h[b + 2], Vector3.Lerp(remo, brazada, av), Vector3.Lerp(-ar * 0.7f + de * s * 0.8f, de * s * 0.9f - fr * 0.9f + ar * 0.2f, av));
+            }
+            if (o.espalda) { var pe = h[SP2].position; o.espalda.rotation = Quaternion.LookRotation(ar * 0.82f + de * 0.57f, -fr); o.espalda.position = pe - fr * 0.27f * esc - ar * 0.06f * esc - de * 0.04f * esc; }
+            if (w > 0.999f) return; for (int i = 0; i < N; i++) h[i].localRotation = Quaternion.Slerp(seco[i], h[i].localRotation, w); h[HIPS].position = Vector3.Lerp(secoCad, h[HIPS].position, w);
+        }
+        Quaternion ReposoGlobalPierna(int i) { int p = i >= PD ? PD : PI; var q = raiz.rotation * ArmaduraLocal() * rep[HIPS]; for (int k = p; k <= i; k++) q = q * rep[k]; return q; }
         // quieto: los pies quedan debajo del cuerpo (en la captura quedaban atrás y se veía cayéndose) y con la suela pareja en el piso
         void Plantar(float w)
         {

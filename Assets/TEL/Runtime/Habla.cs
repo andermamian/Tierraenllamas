@@ -130,7 +130,7 @@ namespace TEL
         IEnumerator Radio(Jugador j)
         {
             string lado = j.salud.faccion == "FuerzaNacional" ? "s" : "g";
-            var l = Habla.Radio(lado); if (l.Count == 0) yield break;
+            var l = new List<object>(Habla.Radio(lado)); var niv = Juego.I.nivelActual; if (niv == null || !niv.esOperacion) foreach (var x in Bandos.Textos(Bandos.Id(lado == "s" ? "soldado" : "guerrillero"), "radio")) { l.Add(x); l.Add(x); } if (l.Count == 0) yield break;
             string texto = l[Random.Range(0, l.Count)].ToString(); var clip = Habla.Clip("radio", lado, texto);
             Sfx.Plano(Sfx.Clic("radio", 1400, 0.08f, 0.25f), 0.4f); yield return new WaitForSeconds(0.15f);
             if (clip) { radio.clip = clip; radio.volume = Juego.I.P.volVoces; radio.Play(); }

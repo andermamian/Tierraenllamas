@@ -116,8 +116,9 @@ namespace TEL
                 "Joystick izquierdo: moverte (empújalo al fondo para correr)\nDesliza a la derecha de la pantalla: mirar\n" +
                 "DISPARAR · MIRA: apuntar · RECARGAR · ARMA: cambiar de arma\n" +
                 "GRANADA: lanzar granada · VENDAR: usar botiquín (cura y para el sangrado)\n" +
-                "USAR: recoger documentos, poner cargas, liberar rehenes, subir y bajar de vehículos\n" +
-                "SALTAR · AGACHAR · VISTA: 1ª o 3ª persona · MAPA · II: pausa\n\n" +
+                "USAR: recoger armas y documentos, poner cargas, liberar rehenes, subir y bajar de vehículos\n" +
+                "SALTAR · AGACHAR · VISTA: 1ª o 3ª persona · MAPA · II: pausa\n" +
+                "EN EL AGUA: AGACHAR te sumerge y SALTAR te saca · munición, granadas y botiquines se recogen al pasar\n\n" +
                 "<b>EN VEHÍCULOS</b>\n" +
                 "Joystick: acelerar, frenar y girar · mantén SUBIR/BAJAR: altura del helicóptero o acelerador del avión\n" +
                 "DISPARAR: ametralladora · GRANADA: cohetes (Black Hawk y Super Tucano) · USAR: bajarte";
@@ -127,8 +128,9 @@ namespace TEL
                 "Ratón: mirar · Clic izquierdo: disparar · Clic derecho: apuntar\n" +
                 "R: recargar · Q o rueda: cambiar arma · 1-6: elegir arma · F: machete\n" +
                 "G: lanzar granada · H: usar botiquín (cura y para el sangrado)\n" +
-                "E: recoger documentos, poner cargas, liberar rehenes, subir y bajar de vehículos\n" +
-                "V: primera o tercera persona · M: mapa grande · Esc o P: pausa\n\n" +
+                "E: recoger armas y documentos, poner cargas, liberar rehenes, subir y bajar de vehículos\n" +
+                "V: primera o tercera persona · M: mapa grande · Esc o P: pausa\n" +
+                "En el agua: C te sumerge, Espacio te saca, Shift nada más rápido · munición, granadas y botiquines: pasa por encima\n\n" +
                 "<b>EN VEHÍCULOS</b>\n" +
                 "Carros y motos: W/S acelerar y frenar · A/D girar · Espacio: freno de mano\n" +
                 "Helicóptero: Espacio sube · C baja · W A S D se mueve · el ratón gira\n" +

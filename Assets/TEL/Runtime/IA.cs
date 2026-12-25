@@ -37,7 +37,7 @@ namespace TEL
             {
                 ia.tipo = Datos.Tipos.TryGetValue(tipoId ?? "fusilero", out var t) ? t : new TipoEnemigo { id = "fusilero", arma = "ak47", hp = 100, velocidad = 3, alcance = 50, cd = 1, rafaga = 3 };
                 ia.salud.max = ia.salud.hp = ia.tipo.hp * multVida;
-                string arma = ia.tipo.arma; if (rol == RolIA.Aliado) arma = faccion == "FuerzaNacional" ? "galil" : "ak47";
+                string arma = ia.tipo.arma; if (rol == RolIA.Aliado) { var ab = Bandos.Textos(ia.cuerpo.bando, "armas"); arma = ab.Count > 2 ? ab[2] : faccion == "FuerzaNacional" ? "galil" : "ak47"; }
                 ia.arsenal.Dar(arma, true); ia.cuerpo.SetArma(arma);
                 ia.ag.speed = ia.tipo.velocidad * 1.1f;
                 ia.precision = rol == RolIA.Aliado ? 1.1f : PRECISION[dif]; ia.arsenal.multDano = rol == RolIA.Aliado ? 0.8f : DANO[dif];
@@ -251,7 +251,7 @@ namespace TEL
         }
         void AlMorir(Vector3 punto, Vector3 fuerza)
         {
-            if (ag.isOnNavMesh) ag.ResetPath(); ag.enabled = false; capsula.enabled = false; cuerpo.Morir(punto, fuerza);
+            if (ag.isOnNavMesh) ag.ResetPath(); ag.enabled = false; capsula.enabled = false; string suya = cuerpo.armado ? arsenal.Id : null; cuerpo.Morir(punto, fuerza); Botin.DeCaido(cuerpo, suya, transform.position);
             foreach (var o in Todos) if (o != this && o.salud.vivo && o.salud.equipo == salud.equipo && (o.transform.position - transform.position).sqrMagnitude < 400) { Gritos.Decir(salud.faccion, "baja", o.transform.position, o.GetInstanceID(), o.mujer); break; }
             Ruido(transform.position, 30, null);
             Destroy(this, 0.1f);

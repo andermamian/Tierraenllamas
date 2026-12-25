@@ -123,6 +123,7 @@ namespace TEL.Editor
             Vias.Construir(mundo, T, (nm, q) => Marca(nm, q), -0.9f, caserio.pos, b.urbano, muni[0]);
             foreach (var c in obras.GetComponentsInChildren<Transform>()) if (c.parent == obras) Asentar(c, T);
             foreach (Transform grupo in obras) if (grupo.name.StartsWith("Ciudad_") || grupo.name.StartsWith("Caserio_")) foreach (Transform c in grupo) Asentar(c, T);
+            Obra.Acomodar(obras, Alto); { int kb = 0; foreach (var q in obras.GetComponentsInChildren<Transform>().Where(x => x.name == "BotinPunto").ToArray()) { Marca("Botin_" + kb++, q.position); Object.DestroyImmediate(q.gameObject); } }
             // luz, cielo, posprocesado y ambiente
             var sol = new GameObject("Sol").AddComponent<Light>(); sol.type = LightType.Directional; sol.shadows = LightShadows.Soft; sol.shadowStrength = 0.9f; sol.transform.rotation = Quaternion.Euler(52, 35, 0); sol.intensity = 1.7f;
             var amb = new GameObject("Ambiente").AddComponent<Ambiente>(); amb.sol = sol; amb.niebla = b.niebla; amb.densidadNiebla = b.densidad * 0.55f;
@@ -134,6 +135,8 @@ namespace TEL.Editor
             new GameObject("Mision").AddComponent<Mision>();
             // navegación para la IA
             var nav = new GameObject("Navegacion").AddComponent<NavMeshSurface>(); nav.collectObjects = CollectObjects.All; nav.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders; nav.overrideVoxelSize = true; nav.voxelSize = 0.3f; nav.overrideTileSize = true; nav.tileSize = 128;
+            // los soldados no caminan por el fondo del río, el mar ni las lagunas: cruzan por los puentes y los vados
+            { void Hondo(Vector3 c, Vector3 t) { var v = new GameObject("AguaHonda").AddComponent<NavMeshModifierVolume>(); v.transform.position = c; v.center = Vector3.zero; v.size = t; v.area = 1; } if (rio || mar) Hondo(new Vector3(0, (mar ? -0.6f : -0.9f) - 7.1f, 0), new Vector3(MITAD * 2 + 20, 12, MITAD * 2 + 20)); foreach (var s in sitios) if (s.tipo == "laguna") Hondo(new Vector3(s.pos.x, s.altura - 3.7f, s.pos.z), new Vector3(s.radio * 1.7f, 4, s.radio * 1.7f)); }
             // la navegación de Unity no ve los árboles del terreno: los soldados caminaban a través de los troncos. Se pone un
             // estorbo por tronco solo mientras se calcula
             var troncos = new GameObject("TroncosNav").transform; { var td = T.terrainData; var pr = td.treePrototypes; var ori = T.transform.position;
@@ -174,7 +177,7 @@ namespace TEL.Editor
                 float y = (Ruido(x, z, 5, 0.006f, off) + 1) * 0.5f * amp * 1.4f + 0.6f + Ruido(x, z, 3, 0.03f, off + 50) * amp * 0.08f;
                 if (b.colinas > 10) y += Mathf.Abs(Ruido(x, z, 4, 0.004f, off + 99)) * amp * 0.8f; // crestas andinas
                 float borde = Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)); y += Mathf.SmoothStep(0, 1, (borde - 120) / 30) * (b.colinas > 3 ? 18 : 6); // cerros al borde: cierran el mapa
-                if (rio) { float d = Mathf.Abs(x - RioX(z)); float valle = anchoRio * (b.colinas > 10 ? 4 : 2.5f); y = Mathf.Lerp(0.5f, y, Mathf.SmoothStep(0, 1, d / valle)); if (d < anchoRio / 2 + 3) y -= (b.agua == "quebrada" ? 1.6f : 3.5f) * (1 - Mathf.Clamp01((d - anchoRio / 2) / 3)); }
+                if (rio) { float d = Mathf.Abs(x - RioX(z)); float valle = anchoRio * (b.colinas > 10 ? 4 : 2.5f); y = Mathf.Lerp(0.5f, y, Mathf.SmoothStep(0, 1, d / valle)); if (d < anchoRio / 2 + 3) y -= (b.agua == "quebrada" ? 1.6f : 3.5f) * (1 - Mathf.Clamp01((d - anchoRio / 2) / 3)); if (b.agua != "quebrada" && d < anchoRio / 2) y -= 1.6f * (1 - d * d / (anchoRio * anchoRio / 4)); } // más hondo en el centro: se puede nadar y bucear
                 if (mar) y -= Mathf.SmoothStep(0, 1, (x - 70) / 45) * 16;
                 if (canon) { float d = Mathf.Abs(z - 110 - Mathf.Sin(x * 0.02f) * 10); if (d < 25) y -= (1 - d / 25) * 28; }
                 if (tatacoa) y += Mathf.Max(0, Ruido(x, z, 2, 0.08f, off + 7)) * 4;

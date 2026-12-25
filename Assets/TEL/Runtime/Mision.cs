@@ -10,7 +10,7 @@ namespace TEL
 {
     public class Interactuable : MonoBehaviour
     {
-        public string texto = "Usar"; public float radio = 2.6f, duracion; public System.Action accion; public bool hecho;
+        public string texto = "Usar"; public float radio = 2.6f, duracion; public System.Action accion; public bool hecho, botin; // botin: cosas del suelo, no son objetivo
     }
 
     public class Mision : MonoBehaviour
@@ -43,11 +43,11 @@ namespace TEL
             // las montañas de relleno del horizonte se veían grises y cortadas: el cielo real (HDRI) ya trae las montañas
             var hz = GameObject.Find("Horizonte"); if (hz) hz.SetActive(false);
             // el agua se ve también desde abajo (antes desaparecía al meterse al río) y se puede nadar
-            Ambiente.NivelAgua = float.NegativeInfinity;
+            Ambiente.NivelAgua = float.NegativeInfinity; Ambiente.Secar();
             foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
             {
                 if (r.name != "Agua" && r.name != "Laguna") continue; foreach (var m in r.materials) m.SetFloat("_Cull", 0);
-                if (r.name == "Agua") Ambiente.NivelAgua = r.transform.position.y;
+                if (r.name == "Agua") Ambiente.NivelAgua = r.transform.position.y; else Ambiente.Lagunas.Add((r.transform.position, r.transform.lossyScale.x / 2));
             }
             HUD.Crear();
             // después de dibujar el mapa: el bosque en grupos y las casas en pocas mallas (antes eran miles de dibujos por cuadro)
@@ -137,6 +137,14 @@ namespace TEL
             }
             return mejor;
         }
+        public void Usable(Interactuable u) { usables.RemoveAll(x => !x); usables.Add(u); }
+        // armas, munición, granadas y botiquines tirados: dentro de las carpas y casas de los puestos, en sus alrededores y en el pueblo
+        void RegarBotin(List<Transform> puestos, List<Transform> caserios, Jugador j)
+        {
+            int k = 0; foreach (var m in Varios("Botin")) if (k++ < 36) Botin.Azar(m.position, j.arsenal);
+            foreach (var pu in puestos) for (int i = 0; i < 3; i++) { var c = Random.insideUnitCircle.normalized * Random.Range(4f, 12f); Botin.Azar(pu.position + new Vector3(c.x, 0, c.y), j.arsenal); }
+            for (int i = 0; i < Mathf.Min(8, caserios.Count * 2); i++) { var c = Random.insideUnitCircle.normalized * Random.Range(6f, 16f); Botin.Azar(caserios[i % caserios.Count].position + new Vector3(c.x, 0, c.y), j.arsenal, true); }
+        }
         public bool HayUsable(Vector3 p) => Cercano(p) != null;
         Transform M(string n) => marcas ? marcas.Find(n) : null;
         List<Transform> Varios(string prefijo) { var l = new List<Transform>(); if (marcas) foreach (Transform t in marcas) if (t.name.StartsWith(prefijo)) l.Add(t); return l; }
@@ -153,12 +161,12 @@ namespace TEL
         void Construir()
         {
             var P = Juego.I.P; int dif = Mathf.Clamp(P.dificultad, 0, 3);
-            string miFaccion = nivel.esOperacion ? (nivel.bando == "Guerrilla" || nivel.bando == "FrenteAmazonico" ? "FrenteAmazonico" : "FuerzaNacional") : (P.rol == "soldado" ? "FuerzaNacional" : "FrenteAmazonico");
+            string miFaccion = nivel.esOperacion ? (nivel.bando == "Guerrilla" || nivel.bando == "FrenteAmazonico" ? "FrenteAmazonico" : "FuerzaNacional") : Bandos.Faccion(P.rol);
             Vector3 spawn = Suelo(Pos("Spawn", Vector3.zero)); var sp = M("Spawn");
             var j = Jugador.Crear(spawn, sp ? sp.eulerAngles.y : 0, miFaccion);
             // armas: las de la operación, o las del rol más las ganadas avanzando en la campaña
-            List<string> armas = nivel.esOperacion && nivel.armas != null && nivel.armas.Count > 0 ? new List<string>(nivel.armas) : RolArmas(P.rol);
-            if (!nivel.esOperacion) { var camp = Datos.Campana(P.rol); int idx = Mathf.Max(0, camp.IndexOf(nivel)); string[] extra = P.rol == "soldado" ? new[] { "m4a1", "remington870", "dragunov", "m60", "rpg7" } : new[] { "remington870", "mini_uzi", "dragunov", "m60", "rpg7" }; for (int i = 0; i < Mathf.Min(extra.Length, idx / 5); i++) armas.Add(extra[i]); }
+            List<string> armas = nivel.esOperacion && nivel.armas != null && nivel.armas.Count > 0 ? new List<string>(nivel.armas) : Bandos.Textos(Bandos.Id(P.rol), "armas"); if (armas.Count == 0) armas = RolArmas(P.rol);
+            if (!nivel.esOperacion) { var camp = Datos.Campana(P.rol); int idx = Mathf.Max(0, camp.FindIndex(x => x.id == nivel.id)); string[] extra = P.rol == "soldado" ? new[] { armas.Contains("m4a1") ? "galil" : "m4a1", "remington870", "dragunov", "m60", "rpg7" } : new[] { "remington870", "mini_uzi", "dragunov", "m60", "rpg7" }; for (int i = 0; i < Mathf.Min(extra.Length, idx / 5); i++) if (!armas.Contains(extra[i])) armas.Add(extra[i]); }
             if (!armas.Contains("machete")) armas.Insert(0, "machete");
             foreach (var a in armas) j.arsenal.Dar(a); j.arsenal.MejorArma();
             extraccion = Suelo(Pos("Extraccion", spawn + new Vector3(60, 0, 60)));
@@ -201,10 +209,10 @@ namespace TEL
             var o = nivel.obj; meta = Mathf.Max(1, o.n);
             switch (o.tipo)
             {
-                case "recuperar": Colocar("Intel", meta, "Recoger documentos", 0, () => { hechos++; Sfx.Plano(Sfx.Clic("papel", 900, 0.2f, 0.3f)); }); break;
-                case "sabotaje": Colocar("Objetivo", meta, "Poner carga explosiva", 3, null, true); break;
+                case "recuperar": Colocar("Intel", meta, o.accion ?? "Recoger documentos", 0, () => { hechos++; Sfx.Plano(Sfx.Clic("papel", 900, 0.2f, 0.3f)); }); break;
+                case "sabotaje": Colocar("Objetivo", meta, o.accion ?? "Poner carga explosiva", 3, null, true); break;
                 case "rescatar":
-                    var rs = Varios("Rehen"); for (int i = 0; i < meta; i++) { Vector3 p = rs.Count > 0 ? rs[i % rs.Count].position : puestos[i % puestos.Count].position + Vector3.right * 3; var r = IA.Crear(Suelo(p), "Civiles", RolIA.Rehen); rehenes.Add(r); var u = r.gameObject.AddComponent<Interactuable>(); u.texto = "Liberar rehén"; u.duracion = 1.5f; var rr = r; u.accion = () => { rr.Liberar(); hechos++; }; usables.Add(u); r.salud.alMorir += (pp, ff) => { Fallar("Mataron a un rehén."); }; }
+                    var rs = Varios("Rehen"); for (int i = 0; i < meta; i++) { Vector3 p = rs.Count > 0 ? rs[i % rs.Count].position : puestos[i % puestos.Count].position + Vector3.right * 3; var r = IA.Crear(Suelo(p), "Civiles", RolIA.Rehen); rehenes.Add(r); var u = r.gameObject.AddComponent<Interactuable>(); u.texto = o.accion ?? "Liberar rehén"; u.duracion = 1.5f; var rr = r; u.accion = () => { rr.Liberar(); hechos++; }; usables.Add(u); r.salud.alMorir += (pp, ff) => { Fallar("Mataron a un rehén."); }; }
                     break;
                 case "jefe":
                     var pj = M("Jefe") ?? puestos[0]; string tipo = string.IsNullOrEmpty(nivel.jefeTipo) ? "ametrallador" : nivel.jefeTipo;
@@ -215,6 +223,7 @@ namespace TEL
                 case "defender": tDefensa = o.t > 0 ? o.t : 120; break;
             }
             MarcadorExtraccion(o.tipo == "extraccion");
+            try { RegarBotin(puestos, caserios, j); } catch (System.Exception ex) { Debug.LogException(ex); }
             if (o.tipo == "libre") Destroy(haz);
             Actualizar();
         }
@@ -318,9 +327,9 @@ namespace TEL
             {
                 case "eliminar": t = "Neutraliza a los enemigos (" + bajasEnemigas + "/" + totalEnemigos + ")"; if (bajasEnemigas >= totalEnemigos) Ganar(); break;
                 case "jefe": t = "Elimina a " + (jefe ? jefe.nombreJefe : "el jefe"); if (jefe == null || !jefe.salud.vivo) Ganar(); break;
-                case "recuperar": t = hechos < meta ? "Recupera los documentos (" + hechos + "/" + meta + ")" : "Llega al punto de extracción"; irAExtraccion = hechos >= meta; break;
-                case "sabotaje": t = hechos < meta ? "Sabotea los objetivos (" + hechos + "/" + meta + ")" : "Llega al punto de extracción"; irAExtraccion = hechos >= meta; break;
-                case "rescatar": t = hechos < meta ? "Libera a los rehenes (" + hechos + "/" + meta + ")" : "Lleva a los rehenes a la extracción"; irAExtraccion = hechos >= meta; break;
+                case "recuperar": t = hechos < meta ? (o.etiqueta ?? "Recupera los documentos") + " (" + hechos + "/" + meta + ")" : "Llega al punto de extracción"; irAExtraccion = hechos >= meta; break;
+                case "sabotaje": t = hechos < meta ? (o.etiqueta ?? "Sabotea los objetivos") + " (" + hechos + "/" + meta + ")" : "Llega al punto de extracción"; irAExtraccion = hechos >= meta; break;
+                case "rescatar": t = hechos < meta ? (o.etiqueta ?? "Libera a los rehenes") + " (" + hechos + "/" + meta + ")" : "Llévalos al punto de extracción"; irAExtraccion = hechos >= meta; break;
                 case "defender": t = "Resiste: " + Mathf.CeilToInt(Mathf.Max(0, tDefensa)) + " s"; if (tDefensa <= 0) Ganar(); break;
                 case "libre": t = "Modo libre · " + nivel.dept + "\nE: subir o bajar de carros, motos, helicópteros y aviones"; irAExtraccion = false; break;
                 default: t = "Llega al punto de extracción"; irAExtraccion = true; break;
@@ -329,7 +338,7 @@ namespace TEL
             textoObjetivo = t; if (haz) haz.SetActive(irAExtraccion);
             destino = irAExtraccion ? extraccion : (Vector3?)SiguienteUsable();
         }
-        Vector3? SiguienteUsable() { foreach (var u in usables) if (u && !u.hecho) return u.transform.position; if (jefe && jefe.salud.vivo) return jefe.transform.position; return null; }
+        Vector3? SiguienteUsable() { foreach (var u in usables) if (u && !u.hecho && !u.botin) return u.transform.position; if (jefe && jefe.salud.vivo) return jefe.transform.position; return null; }
 
         void Update()
         {

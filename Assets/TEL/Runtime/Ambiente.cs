@@ -1,5 +1,6 @@
 // Ambiente de cada escena según la misión: hora (amanecer, día, atardecer, noche) con su cielo HDRI real,
 // sol y niebla; lluvia y tormenta con relámpagos. Más pequeños objetos vivos: fogatas, molinos y pozos.
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -10,6 +11,17 @@ namespace TEL
     {
         public Material cieloDia, cieloAtardecer, cieloNoche, cieloNublado; public Light sol; public Color niebla = Color.gray; public float densidadNiebla = 0.012f;
         public static float NivelAgua = float.NegativeInfinity; // altura del agua de ríos y mar (para nadar)
+        public static readonly List<(Vector3 c, float r)> Lagunas = new List<(Vector3, float)>();
+        // altura del agua en un punto (río, mar o laguna)
+        public static float Agua(Vector3 p) { float y = NivelAgua; foreach (var (c, r) in Lagunas) if ((p.x - c.x) * (p.x - c.x) + (p.z - c.z) * (p.z - c.z) < r * r) y = Mathf.Max(y, c.y); return y; }
+        // con la cámara debajo del agua todo se ve turbio y verdoso
+        static bool bajoAgua; static Color nieblaSeca, fondoSeco; static float densSeca; static CameraClearFlags cieloSeco;
+        public static void BajoAgua(bool si, Camera cam)
+        {
+            if (si == bajoAgua) return; bajoAgua = si; if (si) { nieblaSeca = RenderSettings.fogColor; densSeca = RenderSettings.fogDensity; if (cam) { cieloSeco = cam.clearFlags; fondoSeco = cam.backgroundColor; } }
+            var turbio = EsNoche ? new Color(0.02f, 0.05f, 0.06f) : new Color(0.13f, 0.24f, 0.2f); RenderSettings.fogColor = si ? turbio : nieblaSeca; RenderSettings.fogDensity = si ? 0.17f : densSeca; if (cam) { cam.clearFlags = si ? CameraClearFlags.SolidColor : cieloSeco; cam.backgroundColor = si ? turbio : fondoSeco; }
+        }
+        public static void Secar() { bajoAgua = false; Lagunas.Clear(); }
         public ReflectionProbe sonda; ParticleSystem lluvia; bool tormenta; float tRayo; float intensidadSol;
 
         public static bool EsNoche; public static float fuerzaRayos; // rayos de sol entre los árboles (Bosque.cs)

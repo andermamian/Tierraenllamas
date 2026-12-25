@@ -96,6 +96,36 @@ namespace TEL.Editor
             Pieza(p, "techo_palma", centro, Quaternion.identity, m.Hacer("techo_palma"), mat);
         }
 
+        // ------------------------------------------------------------------ carpa: paredes, techo a dos aguas y puerta abierta al frente (-z), con arrugas y la lona vista por los dos lados
+        static void Pano(Malla m, int A, int B, System.Func<float, float, Vector3> f, Vector3 n, float s0)
+        {
+            Vector3 P(float u, float v) { var p = f(u, v); float b = Mathf.Min(1, Mathf.Min(Mathf.Min(u, 1 - u), Mathf.Min(v, 1 - v)) * 7), l = Vector3.Dot(p, new Vector3(1, 0, 1)); return p + n * (((Mathf.PerlinNoise(l * 1.6f + s0, p.y * 1.1f + s0) - 0.5f) * 0.11f + Mathf.Sin((l + p.y * 0.35f) * 9 + s0) * 0.008f) * b - 0.035f * b); }
+            float ancho = Vector3.Distance(f(0, 0.5f), f(1, 0.5f)), alto = Vector3.Distance(f(0.5f, 0), f(0.5f, 1)); bool vira = Vector3.Dot(Vector3.Cross(f(0.5f, 0.6f) - f(0.5f, 0.5f), f(0.6f, 0.5f) - f(0.5f, 0.5f)), n) > 0;
+            for (int c = 0; c < 2; c++)
+            {
+                int i0 = m.v.Count; for (int a = 0; a <= A; a++) for (int b = 0; b <= B; b++) { float u = a / (float)A, v = b / (float)B; m.P(P(u, v) - n * (c * 0.012f), u * ancho, v * alto); }
+                for (int a = 0; a < A; a++) for (int b = 0; b < B; b++) { int k = i0 + a * (B + 1) + b; if (c == 0 == vira) m.Q(k, k + 1, k + B + 2, k + B + 1); else m.Q(k, k + B + 1, k + B + 2, k + 1); }
+            }
+        }
+        public static void CarpaLona(Transform p, float A, float F, float al, float cu, float pu, Material mat, System.Random R)
+        {
+            var m = new Malla(); const float ab = -0.35f; float s0 = (float)R.NextDouble() * 40; float Techo(float x) => al + (cu - al) * (1 - Mathf.Abs(x) / (A / 2)); float h = A / 2, z = F / 2;
+            foreach (int s in new[] { -1, 1 })
+            {
+                int ss = s; Pano(m, 16, 6, (u, v) => new Vector3(ss * h, Mathf.Lerp(ab, al, v), Mathf.Lerp(-z, z, u)), Vector3.right * s, s0 + s);                                                            // costados
+                Pano(m, 6, 8, (u, v) => { float x = ss * Mathf.Lerp(pu / 2, h, u); return new Vector3(x, Mathf.Lerp(ab, Techo(x), v), -z); }, Vector3.back, s0 + 3 + s);                                   // frente, a cada lado de la puerta
+                Pano(m, 4, 3, (u, v) => { float x = ss * Mathf.Lerp(0, pu / 2, u); return new Vector3(x, Mathf.Lerp(al, Techo(x), v), -z); }, Vector3.back, s0 + 6 + s);                                    // encima de la puerta
+                Pano(m, 8, 8, (u, v) => { float x = ss * Mathf.Lerp(0, h, u); return new Vector3(x, Mathf.Lerp(ab, Techo(x), v), z); }, Vector3.forward, s0 + 9 + s);                                       // fondo
+                float vu = 0.24f, pe = (cu - al) / h; var nt = new Vector3(s * (cu - al), h, 0).normalized;
+                Pano(m, 18, 7, (u, v) => { float x = Mathf.Lerp(h + vu, 0, v); return new Vector3(ss * x, cu - pe * x + 0.045f - 0.05f * Mathf.Sin(v * Mathf.PI) * Mathf.Abs(Mathf.Sin(u * Mathf.PI * 2)), Mathf.Lerp(-z - 0.3f, z + 0.3f, u)); }, nt, s0 + 12 + s); // aguas del techo, con panza entre paral y paral
+                float vh = 0.2f; Pano(m, 18, 1, (u, v) => new Vector3(ss * (h + vu + 0.004f), cu - pe * (h + vu) + 0.045f - (1 - v) * vh * (0.85f + 0.15f * Mathf.Sin(u * 60)), Mathf.Lerp(-z - 0.3f, z + 0.3f, u)), Vector3.right * s, s0 + 15); // faldón
+                // choques
+                var pa = new GameObject("pared_carpa").transform; pa.SetParent(p, false); Obra.Bloque(pa, new Vector3(s * h, al / 2, 0), new Vector3(0.08f, al, F)); Obra.Bloque(pa, new Vector3(s * (pu / 2 + h) / 2, al / 2, -z), new Vector3(h - pu / 2, al, 0.08f)); if (s > 0) { Obra.Bloque(pa, new Vector3(0, al / 2, z), new Vector3(A, al, 0.08f)); foreach (int k in new[] { -1, 1 }) Obra.Bloque(pa, new Vector3(0, (al + cu) / 2 - 0.1f, k * z), new Vector3(A * 0.5f, cu - al - 0.2f, 0.06f)); }
+                float mi = h + vu, la = Mathf.Sqrt(mi * mi + pe * mi * pe * mi); var ch = new GameObject("techo_choque").transform; ch.SetParent(p, false); ch.localPosition = new Vector3(s * mi / 2, cu - pe * mi / 2, 0); ch.localRotation = Quaternion.Euler(0, 0, -s * Mathf.Atan(pe) * Mathf.Rad2Deg); Obra.Bloque(ch, Vector3.zero, new Vector3(la, 0.07f, F + 0.5f));
+            }
+            Pieza(p, "carpa", Vector3.zero, Quaternion.identity, m.Hacer("carpa"), mat);
+        }
+
         // ------------------------------------------------------------------ lona o plástico amarrado de las cuatro puntas: hace panza, pliegues hacia las esquinas y borde caído
         public static void Lona(Transform p, Vector3 centro, float sx, float sz, float caida, Material mat, System.Random R)
         {

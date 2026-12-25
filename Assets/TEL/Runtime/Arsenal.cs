@@ -25,6 +25,12 @@ namespace TEL
             cargador[id] = d.cargador; reserva[id] = (reserva.TryGetValue(id, out var r) ? r : 0) + d.reserva;
             if (equipar) actual = armas.IndexOf(id);
         }
+        // arma recogida del suelo: nueva si no la tenía (queda en la mano), o sus balas si ya la tenía
+        public bool Recoger(string id, int balas)
+        {
+            if (!Datos.Armas.TryGetValue(id, out var d)) return false; if (armas.Contains(id)) { reserva[id] = (reserva.TryGetValue(id, out var r) ? r : 0) + balas; return false; }
+            armas.Add(id); cargador[id] = Mathf.Min(d.cargador, balas); reserva[id] = Mathf.Max(0, balas - d.cargador); Equipar(armas.Count - 1); return true;
+        }
         public void Equipar(int i) { if (i < 0 || i >= armas.Count || i == actual) return; actual = i; recargando = false; cd = 0.35f; }
         public void Siguiente() { if (armas.Count > 1) Equipar((actual + 1) % armas.Count); }
         public void MejorArma() { int mejor = actual; float v = -1; for (int i = 0; i < armas.Count; i++) { var d = Datos.Armas[armas[i]]; float s = d.cargador <= 0 ? 0 : d.dano * d.rpm; if (s > v) { v = s; mejor = i; } } Equipar(mejor); }

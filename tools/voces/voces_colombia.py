@@ -7,6 +7,7 @@
 #   ~/venv_voces/bin/python tools/voces/voces_colombia.py            (todo)
 #   ~/venv_voces/bin/python tools/voces/voces_colombia.py dialogos   (solo órdenes y conversaciones)
 #   ~/venv_voces/bin/python tools/voces/voces_colombia.py historia   (solo la historia)
+#   ~/venv_voces/bin/python tools/voces/voces_colombia.py bandos     (solo los discursos y misiones de cada bando)
 #
 # Si se corta, vuelve a correrlo: sigue donde iba (no repite los audios que ya existen).
 import asyncio, json, os, re, sys, time
@@ -35,6 +36,11 @@ REPARTO = {
     "Coronel Vargas": (H, "-8%", "-16Hz"), "Don Aurelio": (H, "-12%", "-10Hz"), "Buitre Salcedo": ("es-PA-RobertoNeural", "+0%", "-10Hz"),
     "Senador Vélez": (H, "-3%", "-4Hz"), "Lucía": (M, "+5%", "+12Hz"), "Sargento Ortega": ("es-VE-SebastianNeural", "+0%", "-8Hz"),
     "Pecas Rojas": (H, "+12%", "+8Hz"),
+    # jefes y ayudantes de cada bando (tools/voces/bandos_src.py)
+    "Intendente Ramírez": (H, "-5%", "-10Hz"), "Patrullera Suárez": (M, "+4%", "+2Hz"), "Capitán Cárdenas": (H, "+2%", "-14Hz"), "Operador Lince": (H, "-3%", "+4Hz"),
+    "Mayor Duarte": (H, "-7%", "-4Hz"), "Teniente Abril": (M, "+6%", "+6Hz"), "Comandante Páramo": ("es-VE-SebastianNeural", "-8%", "-12Hz"), "Yesid": ("es-VE-SebastianNeural", "+6%", "+10Hz"),
+    "Comandante Roble": (H, "-12%", "-14Hz"), "Mireya": (M, "+2%", "-6Hz"), "Comandante Zarpa": ("es-PA-RobertoNeural", "-6%", "-16Hz"), "Alias Cuervo": ("es-PA-RobertoNeural", "+6%", "+4Hz"),
+    "El Patrón Norte": (H, "-9%", "-18Hz"), "Chucho": (H, "+10%", "+12Hz"),
 }
 
 def clave(quien, texto):
@@ -94,6 +100,17 @@ def trabajos(que):
             if L["spk"].startswith("BARK_"): continue
             v, r, p = REPARTO.get(L["spk"], REPARTO["Narrador"])
             T.append((clave(L["spk"], L["text"]), L["text"], v, r, p))
+    if que in ("todo", "historia", "bandos"):
+        # discursos, misiones y dilemas de los 9 bandos, y la radio de cada uno
+        J = json.load(open(os.path.join(os.path.dirname(DIALOGOS), "bandos.json"), encoding="utf-8"))
+        def linea(q, t): v, r, p = REPARTO.get(q, REPARTO["Narrador"]); T.append((clave(q, t), t, v, r, p))
+        for t in J["lugares"].values(): linea("Narrador", t)
+        for b in J["bandos"].values():
+            for c in b["discursos"]:
+                for t in c: linea(b["jefe"], t)
+            for m in b["misiones"].values(): linea(b["jefe"], m["jefe"]); linea(b["ayudante"], m["ayudante"]); linea(b["jefe"], m["cierre"])
+            for t in b["radio"]: T.append((clave("DLG|radio|" + ("s" if b["dilemas"] == "legal" else "g"), t), t, H, "+4%", "-6Hz"))
+            for d in J["dilemas"][b["dilemas"]]: linea(b[d["quien"]], d["text"])
     vistos, U = set(), []
     for x in T:
         if x[0] not in vistos: vistos.add(x[0]); U.append(x)

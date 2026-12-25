@@ -26,7 +26,8 @@ namespace TEL
         public string armaId; public GameObject arma; public Transform boca, guardamanos;
         public Vector3 objetivoMirada; public bool apuntando = true, armado = true, primeraPersona, muerto;
         public bool sentado; // manejando: quieto, agachado y sin fusil en las manos
-        public float velocidad; public bool agachado, herido, enAire, mujer; // mujer: solo si se cargó un modelo de mujer (la voz va con el cuerpo)
+        public float velocidad; public bool agachado, herido, enAire, nadando, mujer; public float buceo; // buceo: grados hacia el fondo
+        float nado, avance; // // mujer: solo si se cargó un modelo de mujer (la voz va con el cuerpo)
         Vector3 posAnterior, velSuave;
         CuerpoExacto exacto; Orden orden; Agarre agarre; float aire, acumulado; SkinnedMeshRenderer[] mallas; Transform manoD, manoI, hombroD, cabeza, pecho; bool humanoide; float flinch; Vector3 flinchDir;
         readonly List<Rigidbody> huesos = new List<Rigidbody>();
@@ -208,7 +209,7 @@ namespace TEL
                 // la zancada sale de la captura de movimiento; el ritmo se ajusta para que el pie apoyado no patine
                 float tope = agachado ? 0.94f : signo < 0 ? 1.76f : 4.5f, minimo = agachado ? 0.6f : signo < 0 ? 0.64f : 1.3f, zan = rap < 0.2f ? 0 : Mathf.Clamp(rap, minimo, tope);
                 float ritmo = zan > 0 ? Mathf.Clamp(rap / zan, 0.55f, signo < 0 ? 1.9f : agachado ? 1.7f : 1.4f) : 1;
-                porte = Mathf.MoveTowards(porte, apuntando && !(rap > 4.8f) ? 1 : 0, Time.deltaTime * (apuntando ? 5.5f : 2.2f)); orden.vel = zan * signo; orden.ritmo = ritmo;
+                porte = Mathf.MoveTowards(porte, apuntando && !(rap > 4.8f) ? 1 : 0, Time.deltaTime * (apuntando ? 5.5f : 2.2f)); orden.vel = nadando ? 0 : zan * signo; orden.ritmo = ritmo; avance = Mathf.MoveTowards(avance, signo > 0 ? Mathf.Clamp01((rap - 0.25f) / 0.9f) : 0, Time.deltaTime * 2.2f);
                 if (exacto != null) { flinch = Mathf.MoveTowards(flinch, 0, Time.deltaTime * 4); return; }
                 anim.SetFloat("Velocidad", zan * signo, 0.13f, Time.deltaTime); anim.SetFloat("Ritmo", ritmo, 0.1f, Time.deltaTime); anim.SetBool("Sentado", false);
                 // sin nadie a quien apuntar el fusil baja y queda cruzado al pecho; se levanta en un instante al ver al enemigo
@@ -249,7 +250,8 @@ namespace TEL
             var cam = Camera.main; float d2 = cam ? (cam.transform.position - transform.position).sqrMagnitude : 0; int cada = d2 > 80 * 80 ? 3 : d2 > 45 * 45 ? 2 : 1; if (cada > 1 && (Time.frameCount + GetInstanceID()) % cada != 0) return;
             if (d2 > 12 * 12 && acumulado < 0.5f) { bool ve = false; foreach (var m in mallas) if (m && m.isVisible) { ve = true; break; } if (!ve) return; }
             orden.postura = sentado ? Postura.Sentado : agachado || herido ? Postura.Agachado : armado && agarre != Agarre.Machete ? Postura.Armado : Postura.Desarmado; if (sentado) { orden.vel = 0; orden.ritmo = 1; }
-            bool con = arma && armado && !sentado; orden.arma = con ? arma.transform : null; orden.agarre = con ? agarre : Agarre.Nada; orden.aire = aire; orden.porte = herido ? 0 : porte; orden.golpe = flinch; orden.golpeDir = flinchDir; orden.mira = objetivoMirada; orden.mirar = !con;
+            bool con = arma && armado && !sentado; orden.arma = con ? arma.transform : null; orden.agarre = con ? agarre : Agarre.Nada; orden.aire = aire; orden.porte = herido ? 0 : porte; orden.golpe = flinch; orden.golpeDir = flinchDir; orden.mira = objetivoMirada; orden.mirar = !con; nado = Mathf.MoveTowards(nado, nadando ? 1 : 0, acumulado * 3); orden.nado = nado; orden.avance = avance; orden.cabeceo = buceo; orden.espalda = nadando && arma ? arma.transform : null;
+            if (nadando) { orden.postura = Postura.Desarmado; orden.arma = null; orden.agarre = Agarre.Nada; orden.aire = 0; orden.mirar = true; }
             var ter = Terrain.activeTerrain; exacto.alturaSuelo = d2 < 35 * 35 && ter && !enAire && Mathf.Abs(ter.SampleHeight(transform.position) + ter.transform.position.y - transform.position.y) < 0.3f ? AlturaSuelo : (System.Func<Vector3, float>)null;
             exacto.Actualizar(Mathf.Min(acumulado, 0.15f), orden); acumulado = 0;
         }

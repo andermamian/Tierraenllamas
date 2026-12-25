@@ -130,7 +130,7 @@ namespace TEL.Editor
 
         public static Transform Casa(Transform p, Vector3 pos, float rotY, float ancho, float fondo, string estilo, System.Random R)
         {
-            var g = Grupo(p, "Casa_" + estilo, pos, rotY); float alto = 2.8f;
+            var g = Grupo(p, "Casa_" + estilo, pos, rotY); float alto = 2.8f; if (R.NextDouble() < 0.35) PuntoBotin(g, new Vector3(0, estilo == "palafito" ? 1.9f : 0.1f, 0));
             bool quemada = estilo == "quemada"; bool palafito = estilo == "palafito"; float y0 = palafito ? 1.8f : 0;
             Material muro = quemada ? Basico("quemado", new Color(0.12f, 0.1f, 0.09f), 0.05f) : estilo == "ladrillo" ? Real("ladrillo", CLadrillo) : estilo == "madera" || palafito ? Real("madera", CMadera) : Real("pared", CPared);
             if (estilo == "pared") { var colores = new[] { new Color(0.9f, 0.85f, 0.7f), new Color(0.55f, 0.75f, 0.8f), new Color(0.85f, 0.6f, 0.5f), new Color(0.7f, 0.82f, 0.6f), new Color(0.95f, 0.8f, 0.45f) }; var c = colores[R.Next(colores.Length)]; muro = Basico("pared_" + ColorUtility.ToHtmlStringRGB(c), c, 0.1f); var rp = Recursos.Mat("pared"); if (rp) { var mm = Basico("pared_tex_" + ColorUtility.ToHtmlStringRGB(c), c, 0.1f); mm.SetTexture("_BaseMap", rp.GetTexture("_BaseMap")); mm.SetTextureScale("_BaseMap", rp.GetTextureScale("_BaseMap")); if (rp.GetTexture("_BumpMap")) { mm.SetTexture("_BumpMap", rp.GetTexture("_BumpMap")); mm.EnableKeyword("_NORMALMAP"); } muro = mm; } }
@@ -208,6 +208,27 @@ namespace TEL.Editor
             return g;
         }
         // Cultivos en hileras: el tipo depende de la región (plátano, café, maíz, coca, papa)
+        // carpa militar de lona a la que se entra: puerta abierta con las hojas enrolladas, catres, baúl, mesita y lámpara
+        static void Carpa(Transform p, Material lona, Material palo, int cual, System.Random R)
+        {
+            const float A = 4.4f, F = 5.6f, al = 2.05f, cu = 3.1f, pu = 1.7f; Formas.CarpaLona(p, A, F, al, cu, pu, lona, R); var oscura = Basico("carpa_rollo", new Color(0.2f, 0.235f, 0.155f), 0.12f); var cuerda = Basico("cuerda", new Color(0.55f, 0.5f, 0.4f), 0.05f);
+            foreach (var sx in new[] { -1, 1 })
+            {
+                Cil(p, new Vector3(sx * (pu / 2 + 0.05f), 0.02f, -F / 2 - 0.05f), 0.085f, al - 0.02f, oscura, false); foreach (var y in new[] { 0.6f, 1.35f }) Cil(p, new Vector3(sx * (pu / 2 + 0.05f), y, -F / 2 - 0.05f), 0.092f, 0.03f, cuerda, false);
+                foreach (var sz in new[] { -1, 1 }) Cil(p, new Vector3(sx * (A / 2 - 0.08f), -0.3f, sz * (F / 2 - 0.1f)), 0.04f, al + 0.25f, palo, false);
+                foreach (var z in new[] { -F / 2, 0, F / 2 }) { Vector3 a = new Vector3(sx * (A / 2 + 0.22f), al - 0.1f, z), b = new Vector3(sx * (A / 2 + 1.25f), -0.1f, z * 1.12f); Cil(p, b, 0.008f, Vector3.Distance(a, b), cuerda, false, Quaternion.FromToRotation(Vector3.up, a - b).eulerAngles); Cil(p, b + new Vector3(0, -0.15f, 0), 0.02f, 0.4f, palo, false); } // vientos y estacas
+            }
+            foreach (var z in new[] { -F / 2 + 0.05f, F / 2 - 0.05f }) if (z > 0) Cil(p, new Vector3(0, -0.3f, z), 0.045f, cu + 0.2f, palo, false); Cil(p, new Vector3(0, cu - 0.07f, -F / 2), 0.04f, F, palo, false, new Vector3(90, 0, 0));
+            var catre = Basico("colchon_verde", new Color(0.33f, 0.36f, 0.24f), 0.1f); var cobija = Basico("cobija_gris", new Color(0.36f, 0.36f, 0.34f), 0.05f); var baul = Real("madera", CMadera);
+            foreach (var sx in new[] { -1, 1 })
+            {
+                var c = Grupo(p, "Catre", new Vector3(sx * 1.55f, 0, 1.0f)); Caja(c, new Vector3(0, 0.42f, 0), new Vector3(0.8f, 0.06f, 1.95f), catre); Caja(c, new Vector3(0, 0.48f, 0.72f), new Vector3(0.5f, 0.1f, 0.32f), cobija, 0, false); Caja(c, new Vector3(0, 0.465f, -0.45f), new Vector3(0.82f, 0.05f, 0.75f), cobija, 0, false);
+                foreach (var lx in new[] { -0.36f, 0.36f }) foreach (var lz in new[] { -0.85f, 0, 0.85f }) Cil(c, new Vector3(lx, -0.1f, lz), 0.018f, 0.52f, palo, false); Caja(p, new Vector3(sx * 1.6f, 0.17f, -0.55f), new Vector3(0.6f, 0.38f, 0.4f), baul);
+            }
+            var mesa = Grupo(p, "Mesita", new Vector3(0, 0, 2.2f)); Caja(mesa, new Vector3(0, 0.7f, 0), new Vector3(1.1f, 0.05f, 0.55f), baul); foreach (var sx in new[] { -0.48f, 0.48f }) foreach (var sz in new[] { -0.2f, 0.2f }) Cil(mesa, new Vector3(sx, -0.1f, sz), 0.025f, 0.8f, palo, false); Cil(mesa, new Vector3(0.3f, 0.725f, 0), 0.06f, 0.2f, Basico("lampara", new Color(0.95f, 0.8f, 0.5f), 0.6f), false); Caja(mesa, new Vector3(-0.2f, 0.73f, 0), new Vector3(0.42f, 0.01f, 0.3f), Basico("mapa_papel", new Color(0.8f, 0.76f, 0.62f), 0.05f), 8, false);
+            if (cual < 2) { var luz = new GameObject("luz_interior").AddComponent<Light>(); luz.transform.SetParent(p, false); luz.transform.localPosition = new Vector3(0.2f, 1.5f, 1.8f); luz.type = LightType.Point; luz.range = 5.5f; luz.intensity = 1.3f; luz.color = new Color(1f, 0.78f, 0.5f); luz.shadows = LightShadows.None; }
+            PuntoBotin(p, new Vector3(0, 0, 1.2f)); if (cual % 2 == 0) PuntoBotin(p, new Vector3(-0.3f, 0, -1.3f));
+        }
         public static void Cerco(Transform p, Vector3 centro, float lado) { var a = centro + new Vector3(-lado, 0, -lado); var b = centro + new Vector3(lado, 0, -lado); var c2 = centro + new Vector3(lado, 0, lado); var d = centro + new Vector3(-lado, 0, lado); Cerca(p, a, b); Cerca(p, b, c2); Cerca(p, c2, d); }
         // Montaña lejana: malla de roca con ruido (cierra el horizonte); con nieve si es alta
         static readonly Dictionary<string, Mesh> montes = new Dictionary<string, Mesh>();
@@ -395,47 +416,86 @@ namespace TEL.Editor
             int n = 4 + R.Next(3);
             for (int i = 0; i < n; i++)
             {
-                float a = i * Mathf.PI * 2 / n; var c = new Vector3(Mathf.Cos(a) * 9, 0, Mathf.Sin(a) * 9); var cg = Grupo(g, "Cambuche", c, -a * Mathf.Rad2Deg + 90);
+                float a = i * Mathf.PI * 2 / n; var c = new Vector3(Mathf.Cos(a) * 9, 0, Mathf.Sin(a) * 9); if (guerrilla && (Vector3.Distance(c, new Vector3(-6, 0, -9)) < 5.6f || Vector3.Distance(c, new Vector3(8, 0, -7)) < 4.6f)) continue; var cg = Grupo(g, guerrilla ? "Cambuche" : "Carpa", c, -a * Mathf.Rad2Deg + 90);
                 if (guerrilla)
                 {
-                    foreach (var sx in new[] { -1.2f, 1.2f }) foreach (var sz in new[] { -1.6f, 1.6f }) Cil(cg, new Vector3(sx, 0, sz), 0.05f, 1.8f, palo);
+                    foreach (var sx in new[] { -1.2f, 1.2f }) foreach (var sz in new[] { -1.6f, 1.6f }) Cil(cg, new Vector3(sx, -0.3f, sz), 0.05f, 2.1f, palo); PuntoBotin(cg, new Vector3(0, 0, -2.3f));
                     Formas.Lona(cg, new Vector3(0, 2.02f, 0), 3.3f, 4.1f, 10, plastico, R);
                     Caja(cg, new Vector3(0, 0.45f, 0), new Vector3(2.2f, 0.12f, 3.2f), palo); // caleta (cama de palos)
                     Caja(cg, new Vector3(0, 0.6f, 0.2f), new Vector3(1.6f, 0.2f, 0.6f), Basico("morral", new Color(0.2f, 0.24f, 0.16f)), 0, false);
                 }
-                else { Caja(cg, new Vector3(0, 1.1f, 0), new Vector3(3.6f, 2.2f, 5), plastico); Techo(cg, new Vector3(0, 2.2f, 0), 3.6f, 5, 0.9f, plastico, 0.1f); }
+                else Carpa(cg, plastico, palo, i, R);
                 puntos.Add(g.TransformPoint(c * 0.6f));
             }
             // hamacas entre árboles/palos
-            for (int i = 0; i < 2; i++) { var hc = Grupo(g, "Hamaca", new Vector3(-4 + i * 8, 0, -14), 0); Cil(hc, new Vector3(-1.6f, 0, 0), 0.06f, 1.8f, palo); Cil(hc, new Vector3(1.6f, 0, 0), 0.06f, 1.8f, palo); Caja(hc, new Vector3(0, 1.05f, 0), new Vector3(2.6f, 0.05f, 0.8f), Basico("hamaca", new Color(0.55f, 0.18f, 0.12f))); }
+            for (int i = 0; i < 2; i++) { var hc = Grupo(g, "Hamaca", new Vector3(-4 + i * 8, 0, -14), 0); Cil(hc, new Vector3(-1.6f, -0.5f, 0), 0.06f, 2.3f, palo); Cil(hc, new Vector3(1.6f, -0.5f, 0), 0.06f, 2.3f, palo); Caja(hc, new Vector3(0, 1.05f, 0), new Vector3(2.6f, 0.05f, 0.8f), Basico("hamaca", new Color(0.55f, 0.18f, 0.12f))); }
             // fogón con piedras y olla
             var fog = Grupo(g, "Fogon", Vector3.zero); for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4; Esfera(fog, new Vector3(Mathf.Cos(a) * 0.55f, 0.12f, Mathf.Sin(a) * 0.55f), Vector3.one * 0.28f, Real("roca", Color.gray), true); }
             Cil(fog, new Vector3(0, 0.25f, 0), 0.25f, 0.35f, Basico("olla", new Color(0.15f, 0.15f, 0.15f), 0.6f, 0.9f)); fog.gameObject.AddComponent<Fogata>();
             // mesa de mando con radio (aquí van documentos)
             var mesa = Grupo(g, "Mesa", new Vector3(0, 0, 4)); Caja(mesa, new Vector3(0, 0.75f, 0), new Vector3(1.8f, 0.06f, 0.9f), palo); foreach (var sx in new[] { -0.8f, 0.8f }) foreach (var sz in new[] { -0.35f, 0.35f }) Cil(mesa, new Vector3(sx, 0, sz), 0.04f, 0.75f, palo);
             Caja(mesa, new Vector3(0.5f, 0.88f, 0), new Vector3(0.3f, 0.2f, 0.18f), Basico("radio", new Color(0.12f, 0.14f, 0.1f), 0.3f, 0.3f), 0, false);
-            Cil(g, new Vector3(1.5f, 0, 5), 0.04f, 7, Basico("hierro", Color.black, 0.5f, 1)); // antena
+            Cil(Grupo(g, "Antena", new Vector3(1.5f, 0, 5)), new Vector3(0, -0.3f, 0), 0.04f, 7.3f, Basico("hierro", Color.black, 0.5f, 1)); // antena
+            // entrada del campamento: portal de madera con su letrero y la talanquera levantada
+            {
+                var en = Grupo(g, "Entrada", new Vector3(15, 0, 0), 90); foreach (var sx in new[] { -2.3f, 2.3f }) { Cil(en, new Vector3(sx, -0.6f, 0), 0.1f, 4, palo); Cil(en, new Vector3(sx * 1.32f, -0.4f, 0), 0.06f, 2.6f, palo, true, new Vector3(0, 0, sx > 0 ? 18 : -18)); }
+                Cil(en, new Vector3(-2.6f, 3.25f, 0), 0.09f, 5.2f, palo, true, new Vector3(0, 0, -90)); Caja(en, new Vector3(0, 2.85f, 0), new Vector3(2.7f, 0.5f, 0.05f), palo); foreach (var ry in new[] { 0, 180 }) Texto(en, new Vector3(0, 2.85f, ry == 0 ? -0.04f : 0.04f), ry, guerrilla ? "CAMPAMENTO" : "BASE MILITAR", 0.045f, new Color(0.92f, 0.88f, 0.75f));
+                Cil(en, new Vector3(1.95f, -0.3f, 0), 0.07f, 1.4f, palo); Cil(en, new Vector3(1.95f, 1.05f, 0.1f), 0.045f, 4.1f, Basico("talanquera", new Color(0.8f, 0.72f, 0.2f), 0.3f), false, new Vector3(0, 0, 14)); Formas.Costales(en, new Vector3(-3.9f, -0.03f, -0.2f), 0, costal, R); Formas.Costales(en, new Vector3(3.9f, -0.03f, -0.2f), 0, costal, R); PuntoBotin(en, new Vector3(3.6f, 0, -1.1f));
+            }
             puntos.Add(g.TransformPoint(new Vector3(0, 0, 4)));
             // rancho (comedor techado) y una choza: se puede entrar
             if (guerrilla) { Choza(g, new Vector3(-6, 0, -9), 20, 6, 4, R, true); Choza(g, new Vector3(8, 0, -7), -30, 4, 3.5f, R); puntos.Add(g.TransformPoint(new Vector3(-6, 0, -9))); }
             // trinchera de costales hacia afuera
-            for (int i = 0; i < 18; i++) { float a = i * Mathf.PI * 2 / 18; if (i % 6 == 0) continue; Formas.Costales(g, new Vector3(Mathf.Cos(a) * 15, 0, Mathf.Sin(a) * 15), -a * Mathf.Rad2Deg + 90, costal, R); }
+            for (int i = 0; i < 18; i++) { float a = i * Mathf.PI * 2 / 18; if (i % 6 == 0) continue; if (i % 5 == 2) PuntoBotin(g, new Vector3(Mathf.Cos(a) * 14, 0, Mathf.Sin(a) * 14)); Formas.Costales(g, new Vector3(Mathf.Cos(a) * 15, 0, Mathf.Sin(a) * 15), -a * Mathf.Rad2Deg + 90, costal, R); }
             if (!guerrilla)
             {
-                var torre = Grupo(g, "Garita", new Vector3(12, 0, 12)); foreach (var sx in new[] { -1, 1 }) foreach (var sz in new[] { -1, 1 }) Cil(torre, new Vector3(sx, 0, sz), 0.1f, 5, palo);
+                var torre = Grupo(g, "Garita", new Vector3(9.8f, 0, 9.8f)); foreach (var sx in new[] { -1, 1 }) foreach (var sz in new[] { -1, 1 }) Cil(torre, new Vector3(sx, -1, sz), 0.1f, 6, palo);
                 Caja(torre, new Vector3(0, 5, 0), new Vector3(2.6f, 0.12f, 2.6f), palo); Caja(torre, new Vector3(0, 5.6f, 0), new Vector3(2.6f, 1.1f, 2.6f), costal); Techo(torre, new Vector3(0, 6.6f, 0), 2.6f, 2.6f, 0.6f, Real("zinc", CZinc, 0.5f), 0.2f);
                 // bandera
-                Cil(g, new Vector3(-3, 0, 0), 0.05f, 8, Basico("hierro", Color.black));
-                Caja(g, new Vector3(-2.1f, 7.35f, 0), new Vector3(1.8f, 0.6f, 0.02f), Basico("bandera_am", new Color(0.98f, 0.82f, 0.1f)), 0, false); Caja(g, new Vector3(-2.1f, 6.9f, 0), new Vector3(1.8f, 0.3f, 0.02f), Basico("bandera_az", new Color(0.1f, 0.2f, 0.6f)), 0, false); Caja(g, new Vector3(-2.1f, 6.6f, 0), new Vector3(1.8f, 0.3f, 0.02f), Basico("bandera_ro", new Color(0.8f, 0.1f, 0.12f)), 0, false);
+                var ban = Grupo(g, "Bandera", new Vector3(-3, 0, 0)); Cil(ban, new Vector3(0, -0.3f, 0), 0.05f, 8.3f, Basico("hierro", Color.black));
+                Caja(ban, new Vector3(0.9f, 7.35f, 0), new Vector3(1.8f, 0.6f, 0.02f), Basico("bandera_am", new Color(0.98f, 0.82f, 0.1f)), 0, false); Caja(ban, new Vector3(0.9f, 6.9f, 0), new Vector3(1.8f, 0.3f, 0.02f), Basico("bandera_az", new Color(0.1f, 0.2f, 0.6f)), 0, false); Caja(ban, new Vector3(0.9f, 6.6f, 0), new Vector3(1.8f, 0.3f, 0.02f), Basico("bandera_ro", new Color(0.8f, 0.1f, 0.12f)), 0, false);
             }
             return puntos;
         }
+        // cerca de alambre: poste cada 2,5 m y tres hilos de poste a poste. Acomodar() clava cada poste en su suelo y tiende los hilos entre ellos
         public static void Cerca(Transform p, Vector3 a, Vector3 b)
         {
-            var palo = Real("madera", CMadera); float d = Vector3.Distance(a, b); int n = Mathf.Max(2, (int)(d / 2.5f)); var alambre = Basico("alambre", new Color(0.3f, 0.3f, 0.3f), 0.5f, 1);
-            for (int i = 0; i <= n; i++) Cil(p, Vector3.Lerp(a, b, i / (float)n), 0.06f, 1.4f, palo);
-            Vector3 dir = (b - a); float ry = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg; foreach (var y in new[] { 0.5f, 0.9f, 1.25f }) Caja(p, (a + b) / 2 + Vector3.up * y, new Vector3(0.02f, 0.02f, d), alambre, ry).GetComponent<BoxCollider>().size = new Vector3(0.08f, 0.08f, d); // el alambre ataja a la gente; las balas pasan entre los hilos
+            var g = Grupo(p, "Cerca", a); var palo = Real("madera", CMadera); float d = Vector3.Distance(a, b); int n = Mathf.Max(2, (int)(d / 2.5f)); var alambre = Basico("alambre", new Color(0.3f, 0.3f, 0.3f), 0.5f, 1); Vector3 dir = b - a;
+            for (int i = 0; i <= n; i++) Cil(g, dir * i / n, 0.055f, 1.6f, palo).name = "poste_" + i;
+            for (int i = 0; i < n; i++) for (int k = 0; k < 3; k++) { var h = Caja(g, dir * (i + 0.5f) / n + Vector3.up * (0.5f + k * 0.38f), new Vector3(0.02f, 0.02f, 1), alambre); h.name = "hilo_" + i + "_" + k; h.GetComponent<BoxCollider>().size = new Vector3(0.08f, 0.08f, 1); } // el alambre ataja a la gente; las balas pasan entre los hilos
         }
+        // Pega al terreno lo que quedó en el aire o enterrado: cada cosa del campamento baja o sube a su propio suelo, las trincheras de
+        // costales siguen la inclinación y las cercas van poste por poste. Se llama cuando el terreno ya está terminado.
+        public static void Acomodar(Transform obras, System.Func<Vector3, float> alto)
+        {
+            foreach (var g in obras.GetComponentsInChildren<Transform>())
+            {
+                if (!g) continue; // hilo o poste ya quitado
+                if (g.name == "Campamento" || g.name == "BaseMilitar")
+                {
+                    float y0 = g.position.y;
+                    foreach (Transform c in g)
+                    {
+                        var q = c.position; if (c.name != "costales") { q.y += alto(q) - y0; c.position = q; continue; }
+                        Vector3 r = c.right * 1.15f, f = c.forward * 0.2f; float ya = alto(q - r), yb = alto(q + r), ym = Mathf.Min(alto(q), (ya + yb) / 2), lado = Mathf.Abs(alto(q + f) - alto(q - f)); q.y = ym - 0.04f - lado * 0.5f; c.position = q;
+                        c.rotation = Quaternion.FromToRotation(r * 2, r * 2 + Vector3.up * (yb - ya)) * c.rotation;
+                    }
+                }
+                else if (g.name == "Cerca")
+                {
+                    var pie = new List<Vector3>(); var postes = new List<Transform>(); foreach (Transform c in g) if (c.name.StartsWith("poste_")) { var q = c.position; q.y = alto(q); pie.Add(q); postes.Add(c); c.position = q + Vector3.up * 0.65f; } // 15 cm enterrado
+                    var quitar = new List<GameObject>(); bool Via(int i) => Vias.Cerca(pie[i], 0.6f);
+                    foreach (Transform c in g)
+                    {
+                        if (!c.name.StartsWith("hilo_")) continue; var t = c.name.Split('_'); int i = int.Parse(t[1]), k = int.Parse(t[2]); if (Via(i) || Via(i + 1)) { quitar.Add(c.gameObject); continue; } // donde pasa el camino queda el portillo abierto
+                        Vector3 h = Vector3.up * (0.5f + k * 0.38f), a = pie[i] + h, b = pie[i + 1] + h; c.position = (a + b) / 2; c.rotation = Quaternion.LookRotation(b - a); c.localScale = new Vector3(1, 1, Vector3.Distance(a, b));
+                    }
+                    for (int i = 0; i < postes.Count; i++) if (Via(i)) quitar.Add(postes[i].gameObject); foreach (var x in quitar) Object.DestroyImmediate(x);
+                }
+            }
+        }
+        // sitio donde el juego puede dejar armas, munición o botiquines
+        public static void PuntoBotin(Transform p, Vector3 pos) => Grupo(p, "BotinPunto", pos);
 
         // ------------------------------------------------------------------ árboles y plantas propios (prefabs para el terreno)
         public static GameObject Arbol(string tipo)
