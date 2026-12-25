@@ -119,10 +119,14 @@ namespace TEL
         }
         public static void En(AudioClip c, Vector3 pos, float vol = 1, float maxD = 120, float pitch = 1)
         {
-            if (!c) return; var go = new GameObject("sfx"); go.transform.position = pos; var a = go.AddComponent<AudioSource>();
+            if (!c) return; var oido = Camera.main; if (oido && (oido.transform.position - pos).sqrMagnitude > maxD * maxD) return; // no alcanza a oírse
+            // 32 parlantes que se reutilizan: en un tiroteo sonaban cientos y cada uno era un objeto nuevo
+            float t = Time.unscaledTime; int k = -1; for (int i = 0; i < parlantes.Length; i++) { if (!parlantes[i] || fin[i] <= t) { k = i; break; } if (k < 0 || fin[i] < fin[k]) k = i; }
+            var a = parlantes[k]; if (!a) { a = parlantes[k] = new GameObject("sfx").AddComponent<AudioSource>(); a.playOnAwake = false; } a.Stop(); a.transform.position = pos;
             a.clip = c; a.volume = vol; a.pitch = pitch * Random.Range(0.95f, 1.05f); a.spatialBlend = 1; a.rolloffMode = AudioRolloffMode.Linear; a.minDistance = 2; a.maxDistance = maxD; a.dopplerLevel = 0; a.Play();
-            Object.Destroy(go, c.length / Mathf.Max(0.1f, a.pitch) + 0.1f);
+            fin[k] = t + c.length / Mathf.Max(0.1f, a.pitch) + 0.05f;
         }
+        static readonly AudioSource[] parlantes = new AudioSource[32]; static readonly float[] fin = new float[32];
         public static void Plano(AudioClip c, float vol = 1) { if (!c || !Camera.main) return; En(c, Camera.main.transform.position, vol, 500); }
         public static void Recarga(string id, float dur, Vector3 pos)
         {

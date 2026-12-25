@@ -286,7 +286,7 @@ namespace TEL
             // cpuMainThreadFrameTime incluye la espera por la gráfica: se le resta para saber cuánto trabaja de verdad el procesador
             cpuMs = (float)tiempos[0].cpuFrameTime; gpuMs = (float)tiempos[0].gpuFrameTime; cpuPrincipal = Mathf.Max(0, (float)(tiempos[0].cpuMainThreadFrameTime - tiempos[0].cpuMainThreadPresentWaitTime)); cpuDibujo = (float)tiempos[0].cpuRenderThreadFrameTime;
             // cada 20 s queda una línea en el registro: con eso se sabe qué frena sin tener que adivinar
-            if (Time.unscaledTime > tInforme) { tInforme = Time.unscaledTime + 20; Debug.Log("RENDIMIENTO " + fps.ToString("0") + " FPS · lógica " + cpuPrincipal.ToString("0.0") + " ms · dibujo " + cpuDibujo.ToString("0.0") + " ms · gráfica " + gpuMs.ToString("0.0") + " ms · árboles " + Bosque.dibujados + " en " + Bosque.llamadas + " llamadas · personas " + IA.Todos.Count + " · ahorro " + nivelAhorro + " · mejoras " + nivelExtra + " · imagen " + (UsaSTP ? "STP" : "FSR")); }
+            if (Time.unscaledTime > tInforme) { tInforme = Time.unscaledTime + 20; Debug.Log("RENDIMIENTO " + fps.ToString("0") + " FPS · lógica " + cpuPrincipal.ToString("0.0") + " ms · dibujo " + cpuDibujo.ToString("0.0") + " ms · gráfica " + gpuMs.ToString("0.0") + " ms · árboles " + Bosque.dibujados + " en " + Bosque.llamadas + " llamadas · personas " + IA.Todos.Count + " · animales " + Animal.Todos.Count + (SystemInfo.batteryStatus == BatteryStatus.Discharging ? " · CON BATERÍA (sin cargador)" : "") + " · ahorro " + nivelAhorro + " · mejoras " + nivelExtra + " · imagen " + (UsaSTP ? "STP" : "FSR")); }
         }
         void OnGUI()
         {

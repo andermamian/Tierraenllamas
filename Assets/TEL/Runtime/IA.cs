@@ -226,9 +226,10 @@ namespace TEL
             cuerpo.objetivoMirada = transform.position + transform.forward * 5 + Vector3.up * 1.6f;
             if (Llego()) { tMover -= Time.deltaTime; if (tMover <= 0) { tMover = Random.Range(4f, 12f); ag.speed = 1.3f; Ir(casa + Random.insideUnitSphere * 10); } }
         }
+        float tHuida;
         public void Huir(Vector3 desde)
         {
-            if (rol != RolIA.Civil || !salud.vivo) return;
+            if (rol != RolIA.Civil || !salud.vivo || Time.time < tHuida) return; tHuida = Time.time + 0.7f; // cada bala no recalcula la ruta
             if (charlaCon) { charlaCon.charlaCon = null; charlaCon = null; }
             Vector3 lejos = transform.position + (transform.position - desde).normalized * 25; ag.speed = 5.2f; Ir(lejos); tMover = 6;
             if (Time.time > tGrito) { tGrito = Time.time + Random.Range(3, 6); Gritos.Decir("Civiles", "miedo", transform.position, GetInstanceID(), mujer); }

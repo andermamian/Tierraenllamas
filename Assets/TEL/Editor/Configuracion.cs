@@ -164,6 +164,7 @@ namespace TEL.Editor
         // Resources/Sombreadores: eso los incluye siempre en la compilación, solo con las variantes que se usan.
         public static void IncluirSombreadores()
         {
+            try { PrepararFauna.Todo(); } catch (System.Exception e) { Debug.LogWarning("Fauna: " + e.Message); }
             Carpeta(RES + "/Sombreadores");
             // (nombre, shader, transparente, aditivo): los transparentes obligan a incluir las variantes que usa el humo, la sangre, el fuego y la lluvia
             var lista = new[] { ("Lit", "Universal Render Pipeline/Lit", false, false), ("Unlit", "Universal Render Pipeline/Unlit", false, false), ("UnlitTransparente", "Universal Render Pipeline/Unlit", true, true),

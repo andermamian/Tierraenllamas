@@ -1,7 +1,8 @@
 // Fauna de Colombia según la región: vacas, caballos, perros, gallinas y cerdos en fincas y caseríos; chigüiros y garzas
 // en los Llanos y junto al agua; bandadas de loros y guacamayas en la selva y gallinazos dando vueltas en el cielo;
 // mariposas de día y luciérnagas de noche. Los animales caminan, comen, huyen de los disparos y se les puede herir.
-// Hechos con piezas simples unidas (pocas llamadas de dibujo) y se actualizan menos cuando están lejos.
+// Los modelos esculpidos están en AnimalReal.cs y su movimiento en CuerpoAnimal.cs; aquí está lo que hacen y el modelo sencillo
+// de respaldo. Se actualizan menos cuando están lejos.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -14,11 +15,14 @@ namespace TEL
         public static readonly List<Animal> Todos = new List<Animal>();
         public Especie especie; Vector3 casa, destino; float radio, vel, tPensar, fase, tHuir, tLadrar, tVoz = 5, tMuro; bool comiendo, muerto, dormido;
         readonly List<Transform> patas = new List<Transform>(); Transform cabeza, cola; Salud salud;
+        CuerpoAnimal cuerpo; float velAct, tCaida, tAcum; static readonly System.Func<Vector3, float> terreno = Terreno;
 
         public static Animal Crear(Especie e, Vector3 pos, float radio)
         {
             var go = new GameObject(e.ToString()); go.transform.position = pos; go.transform.rotation = Quaternion.Euler(0, Random.Range(0, 360f), 0);
-            var a = go.AddComponent<Animal>(); a.especie = e; a.casa = pos; a.radio = radio; a.destino = pos; ModeloAnimal.Armar(a);
+            var a = go.AddComponent<Animal>(); a.especie = e; a.casa = pos; a.radio = radio; a.destino = pos;
+            try { a.cuerpo = AnimalReal.Armar(a); } catch (System.Exception ex) { Debug.LogWarning("Fauna: " + ex.Message); a.cuerpo = null; foreach (Transform h in go.transform) h.gameObject.SetActive(false); }
+            if (a.cuerpo == null) ModeloAnimal.Armar(a);
             a.vel = e == Especie.Caballo ? 1.6f : e == Especie.Vaca ? 0.9f : e == Especie.Perro ? 2.2f : e == Especie.Gallina ? 0.8f : e == Especie.Garza ? 0.5f : 1.0f;
             a.salud = go.AddComponent<Salud>(); a.salud.max = a.salud.hp = e == Especie.Vaca || e == Especie.Caballo ? 250 : 60; a.salud.equipo = "animal"; a.salud.faccion = "Animales";
             a.salud.alMorir += (p, f) => a.Morir(); a.salud.alHerir += (d, desde, c, at) => a.Asustar(desde);
@@ -36,12 +40,45 @@ namespace TEL
         void Ladrar() { if (Time.time < tLadrar) return; tLadrar = Time.time + Random.Range(0.6f, 1.4f); Sfx.En(SonidosAnimales.Ladrido(), transform.position + Vector3.up * 0.5f, 0.8f, 45, Random.Range(0.9f, 1.15f)); }
         void Morir()
         {
-            muerto = true; transform.rotation *= Quaternion.Euler(0, 0, 90); transform.position += Vector3.up * (especie == Especie.Vaca || especie == Especie.Caballo ? 0.4f : 0.1f);
-            if (Juego.I) Juego.I.P.hum = Mathf.Max(0, Juego.I.P.hum - 1);
+            muerto = true; if (Juego.I) Juego.I.P.hum = Mathf.Max(0, Juego.I.P.hum - 1); if (cuerpo != null) { tCaida = 2.5f; foreach (var c in GetComponents<CapsuleCollider>()) { var q = c.center; q.y = c.radius; c.center = q; } return; }
+            transform.rotation *= Quaternion.Euler(0, 0, 90); transform.position += Vector3.up * (especie == Especie.Vaca || especie == Especie.Caballo ? 0.4f : 0.1f);
+        }
+        static readonly RaycastHit[] topes = new RaycastHit[12]; bool Grande => especie == Especie.Vaca || especie == Especie.Caballo;
+        static float Terreno(Vector3 p) { var t = Terrain.activeTerrain; return t ? t.SampleHeight(p) + t.transform.position.y : p.y; }
+        // animales esculpidos: arrancan y frenan poco a poco, giran caminando (no de lado) y pisan el terreno
+        void Vivir(float d2)
+        {
+            float dt = Time.deltaTime; if (muerto) { if (tCaida > 0) { tCaida -= dt; cuerpo.Mover(dt, 0, 0, false, false, true); } return; }
+            if (d2 > 130 * 130) return; tPensar -= dt; tHuir -= dt; dormido = Ambiente.EsNoche && tHuir <= 0 && especie != Especie.Perro;
+            tVoz -= dt; if (tVoz <= 0) { tVoz = Random.Range(8f, 22f); if (d2 < 35 * 35 && !dormido) { var c = SonidosAnimales.De(especie); if (c) Sfx.En(c, transform.position + Vector3.up, 0.7f, 40, Random.Range(0.9f, 1.1f)); } }
+            if (tPensar <= 0 && !dormido)
+            {
+                tPensar = Random.Range(4f, 10f); if (tHuir <= 0) { comiendo = Random.value < (Grande ? 0.65f : 0.5f); if (!comiendo && Random.value < 0.8f) { var c = Random.insideUnitCircle * radio; destino = casa + new Vector3(c.x, 0, c.y); } }
+                var j = Jugador.I; if (especie == Especie.Perro && j && (j.transform.position - transform.position).sqrMagnitude < 12 * 12) { Ladrar(); comiendo = false; var ha = j.transform.position - transform.position; destino = j.transform.position - ha.normalized * 2.2f; tPensar = 1.5f; }
+            }
+            var dir = destino - transform.position; dir.y = 0; bool camina = !dormido && !comiendo && dir.sqrMagnitude > (Grande ? 2.2f : 0.5f); float quiere = camina ? vel * (tHuir > 0 ? (Grande ? 4.2f : 3.2f) : 1) : 0, giro = 0;
+            if (camina)
+            {
+                float falta = Vector3.SignedAngle(transform.forward, dir, Vector3.up), max = Mathf.Lerp(70, 150, Mathf.InverseLerp(2, 0.4f, transform.localScale.y * cuerpo.Alzada)) * (tHuir > 0 ? 1.6f : 1); giro = Mathf.Clamp(falta * 2.2f, -max, max); quiere *= Mathf.Lerp(1, 0.35f, Mathf.InverseLerp(35, 120, Mathf.Abs(falta)));
+                transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y + giro * dt, 0); tMuro -= dt;
+                if (tMuro <= 0)
+                {
+                    tMuro = 0.2f; float alt = Grande ? 0.8f : 0.3f; int n = Physics.SphereCastNonAlloc(transform.position + Vector3.up * alt, alt * 0.35f, transform.forward, topes, alt * 1.9f + velAct * 0.3f, ~0, QueryTriggerInteraction.Ignore);
+                    for (int i = 0; i < n; i++) { var hh = topes[i]; if (hh.distance > 0 && !(hh.collider is TerrainCollider) && !hh.collider.transform.IsChildOf(transform)) { destino = transform.position + Quaternion.Euler(0, Random.Range(100f, 260f), 0) * transform.forward * Random.Range(4f, 9f); velAct *= 0.3f; break; } }
+                }
+            }
+            velAct = Mathf.MoveTowards(velAct, quiere, dt * (tHuir > 0 ? 6 : quiere > velAct ? 1.6f : 2.6f) * Mathf.Max(0.5f, vel));
+            if (velAct > 0.01f)
+            {
+                var paso = transform.position + transform.forward * velAct * dt; paso.y = Terreno(paso);
+                if (paso.y < Ambiente.NivelAgua - (especie == Especie.Garza ? 0.35f : 0.25f)) { destino = casa; velAct = 0; if ((casa - transform.position).sqrMagnitude < 4) comiendo = true; } else transform.position = paso;
+            }
+            // de cerca se mueve en cada cuadro; de lejos, uno de cada cuatro
+            tAcum += dt; if (d2 > 70 * 70) return; if (d2 > 35 * 35 && (Time.frameCount + GetInstanceID()) % 4 != 0) return; cuerpo.suelo = d2 < 25 * 25 ? terreno : null; cuerpo.Mover(Mathf.Min(tAcum, 0.12f), velAct, giro, comiendo && !dormido, dormido, false); tAcum = 0;
         }
         void Update()
         {
-            if (muerto) return; var cam = Camera.main; float d2 = cam ? (cam.transform.position - transform.position).sqrMagnitude : 0;
+            var cam = Camera.main; float d2 = cam ? (cam.transform.position - transform.position).sqrMagnitude : 0; if (cuerpo != null) { Vivir(d2); return; } if (muerto) return;
             if (d2 > 110 * 110) return;                                     // lejos: quieto (no se ve)
             bool anima = d2 < 55 * 55;                                      // patas y cabeza solo se animan cerca
             float dt = Time.deltaTime; tPensar -= dt; tHuir -= dt;
@@ -169,17 +206,19 @@ namespace TEL
     // aves en el cielo: gallinazos planeando en círculos, loros y guacamayas que cruzan en bandada, garzas que salen volando
     public class Bandada : MonoBehaviour
     {
-        readonly List<Transform> aves = new List<Transform>(); readonly List<Transform[]> alas = new List<Transform[]>();
+        readonly List<Transform> aves = new List<Transform>(); readonly List<Transform[]> alas = new List<Transform[]>(); readonly List<AveVolando> reales = new List<AveVolando>(); int clase;
         Vector3 centro; float radio, altura, ang, vel; bool cruza, huye; Vector3 dirCruce; float vida = 60;
         public static Bandada Crear(Vector3 centro, int n, bool loros, bool garza = false)
         {
-            var b = new GameObject(garza ? "GarzaVolando" : loros ? "Loros" : "Gallinazos").AddComponent<Bandada>(); b.centro = centro; b.cruza = loros || garza; b.huye = garza;
+            var b = new GameObject(garza ? "GarzaVolando" : loros ? "Loros" : "Gallinazos").AddComponent<Bandada>(); b.centro = centro; b.cruza = loros || garza; b.huye = garza; b.clase = garza ? 2 : loros ? 1 : 0;
             b.radio = Random.Range(25f, 45f); b.altura = garza ? 0 : loros ? Random.Range(18f, 28f) : Random.Range(45f, 70f); b.vel = loros ? 12 : garza ? 6 : 0.12f; b.ang = Random.Range(0, 6.28f);
             b.dirCruce = Quaternion.Euler(0, Random.Range(0, 360f), 0) * Vector3.forward; if (b.cruza && !garza) b.centro -= b.dirCruce * 120;
             Color[] col = loros ? new[] { new Color(0.1f, 0.6f, 0.15f), new Color(0.85f, 0.12f, 0.08f), new Color(0.1f, 0.35f, 0.8f) } : garza ? new[] { Color.white } : new[] { new Color(0.05f, 0.05f, 0.05f) };
             for (int i = 0; i < n; i++)
             {
-                var ave = new GameObject("ave").transform; ave.SetParent(b.transform, false); var m = new Material(Sombreadores.Lit) { color = col[Random.Range(0, col.Length)] }; m.SetFloat("_Cull", 0);
+                var ave = new GameObject("ave").transform; ave.SetParent(b.transform, false);
+                var real = AveVolando.Crear(garza ? "GarzaVuelo" : loros ? "Guacamaya" : "Gallinazo", ave); if (real != null) { ave.localPosition = garza ? Vector3.zero : Random.insideUnitSphere * (loros ? 6 : 12); ave.localRotation = Quaternion.Euler(0, 0, loros || garza ? 0 : -8); ave.localScale = Vector3.one * Random.Range(0.92f, 1.08f); b.reales.Add(real); continue; }
+                var m = new Material(Sombreadores.Lit) { color = col[Random.Range(0, col.Length)] }; m.SetFloat("_Cull", 0);
                 float e = loros ? 0.35f : garza ? 0.6f : 0.9f;
                 var cu = GameObject.CreatePrimitive(PrimitiveType.Capsule); Object.Destroy(cu.GetComponent<Collider>()); cu.transform.SetParent(ave, false); cu.transform.localScale = new Vector3(0.15f, 0.3f, 0.15f) * e * 2; cu.transform.localRotation = Quaternion.Euler(90, 0, 0); cu.GetComponent<Renderer>().sharedMaterial = m;
                 var al = new Transform[2];
@@ -197,6 +236,8 @@ namespace TEL
             float t = Time.time; vida -= Time.deltaTime;
             if (cruza) { centro += dirCruce * vel * Time.deltaTime + (huye ? Vector3.up * 3 * Time.deltaTime : Vector3.zero); transform.position = centro + Vector3.up * altura; transform.rotation = Quaternion.LookRotation(dirCruce); if (vida < 0) Destroy(gameObject); }
             else { ang += vel * Time.deltaTime; var p = centro + new Vector3(Mathf.Cos(ang), 0, Mathf.Sin(ang)) * radio + Vector3.up * altura; transform.rotation = Quaternion.LookRotation(p - transform.position + Vector3.forward * 0.001f); transform.position = p; }
+            // el gallinazo planea con las alas en V y da unos aletazos de vez en cuando; guacamayas y garzas baten sin parar
+            for (int i = 0; i < reales.Count; i++) { if (clase == 0) { float g = Mathf.Repeat(t * 0.09f + i * 0.37f, 1) < 0.12f ? 1 : 0; reales[i].Batir(t, g > 0 ? 2.2f : 0.25f, g > 0 ? 24 : 2.5f, 11); } else reales[i].Batir(t, clase == 1 ? 4.2f : 2.4f, clase == 1 ? 38 : 34, 6); }
             for (int i = 0; i < aves.Count; i++)
             {
                 float aleteo = cruza ? Mathf.Sin(t * (huye ? 9 : 14) + i) * 45 : Mathf.Sin(t * 1.5f + i) * 6 + 5; // el gallinazo planea
@@ -333,7 +374,7 @@ namespace TEL
             if (bioma == "selva" || bioma == "pacifico" || bioma == "llanos" || bioma == "caribe") Juego.I.StartCoroutine(Loros(centro));
             // insectos
             if (hora == "noche") { if (bioma != "paramo" && bioma != "ciudad") Insectos.Crear(true); }
-            else if (bioma == "selva" || bioma == "pacifico" || bioma == "cafetero" || bioma == "llanos") Insectos.Crear(false);
+            else if (bioma == "selva" || bioma == "pacifico" || bioma == "cafetero" || bioma == "llanos") Mariposas.Crear(movil ? 7 : 16);
         }
         static System.Collections.IEnumerator Loros(Vector3 centro)
         {
