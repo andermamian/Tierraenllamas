@@ -352,6 +352,19 @@ for o in bpy.data.objects:
     if o.type == 'MESH':
         for at in list(o.data.attributes):
             if at.name in ('mh', 'reposo'): o.data.attributes.remove(at)
+# ------------------------------------------------------------------ huesos de ojos y mandíbula
+# Unity busca ojos y mandíbula entre todo lo que cuelga de la cabeza: si no hay huesos propios toma la boina y la gorra como ojos y el avatar humanoide falla
+bpy.ops.object.select_all(action='DESELECT'); arm.select_set(True); bpy.context.view_layer.objects.active = arm; inv_ = arm.matrix_world.inverted()
+cen_ = {n: sum((bpy.data.objects[n].matrix_world @ v.co for v in bpy.data.objects[n].data.vertices), V()) / len(bpy.data.objects[n].data.vertices) for n in ('EyeLeft', 'EyeRight')}
+bpy.ops.object.mode_set(mode='EDIT'); eb_ = arm.data.edit_bones; med_ = (cen_['EyeLeft'] + cen_['EyeRight']) / 2
+for n_, c_ in (('LeftEye', cen_['EyeLeft']), ('RightEye', cen_['EyeRight']), ('Jaw', med_ + V((0, 0.045, -0.055)))):
+    e_ = eb_.new(n_); e_.head = inv_ @ c_; e_.tail = inv_ @ (c_ + V((0, -0.03, 0))); e_.parent = eb_['Head']; e_.use_connect = False
+bpy.ops.object.mode_set(mode='OBJECT')
+for n_, h_ in (('EyeLeft', 'LeftEye'), ('EyeRight', 'RightEye')):
+    o = bpy.data.objects[n_]; o.vertex_groups.clear(); o.vertex_groups.new(name=h_).add(list(range(len(o.data.vertices))), 1.0, 'REPLACE')
+# unos vértices del mentón siguen un poquito a la mandíbula: Unity solo acepta como hueso el que mueve alguna malla
+o = bpy.data.objects['Wolf3D_Head']; g_ = o.vertex_groups.new(name='Jaw'); ment_ = sorted(o.data.vertices, key=lambda v: (o.matrix_world @ v.co - (med_ + V((0, -0.01, -0.105)))).length)[:24]; g_.add([v.index for v in ment_], 0.03, 'REPLACE')
+
 # ------------------------------------------------------------------ versión liviana para verlos de lejos
 for n_, k in (('Wolf3D_Head', .16), ('Wolf3D_Body', .12), ('Wolf3D_Outfit_Top', .17), ('Wolf3D_Outfit_Bottom', .25), ('Wolf3D_Outfit_Footwear', .15)):
     o = bpy.data.objects[n_]; l_ = o.copy(); l_.data = o.data.copy(); bpy.context.scene.collection.objects.link(l_); l_.name = l_.data.name = n_ + '_LOD1'; l_.shape_key_clear() if l_.data.shape_keys else None

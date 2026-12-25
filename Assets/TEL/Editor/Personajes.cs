@@ -15,7 +15,7 @@ namespace TEL.Editor
 {
     public class ImportadorPersonajes : AssetPostprocessor
     {
-        public override uint GetVersion() => 5; // al cambiar este número Unity vuelve a importar las animaciones con los ajustes nuevos
+        public override uint GetVersion() => 6; // al cambiar este número Unity vuelve a importar las animaciones con los ajustes nuevos
         static bool Nuestro(string p) => p.StartsWith(Personajes.DIR) || p.StartsWith(Personajes.HUMANOS);
         void OnPreprocessModel()
         {
@@ -67,6 +67,7 @@ namespace TEL.Editor
             foreach (var f in BANDOS) Configuracion.Carpeta(DIR + "/" + f); Configuracion.Carpeta(DIR + "/Animaciones"); Configuracion.Carpeta(SALIDA); Configuracion.Carpeta(MATS);
             AssetDatabase.ImportAsset(HUMANOS, ImportAssetOptions.ImportRecursive | ImportAssetOptions.ForceUpdate);
             AssetDatabase.ImportAsset(DIR, ImportAssetOptions.ImportRecursive);
+            avatares.Clear(); fallas.Clear(); RevisarClips();
             var ctrl = Controlador();
             var ta = AssetDatabase.LoadAssetAtPath<TextAsset>(HUMANOS + "/humanos.json"); var man = ta ? Json.D(Json.Parse(ta.text)) : null;
             int hechos = 0;
@@ -80,7 +81,90 @@ namespace TEL.Editor
                 else if (man != null && AssetDatabase.LoadAssetAtPath<GameObject>(HUMANOS + "/Humano_Mujer.fbx")) Uniforme(f, man, ctrl, true); // guerrilleras, policías, soldadas, campesinas…
             }
             for (int c = 0; c < 6; c++) { Caras(false, c); Caras(true, c); }
-            AssetDatabase.SaveAssets(); Debug.Log("Personajes preparados: " + hechos);
+            AssetDatabase.SaveAssets();
+            if (fallas.Count > 0)
+            {
+                // sin esqueleto humanoide los personajes quedan tiesos: mejor detenerse aquí que crear un juego dañado
+                foreach (var f in fallas) Debug.LogError("PERSONAJES MAL: " + f);
+                throw new System.Exception("PERSONAJES MAL: " + fallas.Count + " problema(s) con el esqueleto; no se crea el juego");
+            }
+            Debug.Log("Personajes preparados: " + hechos);
+        }
+
+        // ------------------------------------------------------------------ esqueletos
+        // Cada cuerpo necesita un avatar humanoide válido para caminar, correr, agacharse y saltar. Normalmente lo arma Unity al importar el FBX;
+        // si ese sale mal se arma aquí con una copia sin ropa ni accesorios y diciendo cuál hueso es cuál.
+        static readonly Dictionary<string, Avatar> avatares = new Dictionary<string, Avatar>(); static readonly List<string> fallas = new List<string>();
+        static bool Sirve(Avatar a) => a && a.isValid && a.isHuman;
+        static Avatar Esqueleto(string fbx)
+        {
+            if (avatares.TryGetValue(fbx, out var ya)) return ya;
+            string n = Path.GetFileNameWithoutExtension(fbx); var a = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<Avatar>().FirstOrDefault();
+            if (Sirve(a)) Debug.Log("Esqueleto de " + n + ": bien (importado)");
+            else
+            {
+                var avisos = new List<string>(); Application.LogCallback oir = (m, t, l) => { if (l != LogType.Log) avisos.Add(m.Replace("\n", " ")); };
+                Application.logMessageReceived += oir;
+                try { a = ArmarAvatar(fbx, n); } catch (System.Exception e) { a = null; avisos.Add(e.ToString().Replace("\n", " ")); } finally { Application.logMessageReceived -= oir; }
+                if (Sirve(a)) Debug.Log("Esqueleto de " + n + ": bien (armado aparte)");
+                else { fallas.Add("esqueleto de " + n + ": " + (avisos.Count > 0 ? string.Join(" | ", avisos) : "Unity no dio el motivo")); a = null; }
+            }
+            avatares[fbx] = a; return a;
+        }
+        static Avatar ArmarAvatar(string fbx, string n)
+        {
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbx); if (!src) throw new System.Exception("no se pudo abrir " + fbx);
+            var g = Object.Instantiate(src);
+            try
+            {
+                g.name = n; g.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity); g.transform.localScale = Vector3.one;
+                foreach (var r in g.GetComponentsInChildren<Renderer>(true)) if (r && r.gameObject != g) Object.DestroyImmediate(r.gameObject); // solo huesos
+                var tr = g.GetComponentsInChildren<Transform>(true).GroupBy(t => t.name).ToDictionary(x => x.Key, x => x.First());
+                var hum = new List<HumanBone>();
+                for (int i = 0; i < (int)HumanBodyBones.LastBone; i++)
+                {
+                    string hueso = Hueso((HumanBodyBones)i); if (hueso == null || !tr.ContainsKey(hueso)) continue;
+                    hum.Add(new HumanBone { humanName = HumanTrait.BoneName[i], boneName = hueso, limit = new HumanLimit { useDefaultValues = true } });
+                }
+                var d = new HumanDescription { human = hum.ToArray(), skeleton = PoseT(g), upperArmTwist = 0.5f, lowerArmTwist = 0.5f, upperLegTwist = 0.5f, lowerLegTwist = 0.5f, armStretch = 0.05f, legStretch = 0.05f, feetSpacing = 0, hasTranslationDoF = false };
+                var a = AvatarBuilder.BuildHumanAvatar(g, d); if (!Sirve(a)) return a;
+                a.name = "Avatar_" + n; string p = SALIDA + "/Avatar_" + n + ".asset"; AssetDatabase.DeleteAsset(p); AssetDatabase.CreateAsset(a, p); return a;
+            }
+            finally { Object.DestroyImmediate(g); }
+        }
+        // la misma pose en T que usa Unity al importar, para que los movimientos calcen igual
+        static SkeletonBone[] PoseT(GameObject g)
+        {
+            SkeletonBone[] sk = null;
+            try
+            {
+                var m = typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.AvatarSetupTool")?.GetMethod("SetupHumanSkeleton", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                if (m != null) { var args = new object[] { g, null, null, false }; m.Invoke(null, args); sk = args[2] as SkeletonBone[]; }
+            }
+            catch (System.Exception e) { Debug.LogWarning("Pose en T: " + (e.InnerException ?? e).Message); }
+            if (sk == null || sk.Length == 0) return g.GetComponentsInChildren<Transform>(true).Select(t => new SkeletonBone { name = t.name, position = t.localPosition, rotation = t.localRotation, scale = t.localScale }).ToArray();
+            return sk.Select((b, i) => new SkeletonBone { name = i == 0 ? g.name : b.name, position = b.position, rotation = b.rotation, scale = b.scale }).ToArray(); // la raíz venía con "(Clone)"
+        }
+        static string Hueso(HumanBodyBones b)
+        {
+            switch (b)
+            {
+                case HumanBodyBones.Hips: return "Hips"; case HumanBodyBones.Spine: return "Spine"; case HumanBodyBones.Chest: return "Spine1"; case HumanBodyBones.UpperChest: return "Spine2";
+                case HumanBodyBones.Neck: return "Neck"; case HumanBodyBones.Head: return "Head"; case HumanBodyBones.LeftEye: return "LeftEye"; case HumanBodyBones.RightEye: return "RightEye"; case HumanBodyBones.Jaw: return "Jaw";
+            }
+            string s = b.ToString(), l = s.StartsWith("Left") ? "Left" : "Right", r = s.Substring(l.Length);
+            switch (r)
+            {
+                case "UpperLeg": return l + "UpLeg"; case "LowerLeg": return l + "Leg"; case "Foot": return l + "Foot"; case "Toes": return l + "ToeBase";
+                case "Shoulder": return l + "Shoulder"; case "UpperArm": return l + "Arm"; case "LowerArm": return l + "ForeArm"; case "Hand": return l + "Hand";
+            }
+            string k = r.EndsWith("Proximal") ? "1" : r.EndsWith("Intermediate") ? "2" : r.EndsWith("Distal") ? "3" : null; if (k == null) return null;
+            string dedo = r.Replace("Proximal", "").Replace("Intermediate", "").Replace("Distal", ""); return l + "Hand" + (dedo == "Little" ? "Pinky" : dedo) + k;
+        }
+        static void RevisarClips()
+        {
+            string f = HUMANOS + "/Humano_Movimiento.fbx"; var cl = AssetDatabase.LoadAllAssetsAtPath(f).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview")).ToList(); int bien = cl.Count(c => c.humanMotion);
+            Debug.Log("Movimientos: " + bien + " de " + cl.Count + " listos"); if (cl.Count == 0 || bien < cl.Count) fallas.Add("movimientos: solo " + bien + " de " + cl.Count + " sirven");
         }
         static bool EsMujer(string p) { var n = Path.GetFileName(p).ToLower(); return n.Contains("mujer") || n.Contains("female") || n.Contains("woman") || n.Contains("girl"); }
 
@@ -141,7 +225,7 @@ namespace TEL.Editor
                 if (r is SkinnedMeshRenderer sk) { sk.updateWhenOffscreen = false; sk.quality = SkinQuality.Auto; }
             }
             Niveles(g); var an = g.GetComponent<Animator>(); if (!an) an = g.AddComponent<Animator>();
-            if (!an.avatar) an.avatar = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<Avatar>().FirstOrDefault();
+            an.avatar = Esqueleto(fbx);
             an.runtimeAnimatorController = ctrl; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
             if (mujer) g.transform.localScale = Vector3.one * 0.95f;
             string salida = SALIDA + "/" + bando + (mujer ? "_Mujer" : "") + ".prefab"; AssetDatabase.DeleteAsset(salida); PrefabUtility.SaveAsPrefabAsset(g, salida); Object.DestroyImmediate(g); return true;

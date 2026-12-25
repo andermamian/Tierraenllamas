@@ -43,7 +43,12 @@ paso() {
     rojo "Hay errores de código en este paso:"; grep "error CS" "$log" | sort -u | head -20
     rojo "Pégale esto a Claude para corregirlo."; exit 1
   fi
-  grep -E "Personajes preparados|JUEGO CREADO|APK CREADO|Voces nuevas" "$log" | tail -3
+  if grep -q "PERSONAJES MAL" "$log"; then
+    rojo "Los personajes quedarían sin moverse, así que me detuve aquí (tu juego anterior sigue igual)."
+    grep "PERSONAJES MAL" "$log" | sort -u | head -6; grep -A3 "Avatar creation failed" "$log" | sort -u | head -8
+    rojo "Pégale esto a Claude para corregirlo."; exit 1
+  fi
+  grep -E "Esqueleto de|Movimientos:|Personajes preparados|JUEGO CREADO|APK CREADO|Voces nuevas" "$log" | tail -5
   verde "✔ $nombre listo ($(((SECONDS-inicio)/60)) min)"
 }
 
