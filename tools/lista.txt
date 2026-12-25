@@ -61,7 +61,7 @@ ff09204a8f97b2fa89ee051faefe6e54e6a5096c Assets/TEL/Arboles/pino.fbx
 b6b47e6937c493b29ebb8d4b309d74b00faaa4ed Assets/TEL/Arboles/platano.fbx
 1ce2875210672bfe0675a28e884315ce3c2cd015 Assets/TEL/Arboles/trupillo.fbx
 1b4c88704caecdfee697f49e455c4427a2bf9921 Assets/TEL/CREDITOS.md
-3bf2089e519830133dea7e8db41a552f3b9e3838 Assets/TEL/Editor/Configuracion.cs
+faf29bdb2f202c6de1b2a12acb799ff01e26ae6e Assets/TEL/Editor/Configuracion.cs
 3a286af0e26d1a46f34ad32b47e22403889a11d6 Assets/TEL/Editor/Construir.cs
 2e888b298551fc80fe160881f44b41eb4a9bb453 Assets/TEL/Editor/Generador.cs
 a68d1cd3e71ee3c952748d0c4d6c2dc324f9fc20 Assets/TEL/Editor/ImportarArboles.cs
@@ -254,10 +254,10 @@ c285bd4bd3769d9971675bcea146350f07b19578 Assets/TEL/Runtime/Bosque.cs
 f6d35babab644c90feb9c3ee07ca13c45a3dfac9 Assets/TEL/Runtime/Efectos.cs
 6faa6c58f0830e7119caba8a803795916b304707 Assets/TEL/Runtime/Entrada.cs
 7f6ff25f04ffc5a1e0870dcd7fa794f91cbb6811 Assets/TEL/Runtime/Fauna.cs
-9294eab8dd54400c392ab2fa1c449c3ffd69d82a Assets/TEL/Runtime/HUD.cs
+422f123eaab63e591d2bf3f344979e33f1ef61e1 Assets/TEL/Runtime/HUD.cs
 dbd95caa3088d9ab5fd98479b88c4ff4893c05fe Assets/TEL/Runtime/Habla.cs
 935cc6729df12a751b1e870bbfb1fa4f86535dce Assets/TEL/Runtime/IA.cs
-d9c9dc67cb225a262ee0e1fd47ab7736ccf76b7c Assets/TEL/Runtime/Juego.cs
+df3efaa32509a8022a2552becab0f2af678224de Assets/TEL/Runtime/Juego.cs
 5d0cd1370bcb4115e6a4edfaed27ad5913b13624 Assets/TEL/Runtime/Jugador.cs
 eff5df71507231f56643760b1e37438ddb2fe2b7 Assets/TEL/Runtime/Libre.cs
 d5ea70fd8c4b666af5e933abf28408e43c19e7e5 Assets/TEL/Runtime/Mapa.cs

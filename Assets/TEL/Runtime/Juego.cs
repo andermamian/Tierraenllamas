@@ -20,6 +20,7 @@ namespace TEL
         public List<string> elecciones = new List<string>(); // "ID:indice"
         public List<ValorFaccion> fac = new List<ValorFaccion>(); public List<string> finales = new List<string>();
         public bool primeraPersona = true, municionInfinita = true, disparoAuto = true, mostrarFps, verControles; public float volumen = 0.8f, volVoces = 1f, volMusica = 0.6f, sensibilidad = 1f;
+        public bool imagenNitida = true; // reescalado inteligente STP de Unity (parecido a DLSS, sirve en cualquier gráfica); apagado: FSR 1, más liviano
         public int calidad = -1; // -1 automática; 0 baja, 1 media, 2 alta, 3 ultra
     }
 
@@ -62,7 +63,7 @@ namespace TEL
                 bool movil = Application.isMobilePlatform;
                 // resolución interna reescalada con AMD FSR: casi igual de nítido y bastante más fluido
                 a.renderScale = Rendimiento.escalaMax = new[] { 0.6f, 0.75f, 0.87f, 1f }[q] * (movil ? 0.9f : 1f);
-                a.upscalingFilter = UpscalingFilterSelection.FSR; a.fsrOverrideSharpness = true; a.fsrSharpness = 0.8f;
+                bool stp = !movil && P.imagenNitida && !Rendimiento.stpLento && STP.IsSupported(); a.upscalingFilter = stp ? UpscalingFilterSelection.STP : UpscalingFilterSelection.FSR; a.fsrOverrideSharpness = true; a.fsrSharpness = 0.8f;
                 a.shadowDistance = new[] { 30f, 45f, 70f, 110f }[q];
                 a.msaaSampleCount = movil ? new[] { 1, 1, 2, 2 }[q] : 1; // en PC el suavizado lo hace el TAA de la cámara
                 a.shadowCascadeCount = new[] { 1, 1, 2, 3 }[q];
@@ -230,7 +231,7 @@ namespace TEL
             Medir(); tLuces -= Time.unscaledDeltaTime; if (tLuces <= 0) { tLuces = 0.5f; LucesCercanas(); }
             acum += Time.unscaledDeltaTime; cuadros++;
             if (acum < 0.5f) return;
-            fps = cuadros / acum; acum = 0; cuadros = 0;
+            fps = cuadros / acum; acum = 0; cuadros = 0; if (Time.timeScale > 0) VigilarSTP();
             // siempre busca 60 FPS: primero baja la resolución interna (FSR la reescala), luego la escalera de ahorro
             if (Juego.I == null || !(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a) || Time.timeScale == 0) return;
             float minimo = fps < 30 ? 0.5f : Juego.I.P.calidad >= 0 ? Mathf.Min(escalaMax, 0.75f) : 0.5f; // si va muy lento, baja la resolución aunque la calidad esté puesta a mano
@@ -250,6 +251,16 @@ namespace TEL
                 else if (a.renderScale < escalaMax) a.renderScale = Mathf.Min(escalaMax, a.renderScale + 0.05f);
             }
         }
+        // el reescalado inteligente junta varios cuadros para sacar más detalle, pero le cuesta a la gráfica: si no da, se pasa solo a FSR
+        public static bool stpLento; static int lentos;
+        public static bool UsaSTP => GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset u && u.upscalingFilter == UpscalingFilterSelection.STP;
+        static void VigilarSTP()
+        {
+            if (!UsaSTP || Mision.I == null || !Mision.I.enCurso) { lentos = 0; return; }
+            bool culpaGrafica = cpuPrincipal <= 0 || cpuPrincipal < 600f / Mathf.Max(1, fps); lentos = fps < 32 && culpaGrafica ? lentos + 1 : 0; if (lentos < 12) return;
+            lentos = 0; stpLento = true; if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a) a.upscalingFilter = UpscalingFilterSelection.FSR;
+            Debug.Log("RENDIMIENTO imagen nítida (STP) apagada: la gráfica no alcanzaba"); HUD.I?.Aviso("Imagen rápida activada para que el juego vaya fluido (se cambia en Pausa)", 5);
+        }
         static readonly FrameTiming[] tiempos = new FrameTiming[1]; static float cpuMs, gpuMs, cpuPrincipal, cpuDibujo; float tInforme = 20;
         void Medir()
         {
@@ -257,7 +268,7 @@ namespace TEL
             // cpuMainThreadFrameTime incluye la espera por la gráfica: se le resta para saber cuánto trabaja de verdad el procesador
             cpuMs = (float)tiempos[0].cpuFrameTime; gpuMs = (float)tiempos[0].gpuFrameTime; cpuPrincipal = Mathf.Max(0, (float)(tiempos[0].cpuMainThreadFrameTime - tiempos[0].cpuMainThreadPresentWaitTime)); cpuDibujo = (float)tiempos[0].cpuRenderThreadFrameTime;
             // cada 20 s queda una línea en el registro: con eso se sabe qué frena sin tener que adivinar
-            if (Time.unscaledTime > tInforme) { tInforme = Time.unscaledTime + 20; Debug.Log("RENDIMIENTO " + fps.ToString("0") + " FPS · lógica " + cpuPrincipal.ToString("0.0") + " ms · dibujo " + cpuDibujo.ToString("0.0") + " ms · gráfica " + gpuMs.ToString("0.0") + " ms · árboles " + Bosque.dibujados + " en " + Bosque.llamadas + " llamadas · personas " + IA.Todos.Count + " · ahorro " + nivelAhorro); }
+            if (Time.unscaledTime > tInforme) { tInforme = Time.unscaledTime + 20; Debug.Log("RENDIMIENTO " + fps.ToString("0") + " FPS · lógica " + cpuPrincipal.ToString("0.0") + " ms · dibujo " + cpuDibujo.ToString("0.0") + " ms · gráfica " + gpuMs.ToString("0.0") + " ms · árboles " + Bosque.dibujados + " en " + Bosque.llamadas + " llamadas · personas " + IA.Todos.Count + " · ahorro " + nivelAhorro + " · imagen " + (UsaSTP ? "STP" : "FSR")); }
         }
         void OnGUI()
         {
@@ -266,7 +277,7 @@ namespace TEL
             float esc = GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a ? a.renderScale : 1;
             // tiempo de procesador y de gráfica por cuadro: dice qué es lo que frena (CPU = lógica/física, GPU = dibujo)
             string extra = cpuMs > 0 ? "  ·  lógica " + cpuPrincipal.ToString("0") + " ms  dibujo " + cpuDibujo.ToString("0") + " ms" + (gpuMs > 0 ? "  gráfica " + gpuMs.ToString("0") + " ms" : "") + "  ·  ahorro " + nivelAhorro : "";
-            GUI.Label(new Rect(10, Screen.height - est.fontSize * 2.2f, 900, est.fontSize * 2), Mathf.RoundToInt(fps) + " FPS  ·  resolución " + Mathf.RoundToInt(esc * 100) + " %" + extra, est);
+            GUI.Label(new Rect(10, Screen.height - est.fontSize * 2.2f, 900, est.fontSize * 2), Mathf.RoundToInt(fps) + " FPS  ·  resolución " + Mathf.RoundToInt(esc * 100) + " % " + (UsaSTP ? "STP" : "FSR") + extra, est);
         }
     }
 }

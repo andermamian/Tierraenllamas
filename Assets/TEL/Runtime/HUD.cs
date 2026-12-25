@@ -226,6 +226,7 @@ namespace TEL
             UI.Boton(panelPausa, "Cambiar vista (1ª / 3ª persona)", () => { var j = Jugador.I; if (j) { j.primeraPersona = !j.primeraPersona; Juego.I.P.primeraPersona = j.primeraPersona; j.AplicarVista(); } }, new Vector2(0.38f, 0.4f), new Vector2(0.62f, 0.48f), default, default, 20);
             UI.Boton(panelPausa, "Reiniciar misión", () => { Time.timeScale = 1; SceneManager.LoadScene(SceneManager.GetActiveScene().name); }, new Vector2(0.38f, 0.3f), new Vector2(0.62f, 0.38f));
             UI.Boton(panelPausa, "Controles", () => { RectTransform pc = null; pc = PanelControles(() => { if (pc) Destroy(pc.gameObject); }); }, new Vector2(0.38f, 0.1f), new Vector2(0.62f, 0.18f));
+            if (!Application.isMobilePlatform) UI.Boton(panelPausa, Rendimiento.UsaSTP ? "Imagen: nítida (STP)" : "Imagen: rápida (FSR)", () => { bool poner = !Rendimiento.UsaSTP; Rendimiento.stpLento = false; Juego.I.P.imagenNitida = poner; Juego.I.Guardar(); Juego.I.AplicarCalidad(); Pausa(); Aviso(poner ? (Rendimiento.UsaSTP ? "Imagen nítida (STP) activada" : "Esta gráfica no admite STP: sigue FSR") : "Imagen rápida (FSR) activada", 3); }, new Vector2(0.66f, 0.5f), new Vector2(0.92f, 0.58f));
             UI.Boton(panelPausa, "Salir al menú", () => { Time.timeScale = 1; Juego.I.Guardar(); Juego.I.VolverAlMenu(); }, new Vector2(0.38f, 0.2f), new Vector2(0.62f, 0.28f));
         }
         public void Resultado(bool gano, string porque, float tiempo, int bajas, int civiles)

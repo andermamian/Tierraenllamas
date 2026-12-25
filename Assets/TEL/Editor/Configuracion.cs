@@ -95,6 +95,7 @@ namespace TEL.Editor
             Poner(s, "m_MainLightShadowsSupported", true); Poner(s, "m_MainLightShadowmapResolution", pc ? 2048 : 1024);
             Poner(s, "m_ShadowDistance", pc ? 80f : 35f); Poner(s, "m_ShadowCascadeCount", pc ? 2 : 1); Poner(s, "m_SoftShadowsSupported", pc);
             Poner(s, "m_AdditionalLightsRenderingMode", 1); Poner(s, "m_AdditionalLightsPerObjectLimit", pc ? 6 : 2); Poner(s, "m_AdditionalLightShadowsSupported", false);
+            Poner(s, "m_UpscalingFilter", pc ? 4 : 3); /* 4 = STP, 3 = FSR. Unity solo mete el STP en el juego si algún ajuste lo tiene puesto */
             Poner(s, "m_UseSRPBatcher", true); Poner(s, "m_SupportsDynamicBatching", false);
             Poner(s, "m_ColorGradingMode", pc ? 1 : 0); Poner(s, "m_ColorGradingLutSize", pc ? 64 : 32);
             Poner(s, "m_UseAdaptivePerformance", !pc); Poner(s, "m_ShadowDepthBias", 1f); Poner(s, "m_ShadowNormalBias", 1f);
