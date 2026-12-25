@@ -88,13 +88,13 @@ namespace TEL.Editor
         {
             var g = new GameObject("caja"); g.transform.SetParent(p, false); g.transform.localPosition = centro; g.transform.localRotation = Quaternion.Euler(rotX, rotY, rotZ);
             g.AddComponent<MeshFilter>().sharedMesh = MallaCaja(tam); g.AddComponent<MeshRenderer>().sharedMaterial = m;
-            if (colision) g.AddComponent<BoxCollider>().size = tam; GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ReflectionProbeStatic); return g;
+            if (colision) g.AddComponent<BoxCollider>().size = tam; GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.ReflectionProbeStatic); return g;
         }
         public static GameObject Cil(Transform p, Vector3 base_, float radio, float alto, Material m, bool colision = true, Vector3 rot = default)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cylinder); g.name = "cilindro"; g.transform.SetParent(p, false); g.transform.localRotation = Quaternion.Euler(rot);
             g.transform.localPosition = base_ + g.transform.localRotation * Vector3.up * alto / 2; g.transform.localScale = new Vector3(radio * 2, alto / 2, radio * 2);
-            g.GetComponent<Renderer>().sharedMaterial = m; if (!colision) Object.DestroyImmediate(g.GetComponent<Collider>()); else if (alto < radio * 5) Convexo(g); GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.BatchingStatic); return g;
+            g.GetComponent<Renderer>().sharedMaterial = m; if (!colision) Object.DestroyImmediate(g.GetComponent<Collider>()); else if (alto < radio * 5) Convexo(g); GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.ReflectionProbeStatic); return g;
         }
         public static GameObject Esfera(Transform p, Vector3 c, Vector3 esc, Material m, bool colision = false)
         {
@@ -232,7 +232,7 @@ namespace TEL.Editor
             montes[k] = mesh;
             var g = new GameObject("Montana"); g.transform.SetParent(p, false); g.transform.position = pos; g.transform.localScale = new Vector3(radio, alto, radio); g.transform.rotation = Quaternion.Euler(0, semilla * 37, 0);
             g.AddComponent<MeshFilter>().sharedMesh = mesh; var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = m; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.BatchingStatic); return g;
+            GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.ReflectionProbeStatic); return g;
         }
 
         public static Transform Maloca(Transform p, Vector3 pos, float radio)

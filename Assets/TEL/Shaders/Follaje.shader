@@ -36,6 +36,9 @@ Shader "TEL/Follaje"
             float temblor = sin(t * 3.7 + dot(p, float3(1.9, 1.3, 2.3))) * racha * 0.035 * _Viento * saturate(alto * 0.5); p += float3(temblor, temblor * 0.5, -temblor);
             return p;
         }
+        // luz de relleno en tres partes (la pone Ambiente.cs); si no está, la de Unity
+        half4 _TELCielo, _TELLado, _TELSuelo;
+        half3 Relleno(half3 n) { if (_TELCielo.a < 0.5) return SampleSH(n); return n.y > 0 ? lerp(_TELLado.rgb, _TELCielo.rgb, n.y) : lerp(_TELLado.rgb, _TELSuelo.rgb, -n.y); }
         half Azar(float2 p) { return frac(sin(dot(floor(p * 2.0), float2(12.9898, 78.233))) * 43758.5453); }
         ENDHLSL
 
@@ -72,7 +75,7 @@ Shader "TEL/Follaje"
                 half contra = pow(saturate(dot(v, -normalize(luz.direction + n * 0.35))), 3.0) * _Traslucido;                 // a contraluz la hoja brilla
                 half3 directa = luz.color * sombra * (nl * lerp(0.55, 1.08, ao));
                 half3 pasa = luz.color * (sombra * 0.75 + 0.25) * contra * half3(1.05, 1.15, 0.45) * ao;
-                half3 cielo = SampleSH(n) * lerp(0.55, 1.1, ao);
+                half3 cielo = Relleno(n) * lerp(0.55, 1.1, ao);
                 half3 col = hoja * (directa + pasa + cielo); col = MixFog(col, i.fogFactor); return half4(col, 1);
             }
             ENDHLSL

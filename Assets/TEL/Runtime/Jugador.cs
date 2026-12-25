@@ -153,13 +153,14 @@ namespace TEL
             Vector3 dir = transform.TransformDirection(new Vector3(mv.x, 0, mv.y)) * vel;
             // nadar: si el agua te tapa, flotas con la cabeza afuera, vas despacio y no puedes disparar
             nadando = transform.position.y < Ambiente.NivelAgua - 1.25f;
-            if (nadando) { agachado = false; dir *= 0.5f; vy = Mathf.Clamp((Ambiente.NivelAgua - 1.3f - transform.position.y) * 4, -2, 3); if (velocidadActual > 0.5f && Time.time - ultimoPaso > 0.7f) { ultimoPaso = Time.time; Sfx.En(Sfx.Paso(), transform.position, 0.3f, 15, 0.6f); } }
+            cuerpo.enAire = false; if (nadando) { agachado = false; dir *= 0.5f; vy = Mathf.Clamp((Ambiente.NivelAgua - 1.3f - transform.position.y) * 4, -2, 3); if (velocidadActual > 0.5f && Time.time - ultimoPaso > 0.7f) { ultimoPaso = Time.time; Sfx.En(Sfx.Paso(), transform.position, 0.3f, 15, 0.6f); } }
             else
             {
                 if (Entrada.Saltar) tSalto = 0.2f; else tSalto -= Time.deltaTime;
                 bool suelo = cc.isGrounded || Physics.Raycast(transform.position + Vector3.up * 0.15f, Vector3.down, 0.35f, ~0, QueryTriggerInteraction.Ignore);
                 if (suelo && vy <= 0) { vy = -1; if (tSalto > 0) { tSalto = 0; vy = herido || agachado ? 3.6f : 4.8f; agachado = false; } } // herido salta más bajo, pero salta
                 else vy -= 18 * Time.deltaTime;
+                cuerpo.enAire = !suelo || vy > 0.5f;
             }
             if ((cc.Move((dir + Vector3.up * vy) * Time.deltaTime) & CollisionFlags.Above) != 0 && vy > 0) vy = 0; // se golpeó con el techo
             velocidadActual = new Vector3(cc.velocity.x, 0, cc.velocity.z).magnitude;
@@ -195,8 +196,8 @@ namespace TEL
             if (vista)
             {
                 bool pistola = arsenal.Id == "beretta92";
-                Vector3 cadera = pistola ? new Vector3(0.16f, -0.17f, 0.36f) : new Vector3(0.17f, -0.19f, 0.3f), mira = new Vector3(0, pistola ? -0.085f : -0.088f, pistola ? 0.3f : 0.2f);
-                if (corre) cadera = new Vector3(0.12f, -0.24f, 0.26f);
+                Vector3 cadera = pistola ? new Vector3(0.16f, -0.17f, 0.36f) : new Vector3(0.155f, -0.205f, 0.4f), mira = new Vector3(0, pistola ? -0.085f : -0.088f, pistola ? 0.3f : 0.2f);
+                if (corre) cadera = new Vector3(0.12f, -0.25f, 0.34f);
                 Vector3 obj = (apuntando ? mira : cadera) + new Vector3(Mathf.Sin(balanceo) * 0.012f, Mathf.Abs(Mathf.Cos(balanceo)) * 0.01f, 0) * (apuntando ? 0.2f : 1) + vistaRecoil;
                 if (arsenal.recargando) obj += new Vector3(-0.05f, -0.12f, 0);
                 // cerca de una pared el arma se recoge contra el pecho con el cañón hacia arriba, en vez de atravesarla

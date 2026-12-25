@@ -72,9 +72,10 @@ namespace TEL
                 {
                     // gráfica integrada: lo que más ancho de banda gasta (copias de la imagen y color HDR de 64 bits) se apaga;
                     // las sombras del sol se acortan (las hojas de cientos de árboles se dibujan otra vez para la sombra)
-                    a.supportsCameraOpaqueTexture = false; a.supportsHDR = false;
+                    // el color HDR se queda, pero en 32 bits: pesa lo mismo que el normal y sin él el cielo salía quemado y el suelo negro
+                    a.supportsCameraOpaqueTexture = false; a.supportsHDR = true; a.hdrColorBufferPrecision = HDRColorBufferPrecision._32Bits; a.supportsCameraDepthTexture = q >= 3; a.colorGradingLutSize = 32;
                     a.shadowDistance = Mathf.Min(a.shadowDistance, 30f); a.shadowCascadeCount = 1;
-                    a.renderScale = Rendimiento.escalaMax = Mathf.Min(a.renderScale, 0.7f);
+                    Rendimiento.escalaMax = Mathf.Min(a.renderScale, 0.85f); a.renderScale = Mathf.Min(a.renderScale, 0.75f); // empieza en 75 % y sube si sobra
                 }
                 // la oclusión ambiental (SSAO) es lo más caro en gráficas integradas: solo en Ultra
                 try
@@ -95,7 +96,7 @@ namespace TEL
             // efectos de pantalla caros apagados en calidad baja y media (el resto del aspecto se mantiene)
             foreach (var v in Object.FindObjectsByType<Volume>(FindObjectsSortMode.None))
             {
-                var pr = v.sharedProfile; if (!pr) continue;
+                var pr = v.HasInstantiatedProfile() ? v.profile : v.sharedProfile; if (!pr) continue;
                 if (pr.TryGet<FilmGrain>(out var fg)) fg.active = !liviano; if (pr.TryGet<ChromaticAberration>(out var ab)) ab.active = !liviano;
                 if (pr.TryGet<Bloom>(out var bl)) { bl.highQualityFiltering.Override(!liviano); bl.maxIterations.Override(liviano ? 4 : 6); }
             }
@@ -185,19 +186,18 @@ namespace TEL
         public static float fps = 60, escalaMax = 1; float acum, t; int cuadros, malos, buenos;
         // escalera de ahorro: si aun con la resolución mínima no llega a ~45 FPS, recorta sombras, distancia de árboles y pasto,
         // detalle a lo lejos y efectos; cuando sobra, lo devuelve. Nunca sube por encima de la calidad elegida.
-        public static int nivelAhorro; static int q0 = 2; static float sombra0 = 70, arboles0 = 280, pasto0 = 60, lod0 = 1.4f;
+        public static int nivelAhorro; static int q0 = 2; static float sombra0 = 70, lod0 = 1.4f;
         public static void Base(int q)
         {
             q0 = q; nivelAhorro = 0;
             if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a) sombra0 = a.shadowDistance;
-            var t = Terrain.activeTerrain; if (t) { arboles0 = t.treeDistance; pasto0 = t.detailObjectDistance; }
             lod0 = QualitySettings.lodBias; Luces();
         }
         static void AplicarAhorro()
         {
             float k = 1 - 0.18f * nivelAhorro; // 0 → 100 %, 4 → 28 %
             if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a) { a.shadowDistance = Mathf.Max(18, sombra0 * k); if (nivelAhorro >= 2) a.shadowCascadeCount = 1; }
-            var t = Terrain.activeTerrain; if (t) { t.treeDistance = Mathf.Max(70, arboles0 * k); t.detailObjectDistance = Mathf.Max(12, pasto0 * k); t.treeMaximumFullLODCount = nivelAhorro >= 3 ? 20 : 50; t.heightmapPixelError = 5 + nivelAhorro * 2; t.detailObjectDensity = Mathf.Max(0.3f, 1 - nivelAhorro * 0.15f); }
+            var t = Terrain.activeTerrain; if (t) { AjustarTerreno(t, q0); t.heightmapPixelError += nivelAhorro * 2; if (!Bosque.I) { t.treeDistance = Mathf.Max(70, t.treeDistance * k); t.detailObjectDistance = Mathf.Max(12, t.detailObjectDistance * k); } }
             QualitySettings.lodBias = Mathf.Max(0.5f, lod0 * k);
         }
         // luces de casas, tiendas e iglesias: solo se prenden las 2 más cercanas a la cámara (las luces son lo más caro en gráficas integradas)
@@ -216,16 +216,18 @@ namespace TEL
         public static void AjustarTerreno(Terrain t, int q)
         {
             bool m = Application.isMobilePlatform;
-            t.treeDistance = new[] { 100f, 140f, 280f, 400f }[q] * (m ? 0.8f : 1);
-            t.detailObjectDistance = new[] { 20f, 35f, 60f, 90f }[q];
+            float dA = new[] { 100f, 140f, 280f, 400f }[q] * (m ? 0.8f : 1), k = 1 - 0.18f * nivelAhorro; bool liv = q <= 1 || Juego.GraficaIntegrada;
+            t.treeDistance = Bosque.I ? 0 : dA; t.detailObjectDistance = Bosque.I ? 0 : new[] { 20f, 35f, 60f, 90f }[q];
+            // el bosque se dibuja en grupos (Bosque.cs): distancia, pasto y cuántos árboles van con todo el detalle
+            Bosque.distancia = Mathf.Max(90, dA * k); Bosque.radioPasto = Mathf.Max(12, new[] { 14f, 22f, 32f, 42f }[q] * (m ? 0.75f : liv ? 0.9f : 1) * k); Bosque.densidad = Mathf.Max(0.35f, (m ? 0.6f : 1) * (1 - 0.13f * nivelAhorro)); Bosque.cercania = new[] { 0.55f, 0.75f, 1f, 1.5f }[q] * (m ? 0.7f : 1) * Mathf.Lerp(1, 0.6f, nivelAhorro / 4f); Bosque.rayos = q >= 1 && nivelAhorro < 3;
             t.detailObjectDensity = new[] { 0.3f, 0.6f, 1f, 1f }[q];
             t.heightmapPixelError = new[] { 12f, 8f, 5f, 3f }[q];
-            t.basemapDistance = new[] { 50f, 80f, 150f, 250f }[q];
+            t.basemapDistance = Mathf.Min(new[] { 50f, 80f, 150f, 250f }[q], liv ? 55 : 1000); // de lejos el suelo usa una sola textura ya mezclada: 7 capas con relieve son lo más caro en gráficas integradas
             t.treeMaximumFullLODCount = new[] { 30, 50, 150, 300 }[q];
         }
         void Update()
         {
-            tLuces -= Time.unscaledDeltaTime; if (tLuces <= 0) { tLuces = 0.5f; LucesCercanas(); }
+            Medir(); tLuces -= Time.unscaledDeltaTime; if (tLuces <= 0) { tLuces = 0.5f; LucesCercanas(); }
             acum += Time.unscaledDeltaTime; cuadros++;
             if (acum < 0.5f) return;
             fps = cuadros / acum; acum = 0; cuadros = 0;
@@ -236,7 +238,9 @@ namespace TEL
             if (malos >= 2)
             {
                 malos = 0;
-                if (a.renderScale > minimo + 0.01f) a.renderScale = Mathf.Max(minimo, a.renderScale - (fps < 30 ? 0.12f : 0.06f));
+                // si lo lento es el procesador, bajar la resolución no ayuda y solo se ve borroso: se recorta lo que se dibuja
+                if (cpuPrincipal > 0 && cpuPrincipal > 780f / fps && nivelAhorro < 4 && a.renderScale <= 0.7f) { nivelAhorro++; AplicarAhorro(); }
+                else if (a.renderScale > minimo + 0.01f) a.renderScale = Mathf.Max(minimo, a.renderScale - (fps < 30 ? 0.12f : 0.06f));
                 else if (nivelAhorro < 4) { nivelAhorro++; AplicarAhorro(); }
             }
             else if (buenos >= 8)
@@ -246,15 +250,22 @@ namespace TEL
                 else if (a.renderScale < escalaMax) a.renderScale = Mathf.Min(escalaMax, a.renderScale + 0.05f);
             }
         }
-        static readonly FrameTiming[] tiempos = new FrameTiming[1]; static float cpuMs, gpuMs;
+        static readonly FrameTiming[] tiempos = new FrameTiming[1]; static float cpuMs, gpuMs, cpuPrincipal, cpuDibujo; float tInforme = 20;
+        void Medir()
+        {
+            if (Time.frameCount % 15 != 0) return; FrameTimingManager.CaptureFrameTimings(); if (FrameTimingManager.GetLatestTimings(1, tiempos) == 0) return;
+            // cpuMainThreadFrameTime incluye la espera por la gráfica: se le resta para saber cuánto trabaja de verdad el procesador
+            cpuMs = (float)tiempos[0].cpuFrameTime; gpuMs = (float)tiempos[0].gpuFrameTime; cpuPrincipal = Mathf.Max(0, (float)(tiempos[0].cpuMainThreadFrameTime - tiempos[0].cpuMainThreadPresentWaitTime)); cpuDibujo = (float)tiempos[0].cpuRenderThreadFrameTime;
+            // cada 20 s queda una línea en el registro: con eso se sabe qué frena sin tener que adivinar
+            if (Time.unscaledTime > tInforme) { tInforme = Time.unscaledTime + 20; Debug.Log("RENDIMIENTO " + fps.ToString("0") + " FPS · lógica " + cpuPrincipal.ToString("0.0") + " ms · dibujo " + cpuDibujo.ToString("0.0") + " ms · gráfica " + gpuMs.ToString("0.0") + " ms · árboles " + Bosque.dibujados + " en " + Bosque.llamadas + " llamadas · personas " + IA.Todos.Count + " · ahorro " + nivelAhorro); }
+        }
         void OnGUI()
         {
-            if (Juego.I == null || !Juego.I.P.mostrarFps) return;
+            if (Event.current.type != EventType.Repaint || Juego.I == null || !Juego.I.P.mostrarFps) return;
             var est = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.height / 45) }; est.normal.textColor = fps >= 50 ? Color.green : fps >= 30 ? Color.yellow : Color.red;
             float esc = GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a ? a.renderScale : 1;
             // tiempo de procesador y de gráfica por cuadro: dice qué es lo que frena (CPU = lógica/física, GPU = dibujo)
-            if (Time.frameCount % 15 == 0) { FrameTimingManager.CaptureFrameTimings(); if (FrameTimingManager.GetLatestTimings(1, tiempos) > 0) { cpuMs = (float)tiempos[0].cpuFrameTime; gpuMs = (float)tiempos[0].gpuFrameTime; } }
-            string extra = cpuMs > 0 ? "  ·  CPU " + cpuMs.ToString("0") + " ms" + (gpuMs > 0 ? "  GPU " + gpuMs.ToString("0") + " ms" : "") + "  ·  ahorro " + nivelAhorro : "";
+            string extra = cpuMs > 0 ? "  ·  lógica " + cpuPrincipal.ToString("0") + " ms  dibujo " + cpuDibujo.ToString("0") + " ms" + (gpuMs > 0 ? "  gráfica " + gpuMs.ToString("0") + " ms" : "") + "  ·  ahorro " + nivelAhorro : "";
             GUI.Label(new Rect(10, Screen.height - est.fontSize * 2.2f, 900, est.fontSize * 2), Mathf.RoundToInt(fps) + " FPS  ·  resolución " + Mathf.RoundToInt(esc * 100) + " %" + extra, est);
         }
     }

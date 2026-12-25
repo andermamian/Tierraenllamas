@@ -26,9 +26,9 @@ namespace TEL
         public string armaId; public GameObject arma; public Transform boca, guardamanos;
         public Vector3 objetivoMirada; public bool apuntando = true, armado = true, primeraPersona, muerto;
         public bool sentado; // manejando: quieto, agachado y sin fusil en las manos
-        public float velocidad; public bool agachado, herido, mujer; // mujer: solo si se cargó un modelo de mujer (la voz va con el cuerpo)
+        public float velocidad; public bool agachado, herido, enAire, mujer; // mujer: solo si se cargó un modelo de mujer (la voz va con el cuerpo)
         Vector3 posAnterior, velSuave;
-        Transform manoD, manoI, hombroD, cabeza, pecho; bool humanoide; float flinch; Vector3 flinchDir;
+        Piernas piernas; float aire; Transform manoD, manoI, hombroD, cabeza, pecho; bool humanoide; float flinch; Vector3 flinchDir;
         readonly List<Rigidbody> huesos = new List<Rigidbody>();
         // maniquí
         Transform mPiernaI, mPiernaD, mBrazoI, mBrazoD; float mFase;
@@ -155,14 +155,14 @@ namespace TEL
                 anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
                 manoD = anim.GetBoneTransform(HumanBodyBones.RightHand); manoI = anim.GetBoneTransform(HumanBodyBones.LeftHand);
                 hombroD = anim.GetBoneTransform(HumanBodyBones.RightUpperArm); cabeza = anim.GetBoneTransform(HumanBodyBones.Head); pecho = anim.GetBoneTransform(HumanBodyBones.Chest); if (!pecho) pecho = anim.GetBoneTransform(HumanBodyBones.Spine);
-                CrearRagdoll();
+                piernas = Piernas.Para(anim, mujer);
             }
             else
             {
                 cabeza = transform.Find("Cabeza"); pecho = transform.Find("Torso"); hombroD = transform.Find("HombroD");
                 mPiernaI = transform.Find("PiernaI"); mPiernaD = transform.Find("PiernaD"); mBrazoI = transform.Find("BrazoI"); mBrazoD = transform.Find("BrazoD");
             }
-            foreach (var r in GetComponentsInChildren<Renderer>()) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; }
+            foreach (var r in GetComponentsInChildren<Renderer>()) { bool menudo = r.name.StartsWith("acc_") && !(r is SkinnedMeshRenderer) && r.bounds.size.magnitude < 0.3f; r.shadowCastingMode = menudo ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On; }
             // los límites del cuerpo animado se agrandan: así la cámara no lo descarta por error mientras el arma sigue visible
             foreach (var sm in GetComponentsInChildren<SkinnedMeshRenderer>()) { var bb = sm.localBounds; bb.Expand(new Vector3(1.2f, 1.2f, 1.2f)); sm.localBounds = bb; sm.updateWhenOffscreen = false; }
         }
@@ -230,7 +230,8 @@ namespace TEL
         }
         void LateUpdate()
         {
-            if (muerto || humanoide) return;
+            if (muerto) return;
+            if (humanoide) { aire = Mathf.MoveTowards(aire, enAire && !sentado ? 1 : 0, Time.deltaTime * (enAire ? 7 : 5)); if (piernas != null) piernas.Aplicar(aire, arma && armado && !sentado ? arma.transform : null); return; }
             if (arma) { Vector3 dir = (objetivoMirada - transform.position - Vector3.up * 1.4f).normalized; if (dir.sqrMagnitude < 0.01f) dir = transform.forward; arma.transform.SetPositionAndRotation(transform.position + transform.rotation * new Vector3(0.18f, 1.35f, 0.25f), Quaternion.LookRotation(dir)); }
         }
         // ------------------------------------------------------------------ golpes, sangre y muerte
@@ -243,6 +244,7 @@ namespace TEL
         {
             if (muerto) return; muerto = true;
             if (arma) { arma.transform.SetParent(null, true); var rb = arma.AddComponent<Rigidbody>(); rb.mass = 3; arma.AddComponent<BoxCollider>().size = new Vector3(0.06f, 0.1f, 0.6f); rb.AddForce(fuerza * 0.05f, ForceMode.Impulse); }
+            if (humanoide && huesos.Count == 0) CrearRagdoll(); // los 11 cuerpos físicos se crean solo al caer (antes se movían en cada cuadro en las 40 personas)
             if (humanoide && huesos.Count > 0)
             {
                 anim.enabled = false;

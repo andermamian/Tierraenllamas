@@ -50,6 +50,8 @@ namespace TEL
                 if (r.name == "Agua") Ambiente.NivelAgua = r.transform.position.y;
             }
             HUD.Crear();
+            // después de dibujar el mapa: el bosque en grupos y las casas en pocas mallas (antes eran miles de dibujos por cuadro)
+            Unificador.Hacer(); Bosque.Crear(ter);
             Juego.I.AplicarCalidad();
             var brief = new List<Linea>(nivel.brief);
             // calentamiento: la cámara mira a todos lados unos cuadros (compila los sombreadores y sube texturas a la gráfica),
@@ -77,36 +79,63 @@ namespace TEL
         }
         public static Vector3 SueloPublico(Vector3 p) => Suelo(p);
         bool cine;
+        // Presentación: el pueblo, los campamentos y su gente. La cámara trabaja como un camarógrafo: bajita, dentro del claro (donde
+        // no hay árboles), y antes de cada toma prueba varios sitios y descarta los que quedan tapados por un tronco, una copa o una pared.
+        struct Toma { public Vector3 p0, p1, m0, m1; public float f0, f1, dur; public float nota; }
         IEnumerator Recorrido()
         {
-            var cam = Jugador.I.cam; if (!cam) yield break; var ter = Terrain.activeTerrain;
-            var focos = new List<Vector3>();
-            foreach (var t in Varios("Caserio")) focos.Add(t.position);
-            foreach (var t in Varios("Puesto")) focos.Add(t.position);
-            var jf = M("Jefe"); if (jf) focos.Add(jf.position); if (nivel.obj.tipo != "libre") focos.Add(extraccion);
-            var unicos = new List<Vector3>(); foreach (var f in focos) if (!unicos.Exists(u => (u - f).sqrMagnitude < 30 * 30)) unicos.Add(f);
-            if (unicos.Count > 4) unicos = unicos.GetRange(0, 4);
-            Vector3 jug = Jugador.I.transform.position; unicos.Add(jug);
-            float Altura(Vector3 p) => ter ? ter.SampleHeight(p) + ter.transform.position.y : p.y;
-            int k = 0;
+            var cam = Jugador.I.cam; if (!cam) yield break; var ter = Terrain.activeTerrain; float Alto(Vector3 p) => ter ? ter.SampleHeight(p) + ter.transform.position.y : p.y;
+            var cas = Varios("Caserio"); var pue = Varios("Puesto"); var jug = Jugador.I.transform; int nc = 0, np = 0;
+            // orden de las tomas: P pueblo de lejos, C calle del pueblo, M campamento alrededor del fogón, G gente del campamento, J jugador
+            string guion = cas.Count > 0 && pue.Count > 0 ? "PCMGCMPGMC" : cas.Count > 0 ? "PCCPCC" : pue.Count > 0 ? "MGMGMG" : "J"; int k = 0;
+            Vector3 ultimo = Vector3.zero;
             while (cine)
             {
-                var f = unicos[k % unicos.Count]; bool ultimo = k % unicos.Count == unicos.Count - 1; k++;
-                // toma: barrido lento alrededor del lugar, alto y lejos, que se acerca (o grúa hacia el jugador al final)
-                float a0 = Random.Range(0f, 360f), giro = Random.Range(35f, 60f) * (Random.value < 0.5f ? -1 : 1);
-                float d0 = ultimo ? 26 : Random.Range(30f, 45f), d1 = ultimo ? 6 : d0 * 0.7f, h0 = ultimo ? 16 : Random.Range(14f, 22f), h1 = ultimo ? 2.2f : h0 * 0.6f;
-                float dur = ultimo ? 6.5f : 5.5f, t = 0;
-                while (t < dur && cine)
+                char que = guion[k % guion.Length]; k++; bool pueblo = que == 'P' || que == 'C'; Vector3 sitio = que == 'J' ? jug.position : pueblo ? cas[(nc++ / 2) % cas.Count].position : pue[(np++ / 2) % pue.Count].position; sitio.y = Alto(sitio);
+                var t = Encuadrar(que, sitio, Alto, ultimo); ultimo = t.p1; float x = 0;
+                while (x < t.dur && cine)
                 {
-                    t += Time.deltaTime; float u = Mathf.SmoothStep(0, 1, t / dur);
-                    float a = (a0 + giro * u) * Mathf.Deg2Rad; float d = Mathf.Lerp(d0, d1, u);
-                    Vector3 p = f + new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * d; p.y = Mathf.Max(f.y, Altura(p)) + Mathf.Lerp(h0, h1, u);
-                    p.y = Mathf.Max(p.y, Altura(p) + 1.5f);
-                    cam.transform.SetPositionAndRotation(p, Quaternion.Slerp(cam.transform.rotation, Quaternion.LookRotation(f + Vector3.up * 1.8f - p), Mathf.Clamp01(t * 3)));
-                    cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 50, Time.deltaTime * 2);
-                    yield return null;
+                    x += Time.deltaTime; float u = Mathf.Clamp01(x / t.dur), s = Mathf.Lerp(u, Mathf.SmoothStep(0, 1, u), 0.6f); var p = Vector3.Lerp(t.p0, t.p1, s); p.y = Mathf.Max(p.y, Alto(p) + 0.9f);
+                    // respiración de cámara al hombro, casi imperceptible
+                    float n = Time.time * 0.55f; var mira = Vector3.Lerp(t.m0, t.m1, s) + new Vector3(Mathf.PerlinNoise(n, 0) - 0.5f, Mathf.PerlinNoise(0, n) - 0.5f, Mathf.PerlinNoise(n, n) - 0.5f) * 0.14f;
+                    cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(mira - p)); cam.fieldOfView = Mathf.Lerp(t.f0, t.f1, s); yield return null;
                 }
             }
+        }
+        // la persona más cercana al sitio (para que la toma tenga vida)
+        static IA Alguien(Vector3 c, float r, int salto)
+        {
+            var l = new List<IA>(); foreach (var ia in IA.Todos) if (ia && ia.salud.vivo && (ia.transform.position - c).sqrMagnitude < r * r) l.Add(ia); if (l.Count == 0) return null;
+            l.Sort((a, b) => (a.transform.position - c).sqrMagnitude.CompareTo((b.transform.position - c).sqrMagnitude)); return l[Mathf.Min(salto, l.Count - 1)];
+        }
+        Toma Encuadrar(char que, Vector3 sitio, System.Func<Vector3, float> Alto, Vector3 anterior)
+        {
+            Toma mejor = default; mejor.nota = -1e9f; var ia = que == 'C' ? Alguien(sitio, 26, Random.Range(0, 4)) : que == 'G' ? Alguien(sitio, 15, Random.Range(0, 3)) : null;
+            Vector3 foco = ia ? ia.transform.position : sitio; float a0 = Random.Range(0f, 360f);
+            for (int i = 0; i < 22; i++)
+            {
+                float a = (a0 + i * 360f / 11 + (i >= 11 ? 16 : 0)) * Mathf.Deg2Rad, giro = (i % 2 == 0 ? 1 : -1); Vector3 P(float ang, float d, float h) { var q = foco + new Vector3(Mathf.Sin(ang), 0, Mathf.Cos(ang)) * d; q.y = Mathf.Max(Alto(q), Alto(foco) - 1) + h; return q; }
+                Toma t; float ach = i >= 11 ? 0.75f : 1; // la segunda vuelta prueba más cerca
+                switch (que)
+                {
+                    case 'P': t = new Toma { p0 = P(a, 27 * ach, 9.5f), p1 = P(a + giro * 0.45f, 17 * ach, 4.6f), m0 = foco + Vector3.up * 2.5f, m1 = foco + Vector3.up * 1.6f, f0 = 52, f1 = 46, dur = 6.5f }; break;       // grúa que baja sobre la plaza
+                    case 'C': t = new Toma { p0 = P(a, 8.5f * ach, 1.7f), p1 = P(a + giro * 0.62f, 6 * ach, 1.55f), m0 = foco + Vector3.up * 1.25f, m1 = foco + Vector3.up * 1.35f, f0 = 44, f1 = 38, dur = 5.5f }; break;   // a la altura de los ojos, con la gente
+                    case 'M': t = new Toma { p0 = P(a, 13 * ach, 3.6f), p1 = P(a + giro * 0.8f, 8 * ach, 1.9f), m0 = foco + Vector3.up * 1.2f, m1 = foco + Vector3.up * 0.9f, f0 = 48, f1 = 42, dur = 6f }; break;           // vuelta alrededor del fogón
+                    case 'G': t = new Toma { p0 = P(a, 5.2f * ach, 1.5f), p1 = P(a + giro * 0.5f, 3.6f * ach, 1.45f), m0 = foco + Vector3.up * 1.2f, m1 = foco + Vector3.up * 1.4f, f0 = 42, f1 = 34, dur = 5f }; break;      // retrato de un combatiente
+                    default: t = new Toma { p0 = P(a, 7, 3.2f), p1 = P(a + giro * 0.4f, 3.4f, 1.8f), m0 = foco + Vector3.up * 1.2f, m1 = foco + Vector3.up * 1.4f, f0 = 50, f1 = 44, dur = 5.5f }; break;
+                }
+                float nota = Random.value * 0.4f - (i >= 11 ? 0.6f : 0);
+                for (int s = 0; s <= 4; s++)
+                {
+                    float u = s / 4f; var p = Vector3.Lerp(t.p0, t.p1, u); var m = Vector3.Lerp(t.m0, t.m1, u); var d = m - p; float largo = d.magnitude;
+                    if (Physics.CheckSphere(p, 0.45f, ~0, QueryTriggerInteraction.Ignore)) nota -= 5;                                                                 // metida en una pared
+                    if (Physics.Raycast(p, d / largo, out var h, largo - 0.9f, ~0, QueryTriggerInteraction.Ignore) && !(ia && h.collider.transform.IsChildOf(ia.transform))) nota -= 2.2f * (1 - h.distance / largo) + 0.8f; // algo tapa
+                    if (Bosque.I) nota -= Bosque.I.Tapa(p, m) * 2.5f;                                                                                                  // copas o troncos delante
+                }
+                if (anterior != Vector3.zero) nota += Mathf.Min(1, (t.p0 - anterior).magnitude / 25) * 0.3f; var sol = RenderSettings.sun; if (sol) nota += Vector3.Dot((t.m0 - t.p0).normalized, -sol.transform.forward) * 0.35f; // un poco a contraluz se ve más cine
+                t.nota = nota; if (nota > mejor.nota) mejor = t;
+            }
+            return mejor;
         }
         public bool HayUsable(Vector3 p) => Cercano(p) != null;
         Transform M(string n) => marcas ? marcas.Find(n) : null;

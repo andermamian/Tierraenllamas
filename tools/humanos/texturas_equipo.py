@@ -40,7 +40,7 @@ for k in range(260):
     cv2.line(rayas, (int(x0), int(y0)), (int(x0 + np.cos(ang) * l), int(y0 + np.sin(ang) * l)), float(R.uniform(0.3, 1.0)), 1, cv2.LINE_AA)
 desgaste = np.clip((ruido(24) - 0.62) * 3, 0, 1)
 color = 0.85 + (ruido(64) - 0.5) * 0.12 + rayas * 0.25 + desgaste * 0.35
-guardar("arma_metal", color, cv2.GaussianBlur(ruido(4) * 0.2 - rayas * 0.6, (0, 0), 0.6), 2.0)
+# arma_metal: ahora la hace tools/armas/texturas_armas.py
 grano = (R.random((N, N)).astype(np.float32)); grano = cv2.GaussianBlur(grano, (0, 0), 1.1)
-guardar("arma_polimero", 0.85 + (grano - 0.5) * 0.15 + (ruido(48) - 0.5) * 0.06, grano, 4.0)
+# arma_polimero: ahora la hace tools/armas/texturas_armas.py
 print("texturas de equipo listas")

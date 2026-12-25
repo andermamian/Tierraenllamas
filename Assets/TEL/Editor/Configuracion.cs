@@ -85,7 +85,7 @@ namespace TEL.Editor
                 AssetDatabase.CreateAsset(rd, ra);
                 if (pc) AgregarSSAO(rd);
             }
-            var so = new SerializedObject(rd); Poner(so, "m_RenderingMode", pc ? 2 : 0); /* 2 = Forward+, 0 = Forward */ Poner(so, "m_DepthPrimingMode", 0); so.ApplyModifiedPropertiesWithoutUndo();
+            var so = new SerializedObject(rd); Poner(so, "m_RenderingMode", 0); /* 0 = Forward: con 2 a 4 luces por objeto es más liviano que Forward+ */ Poner(so, "m_DepthPrimingMode", 0); so.ApplyModifiedPropertiesWithoutUndo();
             var a = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(pa);
             if (!a) { a = UniversalRenderPipelineAsset.Create(rd); AssetDatabase.CreateAsset(a, pa); }
             var s = new SerializedObject(a);
@@ -184,19 +184,27 @@ namespace TEL.Editor
                 if (real) { m.SetTexture("_BaseMap", real.GetTexture("_BaseMap")); m.SetTextureScale("_BaseMap", Vector2.one * 0.6f); var nm = real.GetTexture("_BumpMap"); if (nm) { m.SetTexture("_BumpMap", nm); m.SetTextureScale("_BumpMap", Vector2.one * 0.6f); m.EnableKeyword("_NORMALMAP"); } }
                 EditorUtility.SetDirty(m);
             }
-            Arma("ArmaMetal", new Color(0.12f, 0.12f, 0.13f), 0.85f, 0.55f); Arma("ArmaMadera", new Color(0.85f, 0.55f, 0.38f), 0, 0.5f, "madera");
-            Arma("ArmaPolimero", new Color(0.07f, 0.07f, 0.07f), 0, 0.25f); Arma("ArmaAcero", new Color(0.62f, 0.63f, 0.64f), 1, 0.72f);
+            Arma("ArmaMetal", new Color(0.36f, 0.365f, 0.375f), 0.75f, 0.52f); Arma("ArmaMadera", new Color(0.97f, 0.97f, 0.97f), 0, 0.46f);
+            Arma("ArmaPolimero", new Color(0.27f, 0.27f, 0.27f), 0, 0.32f); Arma("ArmaAcero", new Color(0.74f, 0.745f, 0.75f), 0.95f, 0.68f);
             Arma("ArmaBaquelita", new Color(0.32f, 0.12f, 0.06f), 0, 0.55f); Arma("ArmaOliva", new Color(0.32f, 0.36f, 0.24f), 0.2f, 0.4f);
             // pavonado gastado y polímero con textura (tools/humanos/texturas_equipo.py genera arma_metal y arma_polimero)
-            foreach (var (n, t) in new[] { ("ArmaMetal", "arma_metal"), ("ArmaAcero", "arma_metal"), ("ArmaPolimero", "arma_polimero"), ("ArmaOliva", "arma_polimero") })
+            foreach (var (n, t, rep, rel) in new[] { ("ArmaMetal", "arma_metal", 2f, 0.35f), ("ArmaAcero", "arma_metal", 2f, 0.3f), ("ArmaPolimero", "arma_polimero", 4f, 0.35f), ("ArmaOliva", "arma_polimero", 4f, 0.35f), ("ArmaMadera", "arma_madera", 2f, 0.5f) })
             {
                 var m = AssetDatabase.LoadAssetAtPath<Material>(RES + "/Sombreadores/" + n + ".mat"); if (!m) continue;
                 var tb = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/TEL/Humanos/Texturas/" + t + "_base.jpg"); var tn = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/TEL/Humanos/Texturas/" + t + "_normal.png");
-                if (tb) { m.SetTexture("_BaseMap", tb); m.SetTextureScale("_BaseMap", Vector2.one * 3); }
-                if (tn) { m.SetTexture("_BumpMap", tn); m.EnableKeyword("_NORMALMAP"); m.SetFloat("_BumpScale", 0.6f); }
+                if (tb) { m.SetTexture("_BaseMap", tb); m.SetTextureScale("_BaseMap", Vector2.one * rep); }
+                if (tn) { m.SetTexture("_BumpMap", tn); m.EnableKeyword("_NORMALMAP"); m.SetFloat("_BumpScale", rel); }
                 EditorUtility.SetDirty(m);
             }
             Arma("ArmaLaton", new Color(0.78f, 0.6f, 0.26f), 1, 0.6f); Arma("ArmaLente", new Color(0.25f, 0.05f, 0.05f), 0.5f, 0.95f);
+            // bosque en grupos (Bosque.cs): pasto en mechones, sombra al pie de los troncos y rayos de sol
+            void Propio(string n, string sh, System.Action<Material> ajustar)
+            {
+                var s = Obra.SombreadorBueno(sh); string p = RES + "/Sombreadores/" + n + ".mat"; if (!s) { Debug.LogWarning("No compiló el shader " + sh + ": se sigue sin él"); AssetDatabase.DeleteAsset(p); return; }
+                var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (!m) { m = new Material(s); AssetDatabase.CreateAsset(m, p); } else if (m.shader != s) m.shader = s; m.enableInstancing = true; ajustar?.Invoke(m); EditorUtility.SetDirty(m);
+            }
+            Propio("Pasto", "TEL/Follaje", m => { m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Obra.ARBOLES + "/Texturas/pasto.png")); m.SetFloat("_Cutoff", 0.4f); m.SetFloat("_Traslucido", 0.7f); m.SetFloat("_Viento", 1f); m.SetFloat("_Variacion", 0.45f); });
+            Propio("SombraSuelo", "TEL/SombraSuelo", null); Propio("RayoSol", "TEL/RayoSol", null);
             // OJO: no se agregan a "Always Included Shaders" (URP/Lit tiene millones de variantes y Unity se niega a compilar).
             // Si una versión anterior los agregó, se quitan de esa lista.
             var gs = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset").FirstOrDefault();

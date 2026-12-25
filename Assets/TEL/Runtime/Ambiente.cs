@@ -2,6 +2,7 @@
 // sol y niebla; lluvia y tormenta con relámpagos. Más pequeños objetos vivos: fogatas, molinos y pozos.
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace TEL
 {
@@ -11,13 +12,13 @@ namespace TEL
         public static float NivelAgua = float.NegativeInfinity; // altura del agua de ríos y mar (para nadar)
         public ReflectionProbe sonda; ParticleSystem lluvia; bool tormenta; float tRayo; float intensidadSol;
 
-        public static bool EsNoche;
+        public static bool EsNoche; public static float fuerzaRayos; // rayos de sol entre los árboles (Bosque.cs)
         public void Aplicar(string hora, string clima)
         {
             EsNoche = hora == "noche" || hora == "madrugada";
             bool nub = clima == "lluvia" || clima == "tormenta" || clima == "niebla";
             Material cielo = hora == "noche" ? cieloNoche : hora == "atardecer" || hora == "amanecer" ? cieloAtardecer : nub ? (cieloNublado ? cieloNublado : cieloDia) : cieloDia;
-            if (!cielo) cielo = cieloDia; if (cielo) RenderSettings.skybox = cielo;
+            if (!cielo) cielo = cieloDia; if (cielo) { if (Application.isPlaying) { cielo = new Material(cielo); if (hora != "noche" && !nub) cielo.SetFloat("_Exposure", 0.82f); } RenderSettings.skybox = cielo; }
             Color c; float inten; Vector3 rot;
             switch (hora)
             {
@@ -29,7 +30,15 @@ namespace TEL
             if (nub) { inten *= 0.45f; c = Color.Lerp(c, new Color(0.8f, 0.85f, 0.9f), 0.5f); }
             if (sol) { sol.color = c; sol.intensity = inten; sol.transform.rotation = Quaternion.Euler(rot); sol.shadows = LightShadows.Soft; sol.shadowStrength = nub ? 0.55f : 0.9f; RenderSettings.sun = sol; }
             intensidadSol = inten;
-            RenderSettings.ambientMode = AmbientMode.Skybox; RenderSettings.ambientIntensity = hora == "noche" ? 0.5f : 1f;
+            // luz de relleno en tres partes: azul del cielo por arriba, horizonte a los lados y el rebote cálido del suelo por debajo
+            Color cs, ce, ct; bool baja = hora == "amanecer" || hora == "atardecer";
+            if (EsNoche) { cs = new Color(0.075f, 0.095f, 0.17f); ce = new Color(0.045f, 0.06f, 0.1f); ct = new Color(0.02f, 0.024f, 0.035f); }
+            else if (nub) { cs = new Color(0.58f, 0.63f, 0.68f); ce = new Color(0.5f, 0.53f, 0.55f); ct = new Color(0.2f, 0.19f, 0.16f); }
+            else if (baja) { cs = new Color(0.44f, 0.46f, 0.6f); ce = new Color(0.68f, 0.48f, 0.35f); ct = new Color(0.2f, 0.14f, 0.1f); }
+            else { cs = new Color(0.62f, 0.75f, 0.98f); ce = new Color(0.52f, 0.55f, 0.5f); ct = new Color(0.24f, 0.2f, 0.12f); }
+            RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = cs.gamma; RenderSettings.ambientEquatorColor = ce.gamma; RenderSettings.ambientGroundColor = ct.gamma;
+            Shader.SetGlobalVector("_TELCielo", new Vector4(cs.r, cs.g, cs.b, 1)); Shader.SetGlobalVector("_TELLado", new Vector4(ce.r, ce.g, ce.b, 1)); Shader.SetGlobalVector("_TELSuelo", new Vector4(ct.r, ct.g, ct.b, 1));
+            fuerzaRayos = EsNoche || nub ? 0 : baja ? 1.25f : 0.7f; if (Application.isPlaying) Revelado(hora, nub);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared;
             float dens = densidadNiebla * (clima == "niebla" ? 2.6f : clima == "lluvia" ? 1.7f : clima == "tormenta" ? 2f : 1f) * (hora == "noche" ? 1.2f : 1);
             RenderSettings.fogDensity = dens;
@@ -41,6 +50,20 @@ namespace TEL
             if (sonda) { sonda.mode = ReflectionProbeMode.Realtime; sonda.refreshMode = ReflectionProbeRefreshMode.ViaScripting; sonda.RenderProbe(); }
             if (clima == "lluvia" || clima == "tormenta") Lluvia(clima == "tormenta");
             SonidoAmbiente(hora, clima);
+        }
+        // "revelado" de la imagen según la hora, como el color de una película: sombras con detalle, verdes vivos y tibio en las luces
+        void Revelado(string hora, bool nub)
+        {
+            bool baja = hora == "amanecer" || hora == "atardecer";
+            foreach (var v in FindObjectsByType<Volume>(FindObjectsSortMode.None))
+            {
+                if (!v.sharedProfile) continue; var p = v.profile; // copia: no toca el archivo
+                if (p.TryGet<ColorAdjustments>(out var ca)) { ca.postExposure.Override(EsNoche ? 0.55f : nub ? 0.42f : 0.36f); ca.contrast.Override(nub ? 4 : 7); ca.saturation.Override(EsNoche ? -8 : nub ? 2 : 12); ca.colorFilter.Override(baja ? new Color(1f, 0.965f, 0.92f) : Color.white); }
+                if (p.TryGet<WhiteBalance>(out var wb)) { wb.temperature.Override(EsNoche ? -14 : baja ? 14 : nub ? -4 : 7); wb.tint.Override(baja ? 3 : -2); }
+                if (p.TryGet<ShadowsMidtonesHighlights>(out var sm)) { sm.shadows.Override(new Vector4(0.95f, 1f, 1.08f, 0.035f)); sm.midtones.Override(new Vector4(1.01f, 1.01f, 0.97f, 0.02f)); sm.highlights.Override(new Vector4(1.05f, 1.01f, 0.94f, 0)); }
+                if (p.TryGet<Bloom>(out var bl)) { bl.threshold.Override(1.0f); bl.intensity.Override(EsNoche ? 0.9f : baja ? 0.75f : 0.45f); bl.scatter.Override(0.72f); }
+                if (p.TryGet<Vignette>(out var vg)) vg.intensity.Override(0.2f);
+            }
         }
         // fondo sonoro del lugar: selva, páramo, llano, costa, ciudad, desierto, de día o de noche
         void SonidoAmbiente(string hora, string clima)

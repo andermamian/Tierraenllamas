@@ -2,7 +2,8 @@
 # Tierra en Llamas — lanzador para Linux (Linux Mint, Ubuntu…)
 #
 #   ./jugar.sh              abre el juego de Unity (si todavía no está creado, ofrece crearlo)
-#   ./jugar.sh actualizar   aplica el parche de ~/Descargas, prepara todo y crea el juego (pasos 1, 4, 3 y Linux)
+#   ./jugar.sh actualizar   descarga lo nuevo de GitHub, prepara todo y crea el juego (pasos 1, 4, 3 y Linux)
+#   ./jugar.sh descargar    solo descarga los archivos que cambiaron
 #   ./jugar.sh crear        crea el juego de Linux con lo que ya tiene el proyecto
 #   ./jugar.sh apk          crea el APK para Android
 #   ./jugar.sh voces        genera las voces con acento colombiano (necesita internet)
@@ -12,7 +13,7 @@ set -u
 P="$(cd "$(dirname "$0")" && pwd)"
 JUEGO="$P/Builds/Linux/TierraEnLlamas.x86_64"
 APK="$P/Builds/Android/TierraEnLlamas.apk"
-PARCHE="${PARCHE:-$HOME/Descargas/parche_tierraenllamas.zip}"
+RAMA="https://raw.githubusercontent.com/andermamian/Tierraenllamas/juego-web-jugable"
 LOGS="$HOME/tierraenllamas_logs"; mkdir -p "$LOGS"
 
 verde() { printf '\033[1;32m%s\033[0m\n' "$*"; }
@@ -48,18 +49,31 @@ paso() {
     grep "PERSONAJES MAL" "$log" | sort -u | head -6; grep -A3 "Avatar creation failed" "$log" | sort -u | head -8
     rojo "Pégale esto a Claude para corregirlo."; exit 1
   fi
-  grep -E "Esqueleto de|Movimientos:|Personajes preparados|JUEGO CREADO|APK CREADO|Voces nuevas" "$log" | tail -5
+  grep -E "No compiló el shader|Esqueleto de|Movimientos:|Personajes preparados|JUEGO CREADO|APK CREADO|Voces nuevas" "$log" | tail -5
   verde "✔ $nombre listo ($(((SECONDS-inicio)/60)) min)"
 }
 
 crear_linux() { paso "Crear el juego para Linux" TEL.Editor.Construir.Linux build; }
 
+# Baja de GitHub solo los archivos distintos a los de este computador (tools/lista.txt trae la huella de cada uno).
+# Primero se bajan y se revisan todos; si alguno falla no se cambia nada.
+descargar() {
+  local T n=0 huella f; T="$(mktemp -d)"; info "Buscando cambios en GitHub…"
+  curl -fsSL --retry 3 -o "$T/lista.txt" "$RAMA/tools/lista.txt?$(date +%s)" || { rm -rf "$T"; return 1; }
+  while read -r huella f; do
+    [ -n "$f" ] || continue
+    [ -f "$P/$f" ] && [ "$(sha1sum "$P/$f" | cut -d' ' -f1)" = "$huella" ] && continue
+    mkdir -p "$T/n/$(dirname "$f")"
+    curl -fsSL --retry 3 -o "$T/n/$f" "$RAMA/$f?$huella" || { rojo "Falló la descarga de $f"; rm -rf "$T"; return 1; }
+    [ "$(sha1sum "$T/n/$f" | cut -d' ' -f1)" = "$huella" ] || { rojo "Llegó incompleto $f (si acabo de subirlo, espera 5 minutos y repite)"; rm -rf "$T"; return 1; }
+    n=$((n+1)); echo "   $f"
+  done < "$T/lista.txt"
+  if [ "$n" -gt 0 ]; then cp -rf "$T/n/." "$P/" || return 1; chmod +x "$P/jugar.sh"; verde "✔ $n archivos nuevos"; else verde "✔ Ya tienes todo al día"; fi
+  rm -rf "$T"
+}
+
 actualizar() {
-  if [ -f "$PARCHE" ]; then
-    info "Aplicando el parche $PARCHE"; unzip -o -q "$PARCHE" -d "$P" && verde "✔ Parche aplicado"
-  else
-    info "No encontré $PARCHE; sigo con lo que tiene el proyecto."
-  fi
+  descargar || { rojo "No pude descargar lo nuevo. Revisa el internet y repite: ./jugar.sh actualizar"; exit 1; }
   # caché de compilación limpio: Unity a veces no ve los archivos nuevos del parche
   pkill -9 -f "Editor/Unity" 2>/dev/null; rm -rf "$P/Library/Bee" "$P/Library/ScriptAssemblies"
   paso "Paso 1: configurar el proyecto" TEL.Editor.Configuracion.Configurar paso1
@@ -111,11 +125,12 @@ web() {
 case "${1:-jugar}" in
   jugar|"")    jugar ;;
   actualizar)  actualizar && jugar ;;
+  descargar)   descargar ;;
   crear)       crear_linux && jugar ;;
   apk)         paso "Crear el APK para Android (tarda bastante)" TEL.Editor.Construir.APK apk -buildTarget Android
                [ -f "$APK" ] && verde "APK listo: $APK ($(du -h "$APK" | cut -f1)). Pásalo al celular e instálalo." ;;
   voces)       voces ;;
   web)         web ;;
   registro)    registro ;;
-  *)           sed -n '3,10p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *)           sed -n '3,12p' "$0" | sed 's/^# \{0,1\}//' ;;
 esac; exit $?  # exit en la misma línea: el parche puede reemplazar este archivo mientras corre
