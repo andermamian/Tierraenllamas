@@ -275,6 +275,8 @@ namespace TEL
     // botón de disparo que también deja mirar mientras se mantiene, y botones de acción.
     public class ControlesTactiles : MonoBehaviour
     {
+        // si un diálogo o la pausa esconden los botones con el dedo puesto, se sueltan (si no, el personaje seguía disparando o caminando solo)
+        void OnDisable() { Entrada.Limpiar(); foreach (var t in GetComponentsInChildren<Toque>(true)) t.arriba?.Invoke(); }
         public static ControlesTactiles Crear(RectTransform raiz)
         {
             var r = UI.Rect(raiz, "Tactil", Vector2.zero, Vector2.one); var ct = r.gameObject.AddComponent<ControlesTactiles>();

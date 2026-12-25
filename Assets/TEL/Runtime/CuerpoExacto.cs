@@ -106,6 +106,9 @@ namespace TEL
             h[HIPS].position = raiz.TransformPoint(cad); for (int i = 0; i < N; i++) h[i].localRotation = rep[i] * qa[i];
 
             if (o.nado > 0.001f) Nadar(dt, o);
+            // primero los pies: en una ladera la cadera baja para que alcancen el suelo, y el arma y las manos se calculan con el cuerpo ya en su sitio
+            // (antes se hacía al final: el cuerpo bajaba y el fusil se quedaba flotando arriba de las manos)
+            if (o.postura != Postura.Sentado && o.aire < 0.5f && o.nado < 0.01f) { float w = 1 - o.aire * 2; if (o.postura != Postura.Agachado && mezcla > 0) Plantar(w * (1 - Mathf.Clamp01(Mathf.Abs(vel) / 0.55f)) * mezcla); Pies(dt, w); }
             Vector3 arr = raiz.up, fre = raiz.forward; bool arma = o.agarre == Agarre.Fusil || o.agarre == Agarre.Pistola || o.agarre == Agarre.Lanzacohetes; float pt = arma ? Mathf.SmoothStep(0, 1, o.porte) : 0;
             // torso: gira hacia el blanco; con fusil, de medio lado con el hombro izquierdo adelante, como dispara un soldado
             var pecho = h[SP2].position; Angulos(o.mira - pecho, out float yaw, out float pit); float lado = o.agarre == Agarre.Pistola ? 8 : 34;
@@ -129,7 +132,6 @@ namespace TEL
             if (o.arma && pt > 0.01f && o.agarre != Agarre.Pistola) { h[HD].rotation = Quaternion.AngleAxis(11 * pt, fre) * h[HD].rotation; h[HI].rotation = Quaternion.AngleAxis(14 * pt, arr) * Quaternion.AngleAxis(-5 * pt, fre) * h[HI].rotation; }
             if (o.arma) Empunar(o, pt, arr);
             Dedos(o.agarre, dt);
-            if (o.postura != Postura.Sentado && o.aire < 0.5f && o.nado < 0.01f) { float w = 1 - o.aire * 2; if (o.postura != Postura.Agachado && mezcla > 0) Plantar(w * (1 - Mathf.Clamp01(Mathf.Abs(vel) / 0.55f)) * mezcla); Pies(dt, w); }
         }
         // rotación de reposo del hueso respecto al cuerpo derecho
         Quaternion ReposoGlobal(int i) { var q = raiz.rotation * ArmaduraLocal(); q = q * rep[HIPS]; for (int k = SP; k <= i; k++) q = q * rep[k]; return q; }
@@ -232,6 +234,5 @@ namespace TEL
         {
             var pie = h[a + 2]; var r = pie.rotation; var rod = h[a + 1].position - (h[a].position + h[a + 2].position) * 0.5f; Doblar(h[a], h[a + 1], pie, meta, rod + raiz.forward * 0.06f); var n = normalSuelo != null ? normalSuelo(meta) : Vector3.up; pie.rotation = Quaternion.FromToRotation(Vector3.up, n) * r;
         }
-        public Vector3 Bajada => Vector3.up * Mathf.Min(0, Mathf.Min(pieI.x, pieD.x));
     }
 }

@@ -41,12 +41,15 @@ namespace TEL
         {
             var td = ter.terrainData; var tam = td.size; var o = ter.transform.position; origen = o; var pr = td.treePrototypes; var de = new int[pr.Length];
             for (int i = 0; i < pr.Length; i++) { var e = Leer(pr[i].prefab); de[i] = e == null ? -1 : especies.Count; if (e != null) especies.Add(e); }
+            // en las laderas el tronco se entierra lo que baja el suelo de un lado al otro: si no, la base queda en el aire
+            var tronco = new float[pr.Length]; for (int i = 0; i < pr.Length; i++) { var cc = pr[i].prefab ? pr[i].prefab.GetComponent<CapsuleCollider>() : null; tronco[i] = cc ? cc.radius * 1.7f : 0.08f; }
             var ti = td.treeInstances; na = 0; centro = new Vector3[ti.Length]; rad = new float[ti.Length]; esp = new int[ti.Length]; m0 = new Matrix4x4[ti.Length]; m1 = new Matrix4x4[ti.Length]; pie = new Vector3[ti.Length]; normal = new Vector3[ti.Length];
             foreach (var t in ti)
             {
                 int k = t.prototypeIndex < de.Length ? de[t.prototypeIndex] : -1; if (k < 0) continue; var e = especies[k]; var p = o + Vector3.Scale(t.position, tam);
-                var M = Matrix4x4.TRS(p, Quaternion.Euler(0, t.rotation * Mathf.Rad2Deg, 0), new Vector3(t.widthScale, t.heightScale, t.widthScale)); float s = Mathf.Max(t.widthScale, t.heightScale);
-                m0[na] = M * e.loc[0]; m1[na] = M * e.loc[1]; centro[na] = p + Vector3.up * e.alto * 0.5f * t.heightScale; rad[na] = e.radio * s; esp[na] = k; pie[na] = p; normal[na] = td.GetInterpolatedNormal(t.position.x, t.position.z); na++;
+                var no = td.GetInterpolatedNormal(t.position.x, t.position.z); float hunde = Mathf.Min(1.1f, tronco[t.prototypeIndex] * t.widthScale * Mathf.Sqrt(Mathf.Max(0, 1 - no.y * no.y)) / Mathf.Max(0.3f, no.y));
+                var M = Matrix4x4.TRS(p - Vector3.up * hunde, Quaternion.Euler(0, t.rotation * Mathf.Rad2Deg, 0), new Vector3(t.widthScale, t.heightScale, t.widthScale)); float s = Mathf.Max(t.widthScale, t.heightScale);
+                m0[na] = M * e.loc[0]; m1[na] = M * e.loc[1]; centro[na] = p + Vector3.up * e.alto * 0.5f * t.heightScale; rad[na] = e.radio * s; esp[na] = k; pie[na] = p; normal[na] = no; na++;
             }
             if (na == 0 && ti.Length > 0) throw new System.Exception("no se pudo leer ningún árbol");
             Suelo(td, o, tam);

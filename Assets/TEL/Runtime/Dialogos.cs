@@ -12,7 +12,7 @@ namespace TEL
         static AudioSource fuente;
         static AudioSource Fuente()
         {
-            if (fuente) return fuente; var go = new GameObject("VozDialogos"); Object.DontDestroyOnLoad(go); fuente = go.AddComponent<AudioSource>(); fuente.spatialBlend = 0; fuente.ignoreListenerPause = true; return fuente;
+            if (fuente) return fuente; var go = new GameObject("VozDialogos"); Object.DontDestroyOnLoad(go); fuente = go.AddComponent<AudioSource>(); fuente.spatialBlend = 0; fuente.ignoreListenerPause = true; go.AddComponent<VozFuerte>(); return fuente;
         }
         public static bool saltar, saltarTodo; // saltarTodo: termina la presentación (Esc / Retroceso / botón "Saltar")
         static bool Avanzar()

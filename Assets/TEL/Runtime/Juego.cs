@@ -36,10 +36,11 @@ namespace TEL
         {
             if (I) return I;
             var go = new GameObject("Juego"); DontDestroyOnLoad(go); I = go.AddComponent<Juego>(); I.Cargar(); Datos.Iniciar(); I.AplicarCalidad();
-            go.AddComponent<Rendimiento>(); go.AddComponent<Musica>();
+            go.AddComponent<Rendimiento>(); go.AddComponent<Musica>(); if (Application.isMobilePlatform) Screen.sleepTimeout = SleepTimeout.NeverSleep; // la pantalla no se apaga en los diálogos
             return I;
         }
         void Cargar() { var s = PlayerPrefs.GetString(KEY, ""); if (!string.IsNullOrEmpty(s)) { try { P = JsonUtility.FromJson<Partida>(s); } catch { P = new Partida(); } } }
+        void OnApplicationPause(bool fuera) { if (fuera) { Guardar(); Entrada.Limpiar(); } } // al salir a otra app se guarda y se sueltan los botones
         public void Guardar() { PlayerPrefs.SetString(KEY, JsonUtility.ToJson(P)); PlayerPrefs.Save(); }
 
         // ------------------------------------------------------------------ calidad gráfica
@@ -286,7 +287,7 @@ namespace TEL
             // cpuMainThreadFrameTime incluye la espera por la gráfica: se le resta para saber cuánto trabaja de verdad el procesador
             cpuMs = (float)tiempos[0].cpuFrameTime; gpuMs = (float)tiempos[0].gpuFrameTime; cpuPrincipal = Mathf.Max(0, (float)(tiempos[0].cpuMainThreadFrameTime - tiempos[0].cpuMainThreadPresentWaitTime)); cpuDibujo = (float)tiempos[0].cpuRenderThreadFrameTime;
             // cada 20 s queda una línea en el registro: con eso se sabe qué frena sin tener que adivinar
-            if (Time.unscaledTime > tInforme) { tInforme = Time.unscaledTime + 20; Debug.Log("RENDIMIENTO " + fps.ToString("0") + " FPS · lógica " + cpuPrincipal.ToString("0.0") + " ms · dibujo " + cpuDibujo.ToString("0.0") + " ms · gráfica " + gpuMs.ToString("0.0") + " ms · árboles " + Bosque.dibujados + " en " + Bosque.llamadas + " llamadas · personas " + IA.Todos.Count + " · animales " + Animal.Todos.Count + (SystemInfo.batteryStatus == BatteryStatus.Discharging ? " · CON BATERÍA (sin cargador)" : "") + " · ahorro " + nivelAhorro + " · mejoras " + nivelExtra + " · imagen " + (UsaSTP ? "STP" : "FSR")); }
+            if (Time.unscaledTime > tInforme) { tInforme = Time.unscaledTime + 20; Debug.Log("RENDIMIENTO " + fps.ToString("0") + " FPS · lógica " + cpuPrincipal.ToString("0.0") + " ms · dibujo " + cpuDibujo.ToString("0.0") + " ms · gráfica " + gpuMs.ToString("0.0") + " ms · árboles " + Bosque.dibujados + " en " + Bosque.llamadas + " llamadas · personas " + IA.Todos.Count + " · animales " + Animal.Todos.Count + (!Application.isMobilePlatform && SystemInfo.batteryStatus == BatteryStatus.Discharging ? " · CON BATERÍA (sin cargador)" : "") + " · ahorro " + nivelAhorro + " · mejoras " + nivelExtra + " · imagen " + (UsaSTP ? "STP" : "FSR")); }
         }
         void OnGUI()
         {

@@ -56,6 +56,16 @@ namespace TEL
         }
     }
 
+    // Sube las voces más de lo que deja el volumen de Unity (que llega hasta 1). Los picos se redondean para que no suene roto.
+    public class VozFuerte : MonoBehaviour
+    {
+        public float ganancia = 2.6f;
+        void OnAudioFilterRead(float[] d, int canales)
+        {
+            float g = ganancia; for (int i = 0; i < d.Length; i++) { float x = d[i] * g, a = x < 0 ? -x : x; if (a > 0.6f) { float r = (a - 0.6f) / 0.38f; a = 0.6f + 0.38f * (r / (1 + r)); x = x < 0 ? -a : a; } d[i] = x; }
+        }
+    }
+
     public static class Sfx
     {
         static readonly Dictionary<string, AudioClip> cache = new Dictionary<string, AudioClip>();
@@ -127,6 +137,15 @@ namespace TEL
             fin[k] = t + c.length / Mathf.Max(0.1f, a.pitch) + 0.05f;
         }
         static readonly AudioSource[] parlantes = new AudioSource[32]; static readonly float[] fin = new float[32];
+        // voces de la gente: parlantes aparte (los disparos no les quitan el puesto), más fuertes y que se oyen claras de más lejos
+        static readonly AudioSource[] bocas = new AudioSource[8]; static readonly float[] finBoca = new float[8];
+        public static void Voz(AudioClip c, Vector3 pos, float vol, float maxD, float pitch)
+        {
+            if (!c) return; var oido = Camera.main; if (oido && (oido.transform.position - pos).sqrMagnitude > maxD * maxD) return;
+            float t = Time.unscaledTime; int k = 0; for (int i = 0; i < bocas.Length; i++) { if (!bocas[i] || finBoca[i] <= t) { k = i; break; } if (finBoca[i] < finBoca[k]) k = i; }
+            var a = bocas[k]; if (!a) { a = bocas[k] = new GameObject("voz").AddComponent<AudioSource>(); a.playOnAwake = false; a.spatialBlend = 0.85f; a.rolloffMode = AudioRolloffMode.Linear; a.dopplerLevel = 0; a.gameObject.AddComponent<VozFuerte>(); }
+            a.Stop(); a.transform.position = pos; a.clip = c; a.volume = Mathf.Clamp01(vol); a.pitch = pitch; a.minDistance = 7; a.maxDistance = maxD; a.Play(); finBoca[k] = t + c.length / Mathf.Max(0.1f, pitch) + 0.05f;
+        }
         public static void Plano(AudioClip c, float vol = 1) { if (!c || !Camera.main) return; En(c, Camera.main.transform.position, vol, 500); }
         public static void Recarga(string id, float dur, Vector3 pos)
         {

@@ -45,7 +45,7 @@ namespace TEL
         public static float Hablar(string vozId, string g, string texto, Vector3 pos, string quien, int id, float alcance = 45)
         {
             var clip = Clip(vozId, g, texto); float vol = Juego.I ? Juego.I.P.volVoces : 1;
-            if (clip) Sfx.En(clip, pos, 1.3f * vol, alcance, 0.97f + (Mathf.Abs(id) % 7) * 0.01f);
+            if (clip) Sfx.Voz(clip, pos, vol, alcance, 0.97f + (Mathf.Abs(id) % 7) * 0.01f);
             var j = Jugador.I; if (j && (j.transform.position - pos).sqrMagnitude < alcance * alcance * 0.6f) HUD.I?.Charla(quien, texto);
             return clip ? clip.length : 0.9f + texto.Length * 0.06f;
         }
@@ -66,7 +66,7 @@ namespace TEL
         void Start()
         {
             radio = gameObject.AddComponent<AudioSource>(); radio.spatialBlend = 0; radio.playOnAwake = false;
-            gameObject.AddComponent<AudioHighPassFilter>().cutoffFrequency = 450; gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 3200; gameObject.AddComponent<AudioDistortionFilter>().distortionLevel = 0.35f;
+            gameObject.AddComponent<AudioHighPassFilter>().cutoffFrequency = 450; gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 3200; gameObject.AddComponent<AudioDistortionFilter>().distortionLevel = 0.35f; gameObject.AddComponent<VozFuerte>().ganancia = 2.2f;
         }
         static bool EnCombate() { foreach (var ia in IA.Todos) if (ia && ia.salud.vivo && ia.blanco) return true; return false; }
         void Update()

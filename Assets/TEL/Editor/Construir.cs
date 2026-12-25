@@ -40,7 +40,7 @@ namespace TEL.Editor
             var escenas = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             if (escenas.Length < 2) { Debug.LogError("Faltan escenas: ejecuta primero el paso 3 (Generar los 33 departamentos)."); if (Application.isBatchMode) EditorApplication.Exit(1); return; }
             PlayerSettings.SetStaticBatchingForPlatform(destino, false); // las piezas las junta el juego por zonas (Unificador.cs); la unión de Unity deja las mallas cerradas
-            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = escenas, locationPathName = ruta, target = destino, options = BuildOptions.None });
+            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = escenas, locationPathName = ruta, target = destino, options = destino == BuildTarget.Android ? BuildOptions.CompressWithLz4HC : BuildOptions.None });
             var s = r.summary;
             if (s.result == BuildResult.Succeeded) Debug.Log("JUEGO CREADO: " + ruta + " (" + (s.totalSize / (1024 * 1024)) + " MB)");
             else { Debug.LogError("No se pudo crear el juego: " + s.result + " con " + s.totalErrors + " errores. Busca 'error' en el registro."); if (Application.isBatchMode) EditorApplication.Exit(1); }

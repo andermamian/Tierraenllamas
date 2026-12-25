@@ -6,6 +6,7 @@
 #   ./jugar.sh descargar    solo descarga los archivos que cambiaron
 #   ./jugar.sh crear        crea el juego de Linux con lo que ya tiene el proyecto
 #   ./jugar.sh apk          crea el APK para Android
+#   ./jugar.sh celular      crea el APK si hace falta y lo instala en el celular conectado por USB
 #   ./jugar.sh voces        genera las voces con acento colombiano (necesita internet)
 #   ./jugar.sh web          abre la versión de navegador
 #   ./jugar.sh registro     muestra el final del registro del juego (para ver errores)
@@ -33,7 +34,7 @@ paso() {
   local U; U="$(buscar_unity)" || { rojo "No encontré Unity 6000.0.32f1 en ~/Unity/Hub/Editor."; exit 1; }
   pkill -9 -f "Editor/Unity" 2>/dev/null; sleep 2; rm -f "$P/Temp/UnityLockfile"
   info "▶ $nombre…  (registro: $log)"
-  local inicio=$SECONDS
+  local inicio=$SECONDS; case " $* " in *" -buildTarget "*) ;; *) set -- "$@" -buildTarget Linux64 ;; esac  # después de un APK vuelve a Linux
   "$U" -batchmode -quit -projectPath "$P" -executeMethod "$metodo" -logFile "$log" "$@" &
   local pid=$!
   while kill -0 "$pid" 2>/dev/null; do
@@ -54,6 +55,37 @@ paso() {
 }
 
 crear_linux() { paso "Crear el juego para Linux" TEL.Editor.Construir.Linux build; }
+
+# Crea el APK y comprueba que de verdad quedó hecho
+crear_apk() {
+  local U; U="$(buscar_unity)" || { rojo "No encontré Unity 6000.0.32f1 en ~/Unity/Hub/Editor."; exit 1; }
+  if [ ! -d "$(dirname "$U")/Data/PlaybackEngines/AndroidPlayer" ]; then
+    rojo "A Unity le falta el módulo de Android."; echo "Unity Hub → Installs → 6000.0.32f1 → Add modules → Android Build Support (con OpenJDK y Android SDK & NDK Tools)"; exit 1
+  fi
+  local libre; libre=$(df -Pk "$P" | awk 'NR==2{print int($4/1048576)}'); [ "$libre" -lt 12 ] && info "Ojo: solo quedan $libre GB libres; el APK puede necesitar unos 12."
+  local marca; marca="$(mktemp)"; info "La primera vez convierte todas las texturas para celular: puede tardar más de una hora."
+  paso "Crear el APK para Android" TEL.Editor.Construir.APK apk -buildTarget Android
+  if [ ! "$APK" -nt "$marca" ]; then
+    rojo "El APK no se creó. Esto dice el registro:"; grep -iE "error|exception|FAILED|What went wrong|No space" "$LOGS/apk.log" | grep -viE "errors: 0|0 error" | sort -u | tail -25
+    rojo "Pégale esto a Claude para corregirlo."; rm -f "$marca"; exit 1
+  fi
+  rm -f "$marca"; verde "APK listo: $APK ($(du -h "$APK" | cut -f1))"
+}
+buscar_adb() {
+  local U; U="$(buscar_unity)" && [ -x "$(dirname "$U")/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb" ] && { echo "$(dirname "$U")/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb"; return 0; }
+  command -v adb
+}
+celular() {
+  # se vuelve a crear si no existe o si el código es más nuevo que el APK
+  if [ ! -f "$APK" ] || [ -n "$(find "$P/Assets/TEL" "$P/ProjectSettings" -type f \( -name '*.cs' -o -name '*.shader' -o -name '*.fbx' -o -name '*.json' -o -name '*.mp3' \) -newer "$APK" -print -quit 2>/dev/null)" ]; then crear_apk; fi
+  local A; A="$(buscar_adb)" || { info "No encontré adb. Copia este archivo al celular y ábrelo allá para instalarlo:"; echo "$APK"; return 0; }
+  local e; e="$("$A" devices 2>/dev/null | awk 'NR>1 && NF{print $2; exit}')"
+  case "$e" in
+    device) info "Instalando en el celular… (si el celular pregunta, acepta)"; if "$A" install -r "$APK"; then "$A" shell monkey -p com.tierraenllamas.juego 1 >/dev/null 2>&1; verde "✔ Instalado y abierto en el celular"; else rojo "El celular no dejó instalar."; echo "En Xiaomi: Opciones de desarrollador → activa «Instalar vía USB». O copia al celular este archivo y ábrelo allá:"; echo "$APK"; return 1; fi ;;
+    unauthorized) rojo "El celular está conectado pero falta darle permiso: desbloquéalo, acepta «Permitir depuración USB» y repite ./jugar.sh celular"; return 1 ;;
+    *) info "No veo el celular por USB. El APK ya está hecho; cópialo al celular y ábrelo allá para instalarlo:"; echo "$APK" ;;
+  esac
+}
 
 # Baja de GitHub solo los archivos distintos a los de este computador (tools/lista.txt trae la huella de cada uno).
 # Primero se bajan y se revisan todos; si alguno falla no se cambia nada.
@@ -127,8 +159,8 @@ case "${1:-jugar}" in
   actualizar)  actualizar && jugar ;;
   descargar)   descargar ;;
   crear)       crear_linux && jugar ;;
-  apk)         paso "Crear el APK para Android (tarda bastante)" TEL.Editor.Construir.APK apk -buildTarget Android
-               [ -f "$APK" ] && verde "APK listo: $APK ($(du -h "$APK" | cut -f1)). Pásalo al celular e instálalo." ;;
+  apk)         crear_apk ;;
+  celular)     celular ;;
   voces)       voces ;;
   web)         web ;;
   registro)    registro ;;
