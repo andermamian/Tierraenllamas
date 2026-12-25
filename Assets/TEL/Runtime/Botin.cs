@@ -8,7 +8,7 @@ namespace TEL
     public class Botin : MonoBehaviour
     {
         public enum Tipo { Arma, Municion, Granadas, Botiquin }
-        public Tipo tipo; public string arma; public int cantidad; Interactuable uso; Transform brillo; float t; Rigidbody rb; float quieto; static readonly Queue<Botin> caidos = new Queue<Botin>();
+        public Tipo tipo; public string arma; public int cantidad; Interactuable uso; Transform brillo; float t; bool dibujado = true; Rigidbody rb; float quieto; static readonly Queue<Botin> caidos = new Queue<Botin>();
         static Material mCaja, mTapa, mBlanco, mVerde, mGranada, mAcero, mBrillo;
 
         static Material Mat(ref Material m, Color c, float liso, float metal = 0) { if (!m) { m = new Material(Sombreadores.Lit); m.color = c; m.SetFloat("_Smoothness", liso); m.SetFloat("_Metallic", metal); } return m; }
@@ -35,6 +35,7 @@ namespace TEL
                         var v = Mat(ref mVerde, new Color(0.08f, 0.42f, 0.2f), 0.4f); Pz(p, PrimitiveType.Cube, new Vector3(0, 0.111f, 0), new Vector3(0.12f, 0.004f, 0.036f), v); Pz(p, PrimitiveType.Cube, new Vector3(0, 0.111f, 0), new Vector3(0.036f, 0.005f, 0.12f), v); break;
                 }
             }
+            foreach (var r in g.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; // son chiquitos: sin sombra no se nota y ahorra dibujo
             g.transform.SetPositionAndRotation(suelo, giro); return Preparar(g, tipo, arma, cantidad);
         }
         static Botin Preparar(GameObject g, Tipo tipo, string arma, int cantidad)
@@ -74,7 +75,7 @@ namespace TEL
             if (rb && !rb.isKinematic) { quieto += Time.deltaTime; if (quieto > 5 || quieto > 1.5f && rb.linearVelocity.sqrMagnitude < 0.01f) { rb.isKinematic = true; var c = GetComponent<Collider>(); if (c) c.enabled = false; } }
             t -= Time.deltaTime; var j = Jugador.I; if (!j) return; float d2 = (j.transform.position - transform.position).sqrMagnitude;
             if (brillo && brillo.gameObject.activeSelf && j.cam) { brillo.rotation = j.cam.transform.rotation; brillo.position = transform.position + Vector3.up * 0.3f; brillo.localScale = Vector3.one * (0.2f + 0.07f * Mathf.Sin(Time.time * 3.2f + transform.position.x)); }
-            if (t > 0) return; t = 0.15f; bool cerca = d2 < 26 * 26; if (cerca && !brillo) Destello(); if (brillo && brillo.gameObject.activeSelf != cerca) brillo.gameObject.SetActive(cerca);
+            if (t > 0) return; t = 0.15f; bool visible = d2 < 45 * 45; if (visible != dibujado) { dibujado = visible; foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = visible; } bool cerca = d2 < 26 * 26; if (cerca && !brillo) Destello(); if (brillo && brillo.gameObject.activeSelf != cerca) brillo.gameObject.SetActive(cerca);
             if (d2 > 1.5f * 1.5f || !j.salud.vivo || j.bloqueado || j.vehiculo) return; if (tipo == Tipo.Arma && !j.arsenal.armas.Contains(arma)) return; Tomar(j);
         }
         void Tomar(Jugador j)

@@ -76,7 +76,7 @@ namespace TEL
 
         public static void Ruido(Vector3 p, float radio, Salud autor)
         {
-            float r2 = radio * radio; Animal.Ruido(p, radio * 0.8f); Conductor.Ruido(p, radio);
+            if (Mision.Presentacion) return; if (autor && autor.esJugador) Mision.RompeCalma(); float r2 = radio * radio; Animal.Ruido(p, radio * 0.8f); Conductor.Ruido(p, radio);
             foreach (var ia in Todos)
             {
                 if (!ia.salud.vivo || (ia.transform.position - p).sqrMagnitude > r2) continue;
@@ -105,6 +105,7 @@ namespace TEL
         void Pensar()
         {
             if (rol == RolIA.Civil || rol == RolIA.Rehen) return;
+            if (Mision.Quieta) { blanco = null; return; } // en el video de la presentación siguen con su rutina: no atacan
             float alcance = (tipo != null ? tipo.alcance : 50) * (alerta ? 1.5f : 1.0f);
             Salud mejor = null; float md = 1e9f;
             void Probar(Salud s) { if (!Hostil(s)) return; float d = (s.transform.position - transform.position).sqrMagnitude; if (d < md && Ve(s, alcance)) { md = d; mejor = s; } }

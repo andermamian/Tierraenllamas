@@ -13,7 +13,8 @@ namespace TEL
         public Personaje cuerpo;
         public void Herir(float d, Vector3 desde, Vector3 punto, bool cabeza, Salud atacante)
         {
-            if (!vivo) return; hp -= d; alHerir?.Invoke(d, desde, cabeza, atacante);
+            if (!vivo || Mision.Presentacion) return; hp -= d; // en la presentación nadie sale herido
+            alHerir?.Invoke(d, desde, cabeza, atacante);
             if (cuerpo) cuerpo.Impacto(punto, (punto - desde).normalized);
             if (hp <= 0 && vivo) { vivo = false; hp = 0; alMorir?.Invoke(punto, (punto - desde).normalized * (cabeza ? 40 : 25)); }
         }
@@ -180,7 +181,8 @@ namespace TEL
             if (arma) Destroy(arma); arma = null; armaId = id; armado = !string.IsNullOrEmpty(id);
             if (!armado) return;
             arma = ArmaModelo.Crear(id); arma.transform.SetParent(transform, false); boca = arma.transform.Find("Boca"); guardamanos = arma.transform.Find("Guardamanos");
-            agarre = id == "machete" ? Agarre.Machete : id == "beretta92" ? Agarre.Pistola : id == "rpg7" ? Agarre.Lanzacohetes : Agarre.Fusil; orden.guarda = guardamanos ? guardamanos.localPosition : new Vector3(0, 0.02f, 0.3f); orden.culata = 0.2f;
+            agarre = id == "machete" ? Agarre.Machete : id == "beretta92" ? Agarre.Pistola : id == "rpg7" ? Agarre.Lanzacohetes : Agarre.Fusil; orden.guarda = guardamanos ? guardamanos.localPosition : new Vector3(0, 0.02f, 0.3f); if (id == "mini_uzi") orden.guarda = new Vector3(0, 0.03f, 0.125f); // la mano va pegada al cajón, no debajo en el aire
+            orden.culata = 0.2f;
             foreach (var mf in arma.GetComponentsInChildren<MeshFilter>()) if (mf.sharedMesh) { var bo = mf.sharedMesh.bounds; for (int i = 0; i < 8; i++) { var q = arma.transform.InverseTransformPoint(mf.transform.TransformPoint(bo.center + Vector3.Scale(bo.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1)))); orden.culata = Mathf.Clamp(-q.z, orden.culata, 0.45f); } }
             if (primeraPersona) foreach (var r in arma.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
@@ -209,7 +211,8 @@ namespace TEL
                 // la zancada sale de la captura de movimiento; el ritmo se ajusta para que el pie apoyado no patine
                 float tope = agachado ? 0.94f : signo < 0 ? 1.76f : 4.5f, minimo = agachado ? 0.6f : signo < 0 ? 0.64f : 1.3f, zan = rap < 0.2f ? 0 : Mathf.Clamp(rap, minimo, tope);
                 float ritmo = zan > 0 ? Mathf.Clamp(rap / zan, 0.55f, signo < 0 ? 1.9f : agachado ? 1.7f : 1.4f) : 1;
-                porte = Mathf.MoveTowards(porte, apuntando && !(rap > 4.8f) ? 1 : 0, Time.deltaTime * (apuntando ? 5.5f : 2.2f)); orden.vel = nadando ? 0 : zan * signo; orden.ritmo = ritmo; avance = Mathf.MoveTowards(avance, signo > 0 ? Mathf.Clamp01((rap - 0.25f) / 0.9f) : 0, Time.deltaTime * 2.2f);
+                if (apuntando) tApunta = Time.time; bool alHombro = (apuntando || Time.time - tApunta < 0.9f) && !(rap > 5.6f); // entre ráfaga y ráfaga el arma sigue al hombro
+                porte = Mathf.MoveTowards(porte, alHombro ? 1 : 0, Time.deltaTime * (apuntando ? 5.5f : 2.2f)); orden.vel = nadando ? 0 : zan * signo; orden.ritmo = ritmo; avance = Mathf.MoveTowards(avance, signo > 0 ? Mathf.Clamp01((rap - 0.25f) / 0.9f) : 0, Time.deltaTime * 2.2f);
                 if (exacto != null) { flinch = Mathf.MoveTowards(flinch, 0, Time.deltaTime * 4); return; }
                 anim.SetFloat("Velocidad", zan * signo, 0.13f, Time.deltaTime); anim.SetFloat("Ritmo", ritmo, 0.1f, Time.deltaTime); anim.SetBool("Sentado", false);
                 // sin nadie a quien apuntar el fusil baja y queda cruzado al pecho; se levanta en un instante al ver al enemigo
@@ -342,7 +345,7 @@ namespace TEL
             float brazo = armado ? -75 : 0; mBrazoI.localEulerAngles = new Vector3(brazo - (armado ? 0 : a), armado ? 25 : 0, 0); mBrazoD.localEulerAngles = new Vector3(brazo + (armado ? 0 : a), armado ? -10 : 0, 0);
             transform.localPosition = new Vector3(0, agachado ? -0.35f : herido ? -0.7f : 0, 0);
         }
-        float escalaCabeza = 1, porte = 1; // porte: 1 arma al hombro, 0 arma baja
+        float escalaCabeza = 1, porte = 1, tApunta = -9; // porte: 1 arma al hombro, 0 arma baja
         public void OcultarCabeza(bool ocultar) { if (cabeza) cabeza.localScale = ocultar ? Vector3.one * 0.001f : Vector3.one * escalaCabeza; }
     }
 }

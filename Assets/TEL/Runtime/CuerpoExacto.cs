@@ -123,8 +123,10 @@ namespace TEL
                 Angulos(o.mira - h[CABEZA].position, out float ym, out float pm); float w = o.mirar ? 1 : Mathf.Lerp(0.35f, 1, pt); var f0 = h[CABEZA].rotation * frenteCabeza * Vector3.forward; Angulos(f0, out float y0, out float p0);
                 float gy = Mathf.Clamp(Mathf.DeltaAngle(y0, Mathf.Clamp(ym, -78, 78)) * w, -70, 70), gp = Mathf.Clamp((Mathf.Clamp(pm, -45, 40) - p0) * w, -45, 45); var ej = Quaternion.AngleAxis(y0 + gy * 0.5f, arr) * raiz.right;
                 h[CUELLO].rotation = Quaternion.AngleAxis(gy * 0.4f, arr) * Quaternion.AngleAxis(gp * 0.4f, ej) * h[CUELLO].rotation; h[CABEZA].rotation = Quaternion.AngleAxis(gy * 0.6f, arr) * Quaternion.AngleAxis(gp * 0.6f, ej) * h[CABEZA].rotation;
-                if (pt > 0.01f && o.agarre == Agarre.Fusil) { var dir = (o.mira - h[CABEZA].position).normalized; h[CUELLO].rotation = Quaternion.AngleAxis(9 * pt, Vector3.Cross(arr, dir)) * h[CUELLO].rotation; h[CABEZA].rotation = Quaternion.AngleAxis(-9 * pt, Vector3.Cross(arr, dir)) * Quaternion.AngleAxis(-11 * pt, dir) * h[CABEZA].rotation; } // la mejilla baja a la culata
+                if (pt > 0.01f && o.agarre == Agarre.Fusil) { var dir = (o.mira - h[CABEZA].position).normalized; var tr = Vector3.Cross(arr, dir).normalized; h[CUELLO].rotation = Quaternion.AngleAxis(32 * pt, tr) * h[CUELLO].rotation; h[CABEZA].rotation = Quaternion.AngleAxis(-25 * pt, tr) * Quaternion.AngleAxis(-13 * pt, dir) * h[CABEZA].rotation; } // la mejilla baja a la culata
             }
+            // el hombro derecho sube a recibir la culata y el izquierdo se adelanta para llegar al guardamanos
+            if (o.arma && pt > 0.01f && o.agarre != Agarre.Pistola) { h[HD].rotation = Quaternion.AngleAxis(11 * pt, fre) * h[HD].rotation; h[HI].rotation = Quaternion.AngleAxis(14 * pt, arr) * Quaternion.AngleAxis(-5 * pt, fre) * h[HI].rotation; }
             if (o.arma) Empunar(o, pt, arr);
             Dedos(o.agarre, dt);
             if (o.postura != Postura.Sentado && o.aire < 0.5f && o.nado < 0.01f) { float w = 1 - o.aire * 2; if (o.postura != Postura.Agachado && mezcla > 0) Plantar(w * (1 - Mathf.Clamp01(Mathf.Abs(vel) / 0.55f)) * mezcla); Pies(dt, w); }
@@ -144,11 +146,11 @@ namespace TEL
             bool pis = o.agarre == Agarre.Pistola, rpg = o.agarre == Agarre.Lanzacohetes; Vector3 dir = o.mira - hom; if (dir.sqrMagnitude < 0.05f) dir = fre; dir = dir.normalized; var plano = new Vector3(dir.x, 0, dir.z).normalized; if (plano.sqrMagnitude < 0.1f) plano = fre;
             // arriba: la culata en el hueco del hombro y la mira a la altura del ojo
             var rA = Quaternion.LookRotation(dir, arr); Vector3 ojo = h[CABEZA].position + arr * 0.075f * esc, pA;
-            if (pis) pA = ojo + rA * new Vector3(0, -0.115f, 0.46f) * esc; else if (rpg) pA = hom + rA * new Vector3(-0.045f, 0.055f, 0.2f) * esc; else { pA = hom + rA * new Vector3(-0.055f, 0.02f, o.culata + 0.035f) * esc; float alto = Vector3.Dot(ojo - pA, rA * Vector3.up) - 0.115f * esc; pA += rA * Vector3.up * Mathf.Clamp(alto, -0.02f, 0.085f * esc); }
+            if (pis) pA = ojo + rA * new Vector3(0, -0.115f, 0.46f) * esc; else if (rpg) pA = hom + rA * new Vector3(-0.045f, 0.055f, 0.2f) * esc; else { pA = hom + rA * new Vector3(-0.05f, 0.035f, o.culata + 0.1f) * esc; float alto = Vector3.Dot(ojo - pA, rA * Vector3.up) - 0.115f * esc; pA += rA * Vector3.up * Mathf.Clamp(alto, -0.03f, 0.05f * esc); }
             // abajo: cruzada delante del pecho con el cañón hacia el piso y a la izquierda, al ritmo del torso
             var fp = h[SP2].rotation * Quaternion.Inverse(ReposoGlobal(SP2)) * fre; fp = new Vector3(fp.x, 0, fp.z).normalized; var rP = Quaternion.LookRotation(fp, arr);
             var rB = rP * Quaternion.LookRotation(pis ? new Vector3(-0.12f, -0.8f, 0.6f) : new Vector3(-0.66f, -0.5f, 0.55f), Vector3.up); Vector3 pB = h[SP2].position + rP * (pis ? new Vector3(0.08f, -0.1f, 0.3f) : new Vector3(0.135f, -0.075f, 0.235f)) * esc;
-            var rot = Quaternion.Slerp(rB, rA, pt); var pos = Vector3.Lerp(pB, pA, pt) + o.golpeDir * o.golpe * 0.05f;
+            var rot = Quaternion.Slerp(rB, rA, pt); var pos = Vector3.Lerp(pB, pA, pt) + fp * (Mathf.Sin(pt * Mathf.PI) * 0.11f * esc) + o.golpeDir * o.golpe * 0.05f; // al subir o bajar pasa por delante del hombro, no a través de él
             // si el brazo derecho no alcanza la empuñadura, el arma se acerca al cuerpo
             float largoD = Vector3.Distance(h[BD].position, h[AD].position) + Vector3.Distance(h[AD].position, h[MD].position); var gD = pos + rot * new Vector3(0.028f, -0.045f, -0.075f) * esc; var dd = gD - hom; if (dd.magnitude > largoD * 0.97f) pos -= dd.normalized * (dd.magnitude - largoD * 0.97f);
             o.arma.position = pos; o.arma.rotation = rot;

@@ -16,7 +16,11 @@ namespace TEL
     public class Mision : MonoBehaviour
     {
         public static Mision I;
-        public Nivel nivel; public bool terminada, enCurso;
+        public Nivel nivel; public bool terminada, enCurso; float tInicio;
+        // mientras cargan, hablan y pasa el video de la presentación (y 3 segundos más) nadie ve a nadie ni dispara
+        public static bool Presentacion => I && !I.terminada && !I.enCurso;
+        public static bool Quieta => Presentacion || I && !I.terminada && Time.time < I.tInicio + 3;
+        public static void RompeCalma() { if (I && I.enCurso) I.tInicio = -9; } // si el jugador dispara primero, se acaba la calma
         public int bajasEnemigas, civilesMuertos, totalEnemigos, hechos, meta; public float tiempo, tDefensa;
         public string textoObjetivo = ""; public Vector3? destino;
         Transform marcas; Vector3 extraccion; bool irAExtraccion; IA jefe; readonly List<IA> rehenes = new List<IA>();
@@ -75,7 +79,7 @@ namespace TEL
                 yield return Dialogos.Mostrar(brief);
                 cine = false; StopCoroutine(rec); HUD.I?.Cine(false); Jugador.I.EnEscena(false); Jugador.I.bloqueado = false;
             }
-            enCurso = true; HUD.I.Aviso(nivel.titulo, 4);
+            enCurso = true; tInicio = Time.time; HUD.I.Aviso(nivel.titulo, 4);
         }
         public static Vector3 SueloPublico(Vector3 p) => Suelo(p);
         bool cine;

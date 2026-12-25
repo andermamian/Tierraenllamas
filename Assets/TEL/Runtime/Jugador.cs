@@ -148,7 +148,7 @@ namespace TEL
             transform.rotation = Quaternion.Euler(0, yaw, 0);
             // moverse
             if (Entrada.Agachar) { if (nadando) { bucea = true; tBaja = 0.7f; tSube = 0; } else agachado = !agachado; }
-            var mv = Entrada.Mover; bool corre = Entrada.Correr && mv.y > 0.5f && !apuntando && !agachado && !herido;
+            var mv = Entrada.Mover; bool corre = Entrada.Correr && !Entrada.Disparo && mv.y > 0.5f && !apuntando && !agachado && !herido;
             float vel = agachado ? 2.0f : corre ? 6.4f : apuntando ? 2.6f : 4.0f; if (herido) vel *= 0.6f; if (curando > 0) vel *= 0.4f;
             Vector3 dir = transform.TransformDirection(new Vector3(mv.x, 0, mv.y)) * vel;
             // nadar: si el agua te llega al pecho flotas y nadas con el arma a la espalda; C sumerge y Espacio sube
@@ -199,7 +199,8 @@ namespace TEL
             cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, Time.deltaTime * 12);
             // lo que se apunta
             Vector3 ojo = cam.transform.position, frente = cam.transform.forward;
-            Vector3 blanco = Physics.Raycast(ojo, frente, out var hb, 500, ~0, QueryTriggerInteraction.Ignore) && !hb.collider.transform.IsChildOf(transform) ? hb.point : ojo + frente * 200;
+            float salto = primeraPersona ? 0 : Mathf.Max(0, Vector3.Dot(pivote.position - ojo, frente)); // en tercera persona no cuenta lo que hay entre la cámara y el soldado (el fusil apuntaba hacia atrás o al piso)
+            Vector3 blanco = Physics.Raycast(ojo + frente * salto, frente, out var hb, 500, ~0, QueryTriggerInteraction.Ignore) && !hb.collider.transform.IsChildOf(transform) ? hb.point : ojo + frente * 200;
             var apuntado = hb.collider ? hb.collider.GetComponentInParent<Salud>() : null;
             HUD.I?.Etiqueta(apuntado && apuntado.cuerpo && apuntado != salud && hb.distance < 80 ? apuntado.cuerpo.NombreBando + (apuntado.vivo ? "" : " (caído)") : null, apuntado && apuntado.equipo == "enemigo");
             cuerpo.objetivoMirada = blanco; cuerpo.velocidad = velocidadActual; cuerpo.agachado = agachado; cuerpo.apuntando = apuntando || Entrada.Disparo; cuerpo.herido = false;
@@ -232,7 +233,7 @@ namespace TEL
             if (d && def != null && (def.auto || !disparoAntes || arsenal.EsMelee))
             {
                 float extra = (velocidadActual > 1 ? 0.012f : 0) + (agachado ? -0.005f : 0) + supresion * 0.02f;
-                arsenal.Disparar(ojo, frente, primeraPersona ? vistaBoca : cuerpo.boca, Mathf.Max(0, extra), apuntando);
+                arsenal.Disparar(ojo + frente * salto, frente, primeraPersona ? vistaBoca : cuerpo.boca, Mathf.Max(0, extra), apuntando);
             }
             disparoAntes = Entrada.Disparo;
             if (Entrada.Recargar && !nadando) arsenal.Recargar();
