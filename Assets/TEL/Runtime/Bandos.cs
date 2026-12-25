@@ -1,6 +1,6 @@
 // Cada bando tiene su jefe, su discurso por capítulo, sus armas, su radio, sus dilemas y sus misiones (Resources/Datos/bandos.json, hecho
-// por tools/voces/bandos_src.py). El Ejército y las FARC siguen la historia original; los demás recorren los mismos 33 departamentos con
-// misiones propias: el policía custodia pruebas y protege la estación, el GOES rescata rehenes, la Fuerza Aérea recoge tripulaciones…
+// por tools/voces/bandos_src.py). El Ejército y las FARC siguen la historia original; los demás tienen su propia campaña de 33 misiones
+// (tools/voces/misiones), con decisiones y finales propios. Todas llegan al senador Vélez en Bogotá, cada una por su camino.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -24,7 +24,6 @@ namespace TEL
             for (int i = 0; i < origen.Count; i++) { bool primero = origen[i].capitulo != cap; cap = origen[i].capitulo; try { l.Add(Adaptar(origen[i], b, i, primero)); } catch (System.Exception e) { Debug.LogException(e); l.Add(origen[i]); } }
             return hechas[id] = l;
         }
-        static readonly string[] TIPOS = { "eliminar", "recuperar", "defender", "rescatar", "sabotaje", "jefe", "extraccion" };
         static Nivel Adaptar(Nivel o, Dictionary<string, object> b, int i, bool primero)
         {
             string jefe = Json.S(b, "jefe"), ayu = Json.S(b, "ayudante"); var disc = Json.L(Json.G(b, "discursos")); var brief = new List<Linea>();
@@ -35,18 +34,32 @@ namespace TEL
                 final = o.final, tutorial = o.tutorial, obj = o.obj, e = Cambiar(o.e, b), e2 = Cambiar(o.e2, b), brief = brief, outro = o.outro, eleccion = o.eleccion, jefeNombre = o.jefeNombre, jefeTipo = o.jefeTipo, jefeHp = o.jefeHp
             };
             if (Json.B(b, "historia")) { Discurso(); brief.AddRange(o.brief); return n; }
-            string clave = o.final ? "jefe" : TIPOS[i * 3 % TIPOS.Length]; var m = Json.D(Json.G(Json.D(Json.G(b, "misiones")), clave)); // las siete misiones del bando se van turnando: nunca la misma dos veces seguidas if (m == null) { Discurso(); brief.AddRange(o.brief); return n; }
+var m = Json.D(Json.G(Json.D(Json.G(b, "misiones")), o.id)); if (m == null) { Discurso(); brief.AddRange(o.brief); return n; }
             // misión propia del bando en este departamento
             string lugar = Json.S(Json.D(Json.G(Dat, "lugares")), o.id); if (lugar != "") brief.Add(new Linea("Narrador", lugar));
             Discurso(); brief.Add(new Linea(jefe, Json.S(m, "jefe"))); brief.Add(new Linea(ayu, Json.S(m, "ayudante"))); n.aliados = Mathf.Max(o.aliados, Json.I(b, "aliados", 1));
             n.outro = new List<Linea> { new Linea(jefe, Json.S(m, "cierre")) };
-            // la decisión final de Bogotá es la misma para todos (de ella salen los finales); en el camino, los dilemas de cada bando
-            if (o.final) { n.outro.AddRange(o.outro); return n; }
-            string tipo = Json.S(m, "tipo", o.obj.tipo); n.titulo = Json.S(m, "titulo", o.titulo);
-            n.obj = new Objetivo { tipo = tipo, n = o.obj.tipo == tipo ? o.obj.n : 3, t = o.obj.tipo == tipo ? o.obj.t : 120, texto = Json.S(m, "texto", null), etiqueta = Json.S(m, "etiqueta", null), accion = Json.S(m, "accion", null) };
-            if (tipo == "jefe") { var bl = Json.L(Json.G(b, "blancos")); if (bl.Count > 0) n.jefeNombre = bl[i % bl.Count].ToString(); if (string.IsNullOrEmpty(n.jefeTipo)) n.jefeTipo = i % 2 == 0 ? "ametrallador" : "francotirador"; if (n.jefeHp <= 0) n.jefeHp = 350 + o.capitulo * 50; } else { n.jefeNombre = null; n.jefeTipo = null; n.jefeHp = 0; }
+            n.titulo = Json.S(m, "titulo", o.titulo);
+            // Bogotá: el mismo adversario y las mismas cuatro salidas para todos, dichas con palabras de cada bando
+            if (o.final)
+            {
+                n.outro.InsertRange(0, o.outro); if (o.eleccion == null) return n; var fo = Json.D(Json.G(Dat, "final_opciones")); n.eleccion = new Eleccion { quien = ayu, texto = Json.S(Dat, "final_texto", o.eleccion.texto) };
+                foreach (var x in o.eleccion.opciones) { string t = Json.S(fo, Salida(x.final), x.texto); n.eleccion.opciones.Add(new Opcion { texto = t, nota = "Elegí cómo terminar: " + t.ToLowerInvariant(), final = x.final, mod = x.mod, honor = x.honor, hum = x.hum, fac = x.fac }); }
+                return n;
+            }
+            string tipo = Json.S(m, "tipo", o.obj.tipo); n.obj = new Objetivo { tipo = tipo, n = o.obj.tipo == tipo ? o.obj.n : 3, t = o.obj.tipo == tipo ? o.obj.t : 120, texto = Json.S(m, "texto", null), etiqueta = Json.S(m, "etiqueta", null), accion = Json.S(m, "accion", null) };
+            if (tipo == "jefe") { n.jefeNombre = Json.S(m, "blanco", "el jefe"); if (string.IsNullOrEmpty(n.jefeTipo)) n.jefeTipo = i % 2 == 0 ? "ametrallador" : "francotirador"; if (n.jefeHp <= 0) n.jefeHp = 350 + o.capitulo * 50; } else { n.jefeNombre = null; n.jefeTipo = null; n.jefeHp = 0; }
             n.eleccion = null; var dil = Json.L(Json.G(Json.D(Json.G(Dat, "dilemas")), Json.S(b, "dilemas"))); if (i % 2 == 0 && dil.Count > 0) n.eleccion = Leer(Json.D(dil[i / 2 % dil.Count]), jefe, ayu);
             return n;
+        }
+        // a cuál de las cinco salidas corresponde cada final de la historia original
+        static string Salida(string final) { switch (final) { case "sold_verdad": case "la_paz_imperfecta": return "verdad"; case "sold_uniforme": case "el_hombre_del_estado": return "orden"; case "sold_venganza": case "la_selva_lo_reclamo": return "guerra"; case "sold_precio": case "el_senor_del_norte": return "precio"; default: return "ceniza"; } }
+        static readonly string[] NOMBRES = { "verdad", "La Verdad Completa", "orden", "Puerta Cerrada", "guerra", "Otra Vez la Guerra", "precio", "El Precio", "ceniza", "Ceniza" };
+        // el final contado para el bando del jugador (el Ejército y las FARC conservan los suyos)
+        public static Dictionary<string, object> Final(string id, Dictionary<string, object> original)
+        {
+            if (!Juego.I) return original; string k = Salida(id); var t = Json.G(Json.D(Json.G(Json.D(Json.G(Dat, "finales")), Id(Juego.I.P.rol))), k); if (t == null || original == null) return original;
+            return new Dictionary<string, object>(original) { ["text"] = t, ["name"] = NOMBRES[System.Array.IndexOf(NOMBRES, k) + 1] };
         }
         static GrupoEnemigo Cambiar(GrupoEnemigo g, Dictionary<string, object> b) { if (g == null) return null; return new GrupoEnemigo { faccion = Json.S(Json.D(Json.G(b, "enemigos")), g.faccion, g.faccion), n = g.n, tipos = g.tipos }; }
         static Eleccion Leer(Dictionary<string, object> d, string jefe, string ayu)

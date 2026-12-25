@@ -2,10 +2,9 @@
 Son personajes de ficción: cada jefe habla como hablaría en su mundo, con sus razones y sus contradicciones; el juego no le da la
 razón a ninguno, y los civiles siempre pesan en la humanidad del jugador. Las líneas no llevan el nombre del lugar para que tengan voz."""
 import json, os
-# tipo: (tipo en que se convierte, título, texto del objetivo, etiqueta con contador, acción de la tecla E, línea del jefe, línea del ayudante, cierre)
 B = {}
-def bando(id, jefe, ayud, cap, mis, armas, enemigos=None, blancos=None, aliados=1, historia=False, faccion=None, radio=()):
-    B[id] = dict(jefe=jefe, ayudante=ayud, discursos=cap, misiones={k: dict(zip(('tipo', 'titulo', 'texto', 'etiqueta', 'accion', 'jefe', 'ayudante', 'cierre'), v)) for k, v in mis.items()}, armas=armas, enemigos=enemigos or {}, blancos=blancos or [], aliados=aliados, historia=historia, faccion=faccion, radio=list(radio))
+def bando(id, jefe, ayud, cap, mis, armas, enemigos=None, aliados=1, historia=False, faccion=None, radio=()):
+    B[id] = dict(jefe=jefe, ayudante=ayud, discursos=cap, misiones=mis, armas=armas, enemigos=enemigos or {}, aliados=aliados, historia=historia, faccion=faccion, radio=list(radio))
 
 bando('Ejercito', 'Sargento Ortega', 'Pecas Rojas', [
     ["Patria, honor y lealtad, soldado. Pero acuérdese: la patria es la señora que está hirviendo agua en ese rancho. A ella es que venimos a cuidar."],
@@ -30,14 +29,7 @@ bando('Policia', 'Intendente Ramírez', 'Patrullera Suárez', [
     ["En la ciudad el bandido se le esconde a uno detrás de la plata y de la corbata. Por eso la prueba vale más que la bala.", "Todo se graba, todo se marca, todo se firma. Un caso mal hecho es un delincuente en la calle."],
     ["Nos tienen miedo unos y desconfianza otros. Las dos cosas se quitan igual: llegando cuando llaman.", "Chaleco puesto, chapa a la vista. Que sepan quiénes somos."],
     ["Yo entré a la Policía a cuidar un parque. Mire en lo que terminamos. Pero el juramento es el mismo.", "Hoy se cumple la orden de un juez. Con la ley en la mano o no vamos."]],
-    {'eliminar': ('defender', 'La Estación no se Entrega', 'Protege al pueblo hasta que llegue el refuerzo.', None, None, "Vienen por la estación y por la gente que se nos metió adentro. Aguantamos hasta que llegue el refuerzo.", "Mi intendente, hay niños debajo de las mesas. De aquí no nos movemos.", "La gente está viva y la bandera sigue arriba. Con eso me doy por bien servido."),
-     'recuperar': ('recuperar', 'Cadena de Custodia', 'Asegura las pruebas antes de que las quemen.', 'Asegura las pruebas', 'Embalar la prueba', "Hay tres paquetes de pruebas en esos puestos: libros de cuentas, listas de extorsión y un celular. Las quiero embaladas.", "Traje bolsas, guantes y la cámara. Lo que no quede marcado no sirve.", "Con esto el fiscal pide orden de captura mañana. Buen procedimiento."),
-     'sabotaje': ('sabotaje', 'El Laboratorio', 'Destruye los laboratorios de droga.', 'Destruye los laboratorios', 'Poner la carga de demolición', "Tres cocinas de droga. Se destruyen en el sitio, con carga controlada y después de revisar que no haya nadie adentro.", "Huele a gasolina desde aquí, mi intendente. Ojo con las chispas.", "Tres laboratorios menos. Mañana montan otro, sí. Y mañana volvemos."),
-     'rescatar': ('rescatar', 'Los que Faltan en la Mesa', 'Libera a los secuestrados y llévalos a la salida.', 'Libera a los secuestrados', 'Soltar al secuestrado', "Hay familias que llevan meses poniendo un plato de más en la mesa. Hoy se los devolvemos.", "Yo les hablo primero. Cuando a uno lo tienen amarrado, cualquier uniforme asusta.", "Llamé a las casas. No le puedo explicar cómo se oye eso del otro lado del teléfono."),
-     'jefe': ('jefe', 'Orden de Captura', None, None, None, "Tengo una orden de captura firmada por un juez. Si se entrega, lo esposamos. Si dispara, ya sabe.", "Tiene escoltas y buena puntería. Entremos por el costado.", "Se acabó. Ahora los nombres de sus socios: a esos también les llega carta."),
-     'defender': ('defender', 'Cordón Policial', 'Protege a la gente hasta que llegue el refuerzo.', None, None, "Armen el cordón. Nadie cruza, y la gente se queda atrás de nosotros, no adelante.", "Los tengo a todos en el salón comunal, mi intendente.", "Aguantó el cordón. Recojan los heridos, los nuestros y los de ellos."),
-     'extraccion': ('extraccion', 'Testigo Protegido', 'Lleva la declaración hasta el punto de salida.', None, None, "Un testigo quiere declarar y lo quieren callar. Usted lleva la declaración; que llegue entera.", "Hay retenes falsos en la vía. Vamos por la trocha.", "La declaración ya está en la Fiscalía. Ese papelito vale más que cien operativos.")},
-    ['machete', 'beretta92', 'galil'], blancos=['“El Tuerto Galvis”', '“Mil Caras”', '“La Hiena”', '“Don Rito”'],
+    {}, ['machete', 'beretta92', 'galil'],
     radio=["Central a patrullas: ciudadana reporta hombres armados cerca del puente.", "Atención unidades, verifiquen placas en el retén de la entrada.", "Aquí central. El fiscal pregunta por la cadena de custodia."])
 
 bando('GOES', 'Capitán Cárdenas', 'Operador Lince', [
@@ -46,14 +38,7 @@ bando('GOES', 'Capitán Cárdenas', 'Operador Lince', [
     ["En la ciudad las paredes no paran balas. Detrás de cada una puede haber una familia.", "Cuenten puertas, cuenten ventanas, cuenten respiraciones."],
     ["Entrenamos diez años para diez segundos. Hoy son esos diez segundos.", "El que dude, que respire. El que esté seguro, que respire dos veces."],
     ["A nosotros no nos van a poner en un cuadro. Nos basta con que la gente llegue a la casa.", "Última revisión de equipo. Capuchas abajo."]],
-    {'eliminar': ('rescatar', 'Entrada Dinámica', 'Entra, encuentra a los rehenes y sácalos.', 'Libera a los rehenes', 'Cortar las amarras', "Tienen rehenes repartidos en los puestos. Entramos por sorpresa, uno por uno, antes de que se avisen por radio.", "Tengo la mira en el primer centinela, mi capitán. Usted diga.", "Todos respiran. Eso es lo único que va en el informe con letra grande."),
-     'recuperar': ('recuperar', 'Allanamiento', 'Recupera los equipos de comunicación.', 'Recupera los equipos', 'Asegurar el equipo', "Tres equipos de comunicación con toda su red adentro. Los borran en cuanto nos oigan, así que no nos van a oír.", "Interferencia lista. Tenemos poco tiempo.", "Con esos equipos ya sabemos a quién llaman cuando tienen miedo."),
-     'sabotaje': ('sabotaje', 'Corte de Energía', 'Destruye los depósitos de explosivos.', 'Destruye los depósitos', 'Colocar la carga de brecha', "Tres depósitos de explosivos. Cada uno es un carro bomba que todavía no ha salido a la calle.", "Llevo las cargas de brecha. Pónganlas y se retiran a cubierto.", "Tres bombas que nunca van a sonar en una plaza."),
-     'rescatar': ('rescatar', 'Cero Bajas', 'Rescata a los rehenes sin perder ninguno.', 'Libera a los rehenes', 'Cortar las amarras', "Regla única: cero bajas entre los rehenes. Si hay que recibir el disparo uno, lo recibe uno.", "Yo cubro la salida. Nadie sale sin pasar por mí.", "Los conté dos veces. Están completos."),
-     'jefe': ('jefe', 'Blanco de Alto Valor', None, None, None, "Blanco de alto valor. Lo hemos perdido tres veces por filtraciones. Esta vez solo lo sabemos los que estamos aquí.", "Cambia de casa cada noche, pero de costumbres no.", "Blanco fuera. Recojan casquillos, documentos y silencio."),
-     'defender': ('defender', 'Perímetro', 'Mantén el perímetro mientras evacúan.', None, None, "Los médicos necesitan tiempo para sacar a los heridos. Ese tiempo somos nosotros.", "Sectores repartidos. Nadie deja su ángulo.", "Evacuación completa. Podemos bajar las armas... despacio."),
-     'extraccion': ('extraccion', 'Infiltrado', 'Llega al punto de extracción con la información.', None, None, "Tenemos un infiltrado que se quemó. Saque la información y salga; si lo ven, corre.", "El helicóptero no espera más de un minuto.", "Buen trabajo. El infiltrado va a poder volver a usar su nombre.")},
-    ['machete', 'beretta92', 'm4a1'], blancos=['“El Fantasma”', '“Cero Cinco”', '“La Sombra”', '“Verdugo”'], aliados=2,
+    {}, ['machete', 'beretta92', 'm4a1'], aliados=2,
     radio=["Equipo Alfa en posición. Esperando luz verde.", "Francotirador a base: dos centinelas, uno fuma.", "Silencio de radio en tres, dos, uno."])
 
 bando('FuerzaAerea', 'Mayor Duarte', 'Teniente Abril', [
@@ -62,14 +47,7 @@ bando('FuerzaAerea', 'Mayor Duarte', 'Teniente Abril', [
     ["Desde el aire una persona es un punto. Por eso, antes de cualquier orden, se confirma quién es ese punto.", "Prefiero devolverme con las bombas que devolverme con una duda."],
     ["El mar y la llanura no perdonan un motor cansado. Revisen dos veces, vuelen una.", "Si nos toca caer, caemos cerca del agua y juntos."],
     ["He evacuado soldados, guerrilleros y niños en la misma camilla. La sangre no viene marcada con el bando.", "Última salida. Combustible justo y corazón completo."]],
-    {'eliminar': ('extraccion', 'Zona de Aterrizaje', 'Abre camino hasta el helicóptero.', None, None, "El helicóptero necesita una zona limpia para bajar. Camine hasta allá y márquela.", "Viento cruzado del río, mi mayor. Pero entra.", "Ruedas en tierra y todos a bordo. Eso es una buena mañana."),
-     'recuperar': ('recuperar', 'La Caja Negra', 'Recupera las piezas del avión caído.', 'Recupera las piezas', 'Recoger la pieza', "Se nos cayó una aeronave. Hay tres piezas regadas en esos puestos, y una de ellas dice quién la tumbó.", "El piloto era mi compañero de curso. Quiero saber.", "La grabación está completa. Ahora sí podemos contarle la verdad a la familia."),
-     'sabotaje': ('sabotaje', 'La Pista Clandestina', 'Inutiliza la pista clandestina.', 'Inutiliza la pista', 'Poner la carga', "Una pista clandestina en plena selva. Tres puntos y no vuelve a despegar nadie de ahí.", "Combustible, radio y planta eléctrica. En ese orden, mi mayor.", "Pista cerrada. Que la selva se encargue del resto."),
-     'rescatar': ('rescatar', 'Tripulación en Tierra', 'Rescata a la tripulación derribada.', 'Rescata a la tripulación', 'Ayudar al tripulante', "Hay tripulación viva en tierra. No se deja a nadie, ni aunque haya que cargarlo.", "Oí la baliza de emergencia hace diez minutos. Sigue sonando.", "Tripulación completa. Hoy el casino abre hasta tarde."),
-     'jefe': ('jefe', 'El Hombre de las Avionetas', None, None, None, "Este es el que paga las avionetas cargadas. Sin él, la mitad de esos vuelos no despega.", "Le vi el campamento desde el aire: tres techos y un generador.", "Menos ruido de noche en este cielo. Gracias."),
-     'defender': ('defender', 'Helipuerto', 'Protege el helipuerto hasta la evacuación.', None, None, "Vienen tres vuelos de evacuación. Este helipuerto no se puede caer antes del último.", "Heridos primero, después los niños, después nosotros.", "Despegó el último. Se nos olvidó respirar, pero despegó."),
-     'extraccion': ('extraccion', 'Escape y Evasión', 'Llega a pie hasta el punto de recogida.', None, None, "Escape y evasión, como en el curso: camine de sombra en sombra hasta el punto de recogida.", "Paso por usted en cuanto lo vea. Lleve el humo a la mano.", "Bienvenido a bordo. Amárrese, que nos vamos.")},
-    ['machete', 'beretta92', 'm4a1'], blancos=['“Capitán Humo”', '“El Hangar”', '“Alas Negras”', '“Turbina”'], aliados=2,
+    {}, ['machete', 'beretta92', 'm4a1'], aliados=2,
     radio=["Torre a halcón: techo de nubes bajo, aproximación por el río.", "Aquí ambulancia aérea. Dos pasajeros estables, gracias a Dios.", "Meteorología: tormenta en cuarenta minutos."])
 
 bando('ELN', 'Comandante Páramo', 'Yesid', [
@@ -78,14 +56,7 @@ bando('ELN', 'Comandante Páramo', 'Yesid', [
     ["Los comunicados los escribe gente que no carga heridos. Yo cargué dos anoche.", "La gente nos da comida con la mano y nos mira con los ojos. Aprendan a leer los ojos."],
     ["En Arauca he visto pelear guerrilla contra guerrilla por un caño. Ahí se me rompió algo.", "Si ven a un niño con fusil, no le disparan. Le quitan el fusil y lo mandan para la casa."],
     ["Hay una mesa de diálogo servida hace años y nadie se sienta con hambre.", "Hagamos lo de hoy sin ponerle más muertos a la cuenta."]],
-    {'eliminar': ('sabotaje', 'Tres Antenas', 'Deja incomunicados a los que persiguen a la gente.', 'Inutiliza las antenas', 'Poner la carga', "Tienen tres radios para guiar a los que vienen de noche a sacar campesinos de las casas. Los dejamos sordos.", "Revisé dos veces: no hay casas cerca, comandante.", "Sordos por unos días. Que la vereda aproveche para dormir."),
-     'recuperar': ('recuperar', 'Los Papeles de la Tierra', 'Recupera las escrituras robadas.', 'Recupera las escrituras', 'Guardar las escrituras', "Se robaron las escrituras de la vereda para quedarse con las fincas. Esos papeles vuelven a sus dueños.", "Mi papá firmó uno de esos, comandante. Con el dedo, porque no sabía escribir.", "Devuélvanlas una por una y sin cobrar nada. Nada, ¿oyeron?"),
-     'sabotaje': ('sabotaje', 'El Río no se Vende', 'Destruye las dragas que envenenan el río.', 'Destruye las dragas', 'Poner la carga', "Tres máquinas sacando oro con mercurio. El río ya baja con pescados muertos.", "Los pescadores piden que sea rápido y lejos de la orilla.", "El agua se va a demorar años en limpiarse. Pero empezó hoy."),
-     'rescatar': ('rescatar', 'Los Líderes de la Vereda', 'Libera a los líderes comunales.', 'Libera a los líderes', 'Soltar al líder', "Se llevaron a los líderes de la junta. Hablan de acueductos y de tierra, y por eso los quieren callar.", "Una de ellas me enseñó a leer.", "Llévenlos con su gente. Y que no se diga que nos deben algo."),
-     'jefe': ('jefe', 'El que Firma las Listas', None, None, None, "Este hombre firma listas. Cada nombre tachado es una persona. Yo leí una.", "Anda con seis hombres y duerme de día.", "Se acabaron sus listas. No celebren, que aquí no ganó nadie."),
-     'defender': ('defender', 'El Bajo', 'Protege el caserío hasta que la gente se vaya.', None, None, "La gente se está yendo por el río y necesita tiempo. Aguantamos y después nos vamos nosotros.", "Faltan doce familias por embarcar, comandante.", "Salieron todos. El caserío quedó solo, pero ellos no."),
-     'extraccion': ('extraccion', 'Correo Humano', 'Lleva el mensaje hasta el punto de encuentro.', None, None, "Lleve este mensaje. Es para la mesa de diálogo, así que si lo cogen con él, trágueselo.", "¿Y si dice que paremos, comandante?", "Llegó el mensaje. Por primera vez en mucho tiempo dormí.")},
-    ['machete', 'beretta92', 'ak47'], blancos=['“Buitre Menor”', '“El Notario”', '“Mano Seca”', '“Comandante Hiel”'],
+    {}, ['machete', 'beretta92', 'ak47'],
     radio=["Compañía, no se acerquen a la escuela. Hay clases hoy.", "La comisión de la vereda pide hablar mañana temprano.", "Cuidado en el filo, se oye motor desde temprano."])
 
 bando('EPL', 'Comandante Roble', 'Mireya', [
@@ -94,14 +65,7 @@ bando('EPL', 'Comandante Roble', 'Mireya', [
     ["Nos dicen bandidos y otros nos dicen revolucionarios. Los campesinos no nos dicen nada. Ese silencio es el que me preocupa.", "Escuchen más de lo que hablan."],
     ["Yo aprendí a sembrar palma antes que a armar un fusil. El fusil no ha dado una sola cosecha.", "Crucen el sembrado por la orilla. Eso es la comida de alguien."],
     ["Si el camino es entregarse, que sea con la frente en alto y diciendo la verdad completa. Eso incluye lo malo.", "Hoy cuidamos la salida. Mañana hablamos."]],
-    {'eliminar': ('recuperar', 'La Remesa', 'Recupera la comida robada a la vereda.', 'Recupera la remesa', 'Cargar la remesa', "Le robaron la remesa a la vereda: arroz, sal y las medicinas. Sin eso no pasan el mes.", "Mi tía es la del puesto de salud. Está contando pastillas.", "Repartan todo delante de la gente, para que nadie diga que faltó."),
-     'recuperar': ('recuperar', 'Archivo Enterrado', 'Desentierra los archivos antes que ellos.', 'Recupera los archivos', 'Sacar el archivo', "Hay tres cajas con archivos viejos. Ahí está dónde quedaron los desaparecidos, los que hicieron otros y los que hicimos nosotros.", "¿También los nuestros, comandante?", "Eso va para la gente que busca a sus muertos. Completo. Sin arrancarle hojas."),
-     'sabotaje': ('sabotaje', 'Combustible de Contrabando', 'Destruye los depósitos de contrabando.', 'Destruye los depósitos', 'Poner la carga', "Tres depósitos de gasolina de contrabando. Con eso pagan a los que queman ranchos.", "Esperé a que se fueran los pimpineros. Ya no hay nadie.", "Buen fuego. Ojalá sea el último que prendamos."),
-     'rescatar': ('rescatar', 'Los Muchachos', 'Saca a los muchachos reclutados a la fuerza.', 'Libera a los muchachos', 'Soltar al muchacho', "Se llevaron muchachos del colegio para cargar fusiles. Yo entré a esta guerra casi de esa edad. Ninguno más.", "Yo también, comandante. Déjeme ir adelante.", "Que vuelvan al salón mañana mismo. Y que nadie les pregunte nada."),
-     'jefe': ('jefe', 'Cuentas Viejas', None, None, None, "Ese hombre fue compañero mío. Vendió a la mitad del frente y ahora vende a la gente.", "Conoce nuestras trochas. Vamos por donde él no iría.", "Lo conocí cuando repartía el pan. Déjenme solo un momento."),
-     'defender': ('defender', 'Palma y Barro', 'Protege la finca hasta el amanecer.', None, None, "Vienen a sacar a la familia de la finca para sembrar otra cosa. Aguantamos la noche.", "La señora nos hizo tinto. Dice que si se muere, se muere en su cocina.", "Amaneció y la finca sigue teniendo dueños."),
-     'extraccion': ('extraccion', 'La Entrega', 'Llega al punto donde esperan los garantes.', None, None, "Hay un punto de encuentro con garantes. El que quiera dejar esto, hoy puede. Usted los acompaña.", "Yo voy, comandante. Yo ya no quiero más.", "Se fueron tres. Los vi caminar distinto, más livianos.")},
-    ['machete', 'beretta92', 'galil'], blancos=['“Mocho Rincón”', '“El Compadre”', '“Siete Leguas”', '“Raspador”'],
+    {}, ['machete', 'beretta92', 'galil'],
     radio=["Gente de Roble: crucen de a dos y sin linterna.", "La señora de la tienda dice que no pasen hoy por el puente.", "Se perdió una mula con la remesa, ojo en la cañada."])
 
 bando('AUC', 'Comandante Zarpa', 'Alias Cuervo', [
@@ -110,14 +74,7 @@ bando('AUC', 'Comandante Zarpa', 'Alias Cuervo', [
     ["Hay gente de corbata que nos llama héroes por teléfono y en la calle no nos conoce.", "La plata viene de arriba. La culpa se queda abajo, con uno."],
     ["Cuando entramos a un pueblo se cierran las ventanas. Al principio me parecía respeto.", "Hoy es contra gente armada. Al que me toque un campesino lo dejo amarrado para que le caiga la Fiscalía."],
     ["Dicen que nos vamos a desmovilizar y que hay que contarlo todo. Todo. Yo llevo noches escribiendo y no acabo.", "Terminemos esto. Después toca dar la cara."]],
-    {'eliminar': ('eliminar', 'La Zona', 'Saca a la guerrilla del sector.', None, None, "La guerrilla está cobrando vacuna en el sector. Se le saca de ahí. A la gente de la vereda no se le toca un pelo.", "Mi comandante, ¿y si dicen que son colaboradores?", "Ya. Nadie se lleva nada de las casas. El que tenga algo en el bolsillo, lo devuelve."),
-     'recuperar': ('recuperar', 'El Libro de Cuentas', 'Encuentra los libros antes que nadie.', 'Recupera los libros', 'Guardar el libro', "Hay tres libros con los nombres de los que nos pagan. Unos quieren quemarlos. Yo quiero leerlos.", "Ahí salen apellidos muy pesados, mi comandante.", "Con esto ya no nos pueden echar toda la culpa a nosotros. Ni a nosotros nos sirve callar."),
-     'sabotaje': ('sabotaje', 'Campamento Fantasma', 'Destruye los depósitos de armas.', 'Destruye los depósitos', 'Poner la carga', "Tres depósitos de armas de la guerrilla. Se vuelan y se vuelve, sin pasar por el pueblo.", "Hay minas en la trocha. Pise donde yo pise.", "Bien. Menos fierros en el monte, de ellos y ojalá de nosotros."),
-     'rescatar': ('rescatar', 'Los Secuestrados', 'Libera a los secuestrados.', 'Libera a los secuestrados', 'Soltar al secuestrado', "Tienen gente secuestrada, encadenada a un árbol. Yo sé cómo es esperar una llamada de esas.", "Hay uno que lleva cuatro años ahí.", "Llévenlos hasta la carretera y que los recoja la Cruz Roja. Nosotros no salimos en la foto."),
-     'jefe': ('jefe', 'El Cobrador', None, None, None, "Este es el que cobra las vacunas y manda los sufragios. Se acabó.", "Tiene vigías en los dos filos.", "Se acabó este. Va a salir otro, siempre sale otro. Eso es lo que nadie dice."),
-     'defender': ('defender', 'La Hacienda', 'Resiste el ataque.', None, None, "Vienen con todo. La gente de la hacienda ya está en el sótano, incluidos los trabajadores.", "Son muchos, comandante.", "Aguantamos. ¿Y sabe qué me dijo la cocinera? Que le daba igual quién ganara."),
-     'extraccion': ('extraccion', 'Versión Libre', 'Llega vivo a la diligencia.', None, None, "Usted va a declarar. Hay amigos nuestros que no quieren que llegue. Muévase rápido.", "Ya le pusieron precio, ojo en la curva.", "Llegó. Diga la verdad completa, que hay gente esperando saber dónde buscar.")},
-    ['machete', 'beretta92', 'ak47'], enemigos={'Halcones': 'FrenteAmazonico'}, blancos=['“Rasputín”', '“El Vacunador”', '“Cara de Santo”', '“Pategallo”'], faccion='Halcones',
+    {}, ['machete', 'beretta92', 'ak47'], enemigos={'Halcones': 'FrenteAmazonico'}, faccion='Halcones',
     radio=["Punto uno a punto dos: movimiento en la quebrada.", "Que nadie pare buses. Repito, nadie para buses.", "Llegó gente de la Fiscalía al pueblo. Se quedan quietos."])
 
 bando('Sicario', 'El Patrón Norte', 'Chucho', [
@@ -126,14 +83,7 @@ bando('Sicario', 'El Patrón Norte', 'Chucho', [
     ["Al político se le paga, al policía se le paga y al socio se le vigila. Así se vive cuando uno no confía ni en la mamá.", "El que se quede con algo, paga. Usted verá."],
     ["Yo empecé llevando un paquete para pagar una operación de mi hermanita. Uno siempre empieza por algo bonito.", "Nada de tiros con gente alrededor. Eso trae cámaras y lágrimas."],
     ["Dicen que quieren entregarme. Que se apuren, que ya estoy cansado de mirar por la ventana.", "Última vuelta. Si puede, después piérdase y no vuelva."]],
-    {'eliminar': ('jefe', 'Ajuste de Cuentas', None, None, None, "Un socio se torció y mandó matar a los que le ayudaban. Hágale la visita.", "Ese man no anda solo, parce. Y no perdona.", "Listo. Uno menos. ¿Y sabe qué se siente? Nada. Eso es lo que debería asustarnos."),
-     'recuperar': ('recuperar', 'La Mercancía', 'Recupera los paquetes robados.', 'Recupera los paquetes', 'Recoger el paquete', "Me tumbaron tres paquetes. Los traen de vuelta y nadie se pregunta qué hay adentro.", "Yo miré, parce. Eran pasaportes de muchachas.", "Ajá. ¿Usted también miró? Entonces ya sabe para quién trabaja. Piénselo."),
-     'sabotaje': ('sabotaje', 'La Competencia', 'Destruye las bodegas rivales.', 'Destruye las bodegas', 'Poner la carga', "Tres bodegas de la competencia. Que ardan de noche, cuando no haya trabajadores.", "Ya no hay nadie, yo mismo toqué las puertas.", "Se ve bonito el fuego desde lejos. De cerca huele a plata quemada."),
-     'rescatar': ('rescatar', 'La Deuda', 'Saca a la familia que tienen encerrada.', 'Libera a la familia', 'Soltarlos', "Los rivales encerraron a la familia de un contador por una deuda. Con las familias no se mete nadie, ni nosotros.", "Hay una niña, parce. Vamos rápido.", "Déles plata para el bus y que se pierdan. Ojalá alguien hiciera lo mismo por nosotros."),
-     'jefe': ('jefe', 'Se Busca', None, None, None, "Este vendió la ruta y a tres pelados del barrio. Usted los conocía.", "Uno era mi primo.", "Ya está. Vaya al velorio de su primo, Chucho. Yo pago las flores. Eso sí sé hacer."),
-     'defender': ('defender', 'La Finca', 'Resiste hasta que se cansen.', None, None, "Nos cayeron en la finca. Aguante mientras sacan a las señoras de la cocina.", "Nos quedan pocas balas, parce.", "Aguantó. Mire esa piscina llena de casquillos. Para esto era la finca."),
-     'extraccion': ('extraccion', 'La Vuelta', 'Llega al punto de salida sin que te cojan.', None, None, "Lo están buscando todos. Cruce y desaparézcase unos días.", "Yo lo espero en la moto con las luces apagadas.", "Llegó. Si fuera usted, no me contestaría más el teléfono. Es un consejo gratis.")},
-    ['machete', 'beretta92', 'mini_uzi'], enemigos={'CartelDelNorte': 'Halcones'}, blancos=['“El Socio”', '“Lavadora”', '“Mono Brillante”', '“Tres Puntos”'], faccion='CartelDelNorte',
+    {}, ['machete', 'beretta92', 'mini_uzi'], enemigos={'CartelDelNorte': 'Halcones'}, faccion='CartelDelNorte',
     radio=["Quieto todo, hay tombos en la glorieta.", "El de la moto, bájele al ruido.", "Cambiaron la placa del blanco. Ojo."])
 
 op = lambda t, nota, honor=0, hum=0, mod=None, **fac: dict(t=t, note=nota, honor=honor, hum=hum, mod=mod, fac=fac)
@@ -150,6 +100,26 @@ D = dict(
           ("ayudante", "Un pelado de quince quiere entrar. Dice que no tiene nada que perder.", [op("Tiene quince. Váyase a estudiar.", "Mandé a un muchacho para la casa.", 3, 10, 'botiquin', Civiles=6), op("Déle trabajo de mecánico, sin armas.", "Le busqué otro oficio a un muchacho.", 2, 5, None, Civiles=3), op("No es problema mío.", "Miré para otro lado.", -7, -10, None, Civiles=-5)]),
           ("jefe", "Un fiscal ofrece un trato: la verdad completa a cambio de menos años. ¿Usted qué haría?", [op("Hablar. Hay familias esperando.", "Dije que había que contar la verdad.", 9, 9, None, Civiles=6), op("Pensarlo.", "Dudé ante la oferta del fiscal.", 1, 1, 'botiquin'), op("El que habla, se muere.", "Escogí el silencio.", -9, -8, 'municion', CartelDelNorte=4)]),
           ("ayudante", "Sobró plata de la vuelta. Nadie la está contando.", [op("Déjela en el puesto de salud, sin nombre.", "Dejé plata en el puesto de salud.", 1, 8, 'botiquin', Civiles=6), op("La mitad para las familias de los muertos.", "Repartí plata entre las familias.", 2, 5, None, Civiles=3), op("Para nosotros. Nos la ganamos.", "Me quedé con todo.", -6, -5, 'granadas', CartelDelNorte=3)])])
+# ---- campaña completa de cada bando (tools/voces/misiones/*.txt): 33 misiones propias, más dilemas y finales
+AQUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'misiones'); ORDEN = "PUT CAQ GUV AMA VAU GUA NAR CAU VAC CHO HUI TOL QUI RIS CAL ANT COR MET CAS ARA VID SUC BOL ATL MAG CES LAG SAP NSA SAN BOY CUN DC".split()
+def filas(n): return [l.rstrip('\n').split('|') for l in open(os.path.join(AQUI, n + '.txt'), encoding='utf-8') if l.strip() and l[0] != '#']
+for i, b in B.items():
+    if b['historia']: b['misiones'] = {}; continue
+    b['misiones'] = {}
+    for f in filas(i):
+        m = dict(zip(('tipo', 'titulo', 'texto', 'jefe', 'ayudante', 'cierre'), f[1:7])); extra = f[7:]
+        if extra and f[1] == 'jefe': m['blanco'] = extra[0]
+        elif extra: m['etiqueta'], m['accion'] = extra
+        assert m['tipo'] in ('eliminar', 'recuperar', 'sabotaje', 'rescatar', 'jefe', 'defender', 'extraccion') and all(m.values()), (i, f)
+        b['misiones'][f[0]] = m
+    assert list(b['misiones']) == ORDEN and len({m['titulo'] for m in b['misiones'].values()}) == 33, i
+for g, q, t, *ops in filas('dilemas'):
+    os_ = []
+    for o in ops: tx, nota, hon, hum, mod = o.split(';'); os_.append(op(tx, nota, int(hon), int(hum), mod or None, **({'Civiles': int(hum) // 2} if abs(int(hum)) > 3 else {})))
+    assert len(os_) == 3, t; D[g].append((q, t, os_))
+FIN = {}
+for f in filas('finales'): FIN.setdefault(f[0], {})[f[1]] = f[2:]
+assert all(len(FIN[i]) == 5 for i in B if not B[i]['historia'])
 for i in B: B[i]['dilemas'] = 'legal' if i in ('Ejercito', 'Policia', 'GOES', 'FuerzaAerea') else 'sombra' if i in ('AUC', 'Sicario') else 'guerrilla'
 LUGAR = dict(
  PUT="Putumayo, al amanecer. La lluvia no cae: se queda colgada del aire.", CAQ="Caquetá. Potreros donde antes había selva, y selva donde antes hubo pueblos.", GUV="Guaviare. Una sola trocha y muchos ojos mirándola.",
@@ -163,10 +133,9 @@ LUGAR = dict(
  MAG="La Sierra Nevada. Los mayores dicen que aquí queda el corazón del mundo.", CES="Cesar. Un acordeón suena lejos, y nadie baila.", LAG="La Guajira. El viento borra las huellas en una hora.",
  SAP="San Andrés. El mar tiene siete colores y los barcos sin luces prefieren el negro.", NSA="Norte de Santander. El puente está lleno de gente que cruza con la casa en una maleta.", SAN="Santander. El cañón devuelve cada disparo tres veces.",
  BOY="Boyacá. En este puente empezó el país. Hoy hay otra vez hombres armados en las dos orillas.", CUN="Cundinamarca. La laguna fue sagrada, y todavía hace callar a la gente.", DC="Bogotá. Llueve sobre el Capitolio y sobre los que duermen en la calle, por igual.")
-sal = dict(lugares=LUGAR, nota="Generado por tools/voces/bandos_src.py", bandos=B, dilemas={k: [dict(quien=q, text=t, opts=o) for q, t, o in v] for k, v in D.items()})
+sal = dict(lugares=LUGAR, finales=FIN, final_texto="Ya estamos aquí, y todo el país está mirando. ¿Cómo termina esto?", final_opciones=dict(verdad="Con la verdad completa, en público, caiga quien caiga.", orden="Con un juez y sin cámaras.", guerra="Con balas, como empezó.", precio="Estas pruebas valen una fortuna. Que paguen."), nota="Generado por tools/voces/bandos_src.py", bandos=B, dilemas={k: [dict(quien=q, text=t, opts=o) for q, t, o in v] for k, v in D.items()})
 assert len(LUGAR) == 33
-T = ('eliminar', 'recuperar', 'sabotaje', 'rescatar', 'jefe', 'defender', 'extraccion')
-for i, b in B.items():
-    assert len(b['discursos']) == 5, i; assert b['historia'] or set(b['misiones']) == set(T), i
+for i, b in B.items(): assert len(b['discursos']) == 5, i
+assert all(len(v) == 16 for v in D.values()), {k: len(v) for k, v in D.items()}
 p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'Assets/TEL/Resources/Datos/bandos.json'); json.dump(sal, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('bandos.json:', len(B), 'bandos,', sum(len(x) for b in B.values() for x in b['discursos']) + sum(3 for b in B.values() for _ in b['misiones']), 'líneas de diálogo,', os.path.getsize(p) // 1024, 'KB')

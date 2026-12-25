@@ -110,7 +110,9 @@ def trabajos(que):
                 for t in c: linea(b["jefe"], t)
             for m in b["misiones"].values(): linea(b["jefe"], m["jefe"]); linea(b["ayudante"], m["ayudante"]); linea(b["jefe"], m["cierre"])
             for t in b["radio"]: T.append((clave("DLG|radio|" + ("s" if b["dilemas"] == "legal" else "g"), t), t, H, "+4%", "-6Hz"))
-            for d in J["dilemas"][b["dilemas"]]: linea(b[d["quien"]], d["text"])
+            if not b["historia"]:
+                linea(b["ayudante"], J["final_texto"])
+                for d in J["dilemas"][b["dilemas"]]: linea(b[d["quien"]], d["text"])
     vistos, U = set(), []
     for x in T:
         if x[0] not in vistos: vistos.add(x[0]); U.append(x)

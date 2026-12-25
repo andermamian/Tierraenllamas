@@ -147,7 +147,7 @@ namespace TEL
             foreach (var arch in new[] { "endings", "endings_soldado" })
             {
                 var ta = Resources.Load<TextAsset>("Datos/" + arch); if (!ta) continue;
-                var e = Json.D(Json.G(Json.D(Json.Parse(ta.text)), "endings")); var d = Json.D(Json.G(e, id)); if (d != null) return d;
+                var e = Json.D(Json.G(Json.D(Json.Parse(ta.text)), "endings")); var d = Json.D(Json.G(e, id)); if (d != null) return Bandos.Final(id, d);
             }
             return null;
         }

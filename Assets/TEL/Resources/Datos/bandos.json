@@ -34,6 +34,169 @@
   "CUN": "Cundinamarca. La laguna fue sagrada, y todavía hace callar a la gente.",
   "DC": "Bogotá. Llueve sobre el Capitolio y sobre los que duermen en la calle, por igual."
  },
+ "finales": {
+  "Policia": {
+   "verdad": [
+    "La Planilla se lee completa en televisión. Hay generales, alcaldes y también patrulleros. Vélez sale esposado bajo la lluvia.",
+    "La patrullera Suárez llega a su casa y encuentra la silla de su hermano ocupada por un periodista que quiere escribir su historia. Tú vuelves a la estación. La puerta sigue abierta."
+   ],
+   "orden": [
+    "La Planilla llega a un juzgado y no sale de ahí. Vélez cae, los demás nombres quedan bajo reserva.",
+    "Te condecoran en un patio sin público. El intendente Ramírez se jubila y te deja su libreta con una sola frase: “falta gente”."
+   ],
+   "guerra": [
+    "No hubo captura: hubo disparos. Vélez muere con la orden del juez todavía doblada en tu bolsillo.",
+    "La Planilla se quema esa noche. Los que faltaban por caer mandan flores al entierro. Suárez pide la baja y no te dice adiós."
+   ],
+   "precio": [
+    "Tu nombre no estaba en La Planilla. Ahora está de primero.",
+    "Asciendes rápido y saludas de mano a quien no debes. Un día una patrullera nueva te pide que firmes un denuncio, y no eres capaz de mirarla."
+   ],
+   "ceniza": [
+    "Las pruebas se extravían en un traslado. Te destituyen por perderlas.",
+    "En el pueblo donde todo empezó, la gente te sigue diciendo “mi agente”. Son los únicos."
+   ]
+  },
+  "GOES": {
+   "verdad": [
+    "Vélez sale por la puerta principal, a cara descubierta, y ustedes también. Es la primera vez que el país ve quiénes estaban detrás de las capuchas.",
+    "Los liberados llegan a la plaza sin que nadie los convoque. El hermano de Lince trae una olla de arroz con coco. Alcanza para todos."
+   ],
+   "orden": [
+    "El Fantasma cae en silencio, como caen los operativos bien hechos. El expediente queda clasificado.",
+    "Vuelves al cuartel. Cárdenas te entrega un escudo sin nombre. “Así somos”, dice, y apaga la luz."
+   ],
+   "guerra": [
+    "La última entrada fue la única en la que nadie identificó el blanco antes de disparar.",
+    "Disuelven el grupo. Lince cuida a su hermano y no contesta el teléfono. Tú cuentas puertas y ventanas en cada cuarto donde entras, para siempre."
+   ],
+   "precio": [
+    "Ahora el que recibe las llamadas eres tú. Diez minutos antes, siempre.",
+    "Una noche reconoces la voz de Lince en el radio, entrando a una casa. Miras el teléfono. Sigue sonando."
+   ],
+   "ceniza": [
+    "Nadie confirma que la operación existió. Vélez da un discurso sobre la seguridad.",
+    "Los que rescataste sí se acuerdan. Cada diciembre alguien deja una vela en la puerta del cuartel, y nadie sabe para quién es."
+   ]
+  },
+  "FuerzaAerea": {
+   "verdad": [
+    "La grabación del Cóndor 21 se oye en todo el país. Veinte segundos. Después, un minuto de silencio que nadie pidió.",
+    "El mayor Duarte lee los nueve nombres. La teniente Abril pasa sobre la plaza con un avión menos en la formación, en el lugar donde iban ellos."
+   ],
+   "orden": [
+    "Un tribunal militar condena a los responsables. En el acta, el Cóndor 21 sigue figurando como accidente.",
+    "Vuelves a volar. En cada vuelo, en el segundo doce, guardas silencio."
+   ],
+   "guerra": [
+    "Vélez muere sin decir quién más firmó la orden. La mitad de la verdad se cae con él.",
+    "Te quitan las alas. Abril te manda una foto de las nubes cada domingo. Nunca escribe nada."
+   ],
+   "precio": [
+    "El hangar negro vuelve a abrir. Ahora las llaves las tienes tú.",
+    "Una noche, en el radar, aparece un punto sin matrícula. No preguntas. Tampoco duermes."
+   ],
+   "ceniza": [
+    "La caja negra se pierde por segunda vez. El caso se cierra por falta de pruebas.",
+    "Un niño encuentra una pieza de metal en el Caquetá y la usa de campana. Suena hermoso."
+   ]
+  },
+  "ELN": {
+   "verdad": [
+    "La carta se lee en voz alta. No pide nada: reconoce. El país tarda en creerlo, y con razón.",
+    "Páramo muere de viejo, en una cama, cosa que nunca pensó. Yesid enseña a leer en la vereda. El caño todavía lleva pescado."
+   ],
+   "orden": [
+    "Te acoges a la justicia. Entregas nombres y rutas, y duermes donde te digan que duermas.",
+    "La mesa sigue sin ti. Páramo manda un recado: “hizo bien”. No estás seguro de que sea de él."
+   ],
+   "guerra": [
+    "La mesa se rompe esa misma noche. La carta queda en el piso, con una huella de bota encima.",
+    "Ahora te dicen comandante. Un muchacho te pregunta por qué pelean. Abres la boca, y sale un comunicado."
+   ],
+   "precio": [
+    "Vendiste la carta. Era papel, y valía mucho.",
+    "Tienes una casa grande frente a un río limpio. Nadie en el pueblo se baña cuando tú estás mirando."
+   ],
+   "ceniza": [
+    "Nadie sabe si la carta llegó. Dicen que sí, dicen que no.",
+    "En la vereda la cantan con guitarra. Cada quien le cambia un pedazo, y todos dicen que es la original."
+   ]
+  },
+  "EPL": {
+   "verdad": [
+    "Entregan ciento cuarenta kilos de papel. Las señoras forman fila con una foto en la mano y nadie las afana.",
+    "Roble lee en voz alta lo que él hizo. Nadie aplaude. Al final, una señora le alcanza un vaso de agua. Mireya aprende a leer huesos con la forense."
+   ],
+   "orden": [
+    "El archivo queda en una bóveda oficial. Se puede consultar con cita y con paciencia.",
+    "A Roble le dan una celda con ventana. La hija va a verlo un martes. Es la primera vez que se le olvida la guerra una tarde entera."
+   ],
+   "guerra": [
+    "Vélez muere y el archivo se quema en el tiroteo. Se salva una libreta, la que Mireya llevaba debajo de la camisa.",
+    "Son sesenta nombres de miles. Ella los visita uno por uno, a pie, y en cada puerta le preguntan si no traía más."
+   ],
+   "precio": [
+    "Alguien pagó una fortuna por el archivo. Lo pagó para no leerlo nunca.",
+    "Vives lejos. En el patio hay un pedazo de tierra donde no te atreves a sembrar."
+   ],
+   "ceniza": [
+    "El archivo desaparece, como los desaparecidos.",
+    "Las señoras siguen yendo a mirar la montaña. Mireya va con ellas. Lleva una pala."
+   ]
+  },
+  "AUC": {
+   "verdad": [
+    "Zarpa habla durante cuarenta y tres audiencias. Hay gente que grita, gente que se sale y gente que toma nota de los lugares.",
+    "Cuervo dice su edad exacta: catorce años. En una vereda aparecen sesenta cruces con nombre. Nadie los perdona. Por primera vez, nadie tiene que imaginar."
+   ],
+   "orden": [
+    "Ocho años de cárcel a cambio de la mitad de la verdad. La otra mitad queda en una nota al pie.",
+    "Los libros los guarda un juez. Los apellidos pesados mandan abogados, y las fincas siguen teniendo el dueño equivocado."
+   ],
+   "guerra": [
+    "Vélez cae y con él se callan todos los demás. Era lo que muchos querían.",
+    "Las bandas nuevas usan los brazaletes viejos. En los pueblos se vuelven a cerrar las ventanas cuando pasas."
+   ],
+   "precio": [
+    "Los libros se quedan contigo. Ahora te llaman a ti los de la corbata.",
+    "Te dicen héroe por teléfono. En la calle no te conocen. Ya sabías cómo era."
+   ],
+   "ceniza": [
+    "Los libros se queman y nadie declara nada.",
+    "En una plaza, sesenta sillas vacías esperan sentadas. Alguien, de noche, puso una más."
+   ]
+  },
+  "Sicario": {
+   "verdad": [
+    "El Patrón Norte se entrega con once páginas y mala ortografía. Vélez cae con él, por la misma puerta.",
+    "Cuarenta muchachas vuelven a su casa. Una manda una postal sin firma. Chucho abre un taller de motos y le va regular, que para él es irle bien."
+   ],
+   "orden": [
+    "Hay extradición de madrugada, sin cámaras. El Patrón pide que le bajen el volumen al avión.",
+    "Tú quedas con otro nombre en otra ciudad. Riegas una mata que te mandó un jardinero. No se te ha muerto."
+   ],
+   "guerra": [
+    "Vélez muere en la tarima. A las dos horas hay otro patrón, y a los dos meses, otro.",
+    "A Chucho lo entierran con su primo. Había flores. Tú sabías quién las pagaba, y esta vez fuiste tú."
+   ],
+   "precio": [
+    "Vélez trabaja para ti. El Patrón también trabajaba para alguien, y ahora lo entiendes.",
+    "Compras casa, carro y escolta. Lo otro, dormir, sigue sin estar a la venta."
+   ],
+   "ceniza": [
+    "La carta nunca llegó a la Fiscalía. El Patrón murió “de un infarto” antes de declarar.",
+    "En la esquina, unos pelados juegan a ser él. Tú pasas despacio y les compras un balón."
+   ]
+  }
+ },
+ "final_texto": "Ya estamos aquí, y todo el país está mirando. ¿Cómo termina esto?",
+ "final_opciones": {
+  "verdad": "Con la verdad completa, en público, caiga quien caiga.",
+  "orden": "Con un juez y sin cámaras.",
+  "guerra": "Con balas, como empezó.",
+  "precio": "Estas pruebas valen una fortuna. Que paguen."
+ },
  "nota": "Generado por tools/voces/bandos_src.py",
  "bandos": {
   "Ejercito": {
@@ -63,7 +226,6 @@
     "galil"
    ],
    "enemigos": {},
-   "blancos": [],
    "aliados": 1,
    "historia": true,
    "faccion": null,
@@ -101,7 +263,6 @@
     "ak47"
    ],
    "enemigos": {},
-   "blancos": [],
    "aliados": 1,
    "historia": true,
    "faccion": null,
@@ -138,75 +299,301 @@
     ]
    ],
    "misiones": {
-    "eliminar": {
+    "PUT": {
      "tipo": "defender",
      "titulo": "La Estación no se Entrega",
-     "texto": "Protege al pueblo hasta que llegue el refuerzo.",
-     "etiqueta": null,
-     "accion": null,
+     "texto": "Protege la estación hasta que llegue el refuerzo.",
      "jefe": "Vienen por la estación y por la gente que se nos metió adentro. Aguantamos hasta que llegue el refuerzo.",
      "ayudante": "Mi intendente, hay niños debajo de las mesas. De aquí no nos movemos.",
      "cierre": "La gente está viva y la bandera sigue arriba. Con eso me doy por bien servido."
     },
-    "recuperar": {
+    "CAQ": {
      "tipo": "recuperar",
      "titulo": "Cadena de Custodia",
-     "texto": "Asegura las pruebas antes de que las quemen.",
-     "etiqueta": "Asegura las pruebas",
-     "accion": "Embalar la prueba",
-     "jefe": "Hay tres paquetes de pruebas en esos puestos: libros de cuentas, listas de extorsión y un celular. Las quiero embaladas.",
+     "texto": "Asegura las pruebas de la finca antes de que las quemen.",
+     "jefe": "Quemaron esa finca para borrar algo. Hay tres paquetes de pruebas que no alcanzaron a prenderse: los quiero embalados.",
      "ayudante": "Traje bolsas, guantes y la cámara. Lo que no quede marcado no sirve.",
-     "cierre": "Con esto el fiscal pide orden de captura mañana. Buen procedimiento."
+     "cierre": "Mire esta hoja. Son pagos, y hay apellidos de policías. A esto lo llaman La Planilla.",
+     "etiqueta": "Asegura las pruebas",
+     "accion": "Embalar la prueba"
     },
-    "sabotaje": {
-     "tipo": "sabotaje",
-     "titulo": "El Laboratorio",
-     "texto": "Destruye los laboratorios de droga.",
-     "etiqueta": "Destruye los laboratorios",
-     "accion": "Poner la carga de demolición",
-     "jefe": "Tres cocinas de droga. Se destruyen en el sitio, con carga controlada y después de revisar que no haya nadie adentro.",
-     "ayudante": "Huele a gasolina desde aquí, mi intendente. Ojo con las chispas.",
-     "cierre": "Tres laboratorios menos. Mañana montan otro, sí. Y mañana volvemos."
+    "GUV": {
+     "tipo": "eliminar",
+     "titulo": "Retén Falso",
+     "texto": "Desmonta el retén ilegal de la trocha.",
+     "jefe": "Montaron un retén con uniformes nuestros. Le quitan la remesa a la gente y nos echan la culpa.",
+     "ayudante": "Vi los uniformes, mi intendente. Hasta la chapa la copiaron.",
+     "cierre": "Quemen esos uniformes. La próxima vez que esta gente vea uno, que sea de verdad."
     },
-    "rescatar": {
+    "AMA": {
      "tipo": "rescatar",
-     "titulo": "Los que Faltan en la Mesa",
-     "texto": "Libera a los secuestrados y llévalos a la salida.",
-     "etiqueta": "Libera a los secuestrados",
-     "accion": "Soltar al secuestrado",
-     "jefe": "Hay familias que llevan meses poniendo un plato de más en la mesa. Hoy se los devolvemos.",
-     "ayudante": "Yo les hablo primero. Cuando a uno lo tienen amarrado, cualquier uniforme asusta.",
-     "cierre": "Llamé a las casas. No le puedo explicar cómo se oye eso del otro lado del teléfono."
+     "titulo": "Los Niños del Bongo",
+     "texto": "Rescata a los niños que iban a sacar por el río.",
+     "jefe": "Tres niños iban escondidos en un bongo de carga, rumbo al otro lado. Alguien los vendió.",
+     "ayudante": "Tengo cobijas y galletas. Yo voy adelante, para que vean una cara tranquila.",
+     "cierre": "Los tres preguntaron lo mismo: si ya se podían dormir. Llamen a Bienestar Familiar.",
+     "etiqueta": "Rescata a los niños",
+     "accion": "Cargar al niño"
     },
-    "jefe": {
-     "tipo": "jefe",
-     "titulo": "Orden de Captura",
-     "texto": null,
-     "etiqueta": null,
-     "accion": null,
-     "jefe": "Tengo una orden de captura firmada por un juez. Si se entrega, lo esposamos. Si dispara, ya sabe.",
-     "ayudante": "Tiene escoltas y buena puntería. Entremos por el costado.",
-     "cierre": "Se acabó. Ahora los nombres de sus socios: a esos también les llega carta."
-    },
-    "defender": {
-     "tipo": "defender",
-     "titulo": "Cordón Policial",
-     "texto": "Protege a la gente hasta que llegue el refuerzo.",
-     "etiqueta": null,
-     "accion": null,
-     "jefe": "Armen el cordón. Nadie cruza, y la gente se queda atrás de nosotros, no adelante.",
-     "ayudante": "Los tengo a todos en el salón comunal, mi intendente.",
-     "cierre": "Aguantó el cordón. Recojan los heridos, los nuestros y los de ellos."
-    },
-    "extraccion": {
+    "VAU": {
      "tipo": "extraccion",
-     "titulo": "Testigo Protegido",
-     "texto": "Lleva la declaración hasta el punto de salida.",
-     "etiqueta": null,
-     "accion": null,
-     "jefe": "Un testigo quiere declarar y lo quieren callar. Usted lleva la declaración; que llegue entera.",
-     "ayudante": "Hay retenes falsos en la vía. Vamos por la trocha.",
-     "cierre": "La declaración ya está en la Fiscalía. Ese papelito vale más que cien operativos."
+     "titulo": "La Declaración del Capitán",
+     "texto": "Lleva la declaración hasta la avioneta.",
+     "jefe": "El capitán de la comunidad vio quién manda la carga. Su declaración sale hoy o no sale nunca.",
+     "ayudante": "La avioneta tiene combustible para una sola espera. Si nos demoramos, se va.",
+     "cierre": "Declaró en su lengua y en la nuestra. En las dos dijo el mismo nombre: Don Rito."
+    },
+    "GUA": {
+     "tipo": "sabotaje",
+     "titulo": "Mercurio",
+     "texto": "Inutiliza las dragas ilegales.",
+     "jefe": "Tres dragas sacando oro de noche. La orden del juez dice destruir en el sitio, y eso vamos a hacer.",
+     "ayudante": "Revisé que no quede nadie a bordo. Solo motores y mercurio.",
+     "cierre": "El agua sigue sucia, pero ya nadie le echa más veneno encima.",
+     "etiqueta": "Destruye las dragas",
+     "accion": "Poner la carga de demolición"
+    },
+    "NAR": {
+     "tipo": "eliminar",
+     "titulo": "Paso Clandestino",
+     "texto": "Cierra el paso clandestino de la frontera.",
+     "jefe": "Por ese paso cruza de todo menos turistas. Hoy se cierra y se queda cerrado.",
+     "ayudante": "La niebla nos ayuda a acercarnos. También los ayuda a ellos.",
+     "cierre": "Encontramos un sello de aduana auténtico. Alguien de adentro les abre la puerta."
+    },
+    "CAU": {
+     "tipo": "rescatar",
+     "titulo": "La Estudiante",
+     "texto": "Encuentra a las estudiantes desaparecidas.",
+     "jefe": "Desaparecieron tres estudiantes de periodismo. Estaban preguntando por La Planilla.",
+     "ayudante": "Una es sobrina mía, mi intendente. No se lo dije antes para que no me sacara del caso.",
+     "cierre": "Están vivas, y una guardó las notas en el zapato. Esa muchacha va a ser muy buena.",
+     "etiqueta": "Encuentra a las estudiantes",
+     "accion": "Soltar a la estudiante"
+    },
+    "VAC": {
+     "tipo": "jefe",
+     "titulo": "Lavadero",
+     "texto": "Captura o neutraliza al lavador.",
+     "jefe": "Tiene tres discotecas y ningún cliente. Por ahí lavan lo que se paga en La Planilla.",
+     "ayudante": "Dos patrulleros de su barrio lo saludan de mano. Ojo con quién sabe que venimos.",
+     "cierre": "En la caja fuerte había una agenda. El teléfono que más se repite es de un despacho en Bogotá.",
+     "blanco": "“El Tuerto Galvis”"
+    },
+    "CHO": {
+     "tipo": "defender",
+     "titulo": "Aula Segura",
+     "texto": "Protege la escuela del río.",
+     "jefe": "La escuela es la única casa de cemento del pueblo, y por eso la quieren de bodega. No la van a tener.",
+     "ayudante": "La profesora sigue dando clase, mi intendente. Dice que hoy toca dividir.",
+     "cierre": "Terminó la clase y hubo tarea. Esa sí que es una victoria."
+    },
+    "HUI": {
+     "tipo": "recuperar",
+     "titulo": "La Cava",
+     "texto": "Recupera las armas robadas del depósito oficial.",
+     "jefe": "Se perdieron tres cajas de armas de nuestro propio depósito. No se perdieron: las vendieron.",
+     "ayudante": "El inventario lo firmó alguien con mi apellido y mi letra. Yo no fui.",
+     "cierre": "Números de serie completos. El que falsificó su firma, Suárez, va a tener que explicarla.",
+     "etiqueta": "Recupera las cajas",
+     "accion": "Asegurar la caja"
+    },
+    "TOL": {
+     "tipo": "sabotaje",
+     "titulo": "Frecuencia Ajena",
+     "texto": "Tumba las antenas que espían a la Policía.",
+     "jefe": "Nos están oyendo. Hay tres antenas que copian nuestra radio, y por eso siempre nos esperan.",
+     "ayudante": "Hablemos de fútbol por el radio mientras subimos. Que se aburran.",
+     "cierre": "Se callaron las tres. Por primera vez en meses, solo nos oímos nosotros.",
+     "etiqueta": "Tumba las antenas",
+     "accion": "Poner la carga"
+    },
+    "QUI": {
+     "tipo": "extraccion",
+     "titulo": "El Contador",
+     "texto": "Saca al contador del valle.",
+     "jefe": "El contador de Don Rito quiere hablar. Camine con lo que nos dio hasta el punto de salida y no se detenga a mirar palmas.",
+     "ayudante": "Anda en pantuflas, mi intendente. Salió corriendo de la casa.",
+     "cierre": "Nos explicó La Planilla renglón por renglón. Hay una columna que solo dice “Senado”."
+    },
+    "RIS": {
+     "tipo": "rescatar",
+     "titulo": "Bajo el Puente",
+     "texto": "Libera a las mujeres retenidas.",
+     "jefe": "Debajo del viaducto tienen mujeres encerradas que pagaron por un trabajo que no existía.",
+     "ayudante": "Llevo un número de teléfono anotado para cada una. Que llamen a quien quieran primero.",
+     "cierre": "Una no quiso irse sin la señora que les cocinaba. También estaba encerrada.",
+     "etiqueta": "Libera a las mujeres",
+     "accion": "Abrir la puerta"
+    },
+    "CAL": {
+     "tipo": "eliminar",
+     "titulo": "Alta Montaña",
+     "texto": "Despeja la carretera del páramo.",
+     "jefe": "Bajan del páramo a quemar buses. Hoy hay doscientas personas esperando para pasar a ver a su familia.",
+     "ayudante": "Ocho grados bajo cero. Se me congeló hasta el pito.",
+     "cierre": "Pasaron los buses. Un señor me regaló un bocadillo y no me dejó decir que no."
+    },
+    "ANT": {
+     "tipo": "jefe",
+     "titulo": "La Oficina",
+     "texto": "Captura o neutraliza al jefe de La Oficina.",
+     "jefe": "Le dicen La Oficina y es una esquina. Desde ahí deciden quién paga por vender arepas.",
+     "ayudante": "Las señoras de las arepas nos dibujaron el mapa. En una servilleta, con flechas.",
+     "cierre": "Mañana en esa esquina se paga la arepa y nada más.",
+     "blanco": "“Mil Caras”"
+    },
+    "COR": {
+     "tipo": "recuperar",
+     "titulo": "Las Escrituras Lavadas",
+     "texto": "Recupera las escrituras falsas.",
+     "jefe": "Veinte fincas cambiaron de dueño el mismo día, con el mismo notario y la misma lapicera.",
+     "ayudante": "Mi abuela decía que la tierra no se firma con el dedo untado de miedo.",
+     "cierre": "Con las escrituras falsas aparecen las verdaderas. Y el comprador trabaja para el senador Vélez.",
+     "etiqueta": "Recupera las escrituras",
+     "accion": "Guardar la escritura"
+    },
+    "MET": {
+     "tipo": "defender",
+     "titulo": "Guardaparques",
+     "texto": "Defiende la caseta de los guardaparques.",
+     "jefe": "Los guardaparques vieron una pista en la reserva y avisaron. Ahora vienen a callarlos.",
+     "ayudante": "Hay cuatro guardaparques y un perro. El perro es el más tranquilo.",
+     "cierre": "El río sigue de colores. Ellos dicen que es por una planta. Yo digo que es por terco."
+    },
+    "CAS": {
+     "tipo": "sabotaje",
+     "titulo": "Válvula Trece",
+     "texto": "Destruye las tomas ilegales del oleoducto.",
+     "jefe": "Tienen el tubo picado en tres partes. Un cigarrillo mal botado y se quema la vereda entera.",
+     "ayudante": "Cerraron la bomba principal hace una hora. Ahora sí se puede trabajar.",
+     "cierre": "Selladas. El olor se queda unos días, pero el peligro no.",
+     "etiqueta": "Destruye las tomas",
+     "accion": "Poner la carga controlada"
+    },
+    "ARA": {
+     "tipo": "rescatar",
+     "titulo": "El Hijo del Tendero",
+     "texto": "Libera a los secuestrados de la frontera.",
+     "jefe": "El tendero pagó dos veces y no le devolvieron al hijo. Ni al hijo ni a los otros dos.",
+     "ayudante": "Él sigue abriendo la tienda por si el muchacho llega con hambre.",
+     "cierre": "Llegó con hambre. El papá ya tenía servido.",
+     "etiqueta": "Libera a los secuestrados",
+     "accion": "Soltar al secuestrado"
+    },
+    "VID": {
+     "tipo": "recuperar",
+     "titulo": "La Bitácora",
+     "texto": "Recupera las bitácoras de vuelo.",
+     "jefe": "Una avioneta sin matrícula deja plata cada viernes. Las bitácoras dicen para quién.",
+     "ayudante": "El piloto dibujaba corazones al lado de cada aterrizaje. Qué gente tan rara.",
+     "cierre": "Cada corazón es una entrega. Y la mitad van a un hangar oficial.",
+     "etiqueta": "Recupera las bitácoras",
+     "accion": "Recoger la bitácora"
+    },
+    "SUC": {
+     "tipo": "defender",
+     "titulo": "La Marcha de las Sillas",
+     "texto": "Protege a los líderes de la plaza.",
+     "jefe": "La gente puso una silla vacía por cada desaparecido. Les mandaron a decir que las quitaran.",
+     "ayudante": "Conté sesenta y dos sillas, mi intendente. Traje una más: la de mi hermano.",
+     "cierre": "No quitaron ni una. Suárez... no sabía lo de su hermano."
+    },
+    "BOL": {
+     "tipo": "jefe",
+     "titulo": "Muelle Siete",
+     "texto": "Captura o neutraliza al dueño del muelle.",
+     "jefe": "Del Muelle Siete salen contenedores que nadie revisa, porque el que revisa cobra. Se acabó la costumbre.",
+     "ayudante": "Dentro de las murallas hay turistas. Afuera estamos nosotros.",
+     "cierre": "Tenía tres pasaportes y la misma cara de susto en los tres.",
+     "blanco": "“La Hiena”"
+    },
+    "ATL": {
+     "tipo": "eliminar",
+     "titulo": "Comparsa Armada",
+     "texto": "Detén a los hombres armados del desfile.",
+     "jefe": "Van disfrazados de comparsa, con fusiles debajo de las capas. Hay miles de personas bailando.",
+     "ayudante": "Los de verdad saben bailar, mi intendente. Fíjese en los que no.",
+     "cierre": "La gente creyó que era pólvora. Mejor así. Que sigan bailando."
+    },
+    "MAG": {
+     "tipo": "extraccion",
+     "titulo": "El Mensaje del Mamo",
+     "texto": "Lleva el mensaje hasta el punto de salida.",
+     "jefe": "El mamo aceptó contar dónde están enterrando gente. Pidió que alguien lo escribiera bien y lo llevara a pie.",
+     "ayudante": "Dijo que esas palabras pesan. Y es verdad, me duele la espalda.",
+     "cierre": "Nueve lugares. Los forenses suben mañana, con permiso y con respeto."
+    },
+    "CES": {
+     "tipo": "recuperar",
+     "titulo": "La Memoria del Acordeonero",
+     "texto": "Recupera las grabaciones.",
+     "jefe": "Un acordeonero graba parrandas. En tres grabaciones, detrás de la música, se oye cómo negocian una masacre.",
+     "ayudante": "Se oye clarito, entre canción y canción. Uno hasta pide que toquen otra.",
+     "cierre": "Reconozco esa voz. Es la del senador Vélez, pidiendo una canción.",
+     "etiqueta": "Recupera las grabaciones",
+     "accion": "Guardar la grabación"
+    },
+    "LAG": {
+     "tipo": "sabotaje",
+     "titulo": "Caravana de Gasolina",
+     "texto": "Destruye los depósitos de contrabando.",
+     "jefe": "La gasolina de contrabando paga los fusiles de media costa. Tres depósitos en pleno desierto.",
+     "ayudante": "Con este viento, mi intendente, hay que prenderlo y correr. Sobre todo correr.",
+     "cierre": "Se ve desde Venezuela. Que tomen nota.",
+     "etiqueta": "Destruye los depósitos",
+     "accion": "Poner la carga"
+    },
+    "SAP": {
+     "tipo": "rescatar",
+     "titulo": "Los Pescadores Perdidos",
+     "texto": "Rescata a los pescadores retenidos.",
+     "jefe": "A los pescadores de la isla los obligan a llevar droga. Al que dice que no, no vuelve.",
+     "ayudante": "La esposa de uno me dio su sombrero, para que sepa que voy de parte de ella.",
+     "cierre": "Se puso el sombrero y no se lo quitó en todo el camino.",
+     "etiqueta": "Rescata a los pescadores",
+     "accion": "Soltar al pescador"
+    },
+    "NSA": {
+     "tipo": "eliminar",
+     "titulo": "La Trocha de los Caminantes",
+     "texto": "Expulsa a los que cobran por cruzar.",
+     "jefe": "Le cobran a una mamá con dos niños por dejarla pasar el río. Eso no es un peaje, es una infamia.",
+     "ayudante": "Tengo la foto de los tres que cobran. Los caminantes nos la mandaron.",
+     "cierre": "Hoy pasaron gratis. Y con agua, que repartió la patrullera."
+    },
+    "SAN": {
+     "tipo": "jefe",
+     "titulo": "Don Rito",
+     "texto": "Captura o neutraliza a Don Rito.",
+     "jefe": "Ahí está. El hombre que paga La Planilla vive en el fondo de un cañón y va a misa todos los domingos.",
+     "ayudante": "Tiene mi nombre en la lista, mi intendente. Con una raya encima.",
+     "cierre": "Se acabó. En el bolsillo tenía una estampita y un cheque firmado por Vélez.",
+     "blanco": "“Don Rito”"
+    },
+    "BOY": {
+     "tipo": "defender",
+     "titulo": "La Prueba Reina",
+     "texto": "Defiende la caravana de las pruebas.",
+     "jefe": "En este puente nos van a esperar. Llevamos La Planilla completa, original, con firmas.",
+     "ayudante": "El fiscal va en el piso del carro, abrazado a la caja. No lo culpo.",
+     "cierre": "Doscientos años después, este puente sigue sirviendo para lo mismo."
+    },
+    "CUN": {
+     "tipo": "extraccion",
+     "titulo": "La Última Orden",
+     "texto": "Llega a donde te espera la fiscal.",
+     "jefe": "Me ordenaron entregar el caso y olvidarlo. Yo también sé dar órdenes: camine hasta donde la fiscal.",
+     "ayudante": "Es la primera vez que lo veo desobedecer, mi intendente. Le luce.",
+     "cierre": "La fiscal firmó. Hay orden de captura contra un senador de la República."
+    },
+    "DC": {
+     "tipo": "jefe",
+     "titulo": "Con la Ley en la Mano",
+     "texto": "Llega hasta el senador Vélez.",
+     "jefe": "Tengo la orden de captura en el bolsillo. Su guardia privada no la va a leer, pero yo se la voy a leer a él.",
+     "ayudante": "Van doce policías de La Planilla que se entregaron esta mañana. Prefirieron hablar.",
+     "cierre": "Tiene derecho a guardar silencio, senador. Nosotros ya lo guardamos demasiado tiempo."
     }
    },
    "armas": [
@@ -215,12 +602,6 @@
     "galil"
    ],
    "enemigos": {},
-   "blancos": [
-    "“El Tuerto Galvis”",
-    "“Mil Caras”",
-    "“La Hiena”",
-    "“Don Rito”"
-   ],
    "aliados": 1,
    "historia": false,
    "faccion": null,
@@ -257,75 +638,303 @@
     ]
    ],
    "misiones": {
-    "eliminar": {
+    "PUT": {
      "tipo": "rescatar",
      "titulo": "Entrada Dinámica",
      "texto": "Entra, encuentra a los rehenes y sácalos.",
-     "etiqueta": "Libera a los rehenes",
-     "accion": "Cortar las amarras",
      "jefe": "Tienen rehenes repartidos en los puestos. Entramos por sorpresa, uno por uno, antes de que se avisen por radio.",
      "ayudante": "Tengo la mira en el primer centinela, mi capitán. Usted diga.",
-     "cierre": "Todos respiran. Eso es lo único que va en el informe con letra grande."
+     "cierre": "Todos respiran. Eso es lo único que va en el informe con letra grande.",
+     "etiqueta": "Libera a los rehenes",
+     "accion": "Cortar las amarras"
     },
-    "recuperar": {
+    "CAQ": {
      "tipo": "recuperar",
-     "titulo": "Allanamiento",
-     "texto": "Recupera los equipos de comunicación.",
-     "etiqueta": "Recupera los equipos",
-     "accion": "Asegurar el equipo",
-     "jefe": "Tres equipos de comunicación con toda su red adentro. Los borran en cuanto nos oigan, así que no nos van a oír.",
-     "ayudante": "Interferencia lista. Tenemos poco tiempo.",
-     "cierre": "Con esos equipos ya sabemos a quién llaman cuando tienen miedo."
+     "titulo": "Cenizas Calientes",
+     "texto": "Recupera los teléfonos escondidos.",
+     "jefe": "El que tenía rehenes en esta finca la quemó y se fue diez minutos antes de que llegáramos. Dejó tres teléfonos.",
+     "ayudante": "Diez minutos, mi capitán. Alguien le avisó.",
+     "cierre": "Hay un contacto guardado como “Yo mismo”. A este lo llaman El Fantasma.",
+     "etiqueta": "Recupera los teléfonos",
+     "accion": "Asegurar el teléfono"
     },
-    "sabotaje": {
+    "GUV": {
+     "tipo": "eliminar",
+     "titulo": "Silencio en la Trocha",
+     "texto": "Neutraliza a los centinelas de la trocha.",
+     "jefe": "Son los centinelas de un corredor de secuestrados. Si caen en silencio, el corredor queda ciego.",
+     "ayudante": "Uno silba. Cuando deje de silbar, los demás van a mirar.",
+     "cierre": "Corredor ciego. Mañana entramos por donde ellos salían."
+    },
+    "AMA": {
+     "tipo": "rescatar",
+     "titulo": "Tres Orillas",
+     "texto": "Rescata a los médicos secuestrados.",
+     "jefe": "Tres médicos bajaron por el río a vacunar y no volvieron. Los tienen curando heridos ajenos.",
+     "ayudante": "Las vacunas siguen en la nevera. Todavía hay hielo, eso nos da horas.",
+     "cierre": "El más viejo preguntó por las vacunas antes que por él.",
+     "etiqueta": "Rescata a los médicos",
+     "accion": "Cortar las amarras"
+    },
+    "VAU": {
+     "tipo": "defender",
+     "titulo": "Pista de Barro",
+     "texto": "Defiende la pista hasta el despegue.",
+     "jefe": "La única avioneta está en la pista con dos heridos adentro. Hay que darle el tiempo que tarda en calentar el motor.",
+     "ayudante": "El piloto dice que cuatro minutos. Yo le dije que tres.",
+     "cierre": "Despegó torcida, pero despegó. Buen trabajo."
+    },
+    "GUA": {
      "tipo": "sabotaje",
      "titulo": "Corte de Energía",
-     "texto": "Destruye los depósitos de explosivos.",
-     "etiqueta": "Destruye los depósitos",
-     "accion": "Colocar la carga de brecha",
-     "jefe": "Tres depósitos de explosivos. Cada uno es un carro bomba que todavía no ha salido a la calle.",
-     "ayudante": "Llevo las cargas de brecha. Pónganlas y se retiran a cubierto.",
-     "cierre": "Tres bombas que nunca van a sonar en una plaza."
+     "texto": "Destruye los generadores del campamento.",
+     "jefe": "Tres generadores alimentan sus reflectores. Sin luz ellos son ciegos, y nosotros traemos visor nocturno.",
+     "ayudante": "En la oscuridad de aquí no se ve ni el dedo que aprieta el gatillo.",
+     "cierre": "Apagado. Miren hacia arriba un segundo: hace rato no veía tantas estrellas.",
+     "etiqueta": "Destruye los generadores",
+     "accion": "Colocar la carga de brecha"
     },
-    "rescatar": {
-     "tipo": "rescatar",
-     "titulo": "Cero Bajas",
-     "texto": "Rescata a los rehenes sin perder ninguno.",
-     "etiqueta": "Libera a los rehenes",
-     "accion": "Cortar las amarras",
-     "jefe": "Regla única: cero bajas entre los rehenes. Si hay que recibir el disparo uno, lo recibe uno.",
-     "ayudante": "Yo cubro la salida. Nadie sale sin pasar por mí.",
-     "cierre": "Los conté dos veces. Están completos."
-    },
-    "jefe": {
-     "tipo": "jefe",
-     "titulo": "Blanco de Alto Valor",
-     "texto": null,
-     "etiqueta": null,
-     "accion": null,
-     "jefe": "Blanco de alto valor. Lo hemos perdido tres veces por filtraciones. Esta vez solo lo sabemos los que estamos aquí.",
-     "ayudante": "Cambia de casa cada noche, pero de costumbres no.",
-     "cierre": "Blanco fuera. Recojan casquillos, documentos y silencio."
-    },
-    "defender": {
-     "tipo": "defender",
-     "titulo": "Perímetro",
-     "texto": "Mantén el perímetro mientras evacúan.",
-     "etiqueta": null,
-     "accion": null,
-     "jefe": "Los médicos necesitan tiempo para sacar a los heridos. Ese tiempo somos nosotros.",
-     "ayudante": "Sectores repartidos. Nadie deja su ángulo.",
-     "cierre": "Evacuación completa. Podemos bajar las armas... despacio."
-    },
-    "extraccion": {
+    "NAR": {
      "tipo": "extraccion",
-     "titulo": "Infiltrado",
-     "texto": "Llega al punto de extracción con la información.",
-     "etiqueta": null,
-     "accion": null,
-     "jefe": "Tenemos un infiltrado que se quemó. Saque la información y salga; si lo ven, corre.",
-     "ayudante": "El helicóptero no espera más de un minuto.",
-     "cierre": "Buen trabajo. El infiltrado va a poder volver a usar su nombre."
+     "titulo": "Doble Fondo",
+     "texto": "Saca el maletín por la montaña.",
+     "jefe": "Interceptamos un maletín del Fantasma. Súbalo hasta el punto de extracción antes de que note que le falta.",
+     "ayudante": "Pesa poco. Las cosas graves siempre pesan poco.",
+     "cierre": "Son fotos de nosotros. De todos. Con la hora en que salimos de la casa."
+    },
+    "CAU": {
+     "tipo": "jefe",
+     "titulo": "El Sacristán",
+     "texto": "Neutraliza al que vigila para El Fantasma.",
+     "jefe": "Desde el campanario avisa por radio cada movimiento nuestro. Lo llaman El Sacristán, y no reza.",
+     "ayudante": "Tengo ángulo desde el tejado de enfrente. Hay palomas en medio.",
+     "cierre": "Tenía una libreta con turnos, placas y nombres. El suyo está subrayado, Lince.",
+     "blanco": "“El Sacristán”"
+    },
+    "VAC": {
+     "tipo": "rescatar",
+     "titulo": "Cuarto Frío",
+     "texto": "Rescata a los secuestrados de las bodegas.",
+     "jefe": "Los tienen en cuartos fríos, en una bodega de carne. No aguantan otra hora.",
+     "ayudante": "Llevo mantas térmicas. Y si no alcanzan, llevo mi chaqueta.",
+     "cierre": "Se quedó sin chaqueta, Lince. Ya le firmo la dotación nueva.",
+     "etiqueta": "Rescata a los secuestrados",
+     "accion": "Abrir el cuarto frío"
+    },
+    "CHO": {
+     "tipo": "eliminar",
+     "titulo": "Tormenta",
+     "texto": "Neutraliza al grupo antes de que pase la lluvia.",
+     "jefe": "Con esta lluvia no nos oyen, no nos ven y no nos esperan. Tenemos lo que dure el aguacero.",
+     "ayudante": "Entonces que llueva, mi capitán. Que llueva.",
+     "cierre": "Escampó justo a tiempo. Hasta el cielo cumplió el horario."
+    },
+    "HUI": {
+     "tipo": "jefe",
+     "titulo": "Duelo en la Arcilla",
+     "texto": "Vence al francotirador del desierto.",
+     "jefe": "Es un tirador del Fantasma. Dispara una vez al día y nunca falla.",
+     "ayudante": "Yo entrené con él, mi capitán. Me enseñó a respirar.",
+     "cierre": "No le pregunto cómo se siente. Cuando quiera hablar, aquí hay café.",
+     "blanco": "“El Maestro”"
+    },
+    "TOL": {
+     "tipo": "recuperar",
+     "titulo": "Voz Distorsionada",
+     "texto": "Recupera los equipos de las llamadas.",
+     "jefe": "Desde esas antenas hacen las llamadas a las familias, con la voz cambiada. Quiero los equipos enteros.",
+     "ayudante": "Mi mamá recibió una de esas llamadas hace once años. Por mi hermano.",
+     "cierre": "Le quitamos el filtro a la voz. Es alguien que habla como nosotros, con palabras de manual.",
+     "etiqueta": "Recupera los equipos",
+     "accion": "Asegurar el equipo"
+    },
+    "QUI": {
+     "tipo": "defender",
+     "titulo": "Neblina",
+     "texto": "Resiste la emboscada del valle.",
+     "jefe": "Nos estaban esperando. Otra vez. Formen círculo y nadie dispara a la niebla: disparen a lo que se mueva.",
+     "ayudante": "Esta ruta solo la sabíamos seis personas, mi capitán.",
+     "cierre": "Entonces hay un traidor entre seis. Y yo sé que ni usted ni yo."
+    },
+    "RIS": {
+     "tipo": "recuperar",
+     "titulo": "El Micrófono",
+     "texto": "Recupera las grabadoras escondidas.",
+     "jefe": "Los técnicos hallaron señal de tres grabadoras. Una estaba en mi oficina, y transmitía hacia aquí.",
+     "ayudante": "Pues que hoy graben cómo se cierra una puerta.",
+     "cierre": "Reconocí el modelo. Es de la dotación de inteligencia. De la nuestra.",
+     "etiqueta": "Recupera las grabadoras",
+     "accion": "Desmontar la grabadora"
+    },
+    "CAL": {
+     "tipo": "rescatar",
+     "titulo": "Refugio",
+     "texto": "Rescata a los montañistas.",
+     "jefe": "Tres montañistas atrapados entre dos fuegos, a cuatro mil metros. Los usan de escudo.",
+     "ayudante": "Respire por la nariz, mi capitán. Aquí arriba el aire se acaba antes que la munición.",
+     "cierre": "Uno me dijo que venía al nevado a olvidarse de los problemas.",
+     "etiqueta": "Rescata a los montañistas",
+     "accion": "Cortar las amarras"
+    },
+    "ANT": {
+     "tipo": "eliminar",
+     "titulo": "Seis Cuadras",
+     "texto": "Limpia el sector sin herir a nadie del barrio.",
+     "jefe": "Seis cuadras empinadas, casas pegadas, gente adentro. Cada disparo tiene que saber para dónde va.",
+     "ayudante": "En la terraza tres hay ropa tendida. Detrás de la sábana blanca no hay viento: hay alguien.",
+     "cierre": "Ningún vecino herido. Eso cuesta el doble y vale el triple."
+    },
+    "COR": {
+     "tipo": "sabotaje",
+     "titulo": "La Caballeriza",
+     "texto": "Destruye los depósitos de explosivos.",
+     "jefe": "En esa hacienda guardan los explosivos con que amenazan a las familias que no pagan. Son tres depósitos.",
+     "ayudante": "Saquen primero los caballos, mi capitán. Ellos no secuestraron a nadie.",
+     "cierre": "Tres bombas que nunca van a sonar en una plaza. Y los caballos están comiendo pasto.",
+     "etiqueta": "Destruye los depósitos",
+     "accion": "Colocar la carga de brecha"
+    },
+    "MET": {
+     "tipo": "extraccion",
+     "titulo": "La Grabación",
+     "texto": "Lleva la grabación a la zona de salida.",
+     "jefe": "Un guía turístico grabó al traidor reuniéndose con ellos en el río. Saque esa memoria de aquí.",
+     "ayudante": "El guía dice que creyó que filmaba pájaros.",
+     "cierre": "Ahí se ve. Es el mayor Ibarra. Fue mi padrino de matrimonio."
+    },
+    "CAS": {
+     "tipo": "rescatar",
+     "titulo": "Turno de Noche",
+     "texto": "Rescata a los ingenieros del pozo.",
+     "jefe": "Tomaron el turno de noche completo de un pozo. Pidieron plata y helicóptero. Les vamos a dar otra cosa.",
+     "ayudante": "Hay gas en el sector. Nada de chispas, mi capitán.",
+     "cierre": "Volvió el turno. El supervisor los está contando otra vez, por si acaso.",
+     "etiqueta": "Rescata a los ingenieros",
+     "accion": "Soltar al ingeniero"
+    },
+    "ARA": {
+     "tipo": "defender",
+     "titulo": "Escuela de Frontera",
+     "texto": "Protege la evacuación de la escuela.",
+     "jefe": "Hay fuego cruzado sobre una escuela. Los niños salen por atrás en fila, y nosotros somos la pared de adelante.",
+     "ayudante": "La profesora los sacó cantando. Hágame el favor.",
+     "cierre": "Salieron cuarenta y uno. Eran cuarenta: uno se coló."
+    },
+    "VID": {
+     "tipo": "jefe",
+     "titulo": "Ibarra",
+     "texto": "Detén al mayor Ibarra.",
+     "jefe": "Sabe todo lo que sabemos, porque nos lo enseñó. No lo subestimen y no le contesten si les habla.",
+     "ayudante": "¿Y si se entrega, mi capitán?",
+     "cierre": "No se entregó. Me dijo que El Fantasma tiene oficina con alfombra. Después no dijo más.",
+     "blanco": "“Mayor Ibarra”"
+    },
+    "SUC": {
+     "tipo": "recuperar",
+     "titulo": "Pruebas de Vida",
+     "texto": "Recupera los videos de los secuestrados.",
+     "jefe": "Guardan las pruebas de vida que nunca mandaron. Hay familias que creen que los suyos no quisieron escribir.",
+     "ayudante": "Si aparece uno de mi hermano... mejor lo ve usted primero.",
+     "cierre": "Apareció, Lince. Está flaco y está vivo. Dice que lo esperen con arroz con coco.",
+     "etiqueta": "Recupera los videos",
+     "accion": "Guardar el video"
+    },
+    "BOL": {
+     "tipo": "eliminar",
+     "titulo": "Murallas",
+     "texto": "Despeja las murallas al atardecer.",
+     "jefe": "Hay tiradores sobre la muralla y una boda abajo. Los novios no saben nada, y así se van a quedar.",
+     "ayudante": "Que la orquesta siga tocando. Nos sirve el ruido.",
+     "cierre": "Se casaron. Uno de los nuestros salió en la foto, al fondo."
+    },
+    "ATL": {
+     "tipo": "rescatar",
+     "titulo": "Detrás de la Máscara",
+     "texto": "Encuentra a los secuestrados en el carnaval.",
+     "jefe": "Los mueven entre la gente, disfrazados y con un arma en la espalda. Hay que hallarlos antes de que acabe el desfile.",
+     "ayudante": "Busquen la máscara que no se ríe, mi capitán.",
+     "cierre": "Los encontró por la forma de caminar. Lince, a veces me da miedo.",
+     "etiqueta": "Encuentra a los secuestrados",
+     "accion": "Quitarle las amarras"
+    },
+    "MAG": {
+     "tipo": "extraccion",
+     "titulo": "Camino de Piedra",
+     "texto": "Lleva las coordenadas por la sierra.",
+     "jefe": "Tenemos coordenadas de tres cambuches donde esconden gente. No van por radio: van en su bolsillo.",
+     "ayudante": "Los mayores nos dejaron pasar. Pidieron que nos quitáramos las botas en el pagamento.",
+     "cierre": "Coordenadas recibidas. Una de ellas coincide con el video de su hermano."
+    },
+    "CES": {
+     "tipo": "rescatar",
+     "titulo": "Arroz con Coco",
+     "texto": "Libera a los secuestrados del campamento.",
+     "jefe": "Es el campamento del video. Lince, usted decide si viene o si se queda.",
+     "ayudante": "Once años, mi capitán. Yo entro de primero.",
+     "cierre": "No le pregunte nada todavía. Siéntese al lado y ya. Yo me encargo del informe.",
+     "etiqueta": "Libera a los secuestrados",
+     "accion": "Cortar las amarras"
+    },
+    "LAG": {
+     "tipo": "sabotaje",
+     "titulo": "Aspas",
+     "texto": "Destruye los camiones de la caravana.",
+     "jefe": "Tres camiones listos para llevarse gente al otro lado de la frontera. Hoy están vacíos y así se quedan.",
+     "ayudante": "El viento viene del norte. Póngase del otro lado de la explosión.",
+     "cierre": "Tres camiones menos. Van a tener que secuestrar a pie.",
+     "etiqueta": "Destruye los camiones",
+     "accion": "Colocar la carga"
+    },
+    "SAP": {
+     "tipo": "jefe",
+     "titulo": "El Tesorero",
+     "texto": "Neutraliza al tesorero del Fantasma.",
+     "jefe": "El que guarda la plata de los rescates vive en una isla y colecciona relojes. Se le acabó el tiempo.",
+     "ayudante": "Tiene lancha rápida lista. Yo tengo la llave de la lancha.",
+     "cierre": "Los recibos salen a nombre de una fundación. La preside el senador Vélez.",
+     "blanco": "“El Relojero”"
+    },
+    "NSA": {
+     "tipo": "defender",
+     "titulo": "Puente Humano",
+     "texto": "Protege el paso de los liberados.",
+     "jefe": "Doce liberados tienen que cruzar ese puente a pie. Son doscientos metros sin una sola sombra.",
+     "ayudante": "Yo cubro el último. Siempre hay uno que se queda mirando atrás.",
+     "cierre": "Doce de doce. El último no miraba atrás: contaba, igual que nosotros."
+    },
+    "SAN": {
+     "tipo": "eliminar",
+     "titulo": "Eco",
+     "texto": "Neutraliza al último grupo del Fantasma.",
+     "jefe": "Lo que queda de su gente está en el cañón. Aquí cada tiro suena tres veces: no se confundan.",
+     "ayudante": "Yo le pego al que suena primero, mi capitán.",
+     "cierre": "Silencio. El cañón tardó un rato en creérselo."
+    },
+    "BOY": {
+     "tipo": "recuperar",
+     "titulo": "El Archivo de Ibarra",
+     "texto": "Recupera los archivos del traidor.",
+     "jefe": "Ibarra escondió copias de todo, por si lo traicionaban. Tres cajas, cerca del puente.",
+     "ayudante": "Un traidor precavido. Qué oficio tan triste.",
+     "cierre": "Aquí está. El Fantasma no es un hombre: es una oficina, y el jefe es Vélez.",
+     "etiqueta": "Recupera los archivos",
+     "accion": "Abrir la caja"
+    },
+    "CUN": {
+     "tipo": "defender",
+     "titulo": "Agua Sagrada",
+     "texto": "Protege al testigo durante la noche.",
+     "jefe": "El testigo declara al amanecer. Esta noche van a venir todos los que quedan.",
+     "ayudante": "Mi hermano mandó decir que gracias. Y que me abrigue.",
+     "cierre": "Amaneció. El testigo durmió toda la noche: dijo que hacía años no se sentía tan cuidado."
+    },
+    "DC": {
+     "tipo": "jefe",
+     "titulo": "El Fantasma",
+     "texto": "Entra y detén al senador Vélez.",
+     "jefe": "El Fantasma tiene cara, corbata y escolta. Última entrada, señores: puertas, ventanas, respiraciones.",
+     "ayudante": "En posición, mi capitán. Y mi hermano está viendo las noticias.",
+     "cierre": "Blanco asegurado. Quítense las capuchas un momento. Que hoy nos vean la cara."
     }
    },
    "armas": [
@@ -334,12 +943,6 @@
     "m4a1"
    ],
    "enemigos": {},
-   "blancos": [
-    "“El Fantasma”",
-    "“Cero Cinco”",
-    "“La Sombra”",
-    "“Verdugo”"
-   ],
    "aliados": 2,
    "historia": false,
    "faccion": null,
@@ -376,75 +979,302 @@
     ]
    ],
    "misiones": {
-    "eliminar": {
+    "PUT": {
      "tipo": "extraccion",
      "titulo": "Zona de Aterrizaje",
      "texto": "Abre camino hasta el helicóptero.",
-     "etiqueta": null,
-     "accion": null,
      "jefe": "El helicóptero necesita una zona limpia para bajar. Camine hasta allá y márquela.",
      "ayudante": "Viento cruzado del río, mi mayor. Pero entra.",
      "cierre": "Ruedas en tierra y todos a bordo. Eso es una buena mañana."
     },
-    "recuperar": {
+    "CAQ": {
      "tipo": "recuperar",
      "titulo": "La Caja Negra",
-     "texto": "Recupera las piezas del avión caído.",
-     "etiqueta": "Recupera las piezas",
-     "accion": "Recoger la pieza",
-     "jefe": "Se nos cayó una aeronave. Hay tres piezas regadas en esos puestos, y una de ellas dice quién la tumbó.",
+     "texto": "Recupera las piezas del Cóndor 21.",
+     "jefe": "El Cóndor 21 cayó cerca de esa finca. Hay tres piezas regadas, y una de ellas dice quién lo tumbó.",
      "ayudante": "El piloto era mi compañero de curso. Quiero saber.",
-     "cierre": "La grabación está completa. Ahora sí podemos contarle la verdad a la familia."
+     "cierre": "Hay veinte segundos de grabación. En el segundo doce dice: “eso no es un rayo”.",
+     "etiqueta": "Recupera las piezas",
+     "accion": "Recoger la pieza"
     },
-    "sabotaje": {
-     "tipo": "sabotaje",
-     "titulo": "La Pista Clandestina",
-     "texto": "Inutiliza la pista clandestina.",
-     "etiqueta": "Inutiliza la pista",
-     "accion": "Poner la carga",
-     "jefe": "Una pista clandestina en plena selva. Tres puntos y no vuelve a despegar nadie de ahí.",
-     "ayudante": "Combustible, radio y planta eléctrica. En ese orden, mi mayor.",
-     "cierre": "Pista cerrada. Que la selva se encargue del resto."
-    },
-    "rescatar": {
+    "GUV": {
      "tipo": "rescatar",
      "titulo": "Tripulación en Tierra",
-     "texto": "Rescata a la tripulación derribada.",
-     "etiqueta": "Rescata a la tripulación",
-     "accion": "Ayudar al tripulante",
-     "jefe": "Hay tripulación viva en tierra. No se deja a nadie, ni aunque haya que cargarlo.",
+     "texto": "Rescata a los sobrevivientes del Cóndor.",
+     "jefe": "Hay paracaídas en los árboles. Alguien alcanzó a saltar, y no se deja a nadie.",
      "ayudante": "Oí la baliza de emergencia hace diez minutos. Sigue sonando.",
-     "cierre": "Tripulación completa. Hoy el casino abre hasta tarde."
+     "cierre": "El copiloto habla. Dice que llevaban a un testigo a bordo.",
+     "etiqueta": "Rescata a la tripulación",
+     "accion": "Ayudar al tripulante"
     },
-    "jefe": {
+    "AMA": {
+     "tipo": "sabotaje",
+     "titulo": "La Pista del Tucán",
+     "texto": "Inutiliza la pista clandestina.",
+     "jefe": "Una pista abierta a machete en plena selva. Tres puntos y no vuelve a despegar nadie de ahí.",
+     "ayudante": "Combustible, radio y planta eléctrica. En ese orden, mi mayor.",
+     "cierre": "Pista cerrada. Que la selva se encargue del resto.",
+     "etiqueta": "Inutiliza la pista",
+     "accion": "Poner la carga"
+    },
+    "VAU": {
+     "tipo": "defender",
+     "titulo": "Vuelo de Vacunas",
+     "texto": "Protege la descarga de las vacunas.",
+     "jefe": "Traemos vacunas para seis comunidades. Se dañan si no se bajan ya, y hay gente que las prefiere dañadas.",
+     "ayudante": "La nevera dice cuatro grados. Tenemos media hora.",
+     "cierre": "Bajaron todas. Un niño me preguntó si dolía pilotear."
+    },
+    "GUA": {
+     "tipo": "eliminar",
+     "titulo": "Luces en el Cerro",
+     "texto": "Neutraliza a los que apuntan a los aviones.",
+     "jefe": "Desde el cerro encandilan a los pilotos con láser. Anoche casi perdemos una ambulancia aérea.",
+     "ayudante": "Vi la luz verde desde la cabina. Uno queda ciego y la montaña no se corre.",
+     "cierre": "Cerro apagado. Esta noche los aviones ven solo lo que deben ver."
+    },
+    "NAR": {
+     "tipo": "rescatar",
+     "titulo": "Ceniza en las Turbinas",
+     "texto": "Rescata a los vulcanólogos.",
+     "jefe": "Tres científicos medían el volcán y los retuvieron, creyendo que eran espías. Miden temblores, no gente.",
+     "ayudante": "La ceniza para los motores, mi mayor. Entro bajito y salgo rápido.",
+     "cierre": "Dicen que el volcán está tranquilo. Que los nerviosos somos nosotros.",
+     "etiqueta": "Rescata a los científicos",
+     "accion": "Soltar al científico"
+    },
+    "CAU": {
+     "tipo": "extraccion",
+     "titulo": "Corazón en Hielo",
+     "texto": "Lleva la nevera hasta el helicóptero.",
+     "jefe": "En esa nevera va un corazón para una niña que está en un quirófano. No es una metáfora. Camine.",
+     "ayudante": "Rotor encendido, ruta despejada, y yo sin respirar.",
+     "cierre": "Llegó. Teniente, ya puede respirar. La niña también."
+    },
+    "VAC": {
+     "tipo": "recuperar",
+     "titulo": "Repuestos",
+     "texto": "Recupera las piezas robadas del hangar.",
+     "jefe": "En esas bodegas venden repuestos nuestros. Con eso mantienen volando los aviones de ellos.",
+     "ayudante": "Es la hélice de repuesto del Cóndor 21. Le conozco la abolladura.",
+     "cierre": "Alguien del hangar las dio de baja estando nuevas. Con sello y todo.",
+     "etiqueta": "Recupera los repuestos",
+     "accion": "Asegurar el repuesto"
+    },
+    "CHO": {
+     "tipo": "defender",
+     "titulo": "Hidroavión",
+     "texto": "Defiende la evacuación por el río.",
+     "jefe": "El hidroavión tiene que hacer tres viajes para sacar a la gente de la escuela. Con esta tormenta, tres milagros.",
+     "ayudante": "Yo respondo por los tres milagros, mi mayor.",
+     "cierre": "Tercer viaje completo. Teniente, le quedan debiendo un almuerzo en el cielo."
+    },
+    "HUI": {
+     "tipo": "jefe",
+     "titulo": "Lanzamisiles",
+     "texto": "Neutraliza al tirador del misil.",
+     "jefe": "El que tumbó el Cóndor 21 tiene un lanzamisiles portátil y le queda un tiro. Lo está guardando para nosotros.",
+     "ayudante": "Entonces vamos a pie, mi mayor. Que apunte para arriba.",
+     "cierre": "El misil era importado y nuevo. Esto no lo compra un bandido: lo compra alguien con sello oficial.",
+     "blanco": "“Capitán Humo”"
+    },
+    "TOL": {
+     "tipo": "sabotaje",
+     "titulo": "Radar Pirata",
+     "texto": "Destruye los radares que rastrean los vuelos.",
+     "jefe": "Tienen tres radares siguiendo nuestros vuelos. Por eso sabían la ruta del Cóndor.",
+     "ayudante": "Allá abajo hay un conservatorio, mi mayor. Que por lo menos se vuelva a oír la música.",
+     "cierre": "Tres puntos menos en la pantalla. Volamos sin que nadie nos mire por encima del hombro.",
+     "etiqueta": "Destruye los radares",
+     "accion": "Poner la carga"
+    },
+    "QUI": {
+     "tipo": "extraccion",
+     "titulo": "Planeador",
+     "texto": "Llega a pie hasta la zona de recogida.",
+     "jefe": "Se nos paró el motor sobre las palmas y planeamos hasta un potrero. Sin heridos, con vergüenza y con enemigos cerca.",
+     "ayudante": "Le pedí perdón a la vaca, mi mayor.",
+     "cierre": "Volvimos todos. El reporte dirá “aterrizaje no programado”."
+    },
+    "RIS": {
+     "tipo": "eliminar",
+     "titulo": "Techo Caliente",
+     "texto": "Asegura la azotea del hospital.",
+     "jefe": "El hospital necesita su helipuerto y hay hombres armados en la zona. Despejen, y que no suene cerca de las ventanas.",
+     "ayudante": "Tengo un paciente a bordo que cumple años hoy.",
+     "cierre": "Aterrizó. Le cantaron el cumpleaños en la rampa."
+    },
+    "CAL": {
+     "tipo": "recuperar",
+     "titulo": "El Ala Rota",
+     "texto": "Recupera los restos del segundo avión.",
+     "jefe": "Encontramos un avión que nadie reportó perdido, enterrado en la nieve. Necesito tres piezas con número.",
+     "ayudante": "Está casi entero. Aquí el frío guarda todo, hasta los secretos.",
+     "cierre": "Matrícula borrada con lija. Pero el motor sí tiene número: es un avión del Estado.",
+     "etiqueta": "Recupera las piezas",
+     "accion": "Recoger la pieza"
+    },
+    "ANT": {
+     "tipo": "rescatar",
+     "titulo": "Los Mecánicos",
+     "texto": "Libera a los mecánicos secuestrados.",
+     "jefe": "Se llevaron a tres mecánicos de aviación. Los obligan a arreglar las avionetas de ellos.",
+     "ayudante": "El más viejo me enseñó a purgar un tanque. Me regañaba con cariño.",
+     "cierre": "Dejaron las avionetas con un tornillo de menos. No van a volar ni en sueños.",
+     "etiqueta": "Libera a los mecánicos",
+     "accion": "Soltar al mecánico"
+    },
+    "COR": {
      "tipo": "jefe",
      "titulo": "El Hombre de las Avionetas",
-     "texto": null,
-     "etiqueta": null,
-     "accion": null,
+     "texto": "Neutraliza al que paga los vuelos.",
      "jefe": "Este es el que paga las avionetas cargadas. Sin él, la mitad de esos vuelos no despega.",
      "ayudante": "Le vi el campamento desde el aire: tres techos y un generador.",
-     "cierre": "Menos ruido de noche en este cielo. Gracias."
+     "cierre": "Menos ruido de noche en este cielo. Y una factura a nombre de una campaña al Senado.",
+     "blanco": "“El Hangar”"
     },
-    "defender": {
+    "MET": {
+     "tipo": "recuperar",
+     "titulo": "Fotografías Aéreas",
+     "texto": "Recupera los rollos de la cámara.",
+     "jefe": "El avión de reconocimiento lanzó su carga antes de caer: tres rollos de fotos de la sabana.",
+     "ayudante": "Seguro salió el río de colores. Quiero una copia para mi mamá.",
+     "cierre": "Salió el río. Y al lado, una pista con camiones oficiales estacionados.",
+     "etiqueta": "Recupera los rollos",
+     "accion": "Recoger el rollo"
+    },
+    "CAS": {
      "tipo": "defender",
-     "titulo": "Helipuerto",
-     "texto": "Protege el helipuerto hasta la evacuación.",
-     "etiqueta": null,
-     "accion": null,
-     "jefe": "Vienen tres vuelos de evacuación. Este helipuerto no se puede caer antes del último.",
-     "ayudante": "Heridos primero, después los niños, después nosotros.",
-     "cierre": "Despegó el último. Se nos olvidó respirar, pero despegó."
+     "titulo": "Reabastecimiento",
+     "texto": "Protege el reabastecimiento.",
+     "jefe": "Cinco helicópteros con gente a bordo y un solo carro de combustible. Mientras tanquean, son blancos quietos.",
+     "ayudante": "Dos mil libras por aparato, mi mayor. Hoy la manguera va lenta a propósito.",
+     "cierre": "Tanques llenos. El último se fue con la luz del atardecer en las aspas."
     },
-    "extraccion": {
+    "ARA": {
      "tipo": "extraccion",
-     "titulo": "Escape y Evasión",
-     "texto": "Llega a pie hasta el punto de recogida.",
-     "etiqueta": null,
-     "accion": null,
-     "jefe": "Escape y evasión, como en el curso: camine de sombra en sombra hasta el punto de recogida.",
+     "titulo": "Línea Invisible",
+     "texto": "Vuelve al punto de recogida sin cruzar la frontera.",
+     "jefe": "La frontera es ese río. De este lado es rescate, del otro es un incidente internacional. No se equivoque.",
      "ayudante": "Paso por usted en cuanto lo vea. Lleve el humo a la mano.",
-     "cierre": "Bienvenido a bordo. Amárrese, que nos vamos."
+     "cierre": "Bienvenido a bordo. Quedó con una bota en cada país, pero no se lo digo a nadie."
+    },
+    "VID": {
+     "tipo": "eliminar",
+     "titulo": "Pista de Tierra Roja",
+     "texto": "Toma la pista del llano.",
+     "jefe": "Es la pista más larga del llano y esta noche llega el vuelo grande. Que aterrice y nos encuentre a nosotros.",
+     "ayudante": "Yo hago las señales de luz. Imito muy bien a un bandido.",
+     "cierre": "Aterrizó, abrió la puerta y nos saludó de mano. Todavía no entiende."
+    },
+    "SUC": {
+     "tipo": "rescatar",
+     "titulo": "Censo",
+     "texto": "Rescata a los encuestadores.",
+     "jefe": "Tres muchachas iban contando cuánta gente queda en los pueblos. Las retuvieron para que no contaran a los que faltan.",
+     "ayudante": "Pesan poquito las tres juntas. Pero cargan muchos papeles.",
+     "cierre": "Terminaron el censo desde el helicóptero. No dejaron ni una casa sin contar.",
+     "etiqueta": "Rescata a las encuestadoras",
+     "accion": "Soltar a la encuestadora"
+    },
+    "BOL": {
+     "tipo": "sabotaje",
+     "titulo": "Contenedor de Alas",
+     "texto": "Destruye los contenedores de aeronaves.",
+     "jefe": "Entran avionetas por partes, en contenedores, y las arman aquí. Tres contenedores antes de que zarpe el sol.",
+     "ayudante": "Leí la etiqueta: “juguetes didácticos”. Pues no.",
+     "cierre": "Tres avionetas que nunca aprendieron a volar.",
+     "etiqueta": "Destruye los contenedores",
+     "accion": "Poner la carga"
+    },
+    "ATL": {
+     "tipo": "defender",
+     "titulo": "Desfile Aéreo",
+     "texto": "Protege la tarima del carnaval.",
+     "jefe": "Hay cuatrocientos niños en la tarima esperando que pasen los aviones. También vienen los que no fueron invitados.",
+     "ayudante": "Paso en diez minutos con humo de colores. Aguánteme la fiesta.",
+     "cierre": "Pasaron los aviones y los niños gritaron. Fue el mejor ruido de la semana."
+    },
+    "MAG": {
+     "tipo": "recuperar",
+     "titulo": "El Morral del Testigo",
+     "texto": "Recupera las cosas del testigo.",
+     "jefe": "El testigo del Cóndor vivió unos días en la sierra. Los mayores guardaron sus tres paquetes.",
+     "ayudante": "Dicen que hablaba dormido, mi mayor. Y que repetía un número de vuelo.",
+     "cierre": "Era el contador del senador Vélez. El avión no cayó: lo mandaron callar.",
+     "etiqueta": "Recupera los paquetes",
+     "accion": "Recoger el paquete"
+    },
+    "CES": {
+     "tipo": "jefe",
+     "titulo": "Alas Negras",
+     "texto": "Neutraliza al jefe de pilotos.",
+     "jefe": "Fue piloto nuestro, de los buenos. Se fue por plata, y ahora entrena a los que vuelan sin luces.",
+     "ayudante": "Tiene su foto en la pared de la escuela, mi mayor. Nadie se atrevió a bajarla.",
+     "cierre": "La foto se queda. Con la fecha de hoy al lado, para que los cadetes pregunten.",
+     "blanco": "“Alas Negras”"
+    },
+    "LAG": {
+     "tipo": "rescatar",
+     "titulo": "Agua para el Desierto",
+     "texto": "Libera a los conductores del carrotanque.",
+     "jefe": "Llevábamos agua a tres rancherías y se robaron los carrotanques con todo y conductores.",
+     "ayudante": "Hay cabras esperando, mi mayor. Y las cabras no hacen fila.",
+     "cierre": "Llegó el agua. Una abuela llenó primero el vaso de usted.",
+     "etiqueta": "Libera a los conductores",
+     "accion": "Soltar al conductor"
+    },
+    "SAP": {
+     "tipo": "extraccion",
+     "titulo": "Mar Adentro",
+     "texto": "Llega a la lancha con las coordenadas.",
+     "jefe": "Un barco sin bandera recibe la carga de las avionetas. Lleve esas coordenadas a la lancha y que lo encuentren en alta mar.",
+     "ayudante": "Desde arriba el mar tiene siete colores. El barco es la mancha que no combina.",
+     "cierre": "Lo abordaron a medianoche. En la bodega iban más misiles."
+    },
+    "NSA": {
+     "tipo": "defender",
+     "titulo": "Puente Aéreo",
+     "texto": "Protege el puente aéreo humanitario.",
+     "jefe": "Cada veinte minutos baja un avión con comida para los que cruzan. Ese ritmo no se puede romper.",
+     "ayudante": "Llevo tres vuelos hoy y no he almorzado. Y llevo tres toneladas de almuerzo.",
+     "cierre": "Doce aviones. Un señor me preguntó si podía aplaudir. Le dije que por favor."
+    },
+    "SAN": {
+     "tipo": "eliminar",
+     "titulo": "Corriente de Cañón",
+     "texto": "Neutraliza las baterías del cañón.",
+     "jefe": "Pusieron hombres con armas pesadas a los dos lados del cañón. El que vuele por ahí no sale.",
+     "ayudante": "Yo he volado ese cañón de noche, mi mayor. Déjeme abrirle el camino a los demás.",
+     "cierre": "Camino abierto. Y no volvemos a hablar de lo de volarlo de noche."
+    },
+    "BOY": {
+     "tipo": "rescatar",
+     "titulo": "El Testigo Vive",
+     "texto": "Rescata a los sobrevivientes escondidos.",
+     "jefe": "El testigo no murió: saltó. Está escondido con dos campesinos que lo cuidaron, y ya los encontraron.",
+     "ayudante": "Saltó sin saber, mi mayor. Eso se llama ganas de contar la verdad.",
+     "cierre": "Todavía le tiene miedo a los aviones. Lo llevamos por tierra, y despacio.",
+     "etiqueta": "Rescata a los sobrevivientes",
+     "accion": "Ayudar al sobreviviente"
+    },
+    "CUN": {
+     "tipo": "sabotaje",
+     "titulo": "Hangar Oficial",
+     "texto": "Destruye los aviones sin matrícula.",
+     "jefe": "Tres aviones del Estado, pintados de negro, para vuelos que no existen. Me ordenaron no mirar ese hangar.",
+     "ayudante": "Yo no oí ninguna orden, mi mayor. Hay mucho viento.",
+     "cierre": "Que quede en mi hoja de vida. Es lo primero que quiero que lean.",
+     "etiqueta": "Destruye los aviones",
+     "accion": "Poner la carga"
+    },
+    "DC": {
+     "tipo": "jefe",
+     "titulo": "Cóndor 21",
+     "texto": "Llega hasta el senador Vélez.",
+     "jefe": "El que ordenó derribar el Cóndor 21 está ahí adentro, hablando de paz. Eran nueve a bordo. Los nombro uno por uno mientras caminamos.",
+     "ayudante": "Sobrevuelo la ciudad en silencio, mi mayor. Hoy los llevo a todos conmigo.",
+     "cierre": "Torre, aquí Cóndor. Misión cumplida. Pueden descansar."
     }
    },
    "armas": [
@@ -453,12 +1283,6 @@
     "m4a1"
    ],
    "enemigos": {},
-   "blancos": [
-    "“Capitán Humo”",
-    "“El Hangar”",
-    "“Alas Negras”",
-    "“Turbina”"
-   ],
    "aliados": 2,
    "historia": false,
    "faccion": null,
@@ -495,75 +1319,301 @@
     ]
    ],
    "misiones": {
-    "eliminar": {
-     "tipo": "sabotaje",
-     "titulo": "Tres Antenas",
-     "texto": "Deja incomunicados a los que persiguen a la gente.",
-     "etiqueta": "Inutiliza las antenas",
-     "accion": "Poner la carga",
-     "jefe": "Tienen tres radios para guiar a los que vienen de noche a sacar campesinos de las casas. Los dejamos sordos.",
-     "ayudante": "Revisé dos veces: no hay casas cerca, comandante.",
-     "cierre": "Sordos por unos días. Que la vereda aproveche para dormir."
-    },
-    "recuperar": {
-     "tipo": "recuperar",
-     "titulo": "Los Papeles de la Tierra",
-     "texto": "Recupera las escrituras robadas.",
-     "etiqueta": "Recupera las escrituras",
-     "accion": "Guardar las escrituras",
-     "jefe": "Se robaron las escrituras de la vereda para quedarse con las fincas. Esos papeles vuelven a sus dueños.",
-     "ayudante": "Mi papá firmó uno de esos, comandante. Con el dedo, porque no sabía escribir.",
-     "cierre": "Devuélvanlas una por una y sin cobrar nada. Nada, ¿oyeron?"
-    },
-    "sabotaje": {
-     "tipo": "sabotaje",
-     "titulo": "El Río no se Vende",
-     "texto": "Destruye las dragas que envenenan el río.",
-     "etiqueta": "Destruye las dragas",
-     "accion": "Poner la carga",
-     "jefe": "Tres máquinas sacando oro con mercurio. El río ya baja con pescados muertos.",
-     "ayudante": "Los pescadores piden que sea rápido y lejos de la orilla.",
-     "cierre": "El agua se va a demorar años en limpiarse. Pero empezó hoy."
-    },
-    "rescatar": {
-     "tipo": "rescatar",
-     "titulo": "Los Líderes de la Vereda",
-     "texto": "Libera a los líderes comunales.",
-     "etiqueta": "Libera a los líderes",
-     "accion": "Soltar al líder",
-     "jefe": "Se llevaron a los líderes de la junta. Hablan de acueductos y de tierra, y por eso los quieren callar.",
-     "ayudante": "Una de ellas me enseñó a leer.",
-     "cierre": "Llévenlos con su gente. Y que no se diga que nos deben algo."
-    },
-    "jefe": {
-     "tipo": "jefe",
-     "titulo": "El que Firma las Listas",
-     "texto": null,
-     "etiqueta": null,
-     "accion": null,
-     "jefe": "Este hombre firma listas. Cada nombre tachado es una persona. Yo leí una.",
-     "ayudante": "Anda con seis hombres y duerme de día.",
-     "cierre": "Se acabaron sus listas. No celebren, que aquí no ganó nadie."
-    },
-    "defender": {
+    "PUT": {
      "tipo": "defender",
      "titulo": "El Bajo",
      "texto": "Protege el caserío hasta que la gente se vaya.",
-     "etiqueta": null,
-     "accion": null,
      "jefe": "La gente se está yendo por el río y necesita tiempo. Aguantamos y después nos vamos nosotros.",
      "ayudante": "Faltan doce familias por embarcar, comandante.",
      "cierre": "Salieron todos. El caserío quedó solo, pero ellos no."
     },
-    "extraccion": {
+    "CAQ": {
+     "tipo": "recuperar",
+     "titulo": "Los Papeles de la Tierra",
+     "texto": "Recupera las escrituras robadas.",
+     "jefe": "Se robaron las escrituras de la vereda para quedarse con las fincas. Esos papeles vuelven a sus dueños.",
+     "ayudante": "Mi papá firmó uno de esos, comandante. Con el dedo, porque no sabía escribir.",
+     "cierre": "Devuélvanlas una por una y sin cobrar nada. Nada, ¿oyeron?",
+     "etiqueta": "Recupera las escrituras",
+     "accion": "Guardar las escrituras"
+    },
+    "GUV": {
      "tipo": "extraccion",
      "titulo": "Correo Humano",
-     "texto": "Lleva el mensaje hasta el punto de encuentro.",
-     "etiqueta": null,
-     "accion": null,
-     "jefe": "Lleve este mensaje. Es para la mesa de diálogo, así que si lo cogen con él, trágueselo.",
+     "texto": "Lleva la carta hasta el punto de encuentro.",
+     "jefe": "Lleve esta carta. Es para la mesa de diálogo. No busque pelea: solo tiene que pasar.",
      "ayudante": "¿Y si dice que paremos, comandante?",
-     "cierre": "Llegó el mensaje. Por primera vez en mucho tiempo dormí."
+     "cierre": "Pasó. Por primera vez en mucho tiempo dormí tres horas."
+    },
+    "AMA": {
+     "tipo": "rescatar",
+     "titulo": "Los Líderes de la Vereda",
+     "texto": "Libera a los líderes comunales.",
+     "jefe": "Se llevaron a los líderes de la junta. Hablan de acueductos y de tierra, y por eso los quieren callar.",
+     "ayudante": "Una de ellas me enseñó a leer.",
+     "cierre": "Llévenlos con su gente. Y que no se diga que nos deben algo.",
+     "etiqueta": "Libera a los líderes",
+     "accion": "Soltar al líder"
+    },
+    "VAU": {
+     "tipo": "eliminar",
+     "titulo": "Pueblo sin Perros",
+     "texto": "Saca a los hombres armados de la aldea.",
+     "jefe": "Mataron a los perros para que no avisaran. Así entran ellos. Hoy la aldea va a tener quien avise.",
+     "ayudante": "Quedó un cachorro, comandante. Me lo llevo o se lo dejo a los niños.",
+     "cierre": "Déjeselo a los niños. A nosotros un perro solo nos aprendería lo malo."
+    },
+    "GUA": {
+     "tipo": "sabotaje",
+     "titulo": "El Río no se Vende",
+     "texto": "Destruye las dragas que envenenan el río.",
+     "jefe": "Tres máquinas sacando oro con mercurio. El río ya baja con pescados muertos.",
+     "ayudante": "Los pescadores piden que sea rápido y lejos de la orilla.",
+     "cierre": "El agua se va a demorar años en limpiarse. Pero empezó hoy.",
+     "etiqueta": "Destruye las dragas",
+     "accion": "Poner la carga"
+    },
+    "NAR": {
+     "tipo": "rescatar",
+     "titulo": "Curanderas",
+     "texto": "Libera a las parteras.",
+     "jefe": "Se llevaron a tres parteras de la montaña porque atienden a todo el mundo sin preguntar de qué lado es.",
+     "ayudante": "A mí me recibió una de ellas. Dicen que nací bravo.",
+     "cierre": "La partera lo reconoció, Yesid. Dijo que ya era hora de que hiciera algo bueno.",
+     "etiqueta": "Libera a las parteras",
+     "accion": "Soltar a la partera"
+    },
+    "CAU": {
+     "tipo": "defender",
+     "titulo": "El Archivo de la Doctora",
+     "texto": "Protege la clínica durante la noche.",
+     "jefe": "En esa clínica atendieron heridos de los dos bandos y guardaron los nombres. Por esos nombres vienen.",
+     "ayudante": "Los muertos no votan ni declaran, comandante. ¿Por qué les tienen tanto miedo?",
+     "cierre": "Porque los nombres sí declaran, muchacho. Mire que siguen ahí."
+    },
+    "VAC": {
+     "tipo": "jefe",
+     "titulo": "El Prestamista",
+     "texto": "Enfrenta al que desaloja el barrio.",
+     "jefe": "Presta plata a los desplazados y les cobra con la casa. Usa pistola de contrato y corbata de cobro.",
+     "ayudante": "En la pieza de atrás tiene las llaves de cuarenta casas, colgadas y con nombre.",
+     "cierre": "Repartan las llaves. Esta noche hay cuarenta puertas que se abren desde afuera.",
+     "blanco": "“Mano Seca”"
+    },
+    "CHO": {
+     "tipo": "recuperar",
+     "titulo": "Libros Mojados",
+     "texto": "Recupera las cajas de la escuela.",
+     "jefe": "Se robaron tres cajas que mandaron para la escuela. Libros, comandantes y soldados podemos ser muchos. Libros hay pocos.",
+     "ayudante": "Se mojó el de historia. Mejor, comandante. Que lo escriban otra vez.",
+     "cierre": "La profesora los puso a secar al sol, abiertos, como si fueran pájaros.",
+     "etiqueta": "Recupera las cajas",
+     "accion": "Cargar la caja"
+    },
+    "HUI": {
+     "tipo": "jefe",
+     "titulo": "El que Firma las Listas",
+     "texto": "Encuentra al que firma las listas.",
+     "jefe": "Este hombre firma listas. Cada nombre tachado es una persona. Yo leí una.",
+     "ayudante": "Anda con seis hombres y duerme de día.",
+     "cierre": "Se acabaron sus listas. No celebren, que aquí no ganó nadie.",
+     "blanco": "“El Notario”"
+    },
+    "TOL": {
+     "tipo": "sabotaje",
+     "titulo": "Tres Antenas",
+     "texto": "Deja sordos a los que persiguen a la gente.",
+     "jefe": "Tienen tres radios para guiar a los que vienen de noche a sacar campesinos de las casas. Los dejamos sordos.",
+     "ayudante": "Revisé dos veces: no hay casas cerca, comandante.",
+     "cierre": "Sordos por unos días. Que la vereda aproveche para dormir.",
+     "etiqueta": "Inutiliza las antenas",
+     "accion": "Poner la carga"
+    },
+    "QUI": {
+     "tipo": "extraccion",
+     "titulo": "Neblina de Cocora",
+     "texto": "Cruza el cerco sin abandonar la carta.",
+     "jefe": "El Ejército cerró el valle. No quiero un solo muerto por una carta de paz. Cruce por la niebla y no dispare si no le toca.",
+     "ayudante": "Hay un soldado durmiendo sentado, comandante. Es más joven que yo.",
+     "cierre": "Pasó por el lado y lo dejó dormir. Eso no lo voy a contar en ningún comunicado."
+    },
+    "RIS": {
+     "tipo": "eliminar",
+     "titulo": "Los de la Moto",
+     "texto": "Detén a los que matan sindicalistas.",
+     "jefe": "En una semana mataron a dos sindicalistas y a una maestra. Andan en moto y paran debajo del viaducto.",
+     "ayudante": "El dueño del parqueadero los apuntó en la factura: “tres motos, mala gente”.",
+     "cierre": "Mañana hay asamblea en la fábrica. Van a pasar lista y nadie va a faltar por miedo."
+    },
+    "CAL": {
+     "tipo": "defender",
+     "titulo": "Retirada con Heridos",
+     "texto": "Cubre la salida de los heridos.",
+     "jefe": "Nos cayeron con todo y tengo cuatro heridos en hamaca. Aguantamos lo justo y nos vamos. Ni un paso más por orgullo.",
+     "ayudante": "Una enfermera del pueblo subió sola a ayudarnos. Está curando también a un soldado.",
+     "cierre": "Que se lleven al soldado los suyos, con las vendas puestas. Así fue como empezó la paz en otros países."
+    },
+    "ANT": {
+     "tipo": "rescatar",
+     "titulo": "Los Raperos",
+     "texto": "Libera a los muchachos del grupo.",
+     "jefe": "Tres muchachos cantaban contra las fronteras invisibles del barrio. Los agarraron cruzando una.",
+     "ayudante": "Me sé una canción de ellos. Hablan de nosotros también, comandante, y no quedamos bien.",
+     "cierre": "Pídales la letra completa. Hay que oír lo que uno se ganó.",
+     "etiqueta": "Libera a los muchachos",
+     "accion": "Soltar al muchacho"
+    },
+    "COR": {
+     "tipo": "eliminar",
+     "titulo": "Cerca Corrida",
+     "texto": "Saca a los que corren las cercas.",
+     "jefe": "Cada noche corren la cerca diez metros. Ya llegaron a la cocina de la señora Eneida.",
+     "ayudante": "Ella les sirvió café para decirles que ese era su patio, comandante.",
+     "cierre": "La cerca volvió a su sitio. La señora nos ofreció café. Dijimos que gracias y nos fuimos rápido."
+    },
+    "MET": {
+     "tipo": "recuperar",
+     "titulo": "Las Cartas que no Salieron",
+     "texto": "Recupera las sacas de correo.",
+     "jefe": "Hiel escondió el correo de los nuestros. Meses de cartas de mamás que creen que nadie les contesta.",
+     "ayudante": "Hay una para mí, comandante. Es del año pasado.",
+     "cierre": "Léala, Yesid. Y después me cuenta por qué seguimos aquí, a ver si yo me acuerdo.",
+     "etiqueta": "Recupera las sacas",
+     "accion": "Recoger la saca"
+    },
+    "CAS": {
+     "tipo": "sabotaje",
+     "titulo": "Oro Negro",
+     "texto": "Inutiliza las máquinas, sin tocar el tubo.",
+     "jefe": "Un tubo roto mata el río, y el río no es de la petrolera. Solo las máquinas que están abriendo la finca ajena.",
+     "ayudante": "En otros tiempos volábamos el tubo, comandante.",
+     "cierre": "En otros tiempos, sí. Y todavía hay pescadores que me lo recuerdan. Tienen razón.",
+     "etiqueta": "Inutiliza las máquinas",
+     "accion": "Poner la carga"
+    },
+    "ARA": {
+     "tipo": "defender",
+     "titulo": "El Caño",
+     "texto": "Separa a los dos bandos y protege el pueblo.",
+     "jefe": "Guerrilla contra guerrilla, por un caño. El pueblo está en la mitad. Nos paramos en medio y que se cansen.",
+     "ayudante": "Conozco al que nos está disparando. Jugábamos fútbol.",
+     "cierre": "Se cansaron. Mañana les mando un balón, a ver si se acuerdan."
+    },
+    "VID": {
+     "tipo": "extraccion",
+     "titulo": "Llano Abierto",
+     "texto": "Atraviesa la sabana con la delegada.",
+     "jefe": "Una delegada de la mesa viene de incógnito, con sombrero prestado. Llévela por donde el pasto esté más alto.",
+     "ayudante": "Pregunta si falta mucho cada diez minutos, comandante. Me cae bien.",
+     "cierre": "Leyó la carta y se quedó callada un rato. Después preguntó quién más la había leído."
+    },
+    "SUC": {
+     "tipo": "rescatar",
+     "titulo": "Comité de Víctimas",
+     "texto": "Libera a las señoras del comité.",
+     "jefe": "Tres señoras buscan a sus hijos con una pala y una foto. Las agarraron cavando.",
+     "ayudante": "Una me preguntó si yo había visto al de ella. No supe qué cara poner.",
+     "cierre": "Dígales dónde sabemos. Lo que hicimos nosotros, también. Yo firmo.",
+     "etiqueta": "Libera a las señoras",
+     "accion": "Soltar a la señora"
+    },
+    "BOL": {
+     "tipo": "recuperar",
+     "titulo": "Mapas del Corsario",
+     "texto": "Recupera los planos del desalojo.",
+     "jefe": "Van a sacar a los pescadores de su barrio para hacer un hotel. Los planos dicen la fecha y quién paga.",
+     "ayudante": "En el plano, donde está la casa de la gente, dice “lote vacío”.",
+     "cierre": "Se los damos a los periodistas. Que publiquen el lote vacío con la gente parada adentro.",
+     "etiqueta": "Recupera los planos",
+     "accion": "Tomar los planos"
+    },
+    "ATL": {
+     "tipo": "jefe",
+     "titulo": "Rey Momo",
+     "texto": "Enfrenta al que recluta en el carnaval.",
+     "jefe": "En medio de la fiesta recluta muchachos con cerveza y promesas. A mí me convencieron con menos.",
+     "ayudante": "Está vestido de rey, comandante. Con corona de cartón.",
+     "cierre": "Quítenle la corona. Se la ponen al primer muchacho que diga que no.",
+     "blanco": "“Rey Momo”"
+    },
+    "MAG": {
+     "tipo": "defender",
+     "titulo": "Línea Negra",
+     "texto": "Protege el sitio sagrado.",
+     "jefe": "Los mayores trazaron una línea que nadie armado debe cruzar. Nosotros nos quedamos afuera y no dejamos entrar a nadie.",
+     "ayudante": "¿Ni a nosotros, comandante?",
+     "cierre": "A nosotros menos. Nos dieron las gracias de lejos, que es como toca."
+    },
+    "CES": {
+     "tipo": "rescatar",
+     "titulo": "Los de la Mina",
+     "texto": "Libera a los mineros retenidos.",
+     "jefe": "Tres mineros pidieron cascos y los encerraron. Piden un casco, Yesid. Un casco.",
+     "ayudante": "Mi abuelo murió en un socavón. Todavía le deben la quincena.",
+     "cierre": "Salieron tosiendo y riéndose. Preguntaron si nosotros teníamos cascos.",
+     "etiqueta": "Libera a los mineros",
+     "accion": "Sacar al minero"
+    },
+    "LAG": {
+     "tipo": "eliminar",
+     "titulo": "Agua Vendida",
+     "texto": "Recupera el pozo para la comunidad.",
+     "jefe": "Le pusieron candado y precio a un pozo en el desierto. No conozco pecado más grande.",
+     "ayudante": "Una niña caminó dos horas con un balde. Dos de ida.",
+     "cierre": "Boten el candado al fondo. Que sirva de ancla."
+    },
+    "SAP": {
+     "tipo": "sabotaje",
+     "titulo": "Lanchas sin Nombre",
+     "texto": "Hunde las lanchas de los traficantes.",
+     "jefe": "Tres lanchas rápidas que salen llenas y vuelven con fusiles. Esos fusiles terminan en manos de Hiel.",
+     "ayudante": "El mar está tan claro que se les ve el fondo, comandante. A las lanchas y a ellos.",
+     "cierre": "Van a servirle de casa a los peces. Es el mejor uso que han tenido.",
+     "etiqueta": "Hunde las lanchas",
+     "accion": "Poner la carga"
+    },
+    "NSA": {
+     "tipo": "extraccion",
+     "titulo": "Maletas",
+     "texto": "Acompaña a la familia hasta el otro lado.",
+     "jefe": "Una familia tiene que cruzar y lleva encima el nombre de un testigo. Acompáñelos y no haga preguntas.",
+     "ayudante": "El niño lleva un pájaro en la maleta. Yo no dije nada.",
+     "cierre": "Llegaron los cuatro. Y el pájaro."
+    },
+    "SAN": {
+     "tipo": "jefe",
+     "titulo": "Hiel",
+     "texto": "Enfrenta al comandante Hiel.",
+     "jefe": "Hiel mató al primer correo. Dice que la guerra es el único oficio que sabe. Yo fui su padrino.",
+     "ayudante": "Tiene la mitad de los nuestros con él, comandante. Los que no saben hacer otra cosa.",
+     "cierre": "Me dijo “traidor”. Yo le cerré los ojos. A los que estaban con él, que se vayan a la casa.",
+     "blanco": "“Comandante Hiel”"
+    },
+    "BOY": {
+     "tipo": "defender",
+     "titulo": "Tregua en el Puente",
+     "texto": "Aguanta sin avanzar hasta el alto al fuego.",
+     "jefe": "A las seis empieza el alto al fuego. Falta poco. No avance, no persiga: solo aguante hasta las seis.",
+     "ayudante": "Faltan dos minutos y me están sudando las manos, comandante.",
+     "cierre": "¿Oyó? Eso es silencio. Yo llevaba treinta años sin oírlo tan largo."
+    },
+    "CUN": {
+     "tipo": "recuperar",
+     "titulo": "La Segunda Copia",
+     "texto": "Recupera las copias de la carta.",
+     "jefe": "Nos robaron las tres copias de la carta. Alguien muy arriba no quiere que el país la lea.",
+     "ayudante": "Yo me la aprendí de memoria, comandante. Por si acaso.",
+     "cierre": "Entonces ya no nos la pueden quitar. Pero traiga el papel, que a la gente le gustan las firmas.",
+     "etiqueta": "Recupera las copias",
+     "accion": "Guardar la copia"
+    },
+    "DC": {
+     "tipo": "jefe",
+     "titulo": "La Mesa Servida",
+     "texto": "Llega hasta el senador Vélez.",
+     "jefe": "Vélez va a sentarse en la mesa para dañarla por dentro. Usted entra, deja la carta, y que nadie la pueda cerrar.",
+     "ayudante": "Es la primera vez que vengo a Bogotá, comandante. No se me ocurrió que iba a ser así.",
+     "cierre": "Dejé el fusil en la entrada. Pesaba más de lo que me acordaba."
     }
    },
    "armas": [
@@ -572,12 +1622,6 @@
     "ak47"
    ],
    "enemigos": {},
-   "blancos": [
-    "“Buitre Menor”",
-    "“El Notario”",
-    "“Mano Seca”",
-    "“Comandante Hiel”"
-   ],
    "aliados": 1,
    "historia": false,
    "faccion": null,
@@ -614,75 +1658,302 @@
     ]
    ],
    "misiones": {
-    "eliminar": {
+    "PUT": {
      "tipo": "recuperar",
      "titulo": "La Remesa",
      "texto": "Recupera la comida robada a la vereda.",
-     "etiqueta": "Recupera la remesa",
-     "accion": "Cargar la remesa",
      "jefe": "Le robaron la remesa a la vereda: arroz, sal y las medicinas. Sin eso no pasan el mes.",
      "ayudante": "Mi tía es la del puesto de salud. Está contando pastillas.",
-     "cierre": "Repartan todo delante de la gente, para que nadie diga que faltó."
+     "cierre": "Repartan todo delante de la gente, para que nadie diga que faltó.",
+     "etiqueta": "Recupera la remesa",
+     "accion": "Cargar la remesa"
     },
-    "recuperar": {
-     "tipo": "recuperar",
-     "titulo": "Archivo Enterrado",
-     "texto": "Desentierra los archivos antes que ellos.",
-     "etiqueta": "Recupera los archivos",
-     "accion": "Sacar el archivo",
-     "jefe": "Hay tres cajas con archivos viejos. Ahí está dónde quedaron los desaparecidos, los que hicieron otros y los que hicimos nosotros.",
-     "ayudante": "¿También los nuestros, comandante?",
-     "cierre": "Eso va para la gente que busca a sus muertos. Completo. Sin arrancarle hojas."
-    },
-    "sabotaje": {
-     "tipo": "sabotaje",
-     "titulo": "Combustible de Contrabando",
-     "texto": "Destruye los depósitos de contrabando.",
-     "etiqueta": "Destruye los depósitos",
-     "accion": "Poner la carga",
-     "jefe": "Tres depósitos de gasolina de contrabando. Con eso pagan a los que queman ranchos.",
-     "ayudante": "Esperé a que se fueran los pimpineros. Ya no hay nadie.",
-     "cierre": "Buen fuego. Ojalá sea el último que prendamos."
-    },
-    "rescatar": {
-     "tipo": "rescatar",
-     "titulo": "Los Muchachos",
-     "texto": "Saca a los muchachos reclutados a la fuerza.",
-     "etiqueta": "Libera a los muchachos",
-     "accion": "Soltar al muchacho",
-     "jefe": "Se llevaron muchachos del colegio para cargar fusiles. Yo entré a esta guerra casi de esa edad. Ninguno más.",
-     "ayudante": "Yo también, comandante. Déjeme ir adelante.",
-     "cierre": "Que vuelvan al salón mañana mismo. Y que nadie les pregunte nada."
-    },
-    "jefe": {
-     "tipo": "jefe",
-     "titulo": "Cuentas Viejas",
-     "texto": null,
-     "etiqueta": null,
-     "accion": null,
-     "jefe": "Ese hombre fue compañero mío. Vendió a la mitad del frente y ahora vende a la gente.",
-     "ayudante": "Conoce nuestras trochas. Vamos por donde él no iría.",
-     "cierre": "Lo conocí cuando repartía el pan. Déjenme solo un momento."
-    },
-    "defender": {
+    "CAQ": {
      "tipo": "defender",
      "titulo": "Palma y Barro",
      "texto": "Protege la finca hasta el amanecer.",
-     "etiqueta": null,
-     "accion": null,
      "jefe": "Vienen a sacar a la familia de la finca para sembrar otra cosa. Aguantamos la noche.",
      "ayudante": "La señora nos hizo tinto. Dice que si se muere, se muere en su cocina.",
      "cierre": "Amaneció y la finca sigue teniendo dueños."
     },
-    "extraccion": {
+    "GUV": {
+     "tipo": "extraccion",
+     "titulo": "El Baqueano",
+     "texto": "Sigue la trocha vieja y sal del cerco.",
+     "jefe": "Nos cerraron el camino. Hay una trocha que abrió mi papá con machete. Sígala y salga sin hacer ruido.",
+     "ayudante": "¿Y si ya la borró el monte, comandante?",
+     "cierre": "El monte no borra, Mireya. El monte guarda. Por eso vamos a tener que contar tantas cosas."
+    },
+    "AMA": {
+     "tipo": "rescatar",
+     "titulo": "Los Muchachos",
+     "texto": "Saca a los muchachos llevados a la fuerza.",
+     "jefe": "Se llevaron muchachos del colegio para cargar bultos y fusiles. Yo entré a esta guerra casi de esa edad. Ninguno más.",
+     "ayudante": "Yo también, comandante. Déjeme ir adelante.",
+     "cierre": "Que vuelvan al salón mañana mismo. Y que nadie les pregunte nada.",
+     "etiqueta": "Libera a los muchachos",
+     "accion": "Soltar al muchacho"
+    },
+    "VAU": {
+     "tipo": "recuperar",
+     "titulo": "Archivo Enterrado",
+     "texto": "Desentierra las primeras cajas.",
+     "jefe": "Hay tres cajas con archivos viejos. Ahí está dónde quedaron los desaparecidos, los que hicieron otros y los que hicimos nosotros.",
+     "ayudante": "¿También los nuestros, comandante?",
+     "cierre": "Eso va para la gente que busca a sus muertos. Completo. Sin arrancarle hojas.",
+     "etiqueta": "Recupera los archivos",
+     "accion": "Sacar la caja"
+    },
+    "GUA": {
+     "tipo": "sabotaje",
+     "titulo": "Balsas de Hierro",
+     "texto": "Hunde las balsas mineras.",
+     "jefe": "Tres balsas de hierro raspando el fondo del río como si fuera olla vieja. Se hunden esta noche.",
+     "ayudante": "Los cerros están mirando, comandante. Así dicen aquí.",
+     "cierre": "Entonces que vean esto también. No todo lo que vieron fue malo.",
+     "etiqueta": "Hunde las balsas",
+     "accion": "Poner la carga"
+    },
+    "NAR": {
+     "tipo": "eliminar",
+     "titulo": "Los del Impuesto",
+     "texto": "Expulsa a los que cobran por el camino.",
+     "jefe": "En esa subida cobran por pasar papa. Nosotros cobramos una vez, y me da vergüenza recordarlo. Hoy se quita.",
+     "ayudante": "El papero me dio un bulto, comandante. Le dije que no. Me miró rarísimo.",
+     "cierre": "Va a tener que mirarnos raro muchas veces antes de creernos."
+    },
+    "CAU": {
+     "tipo": "extraccion",
+     "titulo": "Semana Santa",
+     "texto": "Saca a la forense entre la procesión.",
+     "jefe": "Una forense sabe leer huesos y la quieren muerta. Sáquela entre la procesión, despacio, como si rezaran.",
+     "ayudante": "Yo no me sé ninguna oración completa, comandante.",
+     "cierre": "Con que haya caminado al paso de los demás, alcanza. Ella ya vio las cajas. Lloró y empezó a trabajar."
+    },
+    "VAC": {
+     "tipo": "jefe",
+     "titulo": "La Balanza",
+     "texto": "Enfrenta al traficante de armas.",
+     "jefe": "Vende fusiles por peso, a todos los bandos. Gana con cada muerto, sin importarle cuál.",
+     "ayudante": "Tiene calculadora con sonido, comandante. Suena cada vez que vende.",
+     "cierre": "En la calculadora quedó un número larguísimo. No lo borre: es la cuenta de esta guerra.",
+     "blanco": "“Siete Leguas”"
+    },
+    "CHO": {
+     "tipo": "defender",
+     "titulo": "Marea",
+     "texto": "Protege las canoas del entierro.",
+     "jefe": "Una familia trae a su muerto por el río, después de nueve años de buscarlo. No los van a dejar enterrarlo. Nosotros sí.",
+     "ayudante": "Están cantando, comandante. Cantan aunque estén disparando.",
+     "cierre": "Terminaron el canto entero. Nunca había oído terminar uno."
+    },
+    "HUI": {
+     "tipo": "recuperar",
+     "titulo": "Libretas de Campaña",
+     "texto": "Recupera las libretas perdidas.",
+     "jefe": "Un compañero apuntaba todo: fecha, sitio, nombre. Enterró tres libretas en el desierto antes de morirse.",
+     "ayudante": "Escribía bonito. Hasta para eso escribía bonito.",
+     "cierre": "Aquí hay nombres que yo di por olvidados. Uno lo olvida, pero la libreta no.",
+     "etiqueta": "Recupera las libretas",
+     "accion": "Desenterrar la libreta"
+    },
+    "TOL": {
+     "tipo": "eliminar",
+     "titulo": "Los Cazadores",
+     "texto": "Detén a los que buscan a los excombatientes.",
+     "jefe": "Hay gente que entregó las armas y puso una panadería. Alguien los está matando, uno por uno.",
+     "ayudante": "Fui a una de esas panaderías, comandante. El pan es malísimo y es lo más lindo que he visto.",
+     "cierre": "Que siga siendo malísimo muchos años."
+    },
+    "QUI": {
+     "tipo": "defender",
+     "titulo": "Palma de Cera",
+     "texto": "Cubre a los heridos hasta que levante la niebla.",
+     "jefe": "Nos encontraron. No hay cuentas que cobrar con esos soldados, son hijos de campesinos como nosotros. Aguante y salimos.",
+     "ayudante": "Uno gritó “¡cuidado con la palma!”. Nos estaba disparando y cuidaba la palma.",
+     "cierre": "Eso me lo llevo para siempre. A lo mejor sí hay algo en lo que estamos de acuerdo."
+    },
+    "RIS": {
+     "tipo": "rescatar",
+     "titulo": "Cuarto Piso",
+     "texto": "Libera a las testigos del edificio.",
+     "jefe": "Tres testigos encerradas en un cuarto piso. Vieron quién manda matar a los panaderos.",
+     "ayudante": "El ascensor no sirve, comandante. Y yo traje las botas grandes.",
+     "cierre": "Una de ellas le enseñó a bajar sin que suenen, Mireya. Aprenda.",
+     "etiqueta": "Libera a las testigos",
+     "accion": "Abrir la puerta"
+    },
+    "CAL": {
+     "tipo": "extraccion",
+     "titulo": "Nieve",
+     "texto": "Cruza el páramo con las libretas.",
+     "jefe": "Vienen detrás, y lo que lleva en la espalda vale más que todos nosotros. Cruce el páramo y no suelte esas libretas.",
+     "ayudante": "Me metí una debajo de la camisa, para que no se moje.",
+     "cierre": "Llegaron secas. Usted no tanto. Venga, que hay fogón."
+    },
+    "ANT": {
+     "tipo": "recuperar",
+     "titulo": "La Escombrera",
+     "texto": "Recupera las fotos de la ladera.",
+     "jefe": "Debajo de esa ladera, dicen las señoras, hay gente. Un fotógrafo tomó fotos el día que echaron la tierra.",
+     "ayudante": "Las señoras van cada semana y miran la montaña. Solo la miran.",
+     "cierre": "Con estas fotos van a poder decir: aquí. Es una palabra chiquita, y llevan veinte años esperándola.",
+     "etiqueta": "Recupera las fotos",
+     "accion": "Guardar la foto"
+    },
+    "COR": {
+     "tipo": "jefe",
+     "titulo": "Cuentas Viejas",
+     "texto": "Enfrenta al que vendió al frente.",
+     "jefe": "Ese hombre fue compañero mío. Vendió a la mitad del frente y ahora vende a la gente.",
+     "ayudante": "Conoce nuestras trochas. Vamos por donde él no iría.",
+     "cierre": "Lo conocí cuando repartía el pan. Déjenme solo un momento.",
+     "blanco": "“Mocho Rincón”"
+    },
+    "MET": {
+     "tipo": "sabotaje",
+     "titulo": "Retroexcavadoras",
+     "texto": "Inutiliza las máquinas que tapan las fosas.",
+     "jefe": "Mandaron máquinas a voltear la tierra justo donde las libretas dicen que hay gente enterrada. No es casualidad.",
+     "ayudante": "Alguien más leyó las libretas, comandante.",
+     "cierre": "Las máquinas se quedan quietas. Pongan piedritas alrededor, para que se vea que ahí hay alguien.",
+     "etiqueta": "Inutiliza las máquinas",
+     "accion": "Poner la carga"
+    },
+    "CAS": {
+     "tipo": "rescatar",
+     "titulo": "Los Topógrafos",
+     "texto": "Libera a los topógrafos.",
+     "jefe": "Tres topógrafos midieron una finca y les dio más grande que en el papel. Por esa diferencia los encerraron.",
+     "ayudante": "Una diferencia de cuatro mil hectáreas, comandante. No es que se les haya ido la mano.",
+     "cierre": "Terminaron la medición. Firmaron con letra temblorosa, pero firmaron.",
+     "etiqueta": "Libera a los topógrafos",
+     "accion": "Soltar al topógrafo"
+    },
+    "ARA": {
+     "tipo": "eliminar",
+     "titulo": "Los dos Lados",
+     "texto": "Expulsa a los que persiguen a los que huyen.",
+     "jefe": "La gente cruza el río para salvarse, y los esperan al otro lado para robarles. Hoy no.",
+     "ayudante": "Me tocó una señora que cargaba la máquina de coser. La máquina entera.",
+     "cierre": "Le ayudé a cargarla. Pesa como un muerto, pero es todo lo contrario."
+    },
+    "VID": {
+     "tipo": "recuperar",
+     "titulo": "Las Cruces Blancas",
+     "texto": "Recupera las placas de las tumbas.",
+     "jefe": "En un cementerio del llano quitaron las placas para que nadie supiera quién es quién. Las escondieron.",
+     "ayudante": "Sin la placa es solo una piedra, comandante.",
+     "cierre": "Las pusieron otra vez, y sobró una sin sitio. La estamos buscando.",
+     "etiqueta": "Recupera las placas",
+     "accion": "Recoger la placa"
+    },
+    "SUC": {
+     "tipo": "defender",
+     "titulo": "El Salón Comunal",
+     "texto": "Protege la reunión de las víctimas.",
+     "jefe": "Hoy el pueblo se reúne a hablar de lo que pasó. Yo voy a hablar también, y no van a ser cosas bonitas de oír.",
+     "ayudante": "Me quedo en la puerta, comandante. Hable tranquilo.",
+     "cierre": "Me oyeron. Una señora se salió, y otra me preguntó dónde. Le dije dónde."
+    },
+    "BOL": {
+     "tipo": "sabotaje",
+     "titulo": "La Trituradora",
+     "texto": "Destruye las máquinas de triturar papel.",
+     "jefe": "Se están comiendo los archivos de medio país en una bodega del puerto. Tres máquinas trabajando día y noche.",
+     "ayudante": "El que las maneja no sabe leer, comandante. Por eso lo escogieron.",
+     "cierre": "El señor se vino con nosotros. Quiere saber qué decía todo eso.",
+     "etiqueta": "Destruye las máquinas",
+     "accion": "Poner la carga"
+    },
+    "ATL": {
+     "tipo": "extraccion",
+     "titulo": "La Marimonda",
+     "texto": "Saca al funcionario disfrazado.",
+     "jefe": "Un funcionario guardó una copia del archivo. Sale hoy, en pleno desfile y con máscara. Camine al lado suyo.",
+     "ayudante": "Le pusieron la máscara más fea, comandante. Está feliz.",
+     "cierre": "Nadie lo vio. Bailó mejor que todos nosotros juntos."
+    },
+    "MAG": {
+     "tipo": "rescatar",
+     "titulo": "Los Guías",
+     "texto": "Rescata a los guías indígenas.",
+     "jefe": "Tres guías llevaban a los forenses montaña arriba. Los bajaron a golpes de la trocha.",
+     "ayudante": "Ellos no estaban buscando muertos suyos. Estaban ayudando a buscar los de los demás.",
+     "cierre": "Volvieron a subir al otro día. Yo no conozco gente más terca ni más buena.",
+     "etiqueta": "Rescata a los guías",
+     "accion": "Soltar al guía"
+    },
+    "CES": {
+     "tipo": "jefe",
+     "titulo": "El Compadre",
+     "texto": "Enfrenta a El Compadre.",
+     "jefe": "El Compadre bautizó a mi hija. También vendió las libretas de Tolima. Las dos cosas son verdad.",
+     "ayudante": "¿Usted tiene una hija, comandante? Nunca me había dicho.",
+     "cierre": "La tengo. Si salgo de esta, la voy a ver. Y usted viene conmigo, Mireya.",
+     "blanco": "“El Compadre”"
+    },
+    "LAG": {
+     "tipo": "eliminar",
+     "titulo": "Viento en Contra",
+     "texto": "Dispersa al grupo que vigila las fosas.",
+     "jefe": "Hay un grupo vigilando un pedazo de desierto donde no hay nada. Nadie vigila nada, Mireya. Algo hay.",
+     "ayudante": "El viento destapó una bota, comandante. Pequeña.",
+     "cierre": "Tape con cuidado y marque el sitio. Mañana viene quien sabe hacerlo con respeto."
+    },
+    "SAP": {
+     "tipo": "recuperar",
+     "titulo": "Cintas de Cubierta",
+     "texto": "Recupera las grabaciones del barco.",
+     "jefe": "Un barco botaba gente al mar. El capitán, que no podía dormir, lo grabó en tres cintas.",
+     "ayudante": "El mar es muy bonito aquí, comandante. Ahora no lo puedo mirar igual.",
+     "cierre": "Se oyen los nombres. El capitán los repetía para no olvidarlos. Pobre hombre, y pobres todos.",
+     "etiqueta": "Recupera las cintas",
+     "accion": "Tomar la cinta"
+    },
+    "NSA": {
      "tipo": "extraccion",
      "titulo": "La Entrega",
      "texto": "Llega al punto donde esperan los garantes.",
-     "etiqueta": null,
-     "accion": null,
      "jefe": "Hay un punto de encuentro con garantes. El que quiera dejar esto, hoy puede. Usted los acompaña.",
      "ayudante": "Yo voy, comandante. Yo ya no quiero más.",
-     "cierre": "Se fueron tres. Los vi caminar distinto, más livianos."
+     "cierre": "Se fueron tres. Los vi caminar distinto, más livianos. Usted volvió, Mireya. ¿Por qué?"
+    },
+    "SAN": {
+     "tipo": "defender",
+     "titulo": "La Cueva del Cañón",
+     "texto": "Protege las cajas del archivo.",
+     "jefe": "Todas las cajas están en esta cueva, y ya saben dónde queda. Vienen dos grupos distintos por la misma razón.",
+     "ayudante": "Volví por las cajas, comandante. Y para que no las cargue solo.",
+     "cierre": "Están completas. Ciento cuarenta kilos de papel. No he cargado nada tan pesado en la vida."
+    },
+    "BOY": {
+     "tipo": "sabotaje",
+     "titulo": "Último Retén",
+     "texto": "Destruye las barricadas del camino.",
+     "jefe": "Tres barricadas cierran la vía a Bogotá. Que no quede ninguna, y que no quede ningún soldado herido si se puede evitar.",
+     "ayudante": "Les grité que se quitaran, comandante. Algunos se quitaron.",
+     "cierre": "Entonces fue el mejor combate de mi vida. Gracias por gritar.",
+     "etiqueta": "Destruye las barricadas",
+     "accion": "Poner la carga"
+    },
+    "CUN": {
+     "tipo": "rescatar",
+     "titulo": "Los de la Lista",
+     "texto": "Rescata a los tres que faltaban.",
+     "jefe": "En las libretas hay tres nombres marcados con interrogación. Están vivos. Vivos, Mireya. Los tienen aquí.",
+     "ayudante": "Veintidós años, comandante. Traje fotos de ellos cuando eran jóvenes.",
+     "cierre": "Uno se reconoció en la foto. Se la quedó mirando y dijo: “qué flaco”.",
+     "etiqueta": "Rescata a los tres",
+     "accion": "Abrir la celda"
+    },
+    "DC": {
+     "tipo": "jefe",
+     "titulo": "Sin Arrancar Hojas",
+     "texto": "Llega hasta el senador Vélez.",
+     "jefe": "Vélez mandó borrar un país entero. Nosotros ayudamos a llenar esa lista, y hoy la entregamos completa. Con nuestras firmas.",
+     "ayudante": "Mi nombre también está, comandante. Lo escribí yo.",
+     "cierre": "Se acabó el EPL de Roble. Lo que sigue es hablar. Eso da más miedo, y es lo correcto."
     }
    },
    "armas": [
@@ -691,12 +1962,6 @@
     "galil"
    ],
    "enemigos": {},
-   "blancos": [
-    "“Mocho Rincón”",
-    "“El Compadre”",
-    "“Siete Leguas”",
-    "“Raspador”"
-   ],
    "aliados": 1,
    "historia": false,
    "faccion": null,
@@ -733,75 +1998,303 @@
     ]
    ],
    "misiones": {
-    "eliminar": {
+    "PUT": {
      "tipo": "eliminar",
      "titulo": "La Zona",
      "texto": "Saca a la guerrilla del sector.",
-     "etiqueta": null,
-     "accion": null,
      "jefe": "La guerrilla está cobrando vacuna en el sector. Se le saca de ahí. A la gente de la vereda no se le toca un pelo.",
      "ayudante": "Mi comandante, ¿y si dicen que son colaboradores?",
      "cierre": "Ya. Nadie se lleva nada de las casas. El que tenga algo en el bolsillo, lo devuelve."
     },
-    "recuperar": {
+    "CAQ": {
      "tipo": "recuperar",
      "titulo": "El Libro de Cuentas",
      "texto": "Encuentra los libros antes que nadie.",
-     "etiqueta": "Recupera los libros",
-     "accion": "Guardar el libro",
      "jefe": "Hay tres libros con los nombres de los que nos pagan. Unos quieren quemarlos. Yo quiero leerlos.",
      "ayudante": "Ahí salen apellidos muy pesados, mi comandante.",
-     "cierre": "Con esto ya no nos pueden echar toda la culpa a nosotros. Ni a nosotros nos sirve callar."
+     "cierre": "Con esto ya no nos pueden echar toda la culpa a nosotros. Ni a nosotros nos sirve callar.",
+     "etiqueta": "Recupera los libros",
+     "accion": "Guardar el libro"
     },
-    "sabotaje": {
-     "tipo": "sabotaje",
-     "titulo": "Campamento Fantasma",
-     "texto": "Destruye los depósitos de armas.",
-     "etiqueta": "Destruye los depósitos",
-     "accion": "Poner la carga",
-     "jefe": "Tres depósitos de armas de la guerrilla. Se vuelan y se vuelve, sin pasar por el pueblo.",
-     "ayudante": "Hay minas en la trocha. Pise donde yo pise.",
-     "cierre": "Bien. Menos fierros en el monte, de ellos y ojalá de nosotros."
+    "GUV": {
+     "tipo": "extraccion",
+     "titulo": "Uniforme Prestado",
+     "texto": "Sal de la zona sin combatir más de lo necesario.",
+     "jefe": "El Ejército ya no nos conoce. Ayer nos daban la mano y hoy nos disparan. Salga por la trocha.",
+     "ayudante": "El teniente de ayer, mi comandante, era el mismo de hoy.",
+     "cierre": "Así funciona. Uno cree que tiene amigos y lo que tiene es utilidad."
     },
-    "rescatar": {
+    "AMA": {
      "tipo": "rescatar",
      "titulo": "Los Secuestrados",
      "texto": "Libera a los secuestrados.",
-     "etiqueta": "Libera a los secuestrados",
-     "accion": "Soltar al secuestrado",
      "jefe": "Tienen gente secuestrada, encadenada a un árbol. Yo sé cómo es esperar una llamada de esas.",
      "ayudante": "Hay uno que lleva cuatro años ahí.",
-     "cierre": "Llévenlos hasta la carretera y que los recoja la Cruz Roja. Nosotros no salimos en la foto."
+     "cierre": "Llévenlos hasta donde los recoja la Cruz Roja. Nosotros no salimos en la foto.",
+     "etiqueta": "Libera a los secuestrados",
+     "accion": "Soltar al secuestrado"
     },
-    "jefe": {
+    "VAU": {
+     "tipo": "defender",
+     "titulo": "La Maloca",
+     "texto": "Protege la aldea del ataque.",
+     "jefe": "La guerrilla viene por la aldea. La última vez que vinimos nosotros, la gente también corrió. Acuérdense de eso.",
+     "ayudante": "La abuela no se quiso mover, mi comandante. Nos mira como a la lluvia.",
+     "cierre": "No nos dio las gracias. Hizo bien."
+    },
+    "GUA": {
+     "tipo": "sabotaje",
+     "titulo": "El Socio del Oro",
+     "texto": "Destruye las dragas del cartel.",
+     "jefe": "Nos ofrecieron el diez por ciento por no ver tres dragas. Las vi.",
+     "ayudante": "Era buena plata, mi comandante.",
+     "cierre": "Toda esa plata es buena hasta que uno pregunta de dónde viene. Yo dejé de preguntar mucho tiempo.",
+     "etiqueta": "Destruye las dragas",
+     "accion": "Poner la carga"
+    },
+    "NAR": {
      "tipo": "jefe",
      "titulo": "El Cobrador",
-     "texto": null,
-     "etiqueta": null,
-     "accion": null,
+     "texto": "Enfrenta al que cobra las vacunas.",
      "jefe": "Este es el que cobra las vacunas y manda los sufragios. Se acabó.",
      "ayudante": "Tiene vigías en los dos filos.",
-     "cierre": "Se acabó este. Va a salir otro, siempre sale otro. Eso es lo que nadie dice."
+     "cierre": "Va a salir otro, siempre sale otro. Eso es lo que nadie dice.",
+     "blanco": "“El Vacunador”"
     },
-    "defender": {
+    "CAU": {
+     "tipo": "rescatar",
+     "titulo": "Los Profesores",
+     "texto": "Libera a los profesores.",
+     "jefe": "Tres profesores. Hace unos años habrían estado en una lista nuestra. Hoy los sacamos nosotros, y no me pida que se lo explique.",
+     "ayudante": "Uno me reconoció, comandante. Se puso blanco.",
+     "cierre": "Dígale que ya está. Aunque para él no esté, y tenga razón.",
+     "etiqueta": "Libera a los profesores",
+     "accion": "Soltar al profesor"
+    },
+    "VAC": {
+     "tipo": "eliminar",
+     "titulo": "Zona Rosa",
+     "texto": "Saca a los hombres del cartel del barrio.",
+     "jefe": "El cartel nos quiere de porteros. Nosotros éramos campesinos armados, y ahora cuidamos discotecas.",
+     "ayudante": "Pagan puntual, mi comandante.",
+     "cierre": "Puntual también llega la muerte. Dígales que renunciamos."
+    },
+    "CHO": {
+     "tipo": "recuperar",
+     "titulo": "Las Fotos de la Iglesia",
+     "texto": "Recupera las fotos de la iglesia.",
+     "jefe": "Hay fotos de lo que pasó aquí cuando peleamos con la guerrilla en medio de la gente. Unos dicen que no pasó.",
+     "ayudante": "Yo estaba, comandante. Yo sí sé que pasó.",
+     "cierre": "Guárdelas bien. Un día se las van a mostrar, Cuervo, y le van a preguntar dónde estaba parado.",
+     "etiqueta": "Recupera las fotos",
+     "accion": "Guardar la foto"
+    },
+    "HUI": {
+     "tipo": "jefe",
+     "titulo": "El Dinamitero",
+     "texto": "Enfrenta al que siembra las minas.",
+     "jefe": "Sembró de minas tres caminos de escuela. Dice que son para nosotros. Nosotros no vamos a la escuela.",
+     "ayudante": "Dejó un mapa, para no pisarlas él mismo.",
+     "cierre": "Ese mapa vale más que él. Que los desminadores empiecen mañana temprano.",
+     "blanco": "“Pategallo”"
+    },
+    "TOL": {
+     "tipo": "sabotaje",
+     "titulo": "Emisora",
+     "texto": "Destruye los equipos que transmiten las listas.",
+     "jefe": "Por esa emisora leen nombres de amenazados, entre canción y canción. Empezamos nosotros con esa costumbre.",
+     "ayudante": "Mi comandante, hoy leyeron el suyo.",
+     "cierre": "Entonces ya sé qué se siente. Apáguela.",
+     "etiqueta": "Destruye los equipos",
+     "accion": "Poner la carga"
+    },
+    "QUI": {
+     "tipo": "defender",
+     "titulo": "Finca Cafetera",
+     "texto": "Cubre la salida de los recolectores.",
+     "jefe": "Nos encerraron, y en la mitad hay treinta recolectores de café. Ellos salen primero, y sin soltar el canasto si no quieren.",
+     "ayudante": "Uno me vendió un tinto en pleno tiroteo, mi comandante.",
+     "cierre": "Salieron los treinta. Le quedé debiendo el tinto."
+    },
+    "RIS": {
+     "tipo": "extraccion",
+     "titulo": "Doble Agente",
+     "texto": "Saca la lista de infiltrados.",
+     "jefe": "Alguien nos está vendiendo. La lista está en ese sobre. Sáquela de aquí y no la abra.",
+     "ayudante": "La abrí, mi comandante. No está mi nombre. Está el suyo.",
+     "cierre": "Sí. Soy yo el que está hablando con la Fiscalía. ¿Me va a disparar o me va a acompañar?"
+    },
+    "CAL": {
+     "tipo": "rescatar",
+     "titulo": "La Cadena",
+     "texto": "Libera a los soldados retenidos.",
+     "jefe": "La guerrilla tiene tres soldados amarrados en el páramo. Sus mamás salen en la televisión los domingos.",
+     "ayudante": "El Ejército está cerca y también nos va a disparar.",
+     "cierre": "Que los encuentren ellos. Nosotros los soltamos y nos vamos. No necesitan saber quién fue.",
+     "etiqueta": "Libera a los soldados",
+     "accion": "Cortar la cadena"
+    },
+    "ANT": {
+     "tipo": "recuperar",
+     "titulo": "Cuaderno del Barrio",
+     "texto": "Recupera los cuadernos del cobro.",
+     "jefe": "En esos cuadernos está quién paga y quién ordena en la comuna. Es la misma letra de los libros del Caquetá.",
+     "ayudante": "Usted estudió esa letra toda la noche, mi comandante.",
+     "cierre": "Es de un secretario del senador Vélez. A él lo conocí en una finca, comiendo ternera.",
+     "etiqueta": "Recupera los cuadernos",
+     "accion": "Guardar el cuaderno"
+    },
+    "COR": {
      "tipo": "defender",
      "titulo": "La Hacienda",
      "texto": "Resiste el ataque.",
-     "etiqueta": null,
-     "accion": null,
      "jefe": "Vienen con todo. La gente de la hacienda ya está en el sótano, incluidos los trabajadores.",
      "ayudante": "Son muchos, comandante.",
      "cierre": "Aguantamos. ¿Y sabe qué me dijo la cocinera? Que le daba igual quién ganara."
     },
-    "extraccion": {
+    "MET": {
+     "tipo": "sabotaje",
+     "titulo": "Campamento Fantasma",
+     "texto": "Destruye los depósitos de armas.",
+     "jefe": "Tres depósitos de armas de la guerrilla. Se vuelan y se vuelve, sin pasar por el pueblo.",
+     "ayudante": "Hay minas en la trocha. Pise donde yo pise.",
+     "cierre": "Bien. Menos fierros en el monte, de ellos y ojalá de nosotros.",
+     "etiqueta": "Destruye los depósitos",
+     "accion": "Poner la carga"
+    },
+    "CAS": {
+     "tipo": "jefe",
+     "titulo": "El Testaferro",
+     "texto": "Enfrenta al hombre de la palma.",
+     "jefe": "Compró veinte veredas a precio de huevo. Nosotros las desocupábamos y él llegaba con el notario. Hacíamos buen equipo.",
+     "ayudante": "Dice que usted le debe favores, mi comandante.",
+     "cierre": "Se los pagué. Ahora falta pagarle a la gente, y eso no tiene cuándo acabar.",
+     "blanco": "“Cara de Santo”"
+    },
+    "ARA": {
+     "tipo": "eliminar",
+     "titulo": "Dos Fuegos",
+     "texto": "Rompe el cerco de la frontera.",
+     "jefe": "Guerrilla de un lado y cartel del otro. El único que no nos dispara es el río.",
+     "ayudante": "¿Cruzamos, mi comandante?",
+     "cierre": "No. Ya corrimos bastante. Abra por la mitad y nos vamos de frente."
+    },
+    "VID": {
+     "tipo": "rescatar",
+     "titulo": "Los Llaneros",
+     "texto": "Libera a los vaqueros.",
+     "jefe": "Tres vaqueros se negaron a guardar fusiles en el corral. Vaqueros de verdad, Cuervo, de los que hablan con el ganado.",
+     "ayudante": "A uno le quitaron el caballo.",
+     "cierre": "Devuélvanle el caballo primero. Después le preguntan si está herido.",
+     "etiqueta": "Libera a los vaqueros",
+     "accion": "Soltar al vaquero"
+    },
+    "SUC": {
+     "tipo": "extraccion",
+     "titulo": "El Camino de las Cruces",
+     "texto": "Camina hasta el sitio y guarda las coordenadas.",
+     "jefe": "Usted va a caminar un sitio que yo no soy capaz de volver a pisar. Cuente las cruces y tráigame el número.",
+     "ayudante": "Yo sí me acuerdo de esta plaza, mi comandante. No he dejado de acordarme.",
+     "cierre": "Sesenta. Yo había dicho cuarenta. Hasta para eso me había mentido."
+    },
+    "BOL": {
+     "tipo": "recuperar",
+     "titulo": "Recibos de Puerto",
+     "texto": "Recupera los recibos del embarque.",
+     "jefe": "Los fusiles que nos llegaron entraron por este puerto, con recibo y sello. Alguien cobró impuesto por eso.",
+     "ayudante": "En el recibo dice “repuestos agrícolas”.",
+     "cierre": "Sembramos bastante, sí. Guárdelos con los libros.",
+     "etiqueta": "Recupera los recibos",
+     "accion": "Tomar el recibo"
+    },
+    "ATL": {
+     "tipo": "rescatar",
+     "titulo": "Los Músicos",
+     "texto": "Libera a los músicos retenidos.",
+     "jefe": "Tres músicos cantaron una canción sobre nosotros y la guerrilla los agarró creyendo que era a favor. No era a favor.",
+     "ayudante": "La oí, mi comandante. Es muy buena. Nos deja en el piso.",
+     "cierre": "Que la canten completa. Yo me quedo atrás, donde no me vean.",
+     "etiqueta": "Libera a los músicos",
+     "accion": "Soltar al músico"
+    },
+    "MAG": {
+     "tipo": "defender",
+     "titulo": "Finca de los Desplazados",
+     "texto": "Protege a los que volvieron.",
+     "jefe": "Doce familias volvieron a su tierra. Los desplazamos nosotros. Hoy vienen otros a sacarlas, y hoy no se puede.",
+     "ayudante": "Nos vieron llegar y agarraron las maletas, mi comandante.",
+     "cierre": "Dígales que las suelten. Que esta vez nos toca a nosotros quedarnos afuera."
+    },
+    "CES": {
+     "tipo": "jefe",
+     "titulo": "El Entrenador",
+     "texto": "Enfrenta al que entrena niños.",
+     "jefe": "Entrena muchachos de colegio para la guerrilla. Nosotros también tuvimos los nuestros. Yo aprendí a manejar fusil a los quince.",
+     "ayudante": "Yo a los catorce, mi comandante.",
+     "cierre": "Eso va en la declaración, Cuervo. Con la edad exacta.",
+     "blanco": "“Rasputín”"
+    },
+    "LAG": {
+     "tipo": "eliminar",
+     "titulo": "Trueque",
+     "texto": "Detén el intercambio de armas por droga.",
+     "jefe": "En medio del desierto cambian droga por fusiles, como quien cambia chivos. Se les daña el negocio.",
+     "ayudante": "Antes nos invitaban, mi comandante.",
+     "cierre": "Antes íbamos. Por eso sé dónde es."
+    },
+    "SAP": {
+     "tipo": "sabotaje",
+     "titulo": "Ruta del Caribe",
+     "texto": "Destruye las lanchas de la ruta.",
+     "jefe": "Esta ruta la abrimos nosotros con el cartel. Se cierra con las mismas manos.",
+     "ayudante": "Yo le puse nombre a una de esas lanchas.",
+     "cierre": "¿A cuál? ... Bueno. A esa póngale la carga de primera.",
+     "etiqueta": "Destruye las lanchas",
+     "accion": "Poner la carga"
+    },
+    "NSA": {
      "tipo": "extraccion",
      "titulo": "Versión Libre",
      "texto": "Llega vivo a la diligencia.",
-     "etiqueta": null,
-     "accion": null,
      "jefe": "Usted va a declarar. Hay amigos nuestros que no quieren que llegue. Muévase rápido.",
      "ayudante": "Ya le pusieron precio, ojo en la curva.",
      "cierre": "Llegó. Diga la verdad completa, que hay gente esperando saber dónde buscar."
+    },
+    "SAN": {
+     "tipo": "recuperar",
+     "titulo": "El Último Libro",
+     "texto": "Recupera el libro que falta.",
+     "jefe": "El libro que falta tiene los pagos de los políticos. Lo partieron en tres para que nadie lo leyera entero.",
+     "ayudante": "La primera página está dedicada, mi comandante. “Con aprecio, senador Vélez”.",
+     "cierre": "Qué letra tan bonita. Con esa letra se mandó matar a medio país.",
+     "etiqueta": "Recupera las partes del libro",
+     "accion": "Guardar las hojas"
+    },
+    "BOY": {
+     "tipo": "defender",
+     "titulo": "Entrega de Armas",
+     "texto": "Protege la zona de desmovilización.",
+     "jefe": "Hoy entregan las armas trescientos hombres. Hay gente que prefiere vernos muertos que hablando. De los dos lados.",
+     "ayudante": "Yo entregué la mía, mi comandante. Me tocó pedirla prestada otra vez para esto.",
+     "cierre": "Termine y devuélvala. Que quede en el acta: fue la última."
+    },
+    "CUN": {
+     "tipo": "rescatar",
+     "titulo": "Los Testigos de Vélez",
+     "texto": "Rescata a los testigos.",
+     "jefe": "Vélez tiene encerrados a tres que trabajaron con él. Con ellos hablando, los libros dejan de ser papel.",
+     "ayudante": "Uno es el que nos llamaba “héroes” por teléfono.",
+     "cierre": "Pregúntele si se acuerda de mi voz. Yo de la suya me acuerdo todos los días.",
+     "etiqueta": "Rescata a los testigos",
+     "accion": "Abrir la celda"
+    },
+    "DC": {
+     "tipo": "jefe",
+     "titulo": "Dar la Cara",
+     "texto": "Llega hasta el senador Vélez.",
+     "jefe": "Ese es el que llamaba. Se entrega él, me entrego yo, y que nos juzguen en la misma sala.",
+     "ayudante": "¿Y nosotros, mi comandante?",
+     "cierre": "Todos, Cuervo. Pida perdón sin esperar que se lo den. Es lo único que nos queda por hacer bien."
     }
    },
    "armas": [
@@ -812,12 +2305,6 @@
    "enemigos": {
     "Halcones": "FrenteAmazonico"
    },
-   "blancos": [
-    "“Rasputín”",
-    "“El Vacunador”",
-    "“Cara de Santo”",
-    "“Pategallo”"
-   ],
    "aliados": 1,
    "historia": false,
    "faccion": "Halcones",
@@ -854,75 +2341,303 @@
     ]
    ],
    "misiones": {
-    "eliminar": {
+    "PUT": {
      "tipo": "jefe",
      "titulo": "Ajuste de Cuentas",
-     "texto": null,
-     "etiqueta": null,
-     "accion": null,
+     "texto": "Visita al socio que se torció.",
      "jefe": "Un socio se torció y mandó matar a los que le ayudaban. Hágale la visita.",
      "ayudante": "Ese man no anda solo, parce. Y no perdona.",
-     "cierre": "Listo. Uno menos. ¿Y sabe qué se siente? Nada. Eso es lo que debería asustarnos."
+     "cierre": "Listo. Uno menos. ¿Y sabe qué se siente? Nada. Eso es lo que debería asustarnos.",
+     "blanco": "“El Socio”"
     },
-    "recuperar": {
+    "CAQ": {
      "tipo": "recuperar",
      "titulo": "La Mercancía",
      "texto": "Recupera los paquetes robados.",
-     "etiqueta": "Recupera los paquetes",
-     "accion": "Recoger el paquete",
      "jefe": "Me tumbaron tres paquetes. Los traen de vuelta y nadie se pregunta qué hay adentro.",
      "ayudante": "Yo miré, parce. Eran pasaportes de muchachas.",
-     "cierre": "Ajá. ¿Usted también miró? Entonces ya sabe para quién trabaja. Piénselo."
+     "cierre": "Ajá. ¿Usted también miró? Entonces ya sabe para quién trabaja. Piénselo.",
+     "etiqueta": "Recupera los paquetes",
+     "accion": "Recoger el paquete"
     },
-    "sabotaje": {
-     "tipo": "sabotaje",
-     "titulo": "La Competencia",
-     "texto": "Destruye las bodegas rivales.",
-     "etiqueta": "Destruye las bodegas",
-     "accion": "Poner la carga",
-     "jefe": "Tres bodegas de la competencia. Que ardan de noche, cuando no haya trabajadores.",
-     "ayudante": "Ya no hay nadie, yo mismo toqué las puertas.",
-     "cierre": "Se ve bonito el fuego desde lejos. De cerca huele a plata quemada."
-    },
-    "rescatar": {
-     "tipo": "rescatar",
-     "titulo": "La Deuda",
-     "texto": "Saca a la familia que tienen encerrada.",
-     "etiqueta": "Libera a la familia",
-     "accion": "Soltarlos",
-     "jefe": "Los rivales encerraron a la familia de un contador por una deuda. Con las familias no se mete nadie, ni nosotros.",
-     "ayudante": "Hay una niña, parce. Vamos rápido.",
-     "cierre": "Déles plata para el bus y que se pierdan. Ojalá alguien hiciera lo mismo por nosotros."
-    },
-    "jefe": {
-     "tipo": "jefe",
-     "titulo": "Se Busca",
-     "texto": null,
-     "etiqueta": null,
-     "accion": null,
-     "jefe": "Este vendió la ruta y a tres pelados del barrio. Usted los conocía.",
-     "ayudante": "Uno era mi primo.",
-     "cierre": "Ya está. Vaya al velorio de su primo, Chucho. Yo pago las flores. Eso sí sé hacer."
-    },
-    "defender": {
-     "tipo": "defender",
-     "titulo": "La Finca",
-     "texto": "Resiste hasta que se cansen.",
-     "etiqueta": null,
-     "accion": null,
-     "jefe": "Nos cayeron en la finca. Aguante mientras sacan a las señoras de la cocina.",
-     "ayudante": "Nos quedan pocas balas, parce.",
-     "cierre": "Aguantó. Mire esa piscina llena de casquillos. Para esto era la finca."
-    },
-    "extraccion": {
+    "GUV": {
      "tipo": "extraccion",
      "titulo": "La Vuelta",
      "texto": "Llega al punto de salida sin que te cojan.",
-     "etiqueta": null,
-     "accion": null,
      "jefe": "Lo están buscando todos. Cruce y desaparézcase unos días.",
      "ayudante": "Yo lo espero en la moto con las luces apagadas.",
      "cierre": "Llegó. Si fuera usted, no me contestaría más el teléfono. Es un consejo gratis."
+    },
+    "AMA": {
+     "tipo": "eliminar",
+     "titulo": "Peaje de Agua",
+     "texto": "Saca a los que cierran el río.",
+     "jefe": "Los paracos me cerraron el río. Cobran por cada lancha, y las lanchas son mías. Se quitan.",
+     "ayudante": "En el río hay niños bañándose, parce. Esperemos a que se vayan.",
+     "cierre": "Se demoró veinte minutos por unos niños. Está bien. Yo habría hecho lo mismo, antes."
+    },
+    "VAU": {
+     "tipo": "rescatar",
+     "titulo": "Los Cocineros",
+     "texto": "Saca a los cocineros del laboratorio.",
+     "jefe": "Me robaron a los tres cocineros. No son químicos: son muchachos de la vereda con las manos quemadas.",
+     "ayudante": "Uno no se siente los dedos, parce.",
+     "cierre": "Déles la liquidación y que no vuelvan. Diga que fue error de nómina.",
+     "etiqueta": "Saca a los cocineros",
+     "accion": "Soltar al muchacho"
+    },
+    "GUA": {
+     "tipo": "sabotaje",
+     "titulo": "Fiebre",
+     "texto": "Destruye las dragas de la competencia.",
+     "jefe": "Tres dragas de los paracos en mi río. Bueno, el río no es mío. Pero las dragas ya no son de nadie.",
+     "ayudante": "El oro se ve chiquitico, parce. ¿Por eso se matan?",
+     "cierre": "Por eso, y por menos. Yo he visto matar por unos tenis.",
+     "etiqueta": "Destruye las dragas",
+     "accion": "Poner la carga"
+    },
+    "NAR": {
+     "tipo": "defender",
+     "titulo": "La Bodega del Volcán",
+     "texto": "Resiste hasta que salga el último camión.",
+     "jefe": "Aguante hasta que salga el último camión. Son familias que trabajan empacando, no hay soldados ahí.",
+     "ayudante": "Hay una señora que no suelta la olla del almuerzo.",
+     "cierre": "Salieron con la olla y todo. Le mandaron un tarro. Cómaselo, que está bueno."
+    },
+    "CAU": {
+     "tipo": "recuperar",
+     "titulo": "Rosario de Oro",
+     "texto": "Recupera las joyas de la virgen.",
+     "jefe": "Alguien robó las joyas de la virgen y dice que fui yo. Soy muchas cosas, pero ladrón de iglesia no.",
+     "ayudante": "Mi mamá reza ahí, parce. No me habla desde el jueves.",
+     "cierre": "Devuélvalas de noche. Y dígale a su mamá que rece por usted, que por mí ya es tarde.",
+     "etiqueta": "Recupera las joyas",
+     "accion": "Guardar la joya"
+    },
+    "VAC": {
+     "tipo": "jefe",
+     "titulo": "Lavadora",
+     "texto": "Enfrenta al contador que se voló.",
+     "jefe": "Se llevó la plata de todos y dejó a tres empleados para que los mataran en su lugar.",
+     "ayudante": "Yo conozco a la hija. Estudia con mi hermana.",
+     "cierre": "A la hija no se le acerca nadie. Es más: páguele el semestre.",
+     "blanco": "“Lavadora”"
+    },
+    "CHO": {
+     "tipo": "rescatar",
+     "titulo": "La Deuda",
+     "texto": "Saca a la familia que tienen encerrada.",
+     "jefe": "Los rivales encerraron a la familia de un contador por una deuda. Con las familias no se mete nadie, ni nosotros.",
+     "ayudante": "Hay una niña, parce. Vamos rápido.",
+     "cierre": "Déles plata para el bus y que se pierdan. Ojalá alguien hiciera lo mismo por nosotros.",
+     "etiqueta": "Libera a la familia",
+     "accion": "Soltarlos"
+    },
+    "HUI": {
+     "tipo": "extraccion",
+     "titulo": "Desierto",
+     "texto": "Atraviesa el desierto con el maletín.",
+     "jefe": "Ese maletín abre puertas en Bogotá. Llévelo a pie, que los carros los están parando.",
+     "ayudante": "Pesa como si tuviera piedras, parce.",
+     "cierre": "Tenía piedras. Era una prueba. Pasó. Perdón por el calor."
+    },
+    "TOL": {
+     "tipo": "sabotaje",
+     "titulo": "Oídos",
+     "texto": "Tumba las antenas que nos escuchan.",
+     "jefe": "Me están oyendo hasta cuando ronco. Tres antenas en la cordillera.",
+     "ayudante": "Ronca duro, patrón. Eso ya lo sabíamos sin antena.",
+     "cierre": "Se me está volviendo chistoso, Chucho. Me gusta. Tenga cuidado.",
+     "etiqueta": "Tumba las antenas",
+     "accion": "Poner la carga"
+    },
+    "QUI": {
+     "tipo": "defender",
+     "titulo": "La Finca",
+     "texto": "Resiste hasta que se cansen.",
+     "jefe": "Nos cayó la ley en la finca. Aguante mientras sacan a las señoras de la cocina, y después se va.",
+     "ayudante": "Nos quedan pocas balas, parce.",
+     "cierre": "Aguantó. Mire esa piscina llena de casquillos. Para esto era la finca."
+    },
+    "RIS": {
+     "tipo": "eliminar",
+     "titulo": "Los Pelados de la Esquina",
+     "texto": "Saca a los que reclutan en la cancha.",
+     "jefe": "Los paracos están reclutando en la cancha donde juegan los pelados. Que recluten en otra parte.",
+     "ayudante": "Nosotros también reclutamos ahí, patrón. A mí, por ejemplo.",
+     "cierre": "...Entonces tampoco nosotros. Desde hoy. Que lo sepan todos."
+    },
+    "CAL": {
+     "tipo": "recuperar",
+     "titulo": "Agencia de Modelos",
+     "texto": "Recupera los pasaportes y las fotos.",
+     "jefe": "Quiero todo el papeleo de esa agencia. Los pasaportes de las muchachas, las fotos, las rutas.",
+     "ayudante": "¿Para venderlo o para devolverlo, patrón?",
+     "cierre": "Hace un año le habría dicho que para venderlo. Lléveselo a la señora del consulado.",
+     "etiqueta": "Recupera los papeles",
+     "accion": "Guardar los papeles"
+    },
+    "ANT": {
+     "tipo": "jefe",
+     "titulo": "Se Busca",
+     "texto": "Encuentra al que vendió la ruta.",
+     "jefe": "Este vendió la ruta y a tres pelados del barrio. Usted los conocía.",
+     "ayudante": "Uno era mi primo.",
+     "cierre": "Ya está. Vaya al velorio de su primo, Chucho. Yo pago las flores. Eso sí sé hacer.",
+     "blanco": "“Tres Puntos”"
+    },
+    "COR": {
+     "tipo": "sabotaje",
+     "titulo": "La Competencia",
+     "texto": "Destruye las bodegas rivales.",
+     "jefe": "Tres bodegas de la competencia. Que ardan cuando no haya trabajadores.",
+     "ayudante": "Ya no hay nadie, yo mismo toqué las puertas.",
+     "cierre": "Se ve bonito el fuego desde lejos. De cerca huele a plata quemada.",
+     "etiqueta": "Destruye las bodegas",
+     "accion": "Poner la carga"
+    },
+    "MET": {
+     "tipo": "rescatar",
+     "titulo": "Los Pilotos",
+     "texto": "Libera a los pilotos.",
+     "jefe": "Me bajaron tres pilotos. No son santos, pero uno me trajo a mi mamá cuando estaba enferma.",
+     "ayudante": "El más joven dice que quiere volar aviones de pasajeros, patrón.",
+     "cierre": "Pues que vuele. Consígale la gorra y no lo vuelva a llamar.",
+     "etiqueta": "Libera a los pilotos",
+     "accion": "Soltar al piloto"
+    },
+    "CAS": {
+     "tipo": "eliminar",
+     "titulo": "Pozo Seco",
+     "texto": "Saca a los hombres del campamento petrolero.",
+     "jefe": "Los paracos cobran por cada barril y me echan a mí la culpa. Todo lo malo de este país me lo echan a mí. Casi siempre aciertan.",
+     "ayudante": "Hoy no, patrón.",
+     "cierre": "Hoy no. Anótelo, que se ve poco."
+    },
+    "ARA": {
+     "tipo": "extraccion",
+     "titulo": "Al Otro Lado",
+     "texto": "Cruza hasta donde espera la lancha.",
+     "jefe": "Me están sacando del país. El socio de Bogotá dice que es por mi bien. Vaya usted adelante y mire si es cierto.",
+     "ayudante": "No es cierto, patrón. Había una celda esperándolo.",
+     "cierre": "Ya me lo imaginaba. El que lo cuida mucho a uno, lo está midiendo."
+    },
+    "VID": {
+     "tipo": "recuperar",
+     "titulo": "Caleta",
+     "texto": "Desentierra las canecas.",
+     "jefe": "Hay tres canecas enterradas en el llano. No es para mí. Es para lo que vi en los pasaportes.",
+     "ayudante": "¿Cuánto hay, patrón?",
+     "cierre": "Suficiente para devolver a cuarenta muchachas a su casa. No alcanza para borrar nada.",
+     "etiqueta": "Desentierra las canecas",
+     "accion": "Sacar la caneca"
+    },
+    "SUC": {
+     "tipo": "defender",
+     "titulo": "El Velorio",
+     "texto": "Protege el entierro del pueblo.",
+     "jefe": "Mataron a un líder y quieren dañarle hasta el velorio. Uno respeta los velorios, Chucho. Es lo último que le queda a uno.",
+     "ayudante": "No nos quieren aquí, patrón. Se les nota.",
+     "cierre": "Quédese en la esquina, sin que lo vean. Que lloren tranquilos."
+    },
+    "BOL": {
+     "tipo": "jefe",
+     "titulo": "El Naviero",
+     "texto": "Enfrenta al dueño de los barcos.",
+     "jefe": "Tiene los barcos en que se llevaban a las muchachas. Come langosta mirando el puerto.",
+     "ayudante": "Le dije que venía de parte suya. Me ofreció el doble.",
+     "cierre": "¿Y por qué no se fue con él? ... No me diga. Gracias.",
+     "blanco": "“Mono Brillante”"
+    },
+    "ATL": {
+     "tipo": "rescatar",
+     "titulo": "Reina del Carnaval",
+     "texto": "Rescata a las muchachas del desfile.",
+     "jefe": "Tres muchachas de la lista están aquí, en una carroza, sonriendo con un arma en la espalda.",
+     "ayudante": "Se les ve en los ojos, patrón. La gente les tira flores y ellas miran la calle.",
+     "cierre": "Se fueron. Una dejó la corona en el piso. Ahí se quedó.",
+     "etiqueta": "Rescata a las muchachas",
+     "accion": "Ayudarle a escapar"
+    },
+    "MAG": {
+     "tipo": "extraccion",
+     "titulo": "Tierra Alta",
+     "texto": "Sube hasta donde los mayores.",
+     "jefe": "Los mayores de la sierra piden hablar con alguien nuestro. Vaya usted. Yo no soy capaz de mirarlos.",
+     "ayudante": "¿Qué les digo, patrón?",
+     "cierre": "¿Que devolvamos la montaña? Pues tienen razón. Ya no sembramos más ahí."
+    },
+    "CES": {
+     "tipo": "recuperar",
+     "titulo": "Parranda",
+     "texto": "Recupera las grabaciones de la fiesta.",
+     "jefe": "En una parranda me grabaron con el socio de Bogotá. Hay tres copias. Quiero las tres.",
+     "ayudante": "En la grabación usted canta, patrón. Horrible.",
+     "cierre": "Y al lado está el senador Vélez, haciéndome la segunda voz. Con eso lo hundimos.",
+     "etiqueta": "Recupera las grabaciones",
+     "accion": "Tomar la grabación"
+    },
+    "LAG": {
+     "tipo": "sabotaje",
+     "titulo": "Pista de Sal",
+     "texto": "Destruye las avionetas de la salina.",
+     "jefe": "Tres avionetas mías, listas para salir. Sí, mías. Quémelas.",
+     "ayudante": "¿Está seguro, patrón? Es toda la flota.",
+     "cierre": "Es la primera noche que no espero una llamada. Qué silencio tan raro.",
+     "etiqueta": "Destruye las avionetas",
+     "accion": "Poner la carga"
+    },
+    "SAP": {
+     "tipo": "defender",
+     "titulo": "Casa sin Ventanas",
+     "texto": "Protege la casa donde están las muchachas.",
+     "jefe": "En esa casa hay nueve muchachas esperando un barco que sí las lleva a la casa. Vienen por ellas.",
+     "ayudante": "Una me enseñó a decir “gracias” en creole, patrón.",
+     "cierre": "El barco salió con la luz apagada. Llegó un mensaje a la mañana siguiente: “nueve”. Nada más."
+    },
+    "NSA": {
+     "tipo": "eliminar",
+     "titulo": "Último Turno",
+     "texto": "Abre paso para la gente de Chucho.",
+     "jefe": "La mamá y la hermana de Chucho cruzan hoy ese puente. Él no sabe que yo sé. Límpieles el camino.",
+     "ayudante": "Patrón... yo no le había contado.",
+     "cierre": "Uno sabe, Chucho. Váyase con ellas. Es una orden, la última."
+    },
+    "SAN": {
+     "tipo": "recuperar",
+     "titulo": "Seguro de Vida",
+     "texto": "Recupera los documentos escondidos.",
+     "jefe": "Tengo tres carpetas contra Vélez, repartidas por si me mataban. Me van a matar igual. Recójalas.",
+     "ayudante": "No me fui, patrón. Las dejé del otro lado y volví.",
+     "cierre": "Usted es bobo, Chucho. El bobo más leal que conocí. Tome, esa carpeta es suya.",
+     "etiqueta": "Recupera las carpetas",
+     "accion": "Guardar la carpeta"
+    },
+    "BOY": {
+     "tipo": "extraccion",
+     "titulo": "Carta para la Fiscalía",
+     "texto": "Lleva la carta a la fiscal.",
+     "jefe": "Escribí todo en una carta. Con mala ortografía, pero todo. La fiscal espera pasando el puente.",
+     "ayudante": "La ley nos está disparando y nosotros les llevamos una carta, patrón.",
+     "cierre": "Leyó las once páginas de pie. Preguntó si yo iba a sostener eso. Dígale que sí."
+    },
+    "CUN": {
+     "tipo": "rescatar",
+     "titulo": "Los que Quedaban",
+     "texto": "Saca a los últimos empleados.",
+     "jefe": "Vélez está borrando testigos. Agarró al jardinero, a la cocinera y al muchacho de los caballos.",
+     "ayudante": "El jardinero me regaló una mata una vez. Se me murió.",
+     "cierre": "Los tres están bien. El jardinero mandó otra mata, Chucho. Esta no la deje morir.",
+     "etiqueta": "Rescata a los empleados",
+     "accion": "Soltarlos"
+    },
+    "DC": {
+     "tipo": "jefe",
+     "titulo": "Dormir",
+     "texto": "Llega hasta el senador Vélez.",
+     "jefe": "Este fue el que me dio la mano primero. Yo ponía los muertos y él ponía el discurso. Bájelo del escenario.",
+     "ayudante": "¿Y después, patrón?",
+     "cierre": "Después me esposan. Dicen que en la celda hace frío. No importa: anoche dormí. Dormí toda la noche."
     }
    },
    "armas": [
@@ -933,12 +2648,6 @@
    "enemigos": {
     "CartelDelNorte": "Halcones"
    },
-   "blancos": [
-    "“El Socio”",
-    "“Lavadora”",
-    "“Mono Brillante”",
-    "“Tres Puntos”"
-   ],
    "aliados": 1,
    "historia": false,
    "faccion": "CartelDelNorte",
@@ -1094,6 +2803,428 @@
       }
      }
     ]
+   },
+   {
+    "quien": "jefe",
+    "text": "Un periodista quiere publicar lo que pasó hoy. Hay partes que no nos dejan bien.",
+    "opts": [
+     {
+      "t": "Que publique todo.",
+      "note": "Dejé que se publicara la verdad completa.",
+      "honor": 8,
+      "hum": 4,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 2
+      }
+     },
+     {
+      "t": "Que espere a que las familias estén avisadas.",
+      "note": "Pedí esperar por respeto a las familias.",
+      "honor": 5,
+      "hum": 5,
+      "mod": null,
+      "fac": {
+       "Civiles": 2
+      }
+     },
+     {
+      "t": "Dígale que no hubo operativo.",
+      "note": "Negué el operativo ante la prensa.",
+      "honor": -9,
+      "hum": -3,
+      "mod": "municion",
+      "fac": {}
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "Una señora dice que uno de los nuestros le rompió la puerta y le faltan cosas.",
+    "opts": [
+     {
+      "t": "Revisen los morrales de todos, empezando por el mío.",
+      "note": "Hice revisar los morrales de mi propia gente.",
+      "honor": 9,
+      "hum": 5,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 2
+      }
+     },
+     {
+      "t": "Le pagamos la puerta y seguimos.",
+      "note": "Pagué la puerta, sin preguntar más.",
+      "honor": 0,
+      "hum": 3,
+      "mod": null,
+      "fac": {}
+     },
+     {
+      "t": "Que ponga la queja por escrito.",
+      "note": "Mandé a la señora a hacer un trámite.",
+      "honor": -4,
+      "hum": -6,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -3
+      }
+     }
+    ]
+   },
+   {
+    "quien": "jefe",
+    "text": "Llegó una orden de arriba: abrir fuego contra una camioneta que huye. No sabemos quién va adentro.",
+    "opts": [
+     {
+      "t": "No disparo si no sé quién es.",
+      "note": "Me negué a disparar sin identificar.",
+      "honor": 5,
+      "hum": 9,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Tiros al aire y retén adelante.",
+      "note": "Ordené un retén en vez de disparar.",
+      "honor": 5,
+      "hum": 5,
+      "mod": null,
+      "fac": {
+       "Civiles": 2
+      }
+     },
+     {
+      "t": "Orden es orden.",
+      "note": "Disparé sin saber quién iba adentro.",
+      "honor": -3,
+      "hum": -10,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -5
+      }
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "El detenido dice que habla si dejamos que llame a la mamá.",
+    "opts": [
+     {
+      "t": "Que la llame.",
+      "note": "Dejé que el detenido llamara a su mamá.",
+      "honor": 3,
+      "hum": 7,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "Primero el abogado, después la llamada.",
+      "note": "Hice las cosas en orden, con abogado.",
+      "honor": 7,
+      "hum": 3,
+      "mod": null,
+      "fac": {}
+     },
+     {
+      "t": "Que hable primero.",
+      "note": "Le negué la llamada.",
+      "honor": -5,
+      "hum": -5,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -3
+      }
+     }
+    ]
+   },
+   {
+    "quien": "jefe",
+    "text": "Un muchacho de los nuestros lleva tres noches sin dormir y le tiembla el arma.",
+    "opts": [
+     {
+      "t": "Mándelo a la casa. Yo cubro su turno.",
+      "note": "Cubrí el turno de un compañero agotado.",
+      "honor": 5,
+      "hum": 7,
+      "mod": null,
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "Que descanse aquí y le quitamos el arma hoy.",
+      "note": "Le di un descanso a un compañero.",
+      "honor": 4,
+      "hum": 4,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 2
+      }
+     },
+     {
+      "t": "Todos estamos cansados.",
+      "note": "Lo dejé seguir temblando.",
+      "honor": -4,
+      "hum": -7,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -4
+      }
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "Encontramos una caleta con comida. La gente del caserío lleva dos días sin comer.",
+    "opts": [
+     {
+      "t": "Se reparte hoy mismo.",
+      "note": "Repartí la comida incautada.",
+      "honor": -1,
+      "hum": 9,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Foto, acta y se reparte.",
+      "note": "Repartí la comida con acta.",
+      "honor": 5,
+      "hum": 7,
+      "mod": null,
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "Es evidencia. No se toca.",
+      "note": "Dejé que la comida se dañara como evidencia.",
+      "honor": 4,
+      "hum": -7,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -4
+      }
+     }
+    ]
+   },
+   {
+    "quien": "jefe",
+    "text": "Me ofrecieron un ascenso por callar lo de hoy. A usted también le toca parte.",
+    "opts": [
+     {
+      "t": "Rechácelo. Yo declaro con usted.",
+      "note": "Rechacé un ascenso para poder declarar.",
+      "honor": 10,
+      "hum": 4,
+      "mod": null,
+      "fac": {
+       "Civiles": 2
+      }
+     },
+     {
+      "t": "Guardemos la oferta como prueba.",
+      "note": "Guardé la oferta como prueba.",
+      "honor": 7,
+      "hum": 1,
+      "mod": "municion",
+      "fac": {}
+     },
+     {
+      "t": "Acéptelo. Desde arriba se puede hacer más.",
+      "note": "Acepté callar a cambio de un ascenso.",
+      "honor": -10,
+      "hum": -4,
+      "mod": "granadas",
+      "fac": {
+       "Civiles": -2
+      }
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "Un perro del enemigo quedó amarrado junto al campamento.",
+    "opts": [
+     {
+      "t": "Suéltelo y déle agua.",
+      "note": "Solté al perro y le di agua.",
+      "honor": 1,
+      "hum": 6,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "Que lo adopte alguien del pueblo.",
+      "note": "Le busqué casa a un perro.",
+      "honor": 2,
+      "hum": 5,
+      "mod": null,
+      "fac": {
+       "Civiles": 2
+      }
+     },
+     {
+      "t": "No hay tiempo para perros.",
+      "note": "Dejé al perro amarrado.",
+      "honor": 0,
+      "hum": -5,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -3
+      }
+     }
+    ]
+   },
+   {
+    "quien": "jefe",
+    "text": "Hay que avisarle a una familia que el hijo no vuelve. Le toca al capellán, pero no llegó.",
+    "opts": [
+     {
+      "t": "Voy yo.",
+      "note": "Le di la noticia a una familia, en persona.",
+      "honor": 6,
+      "hum": 8,
+      "mod": null,
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Vamos los dos.",
+      "note": "Acompañé a dar la noticia más difícil.",
+      "honor": 5,
+      "hum": 6,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "Que les llegue la carta.",
+      "note": "Dejé que una carta diera la noticia.",
+      "honor": -4,
+      "hum": -7,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -4
+      }
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "El que disparó contra nosotros tiene la misma edad de mi hermano. Está llorando.",
+    "opts": [
+     {
+      "t": "Siéntese con él un rato.",
+      "note": "Mandé a acompañar a un prisionero que lloraba.",
+      "honor": 3,
+      "hum": 8,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Déle agua y que lo revise el médico.",
+      "note": "Le di agua y atención al prisionero.",
+      "honor": 4,
+      "hum": 5,
+      "mod": null,
+      "fac": {
+       "Civiles": 2
+      }
+     },
+     {
+      "t": "No me cuente.",
+      "note": "No quise saber del prisionero.",
+      "honor": 0,
+      "hum": -6,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -3
+      }
+     }
+    ]
+   },
+   {
+    "quien": "jefe",
+    "text": "Podemos usar la escuela para dormir. Es el único techo seco en kilómetros.",
+    "opts": [
+     {
+      "t": "La escuela no se toca. Dormimos afuera.",
+      "note": "Dormimos bajo la lluvia para no usar la escuela.",
+      "honor": 7,
+      "hum": 7,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "Solo los heridos, y nos vamos antes de clase.",
+      "note": "Usé la escuela solo para los heridos.",
+      "honor": 2,
+      "hum": 3,
+      "mod": null,
+      "fac": {}
+     },
+     {
+      "t": "Es una noche. Entremos.",
+      "note": "Metí hombres armados en una escuela.",
+      "honor": -7,
+      "hum": -8,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -4
+      }
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "Un campesino nos señaló el camino. Si lo ven con nosotros, lo matan cuando nos vayamos.",
+    "opts": [
+     {
+      "t": "Lo sacamos con la familia, esta noche.",
+      "note": "Saqué al campesino y a su familia del peligro.",
+      "honor": 5,
+      "hum": 9,
+      "mod": null,
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Finjamos que lo detuvimos.",
+      "note": "Fingí una detención para protegerlo.",
+      "honor": 1,
+      "hum": 6,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "Él sabía a qué se arriesgaba.",
+      "note": "Dejé solo al campesino que nos ayudó.",
+      "honor": -7,
+      "hum": -10,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -5
+      }
+     }
+    ]
    }
   ],
   "guerrilla": [
@@ -1243,6 +3374,428 @@
       }
      }
     ]
+   },
+   {
+    "quien": "jefe",
+    "text": "Un compañero quiere entregarse. Me pidió permiso, como si fuera para ir al pueblo.",
+    "opts": [
+     {
+      "t": "Que se vaya, y que le vaya bien.",
+      "note": "Dejé ir al que quería entregarse.",
+      "honor": 4,
+      "hum": 8,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Que entregue el fusil aquí y salga de noche.",
+      "note": "Le ayudé a salir sin que lo vieran.",
+      "honor": 2,
+      "hum": 6,
+      "mod": "municion",
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "Aquí no se sale nadie.",
+      "note": "Le negué la salida a un compañero.",
+      "honor": -5,
+      "hum": -10,
+      "mod": "granadas",
+      "fac": {
+       "Civiles": -5
+      }
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "Tenemos un soldado capturado. Tiene fiebre y pide agua cada rato.",
+    "opts": [
+     {
+      "t": "Entrégueselo a la Cruz Roja hoy.",
+      "note": "Entregué al soldado enfermo a la Cruz Roja.",
+      "honor": 7,
+      "hum": 9,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Déle mi agua y mi cobija.",
+      "note": "Le di mi agua y mi cobija al soldado.",
+      "honor": 4,
+      "hum": 7,
+      "mod": null,
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "Que aguante, como aguantamos nosotros.",
+      "note": "Dejé al soldado con fiebre y sin agua.",
+      "honor": -6,
+      "hum": -10,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -5
+      }
+     }
+    ]
+   },
+   {
+    "quien": "jefe",
+    "text": "Pidieron que pongamos minas en este camino. Es por donde baja la leche.",
+    "opts": [
+     {
+      "t": "En este camino no se pone nada.",
+      "note": "Me negué a minar un camino.",
+      "honor": 5,
+      "hum": 10,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 5
+      }
+     },
+     {
+      "t": "Quite las que ya están.",
+      "note": "Hice quitar las minas del camino.",
+      "honor": 6,
+      "hum": 10,
+      "mod": null,
+      "fac": {
+       "Civiles": 5
+      }
+     },
+     {
+      "t": "Póngalas y avise.",
+      "note": "Dejé minar un camino por donde pasa la gente.",
+      "honor": -9,
+      "hum": -12,
+      "mod": "granadas",
+      "fac": {
+       "Civiles": -6
+      }
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "El tendero nos fía, pero se le está acabando la tienda.",
+    "opts": [
+     {
+      "t": "Páguele todo hoy, con intereses.",
+      "note": "Le pagué al tendero todo lo que debíamos.",
+      "honor": 7,
+      "hum": 6,
+      "mod": null,
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "La mitad hoy y la otra en la cosecha.",
+      "note": "Le pagué la mitad al tendero.",
+      "honor": 2,
+      "hum": 2,
+      "mod": "municion",
+      "fac": {}
+     },
+     {
+      "t": "Que lo anote.",
+      "note": "Dejé la deuda anotada.",
+      "honor": -5,
+      "hum": -6,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": -3
+      }
+     }
+    ]
+   },
+   {
+    "quien": "jefe",
+    "text": "Un viejo me preguntó para qué sirvió todo esto. No supe qué decirle. ¿Usted qué le dice?",
+    "opts": [
+     {
+      "t": "Que se nos fue de las manos.",
+      "note": "Le reconocí a un viejo que nos equivocamos.",
+      "honor": 6,
+      "hum": 8,
+      "mod": null,
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Que empezó por algo justo.",
+      "note": "Le hablé a un viejo de cómo empezó todo.",
+      "honor": 3,
+      "hum": 2,
+      "mod": "botiquin",
+      "fac": {}
+     },
+     {
+      "t": "Que no se meta.",
+      "note": "Mandé callar a un viejo.",
+      "honor": -6,
+      "hum": -8,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -4
+      }
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "Hay dos compañeros enamorados y está prohibido. Uno pidió que no los separen.",
+    "opts": [
+     {
+      "t": "¿Prohibido quererse? Déjelos en paz.",
+      "note": "Dejé en paz a dos compañeros enamorados.",
+      "honor": 1,
+      "hum": 7,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "Que lo manejen con discreción.",
+      "note": "Me hice el que no vio nada.",
+      "honor": 0,
+      "hum": 4,
+      "mod": null,
+      "fac": {
+       "Civiles": 2
+      }
+     },
+     {
+      "t": "Las normas son las normas.",
+      "note": "Separé a dos compañeros que se querían.",
+      "honor": 2,
+      "hum": -7,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -4
+      }
+     }
+    ]
+   },
+   {
+    "quien": "jefe",
+    "text": "Hay un campo de coca. Con eso compramos medicinas. O lo dejamos y no hay medicinas.",
+    "opts": [
+     {
+      "t": "No. Buscamos las medicinas por otro lado.",
+      "note": "No quise vivir de la coca.",
+      "honor": 7,
+      "hum": 5,
+      "mod": null,
+      "fac": {
+       "Civiles": 2
+      }
+     },
+     {
+      "t": "Que el campesino decida qué siembra.",
+      "note": "Dejé la decisión en manos del campesino.",
+      "honor": 3,
+      "hum": 4,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 2
+      }
+     },
+     {
+      "t": "Cóbrele a la cosecha.",
+      "note": "Cobré por la coca.",
+      "honor": -7,
+      "hum": -5,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -3
+      }
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "Una enfermera del Ejército nos ayudó con un herido. Dejó aquí su morral.",
+    "opts": [
+     {
+      "t": "Devuélvaselo completo, con una nota de gracias.",
+      "note": "Le devolví el morral a una enfermera enemiga.",
+      "honor": 6,
+      "hum": 8,
+      "mod": null,
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Devuélvalo y quédese con las vendas.",
+      "note": "Devolví el morral sin las vendas.",
+      "honor": 0,
+      "hum": 1,
+      "mod": "botiquin",
+      "fac": {}
+     },
+     {
+      "t": "Es botín.",
+      "note": "Me quedé con el morral de quien nos ayudó.",
+      "honor": -7,
+      "hum": -7,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": -4
+      }
+     }
+    ]
+   },
+   {
+    "quien": "jefe",
+    "text": "Quieren usar la radio de la escuela para los comunicados.",
+    "opts": [
+     {
+      "t": "La radio es de los niños.",
+      "note": "Dejé la radio para los niños.",
+      "honor": 4,
+      "hum": 7,
+      "mod": null,
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "Una vez, y la devolvemos con pilas nuevas.",
+      "note": "Usé la radio una vez y la devolví.",
+      "honor": 1,
+      "hum": 2,
+      "mod": "botiquin",
+      "fac": {}
+     },
+     {
+      "t": "Tómenla.",
+      "note": "Me quedé con la radio de la escuela.",
+      "honor": -5,
+      "hum": -7,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -4
+      }
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "Encontré mi pueblo en el mapa. Está a dos horas. Hace nueve años no veo a mi mamá.",
+    "opts": [
+     {
+      "t": "Vaya. Yo la cubro.",
+      "note": "Dejé que alguien volviera a ver a su mamá.",
+      "honor": 1,
+      "hum": 9,
+      "mod": null,
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Vamos todos y le llevamos mercado.",
+      "note": "Llevé mercado a la mamá de un compañero.",
+      "honor": 2,
+      "hum": 8,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Es muy peligroso.",
+      "note": "No la dejé ir a ver a su mamá.",
+      "honor": 2,
+      "hum": -5,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -3
+      }
+     }
+    ]
+   },
+   {
+    "quien": "jefe",
+    "text": "El que nos vendió es un muchacho del pueblo. Le pagaron con una moto.",
+    "opts": [
+     {
+      "t": "Hable con él. Nada más.",
+      "note": "Perdoné al muchacho que nos vendió.",
+      "honor": 4,
+      "hum": 9,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Que devuelva la moto y se vaya un tiempo.",
+      "note": "Le pedí al muchacho que se fuera un tiempo.",
+      "honor": 2,
+      "hum": 2,
+      "mod": null,
+      "fac": {}
+     },
+     {
+      "t": "Que sirva de ejemplo.",
+      "note": "Ordené un castigo contra un muchacho.",
+      "honor": -7,
+      "hum": -12,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -6
+      }
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "La gente hizo una fiesta y nadie nos invitó. Se oye desde aquí.",
+    "opts": [
+     {
+      "t": "Déjelos. Es la mejor noticia de la semana.",
+      "note": "Me alegré de oír una fiesta ajena.",
+      "honor": 3,
+      "hum": 6,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "Apaguemos las luces, para que no nos sientan.",
+      "note": "Nos escondimos para no dañar una fiesta.",
+      "honor": 3,
+      "hum": 7,
+      "mod": null,
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "Vamos. A nosotros no se nos dice que no.",
+      "note": "Fui a una fiesta donde me tenían miedo.",
+      "honor": -6,
+      "hum": -8,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -4
+      }
+     }
+    ]
    }
   ],
   "sombra": [
@@ -1384,6 +3937,430 @@
       "mod": "granadas",
       "fac": {
        "CartelDelNorte": 3
+      }
+     }
+    ]
+   },
+   {
+    "quien": "jefe",
+    "text": "El alcalde quiere que un líder del acueducto deje de hablar. Paga bien.",
+    "opts": [
+     {
+      "t": "El líder tiene razón. Dígale que no.",
+      "note": "Me negué a callar a un líder.",
+      "honor": 6,
+      "hum": 10,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 5
+      }
+     },
+     {
+      "t": "Avísenle al líder que se cuide.",
+      "note": "Le avisé a un líder que estaba en peligro.",
+      "honor": 3,
+      "hum": 8,
+      "mod": null,
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Asústelo un poquito.",
+      "note": "Amenacé a un líder por plata.",
+      "honor": -9,
+      "hum": -12,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -6
+      }
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "Mi mamá me preguntó de qué trabajo. Le dije que en construcción.",
+    "opts": [
+     {
+      "t": "Dígale la verdad.",
+      "note": "Le aconsejé decirle la verdad a la mamá.",
+      "honor": 5,
+      "hum": 6,
+      "mod": null,
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "Consiga un trabajo de construcción.",
+      "note": "Le aconsejé dejar esto y trabajar.",
+      "honor": 4,
+      "hum": 8,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Buena mentira. Siga con esa.",
+      "note": "Aplaudí una mentira.",
+      "honor": -4,
+      "hum": -4,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -2
+      }
+     }
+    ]
+   },
+   {
+    "quien": "jefe",
+    "text": "Hay una finca vacía. Vacía porque nosotros la vaciamos. Me la están ofreciendo.",
+    "opts": [
+     {
+      "t": "Búsquele los dueños.",
+      "note": "Mandé buscar a los dueños de la finca.",
+      "honor": 8,
+      "hum": 10,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 5
+      }
+     },
+     {
+      "t": "Que nadie la toque.",
+      "note": "Dejé la finca quieta.",
+      "honor": 2,
+      "hum": 3,
+      "mod": null,
+      "fac": {}
+     },
+     {
+      "t": "Firme antes de que otro firme.",
+      "note": "Me quedé con la finca de los desplazados.",
+      "honor": -11,
+      "hum": -11,
+      "mod": "granadas",
+      "fac": {
+       "Civiles": -6
+      }
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "Un policía se ofreció a trabajar para nosotros. Tiene tres hijos y debe el arriendo.",
+    "opts": [
+     {
+      "t": "Déle para el arriendo y dígale que no vuelva.",
+      "note": "No dejé que un policía se dañara.",
+      "honor": 3,
+      "hum": 7,
+      "mod": null,
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "No. Que siga siendo policía.",
+      "note": "Rechacé comprar a un policía.",
+      "honor": 6,
+      "hum": 3,
+      "mod": "botiquin",
+      "fac": {}
+     },
+     {
+      "t": "Contrátelo.",
+      "note": "Compré a un policía.",
+      "honor": -9,
+      "hum": -5,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -3
+      }
+     }
+    ]
+   },
+   {
+    "quien": "jefe",
+    "text": "En el pueblo nos hacen fila para saludarnos. Usted cree que es cariño o miedo.",
+    "opts": [
+     {
+      "t": "Miedo. Dejemos de ir.",
+      "note": "Reconocí que la gente nos tenía miedo.",
+      "honor": 5,
+      "hum": 7,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "Un poco de cada cosa.",
+      "note": "Dudé si nos querían o nos temían.",
+      "honor": 0,
+      "hum": 0,
+      "mod": null,
+      "fac": {}
+     },
+     {
+      "t": "Cariño. Se lo ganaron.",
+      "note": "Me creí el cariño de la gente.",
+      "honor": -5,
+      "hum": -6,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -3
+      }
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "El herido es de los otros. Fuimos al mismo colegio.",
+    "opts": [
+     {
+      "t": "Llévelo al hospital y déjelo en la puerta.",
+      "note": "Mandé llevar a un enemigo al hospital.",
+      "honor": 4,
+      "hum": 9,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Véndelo y que siga su camino.",
+      "note": "Hice vendar a un enemigo.",
+      "honor": 3,
+      "hum": 7,
+      "mod": null,
+      "fac": {
+       "Civiles": 3
+      }
+     },
+     {
+      "t": "Usted no lo conoce. ¿Entendido?",
+      "note": "Obligué a alguien a negar a un amigo.",
+      "honor": -7,
+      "hum": -9,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -5
+      }
+     }
+    ]
+   },
+   {
+    "quien": "jefe",
+    "text": "Me piden que mande construir una iglesia, con placa y con mi nombre.",
+    "opts": [
+     {
+      "t": "Sin placa. Y mejor que sea un puesto de salud.",
+      "note": "Cambié una placa por un puesto de salud.",
+      "honor": 5,
+      "hum": 9,
+      "mod": null,
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Hágala, pero sin mi nombre.",
+      "note": "Hice una iglesia sin poner nombres.",
+      "honor": 2,
+      "hum": 4,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 2
+      }
+     },
+     {
+      "t": "Con la placa bien grande.",
+      "note": "Quise comprar el perdón con una placa.",
+      "honor": -7,
+      "hum": -4,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -2
+      }
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "Una muchacha vino a preguntar por el hermano. Yo sé dónde está. Usted también.",
+    "opts": [
+     {
+      "t": "Dígaselo. Hoy.",
+      "note": "Le dijimos la verdad a una hermana.",
+      "honor": 8,
+      "hum": 10,
+      "mod": null,
+      "fac": {
+       "Civiles": 5
+      }
+     },
+     {
+      "t": "Mándele una nota sin firmar.",
+      "note": "Le mandé una nota sin firmar a una hermana.",
+      "honor": 1,
+      "hum": 5,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 2
+      }
+     },
+     {
+      "t": "No sabemos nada.",
+      "note": "Le mentí a una hermana en la cara.",
+      "honor": -10,
+      "hum": -11,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -6
+      }
+     }
+    ]
+   },
+   {
+    "quien": "jefe",
+    "text": "Quieren que juremos lealtad otra vez. Con discurso, bandera y todo.",
+    "opts": [
+     {
+      "t": "Yo ya no juro.",
+      "note": "No quise volver a jurar.",
+      "honor": 5,
+      "hum": 5,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 2
+      }
+     },
+     {
+      "t": "Juro por los míos, no por esto.",
+      "note": "Juré por mi gente, no por la guerra.",
+      "honor": 2,
+      "hum": 3,
+      "mod": null,
+      "fac": {}
+     },
+     {
+      "t": "Juro.",
+      "note": "Volví a jurar.",
+      "honor": -4,
+      "hum": -5,
+      "mod": "granadas",
+      "fac": {
+       "Civiles": -3
+      }
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "Los niños juegan a ser nosotros. Uno hace de usted.",
+    "opts": [
+     {
+      "t": "Regálele un balón y que juegue a otra cosa.",
+      "note": "Cambié un juego de guerra por un balón.",
+      "honor": 3,
+      "hum": 9,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Dígale que el que hago de mí no es un buen papel.",
+      "note": "Le dije a un niño que no quisiera ser como yo.",
+      "honor": 6,
+      "hum": 8,
+      "mod": null,
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "¿Y lo hace bien?",
+      "note": "Me dio risa que un niño me imitara.",
+      "honor": -6,
+      "hum": -8,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -4
+      }
+     }
+    ]
+   },
+   {
+    "quien": "jefe",
+    "text": "El que me cuidaba la espalda está enfermo. Ya no sirve para esto.",
+    "opts": [
+     {
+      "t": "Páguele el tratamiento.",
+      "note": "Pagué el tratamiento de un compañero.",
+      "honor": 5,
+      "hum": 8,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Que vuelva con la familia, con plata.",
+      "note": "Mandé a un enfermo a su casa con plata.",
+      "honor": 3,
+      "hum": 5,
+      "mod": null,
+      "fac": {
+       "Civiles": 2
+      }
+     },
+     {
+      "t": "El que no sirve, estorba.",
+      "note": "Abandoné a un compañero enfermo.",
+      "honor": -9,
+      "hum": -10,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -5
+      }
+     }
+    ]
+   },
+   {
+    "quien": "ayudante",
+    "text": "Podríamos irnos ahora mismo. Nadie está mirando.",
+    "opts": [
+     {
+      "t": "Váyase usted. Yo lo cubro.",
+      "note": "Le abrí la puerta a alguien para que se saliera.",
+      "honor": 4,
+      "hum": 9,
+      "mod": "botiquin",
+      "fac": {
+       "Civiles": 4
+      }
+     },
+     {
+      "t": "Todavía no. Falta arreglar lo que dañamos.",
+      "note": "Me quedé para reparar algo de lo hecho.",
+      "honor": 8,
+      "hum": 5,
+      "mod": null,
+      "fac": {
+       "Civiles": 2
+      }
+     },
+     {
+      "t": "¿Irnos a qué?",
+      "note": "No supe qué hacer con una puerta abierta.",
+      "honor": -4,
+      "hum": -4,
+      "mod": "municion",
+      "fac": {
+       "Civiles": -2
       }
      }
     ]
