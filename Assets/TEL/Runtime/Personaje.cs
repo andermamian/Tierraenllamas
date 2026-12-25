@@ -28,7 +28,7 @@ namespace TEL
         public bool sentado; // manejando: quieto, agachado y sin fusil en las manos
         public float velocidad; public bool agachado, herido, enAire, mujer; // mujer: solo si se cargó un modelo de mujer (la voz va con el cuerpo)
         Vector3 posAnterior, velSuave;
-        Piernas piernas; float aire; Transform manoD, manoI, hombroD, cabeza, pecho; bool humanoide; float flinch; Vector3 flinchDir;
+        CuerpoExacto exacto; Orden orden; Agarre agarre; float aire, acumulado; SkinnedMeshRenderer[] mallas; Transform manoD, manoI, hombroD, cabeza, pecho; bool humanoide; float flinch; Vector3 flinchDir;
         readonly List<Rigidbody> huesos = new List<Rigidbody>();
         // maniquí
         Transform mPiernaI, mPiernaD, mBrazoI, mBrazoD; float mFase;
@@ -149,13 +149,18 @@ namespace TEL
         void Preparar()
         {
             anim = GetComponentInChildren<Animator>();
-            humanoide = anim && anim.isHuman && anim.avatar;
-            if (humanoide)
+            exacto = CuerpoExacto.Para(anim ? anim.transform : transform, mujer); humanoide = exacto != null || anim && anim.isHuman && anim.avatar;
+            if (exacto != null)
+            {
+                // el cuerpo lo mueve CuerpoExacto: el Animator de Unity se apaga (torcía la cadera y además gastaba procesador)
+                if (anim) anim.enabled = false; mallas = GetComponentsInChildren<SkinnedMeshRenderer>(true); exacto.normalSuelo = NormalSuelo;
+                manoD = exacto.Hueso("RightHand"); manoI = exacto.Hueso("LeftHand"); hombroD = exacto.Hueso("RightArm"); cabeza = exacto.Hueso("Head"); pecho = exacto.Hueso("Spine2");
+            }
+            else if (humanoide)
             {
                 anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
                 manoD = anim.GetBoneTransform(HumanBodyBones.RightHand); manoI = anim.GetBoneTransform(HumanBodyBones.LeftHand);
                 hombroD = anim.GetBoneTransform(HumanBodyBones.RightUpperArm); cabeza = anim.GetBoneTransform(HumanBodyBones.Head); pecho = anim.GetBoneTransform(HumanBodyBones.Chest); if (!pecho) pecho = anim.GetBoneTransform(HumanBodyBones.Spine);
-                piernas = Piernas.Para(anim, mujer);
             }
             else
             {
@@ -174,6 +179,8 @@ namespace TEL
             if (arma) Destroy(arma); arma = null; armaId = id; armado = !string.IsNullOrEmpty(id);
             if (!armado) return;
             arma = ArmaModelo.Crear(id); arma.transform.SetParent(transform, false); boca = arma.transform.Find("Boca"); guardamanos = arma.transform.Find("Guardamanos");
+            agarre = id == "machete" ? Agarre.Machete : id == "beretta92" ? Agarre.Pistola : id == "rpg7" ? Agarre.Lanzacohetes : Agarre.Fusil; orden.guarda = guardamanos ? guardamanos.localPosition : new Vector3(0, 0.02f, 0.3f); orden.culata = 0.2f;
+            foreach (var mf in arma.GetComponentsInChildren<MeshFilter>()) if (mf.sharedMesh) { var bo = mf.sharedMesh.bounds; for (int i = 0; i < 8; i++) { var q = arma.transform.InverseTransformPoint(mf.transform.TransformPoint(bo.center + Vector3.Scale(bo.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1)))); orden.culata = Mathf.Clamp(-q.z, orden.culata, 0.45f); } }
             if (primeraPersona) foreach (var r in arma.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
@@ -185,7 +192,7 @@ namespace TEL
             {
                 if (sentado)
                 {
-                    anim.SetFloat("Velocidad", 0); anim.SetFloat("Ritmo", 1); anim.SetBool("Sentado", true); anim.SetBool("Agachado", false); anim.SetBool("Armado", false); anim.SetBool("Herido", false);
+                    if (exacto == null) { anim.SetFloat("Velocidad", 0); anim.SetFloat("Ritmo", 1); anim.SetBool("Sentado", true); anim.SetBool("Agachado", false); anim.SetBool("Armado", false); anim.SetBool("Herido", false); }
                     transform.localRotation = Quaternion.identity; posAnterior = raiz ? raiz.position : transform.position; velSuave = Vector3.zero; velocidad = 0;
                     flinch = 0; return;
                 }
@@ -201,9 +208,10 @@ namespace TEL
                 // la zancada sale de la captura de movimiento; el ritmo se ajusta para que el pie apoyado no patine
                 float tope = agachado ? 0.94f : signo < 0 ? 1.76f : 4.5f, minimo = agachado ? 0.6f : signo < 0 ? 0.64f : 1.3f, zan = rap < 0.2f ? 0 : Mathf.Clamp(rap, minimo, tope);
                 float ritmo = zan > 0 ? Mathf.Clamp(rap / zan, 0.55f, signo < 0 ? 1.9f : agachado ? 1.7f : 1.4f) : 1;
+                porte = Mathf.MoveTowards(porte, apuntando && !(rap > 4.8f) ? 1 : 0, Time.deltaTime * (apuntando ? 5.5f : 2.2f)); orden.vel = zan * signo; orden.ritmo = ritmo;
+                if (exacto != null) { flinch = Mathf.MoveTowards(flinch, 0, Time.deltaTime * 4); return; }
                 anim.SetFloat("Velocidad", zan * signo, 0.13f, Time.deltaTime); anim.SetFloat("Ritmo", ritmo, 0.1f, Time.deltaTime); anim.SetBool("Sentado", false);
                 // sin nadie a quien apuntar el fusil baja y queda cruzado al pecho; se levanta en un instante al ver al enemigo
-                porte = Mathf.MoveTowards(porte, apuntando && !(rap > 4.8f) ? 1 : 0, Time.deltaTime * (apuntando ? 5.5f : 2.2f));
                 anim.SetBool("Agachado", agachado); anim.SetBool("Armado", armado && armaId != "machete"); anim.SetBool("Herido", herido);
             }
             else Maniquiar();
@@ -231,8 +239,32 @@ namespace TEL
         void LateUpdate()
         {
             if (muerto) return;
-            if (humanoide) { aire = Mathf.MoveTowards(aire, enAire && !sentado ? 1 : 0, Time.deltaTime * (enAire ? 7 : 5)); if (piernas != null) piernas.Aplicar(aire, arma && armado && !sentado ? arma.transform : null); return; }
+            if (exacto != null) { Mover(); return; } if (humanoide) return;
             if (arma) { Vector3 dir = (objetivoMirada - transform.position - Vector3.up * 1.4f).normalized; if (dir.sqrMagnitude < 0.01f) dir = transform.forward; arma.transform.SetPositionAndRotation(transform.position + transform.rotation * new Vector3(0.18f, 1.35f, 0.25f), Quaternion.LookRotation(dir)); }
+        }
+        void Mover()
+        {
+            aire = Mathf.MoveTowards(aire, enAire && !sentado ? 1 : 0, Time.deltaTime * (enAire ? 7 : 5)); acumulado += Time.deltaTime;
+            // lejos se mueve cada 2 o 3 cuadros, y si nadie lo ve (ni su sombra) no gasta nada
+            var cam = Camera.main; float d2 = cam ? (cam.transform.position - transform.position).sqrMagnitude : 0; int cada = d2 > 80 * 80 ? 3 : d2 > 45 * 45 ? 2 : 1; if (cada > 1 && (Time.frameCount + GetInstanceID()) % cada != 0) return;
+            if (d2 > 12 * 12 && acumulado < 0.5f) { bool ve = false; foreach (var m in mallas) if (m && m.isVisible) { ve = true; break; } if (!ve) return; }
+            orden.postura = sentado ? Postura.Sentado : agachado || herido ? Postura.Agachado : armado && agarre != Agarre.Machete ? Postura.Armado : Postura.Desarmado; if (sentado) { orden.vel = 0; orden.ritmo = 1; }
+            bool con = arma && armado && !sentado; orden.arma = con ? arma.transform : null; orden.agarre = con ? agarre : Agarre.Nada; orden.aire = aire; orden.porte = herido ? 0 : porte; orden.golpe = flinch; orden.golpeDir = flinchDir; orden.mira = objetivoMirada; orden.mirar = !con;
+            var ter = Terrain.activeTerrain; exacto.alturaSuelo = d2 < 35 * 35 && ter && !enAire && Mathf.Abs(ter.SampleHeight(transform.position) + ter.transform.position.y - transform.position.y) < 0.3f ? AlturaSuelo : (System.Func<Vector3, float>)null;
+            exacto.Actualizar(Mathf.Min(acumulado, 0.15f), orden); acumulado = 0;
+        }
+        static readonly System.Func<Vector3, float> AlturaSuelo = p => { var t = Terrain.activeTerrain; return t ? t.SampleHeight(p) + t.transform.position.y : p.y; };
+        static readonly System.Func<Vector3, Vector3> NormalSuelo = p => { var t = Terrain.activeTerrain; if (!t) return Vector3.up; var q = p - t.transform.position; var s = t.terrainData.size; return t.terrainData.GetInterpolatedNormal(q.x / s.x, q.z / s.z); };
+        Transform HuesoDe(HumanBodyBones b)
+        {
+            if (exacto == null) return anim.GetBoneTransform(b);
+            switch (b)
+            {
+                case HumanBodyBones.Hips: return exacto.Hueso("Hips"); case HumanBodyBones.Spine: return exacto.Hueso("Spine1"); case HumanBodyBones.Head: return exacto.Hueso("Head");
+                case HumanBodyBones.LeftUpperArm: return exacto.Hueso("LeftArm"); case HumanBodyBones.LeftLowerArm: return exacto.Hueso("LeftForeArm"); case HumanBodyBones.RightUpperArm: return exacto.Hueso("RightArm"); case HumanBodyBones.RightLowerArm: return exacto.Hueso("RightForeArm");
+                case HumanBodyBones.LeftUpperLeg: return exacto.Hueso("LeftUpLeg"); case HumanBodyBones.LeftLowerLeg: return exacto.Hueso("LeftLeg"); case HumanBodyBones.RightUpperLeg: return exacto.Hueso("RightUpLeg"); case HumanBodyBones.RightLowerLeg: return exacto.Hueso("RightLeg");
+            }
+            return null;
         }
         // ------------------------------------------------------------------ golpes, sangre y muerte
         public void Impacto(Vector3 punto, Vector3 dir)
@@ -247,7 +279,7 @@ namespace TEL
             if (humanoide && huesos.Count == 0) CrearRagdoll(); // los 11 cuerpos físicos se crean solo al caer (antes se movían en cada cuadro en las 40 personas)
             if (humanoide && huesos.Count > 0)
             {
-                anim.enabled = false;
+                if (anim) anim.enabled = false;
                 Rigidbody masCerca = huesos[0]; float md = 1e9f;
                 foreach (var b in huesos) { b.isKinematic = false; b.linearVelocity = Vector3.zero; var c = b.GetComponent<Collider>(); if (c) c.enabled = true; float d = (b.position - punto).sqrMagnitude; if (d < md) { md = d; masCerca = b; } }
                 masCerca.AddForceAtPosition(fuerza, punto, ForceMode.Impulse);
@@ -276,7 +308,7 @@ namespace TEL
             var mapa = new Dictionary<HumanBodyBones, Rigidbody>();
             foreach (var d in defs)
             {
-                var t = anim.GetBoneTransform(d.b); if (!t) continue;
+                var t = HuesoDe(d.b); if (!t) continue;
                 var rb = t.gameObject.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.mass = d.b == HumanBodyBones.Hips || d.b == HumanBodyBones.Spine ? 12 : d.b == HumanBodyBones.Head ? 5 : 3; rb.interpolation = RigidbodyInterpolation.Interpolate;
                 Transform hijo = t.childCount > 0 ? t.GetChild(0) : null; float largo = hijo ? Vector3.Distance(t.position, hijo.position) : 0.25f;
                 Collider col;

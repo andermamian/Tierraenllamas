@@ -34,8 +34,8 @@ alto_ = veta * .10 - poro * .5 + hebra * .03; guardar('arma_madera', np.transpos
 W, H, S = 512, 512, 1; sup = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(sup)
 for i in range(74):
     f = i / 74; x0 = W * (.5 + R.normal(0, .17)); alto = H * R.uniform(.45, .97) * (1 - abs(x0 / W - .5) * .9); inc = (x0 / W - .5) * W * R.uniform(.3, 1.1) + R.normal(0, 38); w = R.uniform(4.5, 9)
-    x0 = min(max(x0, 30), W - 30); x1 = min(max(x0 + inc, 8), W - 8); mx = x0 + (x1 - x0) * .3; seca = R.random() < .16; b = .55 + .45 * f
-    pc = (np.array([.60, .52, .28]) if seca else np.array([R.uniform(.26, .42), R.uniform(.50, .64), R.uniform(.16, .24)])) * b; gr = cairo.LinearGradient(0, H, 0, H - alto); gr.add_color_stop_rgba(0, *(pc * .55), 1); gr.add_color_stop_rgba(.6, *pc, 1); gr.add_color_stop_rgba(1, *np.clip(pc * 1.25, 0, 1), 1)
+    x0 = min(max(x0, 30), W - 30); x1 = min(max(x0 + inc, 8), W - 8); mx = x0 + (x1 - x0) * .3; seca = R.random() < .27; b = .55 + .45 * f
+    pc = (np.array([.60, .53, .33]) if seca else np.array([R.uniform(.33, .47), R.uniform(.47, .57), R.uniform(.22, .30)])) * b; gr = cairo.LinearGradient(0, H, 0, H - alto); gr.add_color_stop_rgba(0, *(pc * .55), 1); gr.add_color_stop_rgba(.6, *pc, 1); gr.add_color_stop_rgba(1, *np.clip(pc * 1.25, 0, 1), 1)
     c.move_to(x0 - w, H); c.curve_to(mx - w * .8, H - alto * .45, mx - w * .3, H - alto * .75, x1, H - alto); c.curve_to(mx + w * .5, H - alto * .72, mx + w * .8, H - alto * .42, x0 + w, H); c.close_path(); c.set_source(gr); c.fill()
 a = np.ndarray((H, W, 4), np.uint8, bytes(sup.get_data())).astype(np.float32) / 255; al = a[..., 3]; rgb = a[..., :3] / np.maximum(al[..., None], 1e-3)
 fondo = cv2.GaussianBlur(a[..., :3], (0, 0), 14) / np.maximum(cv2.GaussianBlur(al, (0, 0), 14)[..., None], 1e-3); rgb = np.where(al[..., None] > .05, rgb, np.clip(fondo, 0, 1))

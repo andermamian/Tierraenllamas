@@ -62,7 +62,7 @@ Shader "TEL/Follaje"
                 o.positionWS = p; o.positionCS = TransformWorldToHClip(p); o.normalWS = TransformObjectToWorldNormal(v.normalOS); o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
                 float2 pie = float2(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m23); half a = Azar(pie), b = Azar(pie + 17.0);
                 // unos más amarillos, otros más azulados, claros u oscuros: ningún árbol es igual al de al lado
-                half3 tinte = lerp(half3(1, 1, 1), lerp(half3(1.22, 1.08, 0.62), half3(0.72, 0.92, 0.86), a), _Variacion) * (1.0 + (b - 0.5) * 0.5 * _Variacion);
+                half3 tinte = lerp(half3(1, 1, 1), lerp(half3(1.18, 1.03, 0.72), half3(0.78, 0.92, 0.88), a), _Variacion) * (1.0 + (b - 0.5) * 0.5 * _Variacion);
                 o.tono = half4(tinte, v.color.r); o.fogFactor = ComputeFogFactor(o.positionCS.z); return o;
             }
             half4 Frag(Varyings i) : SV_Target
@@ -74,7 +74,7 @@ Shader "TEL/Follaje"
                 half sombra = luz.shadowAttenuation; half nl = saturate(dot(n, luz.direction) * 0.62 + 0.38);
                 half contra = pow(saturate(dot(v, -normalize(luz.direction + n * 0.35))), 3.0) * _Traslucido;                 // a contraluz la hoja brilla
                 half3 directa = luz.color * sombra * (nl * lerp(0.55, 1.08, ao));
-                half3 pasa = luz.color * (sombra * 0.75 + 0.25) * contra * half3(1.05, 1.15, 0.45) * ao;
+                half3 pasa = luz.color * (sombra * 0.75 + 0.25) * contra * half3(1.0, 1.05, 0.55) * ao;
                 half3 cielo = Relleno(n) * lerp(0.55, 1.1, ao);
                 half3 col = hoja * (directa + pasa + cielo); col = MixFog(col, i.fogFactor); return half4(col, 1);
             }

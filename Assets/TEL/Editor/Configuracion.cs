@@ -85,6 +85,11 @@ namespace TEL.Editor
                 AssetDatabase.CreateAsset(rd, ra);
                 if (pc) AgregarSSAO(rd);
             }
+            if (pc) foreach (var f in rd.rendererFeatures) if (f && f.name == "SSAO")
+            {
+                // oclusión en su versión liviana: media resolución, después de lo opaco y con la profundidad (no vuelve a dibujar la escena)
+                var sf = new SerializedObject(f); Poner(sf, "m_Settings.Downsample", true); Poner(sf, "m_Settings.AfterOpaque", true); Poner(sf, "m_Settings.Source", 0); Poner(sf, "m_Settings.NormalSamples", 0); Poner(sf, "m_Settings.Samples", 1); Poner(sf, "m_Settings.BlurQuality", 1); Poner(sf, "m_Settings.Intensity", 1.6f); Poner(sf, "m_Settings.Radius", 0.4f); Poner(sf, "m_Settings.Falloff", 60f); sf.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(f);
+            }
             var so = new SerializedObject(rd); Poner(so, "m_RenderingMode", 0); /* 0 = Forward: con 2 a 4 luces por objeto es más liviano que Forward+ */ Poner(so, "m_DepthPrimingMode", 0); so.ApplyModifiedPropertiesWithoutUndo();
             var a = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(pa);
             if (!a) { a = UniversalRenderPipelineAsset.Create(rd); AssetDatabase.CreateAsset(a, pa); }

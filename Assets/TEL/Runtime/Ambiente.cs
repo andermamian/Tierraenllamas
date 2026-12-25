@@ -22,8 +22,8 @@ namespace TEL
             Color c; float inten; Vector3 rot;
             switch (hora)
             {
-                case "amanecer": c = new Color(1f, 0.68f, 0.45f); inten = 0.9f; rot = new Vector3(9, 75, 0); break;
-                case "atardecer": c = new Color(1f, 0.6f, 0.38f); inten = 1.0f; rot = new Vector3(11, 255, 0); break;
+                case "amanecer": c = new Color(1f, 0.78f, 0.6f); inten = 1.15f; rot = new Vector3(9, 75, 0); break;
+                case "atardecer": c = new Color(1f, 0.71f, 0.5f); inten = 1.2f; rot = new Vector3(11, 255, 0); break;
                 case "noche": c = new Color(0.55f, 0.65f, 0.95f); inten = 0.16f; rot = new Vector3(40, 150, 0); break;
                 default: c = new Color(1f, 0.95f, 0.86f); inten = 1.7f; rot = new Vector3(52, 35, 0); break;
             }
@@ -34,7 +34,7 @@ namespace TEL
             Color cs, ce, ct; bool baja = hora == "amanecer" || hora == "atardecer";
             if (EsNoche) { cs = new Color(0.075f, 0.095f, 0.17f); ce = new Color(0.045f, 0.06f, 0.1f); ct = new Color(0.02f, 0.024f, 0.035f); }
             else if (nub) { cs = new Color(0.58f, 0.63f, 0.68f); ce = new Color(0.5f, 0.53f, 0.55f); ct = new Color(0.2f, 0.19f, 0.16f); }
-            else if (baja) { cs = new Color(0.44f, 0.46f, 0.6f); ce = new Color(0.68f, 0.48f, 0.35f); ct = new Color(0.2f, 0.14f, 0.1f); }
+            else if (baja) { cs = new Color(0.44f, 0.46f, 0.6f); ce = new Color(0.5f, 0.45f, 0.44f); ct = new Color(0.17f, 0.14f, 0.11f); }
             else { cs = new Color(0.62f, 0.75f, 0.98f); ce = new Color(0.52f, 0.55f, 0.5f); ct = new Color(0.24f, 0.2f, 0.12f); }
             RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = cs.gamma; RenderSettings.ambientEquatorColor = ce.gamma; RenderSettings.ambientGroundColor = ct.gamma;
             Shader.SetGlobalVector("_TELCielo", new Vector4(cs.r, cs.g, cs.b, 1)); Shader.SetGlobalVector("_TELLado", new Vector4(ce.r, ce.g, ce.b, 1)); Shader.SetGlobalVector("_TELSuelo", new Vector4(ct.r, ct.g, ct.b, 1));
@@ -42,7 +42,7 @@ namespace TEL
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared;
             float dens = densidadNiebla * (clima == "niebla" ? 2.6f : clima == "lluvia" ? 1.7f : clima == "tormenta" ? 2f : 1f) * (hora == "noche" ? 1.2f : 1);
             RenderSettings.fogDensity = dens;
-            Color nc = niebla; if (hora == "noche") nc = new Color(0.07f, 0.08f, 0.11f); else if (hora != "dia") nc = Color.Lerp(niebla, new Color(0.8f, 0.55f, 0.4f), 0.35f); if (nub) nc = Color.Lerp(nc, new Color(0.5f, 0.53f, 0.55f), 0.5f);
+            Color nc = niebla; if (hora == "noche") nc = new Color(0.07f, 0.08f, 0.11f); else if (hora != "dia") nc = Color.Lerp(niebla, new Color(0.74f, 0.66f, 0.62f), 0.45f); if (nub) nc = Color.Lerp(nc, new Color(0.5f, 0.53f, 0.55f), 0.5f);
             RenderSettings.fogColor = nc;
             bool oscuro = hora == "noche" || hora == "atardecer" || hora == "amanecer" || clima == "tormenta";
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.name == "luz_interior") l.enabled = oscuro;
@@ -58,9 +58,10 @@ namespace TEL
             foreach (var v in FindObjectsByType<Volume>(FindObjectsSortMode.None))
             {
                 if (!v.sharedProfile) continue; var p = v.profile; // copia: no toca el archivo
-                if (p.TryGet<ColorAdjustments>(out var ca)) { ca.postExposure.Override(EsNoche ? 0.55f : nub ? 0.42f : 0.36f); ca.contrast.Override(nub ? 4 : 7); ca.saturation.Override(EsNoche ? -8 : nub ? 2 : 12); ca.colorFilter.Override(baja ? new Color(1f, 0.965f, 0.92f) : Color.white); }
-                if (p.TryGet<WhiteBalance>(out var wb)) { wb.temperature.Override(EsNoche ? -14 : baja ? 14 : nub ? -4 : 7); wb.tint.Override(baja ? 3 : -2); }
-                if (p.TryGet<ShadowsMidtonesHighlights>(out var sm)) { sm.shadows.Override(new Vector4(0.95f, 1f, 1.08f, 0.035f)); sm.midtones.Override(new Vector4(1.01f, 1.01f, 0.97f, 0.02f)); sm.highlights.Override(new Vector4(1.05f, 1.01f, 0.94f, 0)); }
+                if (p.TryGet<ColorAdjustments>(out var ca)) { ca.postExposure.Override(EsNoche ? 0.4f : nub ? 0.22f : 0.12f); ca.contrast.Override(nub ? 12 : 17); ca.saturation.Override(EsNoche ? -14 : nub ? -10 : -5); ca.colorFilter.Override(Color.white); }
+                if (p.TryGet<Tonemapping>(out var tm)) tm.mode.Override(TonemappingMode.Neutral); // el modo ACES volvía neón los verdes y naranja la tierra
+                if (p.TryGet<WhiteBalance>(out var wb)) { wb.temperature.Override(EsNoche ? -12 : baja ? 5 : nub ? -4 : 2); wb.tint.Override(0); }
+                if (p.TryGet<ShadowsMidtonesHighlights>(out var sm)) { sm.shadows.Override(new Vector4(0.95f, 1f, 1.08f, 0.035f)); sm.midtones.Override(new Vector4(1.01f, 1.01f, 0.97f, 0.02f)); sm.highlights.Override(new Vector4(1.02f, 1.0f, 0.97f, 0)); }
                 if (p.TryGet<Bloom>(out var bl)) { bl.threshold.Override(1.0f); bl.intensity.Override(EsNoche ? 0.9f : baja ? 0.75f : 0.45f); bl.scatter.Override(0.72f); }
                 if (p.TryGet<Vignette>(out var vg)) vg.intensity.Override(0.2f);
             }

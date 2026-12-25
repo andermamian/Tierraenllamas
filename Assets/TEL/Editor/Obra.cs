@@ -16,7 +16,7 @@ namespace TEL.Editor
             if (mats.TryGetValue(nombre, out var m) && m) return m;
             Configuracion.Carpeta(BAS); string p = BAS + "/" + nombre + ".mat"; m = AssetDatabase.LoadAssetAtPath<Material>(p);
             if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
-            m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", liso); m.SetFloat("_Metallic", metal); m.enableInstancing = true;
+            m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", liso); m.SetFloat("_Metallic", metal); m.enableInstancing = true; if (!hojas && c.a > 0.99f) Formas.Vestir(m, nombre, c);
             if (c.a < 0.99f) { m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetOverrideTag("RenderType", "Transparent"); m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent; }
             if (hojas) { m.SetTexture("_BaseMap", Hoja()); m.SetFloat("_AlphaClip", 1); m.EnableKeyword("_ALPHATEST_ON"); m.SetFloat("_Cutoff", 0.4f); m.SetFloat("_Cull", 0); m.doubleSidedGI = true; }
             EditorUtility.SetDirty(m); mats[nombre] = m; return m;
@@ -26,7 +26,7 @@ namespace TEL.Editor
         {
             var m = Recursos.Mat(ranura); if (m) return m; return Basico("b_" + ranura, respaldo, liso, ranura == "zinc" ? 0.6f : 0);
         }
-        public static void Limpiar() { mats.Clear(); cajas.Clear(); }
+        public static void Limpiar() { mats.Clear(); cajas.Clear(); Formas.Limpiar(); }
 
         // ------------------------------------------------------------------ texturas generadas (hojas, pasto)
         static Texture2D hoja, pasto;
@@ -193,7 +193,7 @@ namespace TEL.Editor
             Cil(g, new Vector3(0, 0, 0), 0.1f, alto + 1.4f, palo);
             Caja(g, new Vector3(0, 0.04f, 0), new Vector3(ancho, 0.08f, fondo), Basico("tierra_pisada", new Color(0.42f, 0.33f, 0.24f), 0.05f));
             if (!comedor) { Muro(g, new Vector3(0, 0, -fondo / 2), 0, ancho, 1.1f, 0.08f, guadua); Muro(g, new Vector3(ancho / 2, 0, 0), 90, fondo, 1.1f, 0.08f, guadua); Muro(g, new Vector3(-ancho / 2, 0, 0), 90, fondo, 1.1f, 0.08f, guadua); }
-            Techo(g, new Vector3(0, alto, 0), ancho, fondo, 1.5f, paja, 0.7f);
+            Formas.TechoPalma(g, new Vector3(0, alto, 0), ancho, fondo, 1.5f, paja, 0.7f, R);
             if (comedor)
             {
                 Caja(g, new Vector3(0, 0.75f, 0), new Vector3(ancho * 0.7f, 0.06f, 0.9f), palo); foreach (var sz in new[] { -0.75f, 0.75f }) Caja(g, new Vector3(0, 0.45f, sz), new Vector3(ancho * 0.7f, 0.06f, 0.3f), palo);
@@ -399,7 +399,7 @@ namespace TEL.Editor
                 if (guerrilla)
                 {
                     foreach (var sx in new[] { -1.2f, 1.2f }) foreach (var sz in new[] { -1.6f, 1.6f }) Cil(cg, new Vector3(sx, 0, sz), 0.05f, 1.8f, palo);
-                    Caja(cg, new Vector3(0, 2.0f, 0), new Vector3(3.2f, 0.03f, 4), plastico, 0, false, 0, 10);
+                    Formas.Lona(cg, new Vector3(0, 2.02f, 0), 3.3f, 4.1f, 10, plastico, R);
                     Caja(cg, new Vector3(0, 0.45f, 0), new Vector3(2.2f, 0.12f, 3.2f), palo); // caleta (cama de palos)
                     Caja(cg, new Vector3(0, 0.6f, 0.2f), new Vector3(1.6f, 0.2f, 0.6f), Basico("morral", new Color(0.2f, 0.24f, 0.16f)), 0, false);
                 }
@@ -419,7 +419,7 @@ namespace TEL.Editor
             // rancho (comedor techado) y una choza: se puede entrar
             if (guerrilla) { Choza(g, new Vector3(-6, 0, -9), 20, 6, 4, R, true); Choza(g, new Vector3(8, 0, -7), -30, 4, 3.5f, R); puntos.Add(g.TransformPoint(new Vector3(-6, 0, -9))); }
             // trinchera de costales hacia afuera
-            for (int i = 0; i < 18; i++) { float a = i * Mathf.PI * 2 / 18; if (i % 6 == 0) continue; Caja(g, new Vector3(Mathf.Cos(a) * 15, 0.35f, Mathf.Sin(a) * 15), new Vector3(2.6f, 0.7f, 0.7f), costal, -a * Mathf.Rad2Deg + 90); }
+            for (int i = 0; i < 18; i++) { float a = i * Mathf.PI * 2 / 18; if (i % 6 == 0) continue; Formas.Costales(g, new Vector3(Mathf.Cos(a) * 15, 0, Mathf.Sin(a) * 15), -a * Mathf.Rad2Deg + 90, costal, R); }
             if (!guerrilla)
             {
                 var torre = Grupo(g, "Garita", new Vector3(12, 0, 12)); foreach (var sx in new[] { -1, 1 }) foreach (var sz in new[] { -1, 1 }) Cil(torre, new Vector3(sx, 0, sz), 0.1f, 5, palo);

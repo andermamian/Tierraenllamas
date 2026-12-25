@@ -73,7 +73,7 @@ namespace TEL
         void Suelo(TerrainData td, Vector3 o, Vector3 tam)
         {
             nb = 0; var mat = Resources.Load<Material>("Sombreadores/Pasto"); var dp = td.detailPrototypes; if (!mat || !mat.enableInstancing || dp.Length == 0) return;
-            mat = new Material(mat); var c = dp[0].healthyColor; c.a = 1; mat.SetColor("_BaseColor", Color.Lerp(Color.white, c * 2.2f, 0.55f));
+            mat = new Material(mat); var c = dp[0].healthyColor; float gr = c.grayscale; c = Color.Lerp(new Color(gr, gr, gr), c, 0.6f); var tono = Color.Lerp(Color.white, c * 2f, 0.5f) * 0.92f; tono.a = 1; mat.SetColor("_BaseColor", tono);
             pasto = new Especie { nombre = "pasto", baja = true, radio = 0.6f, alto = 0.5f }; var mal = Mechon(); for (int k = 0; k < 2; k++) { pasto.malla[k] = mal; pasto.mats[k] = new[] { mat }; pasto.loc[k] = Matrix4x4.identity; }
             var bajas = new List<int>(); for (int i = 0; i < especies.Count; i++) { var n = especies[i].nombre; if (n.EndsWith("helecho") || n.EndsWith("bromelia") || n.EndsWith("flores") || n.EndsWith("arbusto") || n.EndsWith("heliconia")) bajas.Add(i); }
             int R = td.detailResolution; var det = td.GetDetailLayer(0, 0, R, R, 0); int lado = Mathf.CeilToInt(tam.x / CUADRO); var cubos = new List<int>[lado * lado]; var lm = new List<Matrix4x4>(); var lt = new List<int>(); var la = new List<float>();

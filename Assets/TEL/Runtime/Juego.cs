@@ -54,6 +54,16 @@ namespace TEL
             }
         }
         public int CalidadEfectiva => P.calidad >= 0 ? P.calidad : (Application.isMobilePlatform ? 1 : GraficaIntegrada ? 1 : (SystemInfo.graphicsMemorySize >= 3000 ? 3 : 2));
+        public static void Oclusion(bool si)
+        {
+            if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a)) return;
+            try
+            {
+                var campo = typeof(UniversalRenderPipelineAsset).GetField("m_RendererDataList", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                if (campo != null && campo.GetValue(a) is ScriptableRendererData[] datos) foreach (var d in datos) if (d) foreach (var f in d.rendererFeatures) if (f && f.name == "SSAO") f.SetActive(si);
+            }
+            catch (System.Exception ex) { Debug.LogWarning("SSAO: " + ex.Message); }
+        }
         public void AplicarCalidad()
         {
             int q = Mathf.Clamp(CalidadEfectiva, 0, 3);
@@ -78,13 +88,7 @@ namespace TEL
                     a.shadowDistance = Mathf.Min(a.shadowDistance, 30f); a.shadowCascadeCount = 1;
                     Rendimiento.escalaMax = Mathf.Min(a.renderScale, 0.85f); a.renderScale = Mathf.Min(a.renderScale, 0.75f); // empieza en 75 % y sube si sobra
                 }
-                // la oclusión ambiental (SSAO) es lo más caro en gráficas integradas: solo en Ultra
-                try
-                {
-                    var campo = typeof(UniversalRenderPipelineAsset).GetField("m_RendererDataList", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                    if (campo != null && campo.GetValue(a) is ScriptableRendererData[] datos) foreach (var d in datos) if (d) foreach (var f in d.rendererFeatures) if (f && f.name == "SSAO") f.SetActive(q >= 3);
-                }
-                catch (System.Exception ex) { Debug.LogWarning("SSAO: " + ex.Message); }
+                Oclusion(q >= 3); // la oclusión ambiental: siempre en Ultra; en los demás la enciende Rendimiento si sobran FPS
             }
             QualitySettings.lodBias = new[] { 0.6f, 0.9f, 1.4f, 2f }[q];
             QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; // sin VSync: no cae de golpe de 60 a 30 cuadros
@@ -190,7 +194,7 @@ namespace TEL
         public static int nivelAhorro; static int q0 = 2; static float sombra0 = 70, lod0 = 1.4f;
         public static void Base(int q)
         {
-            q0 = q; nivelAhorro = 0;
+            q0 = q; nivelAhorro = 0; nivelExtra = 0; sobra = 0;
             if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a) sombra0 = a.shadowDistance;
             lod0 = QualitySettings.lodBias; Luces();
         }
@@ -231,7 +235,7 @@ namespace TEL
             Medir(); tLuces -= Time.unscaledDeltaTime; if (tLuces <= 0) { tLuces = 0.5f; LucesCercanas(); }
             acum += Time.unscaledDeltaTime; cuadros++;
             if (acum < 0.5f) return;
-            fps = cuadros / acum; acum = 0; cuadros = 0; if (Time.timeScale > 0) VigilarSTP();
+            fps = cuadros / acum; acum = 0; cuadros = 0; if (Time.timeScale > 0) { VigilarSTP(); Mejoras(); }
             // siempre busca 60 FPS: primero baja la resolución interna (FSR la reescala), luego la escalera de ahorro
             if (Juego.I == null || !(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a) || Time.timeScale == 0) return;
             float minimo = fps < 30 ? 0.5f : Juego.I.P.calidad >= 0 ? Mathf.Min(escalaMax, 0.75f) : 0.5f; // si va muy lento, baja la resolución aunque la calidad esté puesta a mano
@@ -261,6 +265,20 @@ namespace TEL
             lentos = 0; stpLento = true; if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a) a.upscalingFilter = UpscalingFilterSelection.FSR;
             Debug.Log("RENDIMIENTO imagen nítida (STP) apagada: la gráfica no alcanzaba"); HUD.I?.Aviso("Imagen rápida activada para que el juego vaya fluido (se cambia en Pausa)", 5);
         }
+        // al revés del ahorro: si sobran FPS se encienden de a una mejoras de imagen, y la que haga caer el juego se apaga y no vuelve
+        // 1 sombras más lejos · 2 sombras suaves · 3 oclusión (rincones oscuros bajo techos, costales y ropa)
+        public static int nivelExtra; static int topeExtra = 3, sobra; static float extraDesde;
+        static void Mejoras()
+        {
+            if (Application.isMobilePlatform || Mision.I == null || !Mision.I.enCurso || Juego.I == null || q0 == 0) return;
+            if (nivelExtra > 0 && (fps < 50 || nivelAhorro > 0)) { if (Time.unscaledTime - extraDesde < 25) topeExtra = nivelExtra - 1; nivelExtra--; sobra = 0; PonerExtra(); return; }
+            sobra = fps > 57 && nivelAhorro == 0 && (cpuPrincipal <= 0 || cpuDibujo < 12) ? sobra + 1 : 0; if (sobra < 14 || nivelExtra >= topeExtra) return; sobra = 0; nivelExtra++; extraDesde = Time.unscaledTime; PonerExtra();
+        }
+        static void PonerExtra()
+        {
+            if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a)) return; a.shadowDistance = Mathf.Max(sombra0, nivelExtra >= 1 ? 48 : 0); if (nivelExtra >= 1) escalaMax = Mathf.Max(escalaMax, 0.87f); if (nivelExtra >= 1) { a.shadowCascadeCount = Mathf.Max(a.shadowCascadeCount, 2); a.mainLightShadowmapResolution = 2048; } else if (Juego.GraficaIntegrada) { a.shadowCascadeCount = 1; a.mainLightShadowmapResolution = 1024; }
+            var sol = RenderSettings.sun; if (sol && sol.shadows != LightShadows.None && Juego.GraficaIntegrada) sol.shadows = nivelExtra >= 2 ? LightShadows.Soft : LightShadows.Hard; Juego.Oclusion(nivelExtra >= 3 || q0 >= 3); Debug.Log("RENDIMIENTO mejoras de imagen: nivel " + nivelExtra);
+        }
         static readonly FrameTiming[] tiempos = new FrameTiming[1]; static float cpuMs, gpuMs, cpuPrincipal, cpuDibujo; float tInforme = 20;
         void Medir()
         {
@@ -268,7 +286,7 @@ namespace TEL
             // cpuMainThreadFrameTime incluye la espera por la gráfica: se le resta para saber cuánto trabaja de verdad el procesador
             cpuMs = (float)tiempos[0].cpuFrameTime; gpuMs = (float)tiempos[0].gpuFrameTime; cpuPrincipal = Mathf.Max(0, (float)(tiempos[0].cpuMainThreadFrameTime - tiempos[0].cpuMainThreadPresentWaitTime)); cpuDibujo = (float)tiempos[0].cpuRenderThreadFrameTime;
             // cada 20 s queda una línea en el registro: con eso se sabe qué frena sin tener que adivinar
-            if (Time.unscaledTime > tInforme) { tInforme = Time.unscaledTime + 20; Debug.Log("RENDIMIENTO " + fps.ToString("0") + " FPS · lógica " + cpuPrincipal.ToString("0.0") + " ms · dibujo " + cpuDibujo.ToString("0.0") + " ms · gráfica " + gpuMs.ToString("0.0") + " ms · árboles " + Bosque.dibujados + " en " + Bosque.llamadas + " llamadas · personas " + IA.Todos.Count + " · ahorro " + nivelAhorro + " · imagen " + (UsaSTP ? "STP" : "FSR")); }
+            if (Time.unscaledTime > tInforme) { tInforme = Time.unscaledTime + 20; Debug.Log("RENDIMIENTO " + fps.ToString("0") + " FPS · lógica " + cpuPrincipal.ToString("0.0") + " ms · dibujo " + cpuDibujo.ToString("0.0") + " ms · gráfica " + gpuMs.ToString("0.0") + " ms · árboles " + Bosque.dibujados + " en " + Bosque.llamadas + " llamadas · personas " + IA.Todos.Count + " · ahorro " + nivelAhorro + " · mejoras " + nivelExtra + " · imagen " + (UsaSTP ? "STP" : "FSR")); }
         }
         void OnGUI()
         {
