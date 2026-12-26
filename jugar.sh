@@ -29,8 +29,9 @@ buscar_unity() {
 }
 
 # Corre un paso de Unity en modo consola, muestra el avance y se detiene si hay errores de código
+errores() { grep -iE "error|exception|FAILED|What went wrong|No space" "$1" | grep -vE "GLX?_|Licensing|Gtk-|LogAssemblyErrors|[Ee]rrors: 0" | cut -c1-300 | sort -u | tail -25; }
 paso() {
-  local nombre="$1" metodo="$2" log="$LOGS/$3.log"; shift 3
+  local todo=("$@") nombre="$1" metodo="$2" log="$LOGS/$3.log"; shift 3
   local U; U="$(buscar_unity)" || { rojo "No encontré Unity 6000.0.32f1 en ~/Unity/Hub/Editor."; exit 1; }
   pkill -9 -f "Editor/Unity" 2>/dev/null; sleep 2; rm -f "$P/Temp/UnityLockfile"
   info "▶ $nombre…  (registro: $log)"
@@ -43,6 +44,16 @@ paso() {
   wait "$pid"; echo
   if grep -q "error CS" "$log"; then
     rojo "Hay errores de código en este paso:"; grep "error CS" "$log" | sort -u | head -20
+    rojo "Pégale esto a Claude para corregirlo."; exit 1
+  fi
+  # si Unity se cortó a la mitad la vez pasada, su caché de compilación queda dañada: se borra (se vuelve a hacer sola) y se intenta otra vez
+  if grep -qE "Internal build system error|Bad mmap size|Aborting batchmode due to failure" "$log"; then
+    if [ -z "${REPARADO:-}" ]; then
+      info "La caché de compilación de Unity quedó dañada. La borro y lo intento otra vez…"
+      cp "$log" "${log%.log}_dañado.log"; rm -rf "$P/Library/Bee" "$P/Library/ScriptAssemblies"
+      REPARADO=1; paso "${todo[@]}"; REPARADO=; return
+    fi
+    rojo "Unity no pudo terminar este paso:"; errores "$log"; df -h "$P" | tail -1
     rojo "Pégale esto a Claude para corregirlo."; exit 1
   fi
   if grep -q "PERSONAJES MAL" "$log"; then
@@ -66,7 +77,7 @@ crear_apk() {
   local marca; marca="$(mktemp)"; info "La primera vez convierte todas las texturas para celular: puede tardar más de una hora."
   paso "Crear el APK para Android" TEL.Editor.Construir.APK apk -buildTarget Android
   if [ ! "$APK" -nt "$marca" ]; then
-    rojo "El APK no se creó. Esto dice el registro:"; grep -iE "error|exception|FAILED|What went wrong|No space" "$LOGS/apk.log" | grep -viE "errors: 0|0 error" | sort -u | tail -25
+    rojo "El APK no se creó. Esto dice el registro:"; errores "$LOGS/apk.log"
     rojo "Pégale esto a Claude para corregirlo."; rm -f "$marca"; exit 1
   fi
   rm -f "$marca"; verde "APK listo: $APK ($(du -h "$APK" | cut -f1))"
